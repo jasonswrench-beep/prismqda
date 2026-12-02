@@ -40,7 +40,7 @@ pub const PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6ID
 /// The public half of the **backup** update-signing key (the text of the `.pub` file that `tools/make-update-key.ps1 -Backup` makes). The private
 /// half is kept offline and signs one release only: the one that rotates the keys (docs/UPDATES.md, "Rotating the keys"). **Empty until the owner has
 /// made that key**, and while it is empty the program trusts the main key alone, exactly as before.
-pub const BACKUP_PUBKEY: &str = "";
+pub const BACKUP_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEExRkY5NjhBNEIwRkRBRjYKUldUMjJnOUxpcGIvb1lpOFY5cWlYV0MvK1REa2E2NlIwd0d6cGlaMnN1QytFMG9rZUU3VHRId1QK";
 
 /// Where to look and what to trust. The built-in one is `Feed::built_in()`; the tests make their own, pointed at a server on this computer.
 #[derive(Clone, Debug)]
