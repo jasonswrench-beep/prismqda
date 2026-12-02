@@ -1,0 +1,12 @@
+PrismQDA 1.0.0, the first full release.
+
+- Updates are safer: the program now carries a second, offline backup key, so a lost signing key can no longer strand installed copies, and an update is refused unless its signature names exactly this version's setup file.
+- Ctrl+Z undoes the project's last change while the document's text has the focus, and a coding that Undo takes away is no longer shown as selected.
+- The same code is not given twice to the same words by the same coder, and Add another code in Segment Details codes the coding's own words.
+- The final layer counts a coding's unit the way agreement does.
+- Import counts every file, including the last one, and the Import Data page no longer says images are not built yet.
+- Code Summary, the bubble plot and the group table have room for everything they show; the group table's summaries are rounded to two decimals on the screen (the saved file keeps them in full).
+- Replacing names for good accepts a key file the page has just saved.
+- Two libraries the program uses were updated for security fixes.
+
+Copies of beta 1 and beta 2 cannot install this through Check for updates: download the setup from the releases page once.
