@@ -51,6 +51,13 @@ if ($Backup) {
     $mainPublic = $Matches[1].Trim()
 }
 if (-not (Test-Path $tauriCli)) { throw 'Tauri''s command line is not installed: run npm ci in app\ui first' }
+# Tauri's command line is a .cmd file that runs Node.js. cmd.exe cannot read a PATH longer than about 8,000 characters (it then finds nothing,
+# not even node), so for this run only the PATH is Node.js's folder, Windows' own folders and then the rest, cut short of that limit.
+$short = @((Join-Path $env:ProgramFiles 'nodejs'), "$env:SystemRoot\System32", $env:SystemRoot) + ($env:Path -split ';') |
+    Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') } | Select-Object -Unique
+$kept = @(); foreach ($dir in $short) { if ((($kept + $dir) -join ';').Length -gt 7500) { break }; $kept += $dir }
+$env:Path = $kept -join ';'
+if (-not (Test-Path (Join-Path $env:ProgramFiles 'nodejs\node.exe')) -and -not (Get-Command node -ErrorAction SilentlyContinue)) { throw 'Node.js was not found, and Tauri''s command line needs it' }
 New-Item -ItemType Directory -Force $Folder | Out-Null
 
 if ($Password) {
