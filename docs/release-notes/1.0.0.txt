@@ -1,6 +1,6 @@
 PrismQDA 1.0.0, the first full release.
 
-- Updates are safer: the program now carries a second, offline backup key, so a lost signing key can no longer strand installed copies, and an update is refused unless its signature names exactly this version's setup file.
+- Updates are safer: the program now carries a backup update key, so a lost signing key can no longer strand installed copies, and an update is refused unless its signature names exactly this version's setup file.
 - Ctrl+Z undoes the project's last change while the document's text has the focus, and a coding that Undo takes away is no longer shown as selected.
 - The same code is not given twice to the same words by the same coder, and Add another code in Segment Details codes the coding's own words.
 - The final layer counts a coding's unit the way agreement does.
