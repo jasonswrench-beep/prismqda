@@ -1,7 +1,7 @@
 # Makes a key that signs PrismQDA's updates. Run it once per key, yourself, in a terminal: it asks for a password (twice) that you choose.
 #
 #   powershell -ExecutionPolicy Bypass -File tools\make-update-key.ps1            the MAIN key: it signs every release
-#   powershell -ExecutionPolicy Bypass -File tools\make-update-key.ps1 -Backup    the BACKUP key: kept offline, and used for one release only (a key rotation)
+#   powershell -ExecutionPolicy Bypass -File tools\make-update-key.ps1 -Backup    the BACKUP key: to be kept offline, and used for one release only (a key rotation)
 #
 # What it makes: a private key file and its public half, in a folder outside the repository (by default PrismQDA-update-key, or
 # PrismQDA-update-key-backup with -Backup, in your profile folder). The public half is put into app\src-tauri\src\updates.rs (PUBKEY for the main

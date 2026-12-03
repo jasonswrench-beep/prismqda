@@ -13,7 +13,7 @@
 //!
 //! Two more protections (decision 205, from the security review of beta 3):
 //!
-//! * **A backup key.** The program can carry a second public key, `BACKUP_PUBKEY`, whose private half is kept offline and signs exactly one
+//! * **A backup key.** The program can carry a second public key, `BACKUP_PUBKEY`, whose private half should be kept offline and signs exactly one
 //!   release: the one that rotates the keys (docs/UPDATES.md). If a download does not match the main key's signature, and only then, it is tried
 //!   once against the backup key. A network failure is never retried this way. While `BACKUP_PUBKEY` is empty the program behaves as it did before.
 //! * **The version is bound to the signed file.** The feed is not signed, only the installer is, so a feed could pair an older, genuinely signed
@@ -38,7 +38,7 @@ pub const ENDPOINT: &str = "https://github.com/jasonswrench-beep/prismqda/releas
 pub const PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDhGMTAyRjRCNTRCNDE3M0EKUldRNkY3UlVTeThRanhLandFU0Z4anBQQkhDVmZJQUMwUHpwTUpxbmJFZTVNOFRLK3RYdjQzYmYK";
 
 /// The public half of the **backup** update-signing key (the text of the `.pub` file that `tools/make-update-key.ps1 -Backup` makes). The private
-/// half is kept offline and signs one release only: the one that rotates the keys (docs/UPDATES.md, "Rotating the keys"). **Empty until the owner has
+/// half should be kept offline and signs one release only: the one that rotates the keys (docs/UPDATES.md, "Rotating the keys"). **Empty until the owner has
 /// made that key**, and while it is empty the program trusts the main key alone, exactly as before.
 pub const BACKUP_PUBKEY: &str = "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEExRkY5NjhBNEIwRkRBRjYKUldUMjJnOUxpcGIvb1lpOFY5cWlYV0MvK1REa2E2NlIwd0d6cGlaMnN1QytFMG9rZUU3VHRId1QK";
 

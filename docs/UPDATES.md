@@ -60,7 +60,7 @@ gets both, make a new key at once and publish a setup built with it.
 One key signs every release, and the programs already installed trust only that key. If its file or its password is lost, or someone else gets both, nothing new
 could be signed that people's programs would accept. The **backup key** is the way out (decision 205; finding M2 of the security review of beta 3).
 
-- **What it is.** A second key, made once by the owner and kept **offline** (a USB stick in a drawer, its password in the password manager). Its public half is built
+- **What it is.** A second key, made once by the owner, which should be kept **offline** (for example on a USB stick in a drawer, with its password in the password manager). Its public half is built
   into the program as `BACKUP_PUBKEY` in `updates.rs`. Its private half is never used for a normal release. While `BACKUP_PUBKEY` is empty the program trusts the
   main key alone, exactly as before.
 - **What the program does with it.** A download is checked against the main key first. Only if that signature check fails, and only then, it is checked once more
