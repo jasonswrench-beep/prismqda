@@ -1,0 +1,8 @@
+PrismQDA 1.0.1 adds a Mac version, for Macs with Apple silicon (M1 and later).
+
+- The Mac version is signed with an Apple Developer ID and notarized by Apple, so it opens without a warning. Open the .dmg and drag PrismQDA into Applications.
+- On a Mac, Check for updates does not download anything: the update feed and its signed setup are for Windows. New Mac versions are published on the releases page.
+- Recordings, pictures and PDF pages are shown on a Mac as they are on Windows, and the program keeps its own small files in the Mac's usual place for them.
+- Windows: nothing changes for you. If 1.0.0 works for you, you can stay on it.
+
+The Mac version has been built and checked by its tests on a Mac, but not yet tried by a person on a Mac.

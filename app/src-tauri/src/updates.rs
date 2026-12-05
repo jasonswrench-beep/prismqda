@@ -79,6 +79,8 @@ pub enum Blocked {
     NotSetUp,
     /// The open project has the offline lock on.
     OfflineLock,
+    /// The Mac version: the feed and the signed setup are for Windows, so a Mac never asks; its new versions are on the releases page.
+    Mac,
 }
 
 impl Blocked {
@@ -86,12 +88,15 @@ impl Blocked {
         match self {
             Blocked::NotSetUp => "not_set_up",
             Blocked::OfflineLock => "offline_lock",
+            Blocked::Mac => "mac",
         }
     }
 }
 
 pub fn blocked(feed: &Feed, offline_lock: bool) -> Option<Blocked> {
-    if !feed.is_set_up() {
+    if cfg!(target_os = "macos") {
+        Some(Blocked::Mac)
+    } else if !feed.is_set_up() {
         Some(Blocked::NotSetUp)
     } else if offline_lock {
         Some(Blocked::OfflineLock)
@@ -219,6 +224,7 @@ fn refusal(why: Blocked) -> ApiError {
     match why {
         Blocked::NotSetUp => problem("not_set_up", "this version of PrismQDA is not set up to check for updates"),
         Blocked::OfflineLock => problem("offline_lock", "the offline lock is on for the open project, so PrismQDA does not connect to anything"),
+        Blocked::Mac => problem("mac", "the Mac version does not update itself; new versions are on the releases page"),
     }
 }
 

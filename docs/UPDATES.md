@@ -3,6 +3,11 @@
 PrismQDA is offline by design, with one exception that a person starts: **Settings > Updates > Check for updates** (decision 189). This page says
 what the button does, why it can be trusted, and what the maintainer does to make a release that the button will offer.
 
+## The Mac version
+
+The Mac version (from 1.0.1) never asks the feed: the feed and its signed setup are for Windows. **Check for updates** says so and points to the
+releases page, where each Mac version is published as a signed and notarized .dmg (`.github/workflows/mac.yml`).
+
 ## What a person sees
 
 - Nothing is checked at start, in the background, or on a schedule. The program never looks for a new version by itself.

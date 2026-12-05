@@ -90,6 +90,12 @@ fn person() -> String {
 
 /// Where the program keeps its own small files for the person in their Windows profile (the window's data is there too).
 fn profile_data_dir() -> Option<PathBuf> {
+    // On a Mac, the same folder Tauri keeps the window's data in: ~/Library/Application Support/<identifier>.
+    if cfg!(target_os = "macos") {
+        return std::env::var_os("HOME")
+            .filter(|p| !p.is_empty())
+            .map(|p| PathBuf::from(p).join("Library").join("Application Support").join("io.github.jasonswrench-beep.prismqda"));
+    }
     std::env::var_os("LOCALAPPDATA").filter(|p| !p.is_empty()).map(|p| PathBuf::from(p).join("io.github.jasonswrench-beep.prismqda"))
 }
 

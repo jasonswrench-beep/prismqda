@@ -2,6 +2,14 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## 1.0.1: the Mac version (2026-12-05)
+
+- [ ] **Install the signed .dmg on a Mac with Apple silicon.** It should open with no warning from Gatekeeper. Agree to the licence, drag PrismQDA into Applications, and start it.
+- [ ] **A project on a Mac:** make one, import a text, a PDF, a picture and a recording, code them, and save. The PDF pages, the picture and the recording must show and play (they come from the program at `media://localhost` on a Mac).
+- [ ] **Settings > Updates on a Mac** says the Mac version does not update itself and points to the releases page, and nothing is downloaded.
+- [ ] **The researcher name** is kept between starts on a Mac (it lives in ~/Library/Application Support/io.github.jasonswrench-beep.prismqda).
+- [ ] A keyboard and VoiceOver pass of the main pages on a Mac.
+
 ## Beta 4: the backup key, the version binding, and the passphrase note (2026-11-24, decision 205)
 
 - [ ] **The first update through the button that carries these checks.** From an installed beta 4 (or later) with a newer release in the feed: **Check for updates** should show the notes, **Download and install** should install it, and the program should come back at the new version. This is also the first time anyone watches the button install anything (see the beta 3 line below).

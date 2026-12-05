@@ -93,6 +93,7 @@ export function UpdatesCard() {
   const whyBlocked = (code: string): string | null => {
     if (code === 'not_set_up') return t('This version of PrismQDA cannot check for updates. New versions are published on the releases page.');
     if (code === 'offline_lock') return t('The offline lock is on for the open project, so PrismQDA does not connect to anything. Turn it off on the Privacy page, or close the project, to check for updates.');
+    if (code === 'mac') return t('The Mac version does not update itself yet. New versions are published on the releases page.');
     if (code === 'portable') return t('This is a portable copy, which is not updated in place. Download the new zip from the releases page and unzip it where you want it.');
     return null;
   };

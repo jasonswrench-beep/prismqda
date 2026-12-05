@@ -4,7 +4,7 @@
 export const RELEASES_PAGE = 'https://github.com/jasonswrench-beep/prismqda/releases';
 
 /** Why a check cannot be made now, as the shell says it. */
-export type UpdateBlock = 'not_set_up' | 'offline_lock';
+export type UpdateBlock = 'not_set_up' | 'offline_lock' | 'mac';
 
 /** What the shell says before anything is asked. */
 export interface UpdateState {

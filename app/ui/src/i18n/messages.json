@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 5876,
+  "count": 5877,
   "messages": [
     {
       "id": " and {n} more",
@@ -35961,6 +35961,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/explore.rs:1379"
+      ]
+    },
+    {
+      "id": "The Mac version does not update itself yet. New versions are published on the releases page.",
+      "files": [
+        "components/UpdatesCard.tsx"
       ]
     },
     {

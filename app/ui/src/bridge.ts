@@ -78,14 +78,22 @@ async function viaHttp(cmd: string, args: unknown): Promise<unknown> {
   throw toApiError(body.error ?? { code: 'internal', message: t('The engine reported a problem without saying what it was.') });
 }
 
+/**
+ * The desktop window's own address for recordings, pictures and PDF pages. Windows (WebView2) shows the `media` protocol as
+ * `http://media.localhost`; the Mac's web view uses the protocol itself, `media://localhost` (as Tauri's own convertFileSrc does).
+ */
+function mediaBase(): string {
+  return /Windows|Android/.test(navigator.userAgent) ? 'http://media.localhost' : 'media://localhost';
+}
+
 /** Where a player gets the recording linked to a document: the desktop window's own address for it, or the development bridge's. */
 export function mediaUrl(sourceId: number): string {
-  return inTauri() ? `http://media.localhost/${sourceId}` : `/media/${sourceId}`;
+  return inTauri() ? `${mediaBase()}/${sourceId}` : `/media/${sourceId}`;
 }
 
 /** Where a window gets a picture: the desktop window's own address for it, or the development bridge's. The stamp is the picture's size, so another picture under the same number is not mistaken for the first. */
 export function imageUrl(sourceId: number, stamp: number | string = ''): string {
-  const base = inTauri() ? `http://media.localhost/image/${sourceId}` : `/image/${sourceId}`;
+  const base = inTauri() ? `${mediaBase()}/image/${sourceId}` : `/image/${sourceId}`;
   return stamp === '' ? base : `${base}?v=${stamp}`;
 }
 
@@ -94,7 +102,7 @@ export function imageUrl(sourceId: number, stamp: number | string = ''): string 
  * many pixels wide the page is drawn; the stamp is the PDF's size, so another PDF under the same number is not mistaken for the first.
  */
 export function pdfPageUrl(sourceId: number, page: number, widthPx: number, stamp: number | string = ''): string {
-  const base = inTauri() ? `http://media.localhost/pdf/${sourceId}/${page}/${widthPx}` : `/pdf/${sourceId}/${page}/${widthPx}`;
+  const base = inTauri() ? `${mediaBase()}/pdf/${sourceId}/${page}/${widthPx}` : `/pdf/${sourceId}/${page}/${widthPx}`;
   return stamp === '' ? base : `${base}?v=${stamp}`;
 }
 

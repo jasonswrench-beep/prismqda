@@ -1,6 +1,6 @@
 [package]
 name = "prismqda-app"
-version = "1.0.0"
+version = "1.0.1"
 description = "The PrismQDA desktop app: a Tauri window around the engine and the React interface."
 edition = "2021"
 rust-version = "1.92"
