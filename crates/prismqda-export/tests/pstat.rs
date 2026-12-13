@@ -308,6 +308,13 @@ fn a_code_is_two_variables_the_excerpts_in_each_case_and_a_case_with_no_document
     assert_eq!(values(&project, &format!("code_{}_present", w.welcome)), json!([1, 0, Value::Null]));
     assert_eq!(values(&project, &format!("code_{}_present", w.cost)), json!([1, 1, Value::Null]));
 
+    // documents (PSTAT-1 revision 1.4) comes right before the codes: Priya holds no document, so her codes are empty.
+    assert_eq!(values(&project, "documents"), json!([1, 1, 0]));
+    let (docs_at, docs) = variable(&project, "documents");
+    assert_eq!((docs["label"].as_str().unwrap(), docs["measure"].as_str().unwrap()), ("Documents", "scale"));
+    assert_eq!(variable(&project, &format!("code_{}_present", w.belonging)).0, docs_at + 1);
+    assert_eq!(part["documents_variable"], docs["id"]);
+
     // The labels are the path with " > " between the levels, and the count says it counts excerpts.
     let (_, present) = variable(&project, &format!("code_{}_present", w.welcome));
     assert_eq!(present["label"], "Belonging > Welcome");

@@ -59,6 +59,8 @@ pub struct CaseTable {
     /// The cases, by id.
     pub case_ids: Vec<i64>,
     pub case_names: Vec<String>,
+    /// For each case, in the order of `case_ids`: how many documents it holds, directly or through units of a document, each once.
+    pub documents: Vec<i64>,
     /// The case variables, by name.
     pub attributes: Vec<CaseTableAttribute>,
     /// The active codes, by id.
@@ -82,6 +84,15 @@ impl Project {
                 "This project has no cases, so there is no case table to send. A case is a person, a site or a family: add cases when you import a spreadsheet, or on the Data page.".to_string(),
             ));
         }
+
+        // How many documents each case holds: a case may hold a whole document or units of one; each document counts once.
+        let documents: Vec<i64> = {
+            let mut stmt = self.conn.prepare(
+                "SELECT cm.case_id, COUNT(DISTINCT COALESCE(cm.source_id, u.source_id)) FROM case_member cm LEFT JOIN unit u ON u.id = cm.unit_id GROUP BY cm.case_id",
+            )?;
+            let held: HashMap<i64, i64> = stmt.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+            case_ids.iter().map(|c| held.get(c).copied().unwrap_or(0)).collect()
+        };
 
         let mut attributes = Vec::new();
         let rows: Vec<(i64, String, String, String, String)> = {
@@ -146,6 +157,7 @@ impl Project {
             exported,
             case_ids,
             case_names,
+            documents,
             attributes,
             codes,
             codes_left_out,

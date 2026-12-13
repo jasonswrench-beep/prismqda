@@ -34,7 +34,7 @@ pub struct PstatOptions {
 #[derive(Debug, Clone, Serialize)]
 pub struct PstatReport {
     pub cases: usize,
-    /// Variables in the file: the case number, the name (unless left out), the attributes, and two for each code.
+    /// Variables in the file: the case number, the name (unless left out), the attributes, `documents`, and two for each code.
     pub variables: usize,
     pub attributes: usize,
     pub codes: usize,
@@ -128,7 +128,7 @@ pub fn attribute_names(names: &[String], taken: &[&str]) -> Vec<String> {
             let base = attribute_name(name);
             let mut out = base.clone();
             let mut k = 2;
-            while used.contains(&out.to_ascii_lowercase()) || is_code_name(&out) {
+            while used.contains(&out.to_ascii_lowercase()) || out.eq_ignore_ascii_case("documents") || is_code_name(&out) {
                 let tail = format!("_{k}");
                 let keep = 64usize.saturating_sub(tail.len());
                 out = format!("{}{tail}", base.chars().take(keep).collect::<String>());
@@ -307,6 +307,11 @@ pub fn export_case_table(project: &Project, options: &PstatOptions) -> Result<(V
         attribute_entries.push(Obj::default().put("variable", id).put("attribute_id", a.id).put("name", label).put("level", &a.level).render());
     }
 
+    // How many documents each case holds (PSTAT-1 revision 1.4): it tells a case with no document from one whose documents carry no code.
+    let documents_variable = take_id();
+    variables.push(Variable { id: documents_variable, name: "documents".into(), label: "Documents".into(), measure: "scale", value_labels: Vec::new(), missing_values: Vec::new() });
+    columns.push(column_json("numeric", &table.documents.iter().map(|n| Value::from(*n)).collect::<Vec<_>>()));
+
     // The codes: two variables each.
     let mut code_entries: Vec<String> = Vec::new();
     for code in &table.codes {
@@ -396,6 +401,7 @@ pub fn export_case_table(project: &Project, options: &PstatOptions) -> Result<(V
         .put("sub_codes_counted", table.sub_codes_counted)
         .put("case_id_variable", case_id_variable)
         .put("case_name_variable", case_name_variable)
+        .put("documents_variable", documents_variable)
         .raw("attributes", array(attribute_entries))
         .raw("codes", array(code_entries))
         .render();
