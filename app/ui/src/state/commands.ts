@@ -78,7 +78,7 @@ const GO: { id: Workspace; label: string; title: string; icon: IconName; keyword
   { id: 'autocode', get label() { return t('Auto Code'); }, get title() { return t('Go to Auto Code: find passages by a rule and review the suggested codes'); }, icon: 'ai-suggest-codes', get keywords() { return t('auto code automatic suggest review queue speakers headings'); } },
   { id: 'ai', get label() { return t('AI Assistant'); }, get title() { return t('Go to the AI Assistant: build a prompt packet for a chatbot, paste the answer back, and see the log of AI use'); }, icon: 'cmd-ai-assist', get keywords() { return t('ai assistant chatbot prompt packet suggest model log disclosure'); } },
   { id: 'text', get label() { return t('Text Analytics page'); }, get title() { return t('Go to Text Analytics: which words your documents use, and where a word is used'); }, icon: 'ws-text', get keywords() { return t('text analytics words frequency count keyword context kwic concordance'); } },
-  { id: 'stats', get label() { return t('Statistics page'); }, get title() { return t('Go to Statistics: describe variables and test them with the test chooser, with an output notebook of APA tables'); }, icon: 'ws-stats', get keywords() { return t('statistics stats test t-test anova chi-square correlation regression mann-whitney kruskal wilcoxon fisher describe mean notebook apa'); } },
+  { id: 'stats', get label() { return t('Statistics page'); }, get title() { return t('Go to Statistics: describe variables and test them with the Analysis chooser, with an output notebook of APA tables'); }, icon: 'ws-stats', get keywords() { return t('statistics stats test t-test anova chi-square correlation regression mann-whitney kruskal wilcoxon fisher describe mean notebook apa'); } },
   { id: 'variables', get label() { return t('Data editor'); }, get title() { return t('Go to the Data editor: the variables of cases and their values, and new variables made by formulas and recodings'); }, icon: 'ws-data', get keywords() { return t('data editor variables values compute recode filter standardize z-score rank cut missing labels cases spss'); } },
   { id: 'mixed', get label() { return t('Mixed Methods page'); }, get title() { return t('Go to Mixed Methods: turn codes into variables of cases to test, and turn the values of a variable into codes'); }, icon: 'ws-mixed', get keywords() { return t('mixed methods quantitize qualitize quantitizing qualitizing codes into variables variables into codes present count dominant'); } },
   { id: 'team', get label() { return t('Team page'); }, get title() { return t('Go to the Team page: how well the coders agree'); }, icon: 'ws-team', get keywords() { return t('team coders agreement reliability kappa alpha concordance'); } },
@@ -367,11 +367,10 @@ export const COMMANDS: Command[] = [
     get title() { return t('Compare cases side by side'); },
     group: 'analyze',
     icon: 'mix-case-compare',
-    get keywords() { return t('case matrix'); },
+    get keywords() { return t('case side by side passages two cases'); },
     unavailable: () => null,
     run: () => {
-      setExploreMatrix({ rowKind: 'cases' });
-      goExplore('matrix');
+      goExplore('compare');
     },
   },
   {

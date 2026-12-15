@@ -28,7 +28,7 @@ export function CodeRelations() {
   const [codeIds, setCodeIds] = useState<number[]>([]);
   const [result, setResult] = useState<RelationsResult | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [selected, setSelected] = useState<{ title: string; ids: number[] } | null>(null);
+  const [selected, setSelected] = useState<{ title: string; ids: number[]; count: number | null } | null>(null);
   const choices = useMemo(() => codeChoices(codes), [codes]);
 
   const spec: RelationsSpec = useMemo(() => ({ code_ids: codeIds, include_descendants: descendants, mode, same_coder: sameCoder }), [codeIds, descendants, mode, sameCoder]);
@@ -50,11 +50,21 @@ export function CodeRelations() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, version, codings]);
 
-  const open = async (a: number, b: number, nameA: string, nameB: string) => {
+  // With sub-codes counted, a code's own sub-codes are part of it, so the two always occur together and the number would say nothing.
+  const related = useMemo(() => {
+    const parent = new Map(codes.map((c) => [c.id, c.parent_id]));
+    const above = (id: number, of: number) => {
+      for (let p = parent.get(id) ?? null, n = 0; p !== null && n < 1000; p = parent.get(p) ?? null, n++) if (p === of) return true;
+      return false;
+    };
+    return (a: number, b: number) => descendants && a !== b && (above(a, b) || above(b, a));
+  }, [codes, descendants]);
+
+  const open = async (a: number, b: number, nameA: string, nameB: string, count: number) => {
     try {
       const r = await call('explore.relations_evidence', { spec, a, b });
       const title = a === b ? nameA : t('{a} with {b}', { a: nameA, b: nameB });
-      setSelected({ title, ids: r.coding_ids });
+      setSelected({ title, ids: r.coding_ids, count: a === b ? null : count });
       announce(t('{title}: {codings} shown below.', { title, codings: tn(r.coding_ids.length, { one: '{count} coding', other: '{count} codings' }) }));
     } catch (e) {
       announce(toApiError(e).message, 'assertive');
@@ -62,7 +72,7 @@ export function CodeRelations() {
   };
 
   const n = result?.codes.length ?? 0;
-  const max = result ? Math.max(0, ...result.cells.flatMap((row, i) => row.filter((_, j) => j !== i))) : 0;
+  const max = result ? Math.max(0, ...result.cells.flatMap((row, i) => row.filter((_, j) => j !== i && !related(result.codes[i].code_id, result.codes[j].code_id)))) : 0;
   const unit = mode === 'overlap' ? 'pair' : mode === 'document' ? 'document' : 'case';
 
   return (
@@ -119,6 +129,12 @@ export function CodeRelations() {
                     {result.codes.map((colCode, j) => {
                       const v = result.cells[i][j];
                       const diagonal = i === j;
+                      if (related(rowCode.code_id, colCode.code_id))
+                        return (
+                          <td key={colCode.code_id} className="ex-num ex-cell ex-own" data-testid="relations-own">
+                            <span aria-label={t('{name} with {name2}: one is a sub-code of the other, so they are not counted', { name: rowCode.name, name2: colCode.name })}>–</span>
+                          </td>
+                        );
                       return (
                         <td key={colCode.code_id} className={`ex-num ex-cell${diagonal ? ' ex-diagonal' : ''}`} style={!diagonal && v > 0 ? { ['--shade' as string]: String(intensity(v, max)) } : undefined}>
                           {v > 0 ? (
@@ -129,7 +145,7 @@ export function CodeRelations() {
                                   ? t('{name} on its own: {count}. Show what is behind this number.', { name: rowCode.name, count: num(v) })
                                   : t('{name} with {name2}: {count}. Show what is behind this number.', { name: rowCode.name, name2: colCode.name, count: unit === 'pair' ? tn(v, { one: '{count} pair', other: '{count} pairs' }) : unit === 'document' ? tn(v, { one: '{count} document', other: '{count} documents' }) : tn(v, { one: '{count} case', other: '{count} cases' }) })
                               }
-                              onPress={() => void open(rowCode.code_id, colCode.code_id, rowCode.name, colCode.name)}
+                              onPress={() => void open(rowCode.code_id, colCode.code_id, rowCode.name, colCode.name, v)}
                             >
                               {num(v)}
                             </Button>
@@ -148,10 +164,11 @@ export function CodeRelations() {
             {result.notes.map((note) => (
               <li key={note}>{engineText(note)}</li>
             ))}
+            {result.codes.some((a) => result.codes.some((b) => related(a.code_id, b.code_id))) ? <li>{t('A dash stands where one code is a sub-code of the other: the sub-code already counts as part of the code above it.')}</li> : null}
           </ul>
         </>
       ) : null}
-      {selected ? <EvidenceList title={`${selected.title}: ${tn(selected.ids.length, { one: '{count} coding', other: '{count} codings' })}`} codingIds={selected.ids} onClose={() => setSelected(null)} testId="relations-evidence" /> : null}
+      {selected ? <EvidenceList title={`${selected.title}: ${selected.count === null ? '' : `${unit === 'pair' ? tn(selected.count, { one: '{count} pair', other: '{count} pairs' }) : unit === 'document' ? tn(selected.count, { one: '{count} document', other: '{count} documents' }) : tn(selected.count, { one: '{count} case', other: '{count} cases' })}, `}${tn(selected.ids.length, { one: '{count} coding', other: '{count} codings' })}`} codingIds={selected.ids} onClose={() => setSelected(null)} testId="relations-evidence" /> : null}
     </div>
   );
 }

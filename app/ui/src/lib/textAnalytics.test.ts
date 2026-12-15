@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { WordContexts, WordFrequencies } from '../types';
-import { barWidth, contextSummary, frequencySummary, shareOf } from './textAnalytics';
+import { barWidth, contextSummary, frequencySummary, phraseList, shareOf } from './textAnalytics';
 
 const freq = (patch: Partial<WordFrequencies> = {}): WordFrequencies => ({ words: [], total_words: 1234, counted_words: 567, distinct_words: 89, documents: 3, ...patch });
 const contexts = (patch: Partial<WordContexts> = {}): WordContexts => ({ items: [], total: 0, documents: 0, ...patch });
@@ -27,4 +27,10 @@ test('where a word is used is one sentence, and says when the list was cut', () 
   assert.equal(contextSummary(contexts()), 'That word is not used in these documents.');
   assert.equal(contextSummary(contexts({ total: 1, documents: 1, items: [item] })), 'Used 1 time in 1 document.');
   assert.equal(contextSummary(contexts({ total: 1500, documents: 4, items: [item, item] })), 'Used 1,500 times in 4 documents. The first 2 are listed.');
+});
+
+test('a list of words keeps the spaces of a phrase, and is split at commas and lines', () => {
+  assert.deepEqual(phraseList('cut off, worn  out;fine\nleft behind, fine'), ['cut off', 'worn out', 'fine', 'left behind']);
+  assert.deepEqual(phraseList(' , '), []);
+  assert.equal(frequencySummary(freq({ documents: 0, total_words: 0 }), true), 'No document here has a passage with that code.');
 });

@@ -3,6 +3,7 @@ import { Button, Radio, RadioGroup, Tab, TabList, TabPanel, Tabs } from 'react-a
 import { call, toApiError } from '../bridge';
 import { LEVEL_LABELS } from '../lib/importMapping';
 import { num, t, tn } from '../i18n';
+import { checkRule } from '../lib/caseRule';
 import { goTo, refreshEverything } from '../state/actions';
 import { announce } from '../state/announce';
 import { useApp } from '../state/app';
@@ -68,6 +69,8 @@ function CodesToVariables() {
   const [sub, setSub] = useState(subcodes);
   const [name, setName] = useState('');
   const [touched, setTouched] = useState(false);
+  const [only, setOnly] = useState('');
+  const [ruleCheck, setRuleCheck] = useState<{ text: string; bad: boolean } | null>(null);
   const [preview, setPreview] = useState<TransformOutcome | null>(null);
   const [made, setMade] = useState<TransformOutcome | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -89,9 +92,10 @@ function CodesToVariables() {
   useEffect(() => {
     setPreview(null);
     setMade(null);
-  }, [measure, codeId, codeIds, sub, name]);
+  }, [measure, codeId, codeIds, sub, name, only]);
+  useEffect(() => setRuleCheck(null), [only]);
 
-  const spec: TransformSpec = { kind: 'from_codes', target: name.trim(), codes: chosen, measure, include_descendants: sub };
+  const spec: TransformSpec = { kind: 'from_codes', target: name.trim(), codes: chosen, measure, include_descendants: sub, ...(only.trim() === '' ? {} : { only: only.trim() }) };
   const problem =
     chosen.length === 0 ? (measure === 'dominant' ? t('Choose the codes to compare.') : t('Choose the code.')) : measure === 'dominant' && chosen.length < 2 ? t('Choose at least two codes to compare.') : name.trim() === '' ? t('Give the new variable a name.') : null;
 
@@ -152,6 +156,15 @@ function CodesToVariables() {
       )}
       <Tick isSelected={sub} onChange={setSub} testId="mixed-sub">{t('A code also stands for its sub-codes')}</Tick>
       <div className="field">
+        <label htmlFor="mixed-only">{t('Only cases where')}</label>
+        <input id="mixed-only" type="text" value={only} onChange={(e) => setOnly(e.target.value)} autoComplete="off" spellCheck={false} aria-describedby="mixed-only-help" data-testid="mixed-only" />
+        <p id="mixed-only-help" className="help">{t('A rule written as R does, such as Role == "Participant". A case the rule leaves out (a photo, a field note) has no value, and not No or 0. Leave it empty to give every case a value.')}</p>
+        <div className="actions">
+          <Button isDisabled={only.trim() === ''} onPress={() => void checkRule(only, setRuleCheck)} data-testid="mixed-only-check">{t('Check the rule')}</Button>
+        </div>
+        <p role="status" className={ruleCheck?.bad ? 've-problem' : 'muted'} data-testid="mixed-only-result">{ruleCheck?.text ?? ''}</p>
+      </div>
+      <div className="field">
         <label htmlFor="mixed-name">{t('Name of the new variable')}</label>
         <input
           id="mixed-name"
@@ -180,7 +193,8 @@ function CodesToVariables() {
             {made
               ? tn(made.cases_with_value, { one: '{count} case has a value.', other: '{count} cases have a value.' })
               : tn(shown.cases_with_value, { one: '{count} case would have a value.', other: '{count} cases would have a value.' })}
-            {shown.cases_missing > 0 ? ` ${tn(shown.cases_missing, { one: '{count} case holds no document, so it has no value.', other: '{count} cases hold no document, so they have no value.' })}` : ''}
+            {shown.cases_missing > 0 && only.trim() !== '' ? ` ${tn(shown.cases_missing, { one: '{count} case has no value: the rule leaves it out, or it holds no document.', other: '{count} cases have no value: the rule leaves them out, or they hold no document.' })}` : ''}
+            {shown.cases_missing > 0 && only.trim() === '' ? ` ${tn(shown.cases_missing, { one: '{count} case holds no document, so it has no value.', other: '{count} cases hold no document, so they have no value.' })}` : ''}
           </p>
           {shown.preview.length > 0 ? (
             <div className="table-wrap" tabIndex={0} role="region" aria-label={t('The first values of {name}', { name: shown.variable })}>

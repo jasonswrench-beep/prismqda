@@ -82,7 +82,7 @@ export function CodeSummary() {
                     <td className="ex-num">{num(row.excerpts)}</td>
                     <td className="ex-num">{num(row.documents)}</td>
                     <td className="ex-num">{num(row.cases)}</td>
-                    <td className="ex-num">{num(row.coders)}</td>
+                    <td className="ex-num">{row.final_layer ? (row.assignments > 0 ? t('Final layer') : '–') : num(row.coders)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -165,7 +165,7 @@ function Profile({ codeId }: { codeId: number }) {
       </h3>
       {code.definition.trim() !== '' ? <p className="ex-profile-definition">{code.definition}</p> : <p className="muted">{t('This code has no definition yet.')}</p>}
       <p data-testid="profile-counts">
-        {t('{codings} ({distinct_excerpts}) in {documents} and {cases}, by {coders}.', { codings: tn(s.assignments, { one: '{count} coding', other: '{count} codings' }), distinct_excerpts: tn(s.excerpts, { one: '{count} distinct excerpt', other: '{count} distinct excerpts' }), documents: tn(s.documents, { one: '{count} document', other: '{count} documents' }), cases: tn(s.cases, { one: '{count} case', other: '{count} cases' }), coders: tn(s.coders, { one: '{count} coder', other: '{count} coders' }) })}
+        {s.final_layer ? t('{codings} ({distinct_excerpts}) in {documents} and {cases}, in the final layer.', { codings: tn(s.assignments, { one: '{count} coding', other: '{count} codings' }), distinct_excerpts: tn(s.excerpts, { one: '{count} distinct excerpt', other: '{count} distinct excerpts' }), documents: tn(s.documents, { one: '{count} document', other: '{count} documents' }), cases: tn(s.cases, { one: '{count} case', other: '{count} cases' }) }) : t('{codings} ({distinct_excerpts}) in {documents} and {cases}, by {coders}.', { codings: tn(s.assignments, { one: '{count} coding', other: '{count} codings' }), distinct_excerpts: tn(s.excerpts, { one: '{count} distinct excerpt', other: '{count} distinct excerpts' }), documents: tn(s.documents, { one: '{count} document', other: '{count} documents' }), cases: tn(s.cases, { one: '{count} case', other: '{count} cases' }), coders: tn(s.coders, { one: '{count} coder', other: '{count} coders' }) })}
         {s.assignments !== s.own_assignments ? ' ' + t('{codings} are of the code itself; the rest are of its sub-codes.', { codings: tn(s.own_assignments, { one: '{count} coding', other: '{count} codings' }) }) : ''}
       </p>
       <div className="actions">

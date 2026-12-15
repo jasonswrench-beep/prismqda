@@ -1,29 +1,29 @@
 {
   "version": 1,
-  "count": 690,
+  "count": 697,
   "messages": [
     {
       "template": "'{both}' is in both the positive and the negative words you gave",
       "files": [
-        "prismqda-engine/src/text_models.rs:458"
+        "prismqda-engine/src/text_models.rs:463"
       ]
     },
     {
       "template": "'{c}' is not one of the groups.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1464"
+        "prismqda-engine/src/statistics.rs:1480"
       ]
     },
     {
       "template": "'{code_name}' is not a rated code, so its codings cannot be rated. Turn on Weighted / Rated for the code in the Codebook Editor first.",
       "files": [
-        "prismqda-engine/src/codebook.rs:628"
+        "prismqda-engine/src/codebook.rs:632"
       ]
     },
     {
       "template": "'{d}' is not a date; write dates year-month-day, such as 2024-03-14",
       "files": [
-        "prismqda-engine/src/explore.rs:1391"
+        "prismqda-engine/src/explore.rs:1399"
       ]
     },
     {
@@ -35,13 +35,13 @@
     {
       "template": "'{e}' is not one of the two values of '{outcome}' among the cases used.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1948"
+        "prismqda-engine/src/statistics.rs:1964"
       ]
     },
     {
       "template": "'{format}' is not a format for the notebook: use docx, xlsx, or html",
       "files": [
-        "prismqda-api/src/lib.rs:2303"
+        "prismqda-api/src/lib.rs:2308"
       ]
     },
     {
@@ -150,57 +150,63 @@
       ]
     },
     {
+      "template": "'{name}' has no definition yet; write what the theme says in a sentence or two, then set it to defined",
+      "files": [
+        "prismqda-engine/src/codebook.rs:350"
+      ]
+    },
+    {
       "template": "'{name}' has no values to cut.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1339"
+        "prismqda-engine/src/statistics.rs:1355"
       ]
     },
     {
       "template": "'{name}' has no values to test.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1319"
+        "prismqda-engine/src/statistics.rs:1335"
       ]
     },
     {
       "template": "'{name}' has only one value among the cases used, so it cannot explain anything.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1752"
+        "prismqda-engine/src/statistics.rs:1768"
       ]
     },
     {
       "template": "'{name}' has to be ordered, with values that are numbers (1, 2, 3, ...) so that the order is known; it is {value}.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1509"
+        "prismqda-engine/src/statistics.rs:1525"
       ]
     },
     {
       "template": "'{name}' holds {value}, which this transformation cannot use. It needs numbers.",
       "files": [
-        "prismqda-engine/src/variables.rs:390"
+        "prismqda-engine/src/variables.rs:398"
       ]
     },
     {
       "template": "'{name}' holds dates or free text, so cases cannot be grouped by it.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1014"
+        "prismqda-engine/src/statistics.rs:1030"
       ]
     },
     {
       "template": "'{name}' holds dates or free text, which a logistic regression cannot explain.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1933"
+        "prismqda-engine/src/statistics.rs:1949"
       ]
     },
     {
       "template": "'{name}' holds dates or free text, which a regression cannot use.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1737"
+        "prismqda-engine/src/statistics.rs:1753"
       ]
     },
     {
       "template": "'{name}' holds dates or free text, which is not described here.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1043"
+        "prismqda-engine/src/statistics.rs:1059"
       ]
     },
     {
@@ -224,13 +230,13 @@
     {
       "template": "'{name}' is a date variable, so it takes a date written year-month-day (2024-03-14), and '{v}' is not one.",
       "files": [
-        "prismqda-engine/src/variables.rs:720"
+        "prismqda-engine/src/variables.rs:735"
       ]
     },
     {
       "template": "'{name}' is a scale variable, so it takes a number, and '{v}' is not one. Clear the value to leave it missing.",
       "files": [
-        "prismqda-engine/src/variables.rs:719"
+        "prismqda-engine/src/variables.rs:734"
       ]
     },
     {
@@ -254,19 +260,19 @@
     {
       "template": "'{name}' is the key, so it cannot also be brought in as a variable",
       "files": [
-        "prismqda-api/src/datatools.rs:217"
+        "prismqda-api/src/datatools.rs:249"
       ]
     },
     {
       "template": "'{name}' needs at least two cases whose values are not all the same.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1065"
+        "prismqda-engine/src/statistics.rs:1081"
       ]
     },
     {
       "template": "'{name}' was not made by a transformation, so there is nothing to make again",
       "files": [
-        "prismqda-engine/src/variables.rs:655"
+        "prismqda-engine/src/variables.rs:670"
       ]
     },
     {
@@ -278,20 +284,20 @@
     {
       "template": "'{other}' is not a format for a picture: use png or svg",
       "files": [
-        "prismqda-api/src/lib.rs:2350"
+        "prismqda-api/src/lib.rs:2355"
       ]
     },
     {
       "template": "'{outcome}' has the same value for every case used, so there is nothing for the predictors to explain.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1685",
-        "prismqda-engine/src/statistics.rs:1898"
+        "prismqda-engine/src/statistics.rs:1701",
+        "prismqda-engine/src/statistics.rs:1914"
       ]
     },
     {
       "template": "'{outcome}' must have exactly two values among the cases used.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1899"
+        "prismqda-engine/src/statistics.rs:1915"
       ]
     },
     {
@@ -309,7 +315,7 @@
     {
       "template": "'{source}' has fewer than two values, or all its values are the same, so it has no spread to standardize by",
       "files": [
-        "prismqda-engine/src/variables.rs:473"
+        "prismqda-engine/src/variables.rs:488"
       ]
     },
     {
@@ -321,20 +327,20 @@
     {
       "template": "'{source}' is a variable of {value} and not of dates, so it has no year or month to take out. A variable of dates has the level 'date' in the variable view; its values are written year-month-day, like 2024-03-14.",
       "files": [
-        "prismqda-engine/src/variables.rs:489"
+        "prismqda-engine/src/variables.rs:504"
       ]
     },
     {
       "template": "'{success}' is not a value of '{name}'.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1359"
+        "prismqda-engine/src/statistics.rs:1375"
       ]
     },
     {
       "template": "'{unwrap_or_else}' is the same for every case used, or can be worked out exactly from the other predictors, so the model cannot tell their effects apart. Leave it out, or leave out the predictor it repeats.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1691",
-        "prismqda-engine/src/statistics.rs:1905"
+        "prismqda-engine/src/statistics.rs:1707",
+        "prismqda-engine/src/statistics.rs:1921"
       ]
     },
     {
@@ -413,19 +419,19 @@
     {
       "template": "{cmd}: the rating must be a whole number from 1 to 5, or null, not {n}",
       "files": [
-        "prismqda-api/src/lib.rs:1756"
+        "prismqda-api/src/lib.rs:1759"
       ]
     },
     {
       "template": "{cmd}: the rating must be a whole number from 1 to 5, or null, not {other}",
       "files": [
-        "prismqda-api/src/lib.rs:1759"
+        "prismqda-api/src/lib.rs:1762"
       ]
     },
     {
       "template": "{conflicts} values differed between rows with the same ID; the first value was kept",
       "files": [
-        "prismqda-import/src/table.rs:525"
+        "prismqda-import/src/table.rs:533"
       ]
     },
     {
@@ -437,7 +443,7 @@
     {
       "template": "{count} coding{value} of this code {value2} a rating. Remove the ratings first, or turn rating off and clear them together.",
       "files": [
-        "prismqda-engine/src/codebook.rs:372"
+        "prismqda-engine/src/codebook.rs:376"
       ]
     },
     {
@@ -582,7 +588,7 @@
     {
       "template": "{n} cases resampled {resamples} times is more than a bootstrap of the whole analysis will do ({resamples2} runs of the analysis in all). Use fewer resamples (at most {n2} for these cases).",
       "files": [
-        "prismqda-engine/src/statistics.rs:2107"
+        "prismqda-engine/src/statistics.rs:2123"
       ]
     },
     {
@@ -606,7 +612,7 @@
     {
       "template": "{name} is a document, not a table of values. Choose a spreadsheet (.xlsx), a text file of values (.csv or .tsv), or an SPSS file (.sav).",
       "files": [
-        "prismqda-api/src/datatools.rs:113"
+        "prismqda-api/src/datatools.rs:129"
       ]
     },
     {
@@ -636,7 +642,7 @@
     {
       "template": "{path} is not a PDF",
       "files": [
-        "prismqda-api/src/lib.rs:1363"
+        "prismqda-api/src/lib.rs:1366"
       ]
     },
     {
@@ -678,7 +684,7 @@
     {
       "template": "{root} is not a folder",
       "files": [
-        "prismqda-api/src/lib.rs:2686",
+        "prismqda-api/src/lib.rs:2691",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -691,7 +697,7 @@
     {
       "template": "{skipped} rows had no text in this column and were skipped",
       "files": [
-        "prismqda-import/src/table.rs:418"
+        "prismqda-import/src/table.rs:426"
       ]
     },
     {
@@ -703,7 +709,7 @@
     {
       "template": "{target} already exists, so nothing was saved; choose another name",
       "files": [
-        "prismqda-api/src/lib.rs:2809"
+        "prismqda-api/src/lib.rs:2814"
       ]
     },
     {
@@ -794,19 +800,19 @@
     {
       "template": "1 row had no text in this column and was skipped",
       "files": [
-        "prismqda-import/src/table.rs:416"
+        "prismqda-import/src/table.rs:424"
       ]
     },
     {
       "template": "a 'coded between' clause needs a first or a last day",
       "files": [
-        "prismqda-engine/src/explore.rs:1387"
+        "prismqda-engine/src/explore.rs:1395"
       ]
     },
     {
       "template": "a 'text contains' clause has no text to look for",
       "files": [
-        "prismqda-engine/src/explore.rs:1374"
+        "prismqda-engine/src/explore.rs:1382"
       ]
     },
     {
@@ -828,9 +834,15 @@
       ]
     },
     {
+      "template": "a * or ? needs letters beside it, as in meeting*",
+      "files": [
+        "prismqda-engine/src/text_analytics.rs:264"
+      ]
+    },
+    {
       "template": "A bootstrap of the whole analysis is offered for up to {MAX_ANALYSIS_CASES} cases, and this analysis has {n}. Leave the bootstrap off, or analyze a smaller set of cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:2104"
+        "prismqda-engine/src/statistics.rs:2120"
       ]
     },
     {
@@ -849,25 +861,25 @@
     {
       "template": "A cell counts pairs of codings, one of each code, whose words or picture areas overlap and that were made by the same coder. The diagonal counts the codings of the code.",
       "files": [
-        "prismqda-engine/src/explore.rs:806"
+        "prismqda-engine/src/explore.rs:810"
       ]
     },
     {
       "template": "A cell counts pairs of codings, one of each code, whose words or picture areas overlap, whoever made them. The diagonal counts the codings of the code.",
       "files": [
-        "prismqda-engine/src/explore.rs:807"
+        "prismqda-engine/src/explore.rs:811"
       ]
     },
     {
       "template": "A cell counts the cases that have a coding of both codes. The diagonal counts the cases that have the code.",
       "files": [
-        "prismqda-engine/src/explore.rs:809"
+        "prismqda-engine/src/explore.rs:813"
       ]
     },
     {
       "template": "A cell counts the documents that have a coding of both codes, wherever in the document. The diagonal counts the documents that have the code.",
       "files": [
-        "prismqda-engine/src/explore.rs:808"
+        "prismqda-engine/src/explore.rs:812"
       ]
     },
     {
@@ -879,43 +891,43 @@
     {
       "template": "a clause about the values of {name} between limits needs a lowest or a highest",
       "files": [
-        "prismqda-engine/src/explore.rs:1404"
+        "prismqda-engine/src/explore.rs:1412"
       ]
     },
     {
       "template": "a clause that looks for {what} has none chosen",
       "files": [
-        "prismqda-engine/src/explore.rs:1365"
+        "prismqda-engine/src/explore.rs:1373"
       ]
     },
     {
       "template": "A code also counts the codings of its sub-codes.",
       "files": [
-        "prismqda-engine/src/explore.rs:811"
+        "prismqda-engine/src/explore.rs:815"
       ]
     },
     {
       "template": "a code cannot be merged into itself",
       "files": [
-        "prismqda-engine/src/codebook.rs:472"
+        "prismqda-engine/src/codebook.rs:476"
       ]
     },
     {
       "template": "a code cannot be merged into one of its own sub-codes",
       "files": [
-        "prismqda-engine/src/codebook.rs:481"
+        "prismqda-engine/src/codebook.rs:485"
       ]
     },
     {
       "template": "a code cannot be moved under itself or one of its own sub-codes",
       "files": [
-        "prismqda-engine/src/codebook.rs:410"
+        "prismqda-engine/src/codebook.rs:414"
       ]
     },
     {
       "template": "A code counts only its own codings.",
       "files": [
-        "prismqda-engine/src/explore.rs:811"
+        "prismqda-engine/src/explore.rs:815"
       ]
     },
     {
@@ -927,7 +939,7 @@
     {
       "template": "a code set needs a name",
       "files": [
-        "prismqda-engine/src/codebook.rs:785"
+        "prismqda-engine/src/codebook.rs:789"
       ]
     },
     {
@@ -945,19 +957,19 @@
     {
       "template": "A column counts only the codings of its own code, not those of its sub-codes.",
       "files": [
-        "prismqda-engine/src/explore.rs:590"
+        "prismqda-engine/src/explore.rs:594"
       ]
     },
     {
       "template": "A column counts the codings of its code and of every sub-code. A parent's count looks at the codings themselves, so evidence two sub-codes share is counted once.",
       "files": [
-        "prismqda-engine/src/explore.rs:588"
+        "prismqda-engine/src/explore.rs:592"
       ]
     },
     {
       "template": "a correlation needs at least three cases that have both values, and neither variable can be the same for every case.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1238"
+        "prismqda-engine/src/statistics.rs:1254"
       ]
     },
     {
@@ -975,7 +987,7 @@
     {
       "template": "A document that belongs to several cases is counted in each of them.",
       "files": [
-        "prismqda-engine/src/explore.rs:594"
+        "prismqda-engine/src/explore.rs:598"
       ]
     },
     {
@@ -987,25 +999,25 @@
     {
       "template": "a layout is circle, grid, or layers, not '{how}'",
       "files": [
-        "prismqda-engine/src/concept_map.rs:570"
+        "prismqda-engine/src/concept_map.rs:572"
       ]
     },
     {
       "template": "a link joins two different nodes",
       "files": [
-        "prismqda-engine/src/concept_map.rs:376"
+        "prismqda-engine/src/concept_map.rs:378"
       ]
     },
     {
       "template": "A logistic regression explains an outcome with exactly two values, and '{outcome}' has {count} among the cases used. Use a variable with two values (or cut a number in two in the data editor first), or use another procedure.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1944"
+        "prismqda-engine/src/statistics.rs:1960"
       ]
     },
     {
       "template": "a map's name can be at most {MAX_NAME} characters",
       "files": [
-        "prismqda-engine/src/concept_map.rs:87"
+        "prismqda-engine/src/concept_map.rs:89"
       ]
     },
     {
@@ -1029,13 +1041,13 @@
     {
       "template": "a name for the project history is one to sixty characters, on one line",
       "files": [
-        "prismqda-api/src/lib.rs:1271"
+        "prismqda-api/src/lib.rs:1274"
       ]
     },
     {
       "template": "a node is a code, a case, a memo, or a note, not '{other}'",
       "files": [
-        "prismqda-engine/src/concept_map.rs:284"
+        "prismqda-engine/src/concept_map.rs:286"
       ]
     },
     {
@@ -1059,7 +1071,7 @@
     {
       "template": "a partial correlation needs more cases than the variables plus three, numbers that are not constant, and controls that do not predict each other perfectly.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1536"
+        "prismqda-engine/src/statistics.rs:1552"
       ]
     },
     {
@@ -1119,7 +1131,7 @@
     {
       "template": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "files": [
-        "prismqda-api/src/lib.rs:2658"
+        "prismqda-api/src/lib.rs:2663"
       ]
     },
     {
@@ -1161,7 +1173,7 @@
     {
       "template": "a query's groups are nested too deeply",
       "files": [
-        "prismqda-engine/src/explore.rs:1363"
+        "prismqda-engine/src/explore.rs:1371"
       ]
     },
     {
@@ -1185,13 +1197,13 @@
     {
       "template": "a rating clause needs a lowest or a highest rating",
       "files": [
-        "prismqda-engine/src/explore.rs:1380"
+        "prismqda-engine/src/explore.rs:1388"
       ]
     },
     {
       "template": "a rating is a whole number from 1 to 5 (or none), not {r}",
       "files": [
-        "prismqda-engine/src/codebook.rs:612",
+        "prismqda-engine/src/codebook.rs:616",
         "prismqda-engine/src/regions.rs:590"
       ]
     },
@@ -1228,7 +1240,7 @@
     {
       "template": "a rule must give true or false for each case, like age >= 18 or site == \"North\", and this formula gives other values",
       "files": [
-        "prismqda-engine/src/variables.rs:670"
+        "prismqda-engine/src/variables.rs:685"
       ]
     },
     {
@@ -1252,13 +1264,13 @@
     {
       "template": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "files": [
-        "prismqda-api/src/lib.rs:2651"
+        "prismqda-api/src/lib.rs:2656"
       ]
     },
     {
       "template": "a spreadsheet or data file needs its columns set up; import it on its own",
       "files": [
-        "prismqda-api/src/lib.rs:2729"
+        "prismqda-api/src/lib.rs:2734"
       ]
     },
     {
@@ -1282,7 +1294,7 @@
     {
       "template": "a table is saved as csv or xlsx, not {other}",
       "files": [
-        "prismqda-api/src/datatools.rs:170"
+        "prismqda-api/src/datatools.rs:186"
       ]
     },
     {
@@ -1312,31 +1324,37 @@
     {
       "template": "a value in the logistic regression is missing or not a number",
       "files": [
-        "prismqda-engine/src/statistics.rs:1910"
+        "prismqda-engine/src/statistics.rs:1926"
       ]
     },
     {
       "template": "a value in the regression is missing or not a number",
       "files": [
-        "prismqda-engine/src/statistics.rs:1696"
+        "prismqda-engine/src/statistics.rs:1712"
+      ]
+    },
+    {
+      "template": "a variable belongs to a case, a source, or a unit, not to a {applies_to}",
+      "files": [
+        "prismqda-engine/src/search.rs:596"
       ]
     },
     {
       "template": "a variable can have up to 3 values that mean missing, and {count} were given",
       "files": [
-        "prismqda-engine/src/variables.rs:288"
+        "prismqda-engine/src/variables.rs:296"
       ]
     },
     {
       "template": "a variable needs a name",
       "files": [
-        "prismqda-engine/src/variables.rs:271"
+        "prismqda-engine/src/variables.rs:279"
       ]
     },
     {
       "template": "a variable's name can be up to 100 characters, with no backtick or line break in it",
       "files": [
-        "prismqda-engine/src/variables.rs:274"
+        "prismqda-engine/src/variables.rs:282"
       ]
     },
     {
@@ -1409,19 +1427,19 @@
     {
       "template": "anchor examples are not available for coded areas of pictures yet",
       "files": [
-        "prismqda-api/src/lib.rs:1727"
+        "prismqda-api/src/lib.rs:1730"
       ]
     },
     {
       "template": "ask for from 2 to {MAX_TOPICS} topics",
       "files": [
-        "prismqda-engine/src/text_models.rs:179"
+        "prismqda-engine/src/text_models.rs:184"
       ]
     },
     {
       "template": "Assignments count codings. Excerpts count distinct stretches of text or areas of a picture, so two coders or two codes on the same words or the same area count once. Documents and cases count how many have at least one coding.",
       "files": [
-        "prismqda-engine/src/explore.rs:586"
+        "prismqda-engine/src/explore.rs:590"
       ]
     },
     {
@@ -1451,31 +1469,31 @@
     {
       "template": "autocode: the method '{other}' should be words, speakers, or headings",
       "files": [
-        "prismqda-api/src/autocode.rs:269"
+        "prismqda-api/src/autocode.rs:273"
       ]
     },
     {
       "template": "autocode: the number of words around should be 1 to {MAX_AROUND}",
       "files": [
-        "prismqda-api/src/autocode.rs:308"
+        "prismqda-api/src/autocode.rs:317"
       ]
     },
     {
       "template": "autocode: the target '{target}' should be hit, words, sentence, paragraph, or unit",
       "files": [
-        "prismqda-api/src/autocode.rs:174"
+        "prismqda-api/src/autocode.rs:178"
       ]
     },
     {
       "template": "Bootstrap intervals are offered for up to {limit} cases, and this analysis has {n}. Leave the bootstrap off, or analyze a smaller set of cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:2197"
+        "prismqda-engine/src/statistics.rs:2213"
       ]
     },
     {
       "template": "both ends of a link must be on the same map",
       "files": [
-        "prismqda-engine/src/concept_map.rs:381"
+        "prismqda-engine/src/concept_map.rs:383"
       ]
     },
     {
@@ -1500,7 +1518,7 @@
     {
       "template": "cannot read {p}: {e}",
       "files": [
-        "prismqda-api/src/datatools.rs:109",
+        "prismqda-api/src/datatools.rs:125",
         "prismqda-api/src/text_files.rs:53",
         "prismqda-api/src/text_files.rs:60"
       ]
@@ -1508,22 +1526,22 @@
     {
       "template": "cannot read {path}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2439"
+        "prismqda-api/src/lib.rs:2444"
       ]
     },
     {
       "template": "cannot read {source}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2036",
         "prismqda-api/src/lib.rs:2040",
-        "prismqda-api/src/lib.rs:2047",
-        "prismqda-api/src/lib.rs:2051"
+        "prismqda-api/src/lib.rs:2044",
+        "prismqda-api/src/lib.rs:2051",
+        "prismqda-api/src/lib.rs:2055"
       ]
     },
     {
       "template": "cannot read the folder {dir}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2693"
+        "prismqda-api/src/lib.rs:2698"
       ]
     },
     {
@@ -1535,13 +1553,13 @@
     {
       "template": "cannot save {target}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2833"
+        "prismqda-api/src/lib.rs:2838"
       ]
     },
     {
       "template": "cannot write {target}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2830"
+        "prismqda-api/src/lib.rs:2835"
       ]
     },
     {
@@ -1589,19 +1607,19 @@
     {
       "template": "choose a code, or give a name for a new one",
       "files": [
-        "prismqda-api/src/autocode.rs:107"
+        "prismqda-api/src/autocode.rs:110"
       ]
     },
     {
       "template": "choose an active code",
       "files": [
-        "prismqda-engine/src/proposal.rs:291"
+        "prismqda-engine/src/proposal.rs:315"
       ]
     },
     {
       "template": "choose at least one code",
       "files": [
-        "prismqda-engine/src/variables.rs:441"
+        "prismqda-engine/src/variables.rs:449"
       ]
     },
     {
@@ -1632,7 +1650,7 @@
     {
       "template": "choose at least one code to put on the map",
       "files": [
-        "prismqda-engine/src/concept_map.rs:473"
+        "prismqda-engine/src/concept_map.rs:475"
       ]
     },
     {
@@ -1644,7 +1662,7 @@
     {
       "template": "choose at least one coding to move to the new code",
       "files": [
-        "prismqda-engine/src/codebook.rs:519"
+        "prismqda-engine/src/codebook.rs:523"
       ]
     },
     {
@@ -1656,20 +1674,20 @@
     {
       "template": "choose at least one section for the report",
       "files": [
-        "prismqda-export/src/report.rs:720"
+        "prismqda-export/src/report.rs:725"
       ]
     },
     {
       "template": "choose at least one speaker",
       "files": [
-        "prismqda-api/src/autocode.rs:203"
+        "prismqda-api/src/autocode.rs:207"
       ]
     },
     {
       "template": "choose at least one variable that makes the groups",
       "files": [
         "prismqda-engine/src/datatable.rs:283",
-        "prismqda-engine/src/variables.rs:529"
+        "prismqda-engine/src/variables.rs:544"
       ]
     },
     {
@@ -1712,7 +1730,7 @@
     {
       "template": "choose which heading levels to use (1 to 6)",
       "files": [
-        "prismqda-api/src/autocode.rs:235"
+        "prismqda-api/src/autocode.rs:239"
       ]
     },
     {
@@ -1725,7 +1743,7 @@
     {
       "template": "code {id} does not exist",
       "files": [
-        "prismqda-api/src/autocode.rs:101"
+        "prismqda-api/src/autocode.rs:104"
       ]
     },
     {
@@ -1737,14 +1755,14 @@
     {
       "template": "code {new_code_id} is {status}, so it cannot be applied",
       "files": [
-        "prismqda-engine/src/codebook.rs:573",
+        "prismqda-engine/src/codebook.rs:577",
         "prismqda-engine/src/regions.rs:517"
       ]
     },
     {
       "template": "coding {cid} does not use code {from}",
       "files": [
-        "prismqda-engine/src/codebook.rs:533"
+        "prismqda-engine/src/codebook.rs:537"
       ]
     },
     {
@@ -1756,7 +1774,7 @@
     {
       "template": "column '{name}' has no text",
       "files": [
-        "prismqda-import/src/table.rs:433"
+        "prismqda-import/src/table.rs:441"
       ]
     },
     {
@@ -1768,13 +1786,13 @@
     {
       "template": "counterexamples are not available for coded areas of pictures yet",
       "files": [
-        "prismqda-api/src/lib.rs:1735"
+        "prismqda-api/src/lib.rs:1738"
       ]
     },
     {
       "template": "Cronbach's alpha needs at least three cases that have a value for every item, and a sum of the items that is not the same for every case.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1611"
+        "prismqda-engine/src/statistics.rs:1627"
       ]
     },
     {
@@ -1798,37 +1816,37 @@
     {
       "template": "each group needs at least one value.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1453"
+        "prismqda-engine/src/statistics.rs:1469"
       ]
     },
     {
       "template": "each group needs at least two cases, and the values cannot all be the same.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1130"
+        "prismqda-engine/src/statistics.rs:1146"
       ]
     },
     {
       "template": "Each row is a month in which codings were made, by the date of each coding in UTC. A month with no coding is a row of zeros.",
       "files": [
-        "prismqda-engine/src/explore.rs:597"
+        "prismqda-engine/src/explore.rs:601"
       ]
     },
     {
       "template": "Each row is a value of {name}. A case with no value is in (no value), and N is how many cases have the value.",
       "files": [
-        "prismqda-engine/src/explore.rs:596"
+        "prismqda-engine/src/explore.rs:600"
       ]
     },
     {
       "template": "each variable needs at least two different values among the cases that have both, so there is no table to test.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1182"
+        "prismqda-engine/src/statistics.rs:1198"
       ]
     },
     {
       "template": "each variable needs at least two different values among the cases that have both.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1516"
+        "prismqda-engine/src/statistics.rs:1532"
       ]
     },
     {
@@ -1840,38 +1858,38 @@
     {
       "template": "every case falls on the same side, so there is no change of value to count: try another cut.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1347"
+        "prismqda-engine/src/statistics.rs:1363"
       ]
     },
     {
       "template": "every pair has the same two values, so there is no difference to rank.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1085"
+        "prismqda-engine/src/statistics.rs:1101"
       ]
     },
     {
       "template": "every pair has the same two values, so there is no sign to count.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1408"
+        "prismqda-engine/src/statistics.rs:1424"
       ]
     },
     {
       "template": "every value equals the value compared with, so there is no sign to count.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1419"
+        "prismqda-engine/src/statistics.rs:1435"
       ]
     },
     {
       "template": "every value equals the value compared with, so there is nothing to rank.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1101"
+        "prismqda-engine/src/statistics.rs:1117"
       ]
     },
     {
       "template": "every value is the same, so there is nothing to rank.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1123",
-        "prismqda-engine/src/statistics.rs:1151"
+        "prismqda-engine/src/statistics.rs:1139",
+        "prismqda-engine/src/statistics.rs:1167"
       ]
     },
     {
@@ -1884,7 +1902,7 @@
     {
       "template": "Fisher's exact test is built for tables with two rows and two columns. This table is larger; use the chi-square test, and combine categories if the expected counts are small.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1206"
+        "prismqda-engine/src/statistics.rs:1222"
       ]
     },
     {
@@ -1896,7 +1914,7 @@
     {
       "template": "Friedman's test needs at least two cases that have every value, and values that are not all the same within each case.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1434"
+        "prismqda-engine/src/statistics.rs:1450"
       ]
     },
     {
@@ -1908,7 +1926,7 @@
     {
       "template": "give a step (1, 2, ...) for each predictor, or none at all",
       "files": [
-        "prismqda-engine/src/statistics.rs:1719"
+        "prismqda-engine/src/statistics.rs:1735"
       ]
     },
     {
@@ -1920,7 +1938,7 @@
     {
       "template": "give a word, or the words of a phrase, to look for",
       "files": [
-        "prismqda-engine/src/text_analytics.rs:296"
+        "prismqda-engine/src/text_analytics.rs:414"
       ]
     },
     {
@@ -1933,7 +1951,7 @@
     {
       "template": "give the map a name",
       "files": [
-        "prismqda-engine/src/concept_map.rs:84"
+        "prismqda-engine/src/concept_map.rs:86"
       ]
     },
     {
@@ -1969,13 +1987,13 @@
     {
       "template": "keep between 1 and 50 backups",
       "files": [
-        "prismqda-api/src/lib.rs:1256"
+        "prismqda-api/src/lib.rs:1259"
       ]
     },
     {
       "template": "Kendall's tau is bootstrapped for up to {MAX_BOOTSTRAP_CASES_KENDALL} cases, and this analysis has {n}.",
       "files": [
-        "prismqda-engine/src/statistics.rs:2110"
+        "prismqda-engine/src/statistics.rs:2126"
       ]
     },
     {
@@ -2023,7 +2041,7 @@
     {
       "template": "McNemar's test compares two answers with the same two values (such as yes and no) given by the same cases, and these have {count} values between them.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1490"
+        "prismqda-engine/src/statistics.rs:1506"
       ]
     },
     {
@@ -2077,7 +2095,7 @@
     {
       "template": "no case changed its answer between the two, so there is nothing to test.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1498"
+        "prismqda-engine/src/statistics.rs:1514"
       ]
     },
     {
@@ -2113,8 +2131,8 @@
         "prismqda-engine/src/explore.rs:446",
         "prismqda-engine/src/explore/joint.rs:46",
         "prismqda-engine/src/statistics.rs:210",
-        "prismqda-engine/src/variables.rs:230",
-        "prismqda-engine/src/variables.rs:384"
+        "prismqda-engine/src/variables.rs:238",
+        "prismqda-engine/src/variables.rs:392"
       ]
     },
     {
@@ -2129,19 +2147,19 @@
     {
       "template": "no expected share was given for '{label}'.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1379"
+        "prismqda-engine/src/statistics.rs:1395"
       ]
     },
     {
       "template": "no pair of cases differs on both variables, so there is no order to measure.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1518"
+        "prismqda-engine/src/statistics.rs:1534"
       ]
     },
     {
       "template": "no project is open; create or open one first",
       "files": [
-        "prismqda-api/src/lib.rs:1134"
+        "prismqda-api/src/lib.rs:1137"
       ]
     },
     {
@@ -2183,7 +2201,7 @@
     {
       "template": "only a note has words of its own; a code, case, or memo shows its own name",
       "files": [
-        "prismqda-engine/src/concept_map.rs:326"
+        "prismqda-engine/src/concept_map.rs:328"
       ]
     },
     {
@@ -2201,13 +2219,13 @@
     {
       "template": "only active codes can be merged",
       "files": [
-        "prismqda-engine/src/codebook.rs:478"
+        "prismqda-engine/src/codebook.rs:482"
       ]
     },
     {
       "template": "only an active code can be split",
       "files": [
-        "prismqda-engine/src/codebook.rs:523"
+        "prismqda-engine/src/codebook.rs:527"
       ]
     },
     {
@@ -2340,7 +2358,7 @@
     {
       "template": "query.update: to change what the query asks, give the draft and the spec together",
       "files": [
-        "prismqda-api/src/lib.rs:1546"
+        "prismqda-api/src/lib.rs:1549"
       ]
     },
     {
@@ -2412,7 +2430,7 @@
     {
       "template": "Resampling whole groups of cases needs at least {MIN_CLUSTERS} groups, and '{name}' gives {count} among the cases used.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1021"
+        "prismqda-engine/src/statistics.rs:1037"
       ]
     },
     {
@@ -2532,19 +2550,19 @@
     {
       "template": "say where the new project should go",
       "files": [
-        "prismqda-api/src/lib.rs:2054"
+        "prismqda-api/src/lib.rs:2058"
       ]
     },
     {
       "template": "say where the packet should go",
       "files": [
-        "prismqda-api/src/lib.rs:2022"
+        "prismqda-api/src/lib.rs:2026"
       ]
     },
     {
       "template": "say where to save the file",
       "files": [
-        "prismqda-api/src/lib.rs:2792"
+        "prismqda-api/src/lib.rs:2797"
       ]
     },
     {
@@ -2556,7 +2574,7 @@
     {
       "template": "say which {kind} to put on the map",
       "files": [
-        "prismqda-engine/src/concept_map.rs:276"
+        "prismqda-engine/src/concept_map.rs:278"
       ]
     },
     {
@@ -2623,19 +2641,19 @@
     {
       "template": "suggestion {i}: code {code_id} is not an active code",
       "files": [
-        "prismqda-engine/src/proposal.rs:174"
+        "prismqda-engine/src/proposal.rs:198"
       ]
     },
     {
       "template": "suggestion {i}: the span {start}..{end} does not fit source {source_id}",
       "files": [
-        "prismqda-engine/src/proposal.rs:170"
+        "prismqda-engine/src/proposal.rs:194"
       ]
     },
     {
       "template": "that {kind} is already on this map",
       "files": [
-        "prismqda-engine/src/concept_map.rs:280"
+        "prismqda-engine/src/concept_map.rs:282"
       ]
     },
     {
@@ -2708,13 +2726,13 @@
     {
       "template": "The analysis could not be run on {failed} of the {resamples} resamples (for example, a group was left out of every one of them), so there is nothing sound to report. Use more cases, or leave the bootstrap off.",
       "files": [
-        "prismqda-engine/src/statistics.rs:2148"
+        "prismqda-engine/src/statistics.rs:2164"
       ]
     },
     {
       "template": "the analysis of variance needs more cases than groups, and values that are not all the same within the groups.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1156"
+        "prismqda-engine/src/statistics.rs:1172"
       ]
     },
     {
@@ -2756,7 +2774,7 @@
     {
       "template": "the binomial test needs at least one case and a share between 0 and 1.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1362"
+        "prismqda-engine/src/statistics.rs:1378"
       ]
     },
     {
@@ -2768,7 +2786,7 @@
     {
       "template": "The bootstrap of the whole analysis took longer than {value} minutes and was stopped. Use fewer resamples or fewer cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:2144"
+        "prismqda-engine/src/statistics.rs:2160"
       ]
     },
     {
@@ -2786,7 +2804,7 @@
     {
       "template": "the captions made no document",
       "files": [
-        "prismqda-api/src/lib.rs:2552"
+        "prismqda-api/src/lib.rs:2557"
       ]
     },
     {
@@ -2804,13 +2822,13 @@
     {
       "template": "the clip is not a WAV file",
       "files": [
-        "prismqda-api/src/lib.rs:2364"
+        "prismqda-api/src/lib.rs:2369"
       ]
     },
     {
       "template": "the clip is not valid base 64",
       "files": [
-        "prismqda-api/src/lib.rs:2362"
+        "prismqda-api/src/lib.rs:2367"
       ]
     },
     {
@@ -2828,7 +2846,7 @@
     {
       "template": "the code {name} is {status}, so it cannot be suggested",
       "files": [
-        "prismqda-api/src/autocode.rs:103"
+        "prismqda-api/src/autocode.rs:106"
       ]
     },
     {
@@ -2858,7 +2876,13 @@
     {
       "template": "the coding numbers must be in ascending order, each once",
       "files": [
-        "prismqda-engine/src/explore.rs:1415"
+        "prismqda-engine/src/explore.rs:1423"
+      ]
+    },
+    {
+      "template": "the column '{column}' holds {count} different values, which is more than the coders of a study. Choose the column that names who coded.",
+      "files": [
+        "prismqda-api/src/datatools.rs:227"
       ]
     },
     {
@@ -2888,13 +2912,13 @@
     {
       "template": "the differences between the two variables are all the same, so a t test cannot be done.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1091"
+        "prismqda-engine/src/statistics.rs:1107"
       ]
     },
     {
       "template": "the drawing is not an SVG",
       "files": [
-        "prismqda-api/src/lib.rs:2346"
+        "prismqda-api/src/lib.rs:2351"
       ]
     },
     {
@@ -2906,7 +2930,7 @@
     {
       "template": "the expected share of '{label}' must be above zero.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1381"
+        "prismqda-engine/src/statistics.rs:1397"
       ]
     },
     {
@@ -2918,19 +2942,25 @@
     {
       "template": "the file has more than {MAX_TABLE_ROWS} rows",
       "files": [
-        "prismqda-api/src/datatools.rs:208"
+        "prismqda-api/src/datatools.rs:240"
+      ]
+    },
+    {
+      "template": "the file has no column named '{column}'",
+      "files": [
+        "prismqda-api/src/datatools.rs:224"
       ]
     },
     {
       "template": "the file has no column named '{key_column}'",
       "files": [
-        "prismqda-api/src/datatools.rs:210"
+        "prismqda-api/src/datatools.rs:242"
       ]
     },
     {
       "template": "the file has no column named '{name}'",
       "files": [
-        "prismqda-api/src/datatools.rs:215"
+        "prismqda-api/src/datatools.rs:247"
       ]
     },
     {
@@ -2966,38 +2996,38 @@
     {
       "template": "the first date is after the last date",
       "files": [
-        "prismqda-engine/src/explore.rs:1407"
+        "prismqda-engine/src/explore.rs:1415"
       ]
     },
     {
       "template": "the first day is after the last day",
       "files": [
-        "prismqda-engine/src/explore.rs:1394"
+        "prismqda-engine/src/explore.rs:1402"
       ]
     },
     {
       "template": "the folder {dir} does not exist",
       "files": [
-        "prismqda-api/src/lib.rs:2813",
+        "prismqda-api/src/lib.rs:2818",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
     {
       "template": "the format '{name}' should be xlsx, docx, csv{value}",
       "files": [
-        "prismqda-api/src/lib.rs:2772"
+        "prismqda-api/src/lib.rs:2777"
       ]
     },
     {
       "template": "the formula cannot be worked out: {message}",
       "files": [
-        "prismqda-engine/src/variables.rs:418"
+        "prismqda-engine/src/variables.rs:426"
       ]
     },
     {
       "template": "the formula uses '{missing}', which is not a variable of the cases. Variables with spaces in their names are written in backticks, like `Stat age`.",
       "files": [
-        "prismqda-engine/src/variables.rs:412"
+        "prismqda-engine/src/variables.rs:420"
       ]
     },
     {
@@ -3021,20 +3051,20 @@
     {
       "template": "the key file has no rows with both an original and a replacement",
       "files": [
-        "prismqda-api/src/deid.rs:172"
+        "prismqda-api/src/deid.rs:173"
       ]
     },
     {
       "template": "the level of measurement must be one of {join}",
       "files": [
-        "prismqda-engine/src/variables.rs:277",
-        "prismqda-engine/src/variables.rs:397"
+        "prismqda-engine/src/variables.rs:285",
+        "prismqda-engine/src/variables.rs:405"
       ]
     },
     {
       "template": "the limits must both be dates written year-month-day (2024-03-14) or both be numbers",
       "files": [
-        "prismqda-engine/src/explore.rs:1410"
+        "prismqda-engine/src/explore.rs:1418"
       ]
     },
     {
@@ -3053,7 +3083,7 @@
     {
       "template": "the list is empty, so there is no key to save",
       "files": [
-        "prismqda-api/src/deid.rs:134"
+        "prismqda-api/src/deid.rs:135"
       ]
     },
     {
@@ -3065,8 +3095,8 @@
     {
       "template": "the list is empty, so there is nothing to replace; add the names to find first",
       "files": [
-        "prismqda-api/src/deid.rs:186",
-        "prismqda-api/src/deid.rs:206",
+        "prismqda-api/src/deid.rs:187",
+        "prismqda-api/src/deid.rs:207",
         "prismqda-engine/src/deid.rs:1029",
         "prismqda-engine/src/deid.rs:1237"
       ]
@@ -3075,7 +3105,7 @@
       "template": "the list of names to replace is applied to exports, and a packet holds the documents whole; turn that switch off, or replace the names in the project itself first",
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2015"
+        "prismqda-api/src/lib.rs:2019"
       ]
     },
     {
@@ -3093,13 +3123,13 @@
     {
       "template": "the lowest number is above the highest",
       "files": [
-        "prismqda-engine/src/explore.rs:1408"
+        "prismqda-engine/src/explore.rs:1416"
       ]
     },
     {
       "template": "the median test needs some cases above the pooled median and some at or below it.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1458"
+        "prismqda-engine/src/statistics.rs:1474"
       ]
     },
     {
@@ -3111,7 +3141,7 @@
     {
       "template": "the Moses test needs at least 3 cases in the control group (more if you trim) and 1 in the other.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1468"
+        "prismqda-engine/src/statistics.rs:1484"
       ]
     },
     {
@@ -3159,7 +3189,7 @@
     {
       "template": "the normal distribution needs a standard deviation above zero, and '{name}' has values that are not all the same only if it has at least two cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1317"
+        "prismqda-engine/src/statistics.rs:1333"
       ]
     },
     {
@@ -3183,7 +3213,7 @@
     {
       "template": "the one-sample chi-square needs at least two categories with cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1389"
+        "prismqda-engine/src/statistics.rs:1405"
       ]
     },
     {
@@ -3231,13 +3261,13 @@
     {
       "template": "the PDF {path} cannot be read: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:1361"
+        "prismqda-api/src/lib.rs:1364"
       ]
     },
     {
       "template": "the PDF {path} cannot be read: it is missing, empty, or a folder",
       "files": [
-        "prismqda-api/src/lib.rs:1359"
+        "prismqda-api/src/lib.rs:1362"
       ]
     },
     {
@@ -3255,13 +3285,13 @@
     {
       "template": "the picture is not a PNG",
       "files": [
-        "prismqda-api/src/lib.rs:2340"
+        "prismqda-api/src/lib.rs:2345"
       ]
     },
     {
       "template": "the picture is not valid base 64",
       "files": [
-        "prismqda-api/src/lib.rs:2338"
+        "prismqda-api/src/lib.rs:2343"
       ]
     },
     {
@@ -3279,14 +3309,14 @@
     {
       "template": "the place on the map is not a number",
       "files": [
-        "prismqda-engine/src/concept_map.rs:287",
-        "prismqda-engine/src/concept_map.rs:307"
+        "prismqda-engine/src/concept_map.rs:289",
+        "prismqda-engine/src/concept_map.rs:309"
       ]
     },
     {
       "template": "The predictors separate the two outcomes perfectly, or almost perfectly (for example, every case in one category has the same outcome), so the coefficients have no best value and any estimate would be meaningless. Leave out the predictor that does it, join categories, or use more cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1911"
+        "prismqda-engine/src/statistics.rs:1927"
       ]
     },
     {
@@ -3298,7 +3328,7 @@
     {
       "template": "the QDC format holds a codebook, not coded segments",
       "files": [
-        "prismqda-api/src/lib.rs:2774",
+        "prismqda-api/src/lib.rs:2779",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -3311,7 +3341,7 @@
     {
       "template": "the query has no conditions yet",
       "files": [
-        "prismqda-engine/src/explore.rs:1369"
+        "prismqda-engine/src/explore.rs:1377"
       ]
     },
     {
@@ -3343,7 +3373,7 @@
     {
       "template": "the recording made no document",
       "files": [
-        "prismqda-api/src/lib.rs:2573"
+        "prismqda-api/src/lib.rs:2578"
       ]
     },
     {
@@ -3365,6 +3395,12 @@
       ]
     },
     {
+      "template": "the rule {rule} picks no cases, so no case would have a value",
+      "files": [
+        "prismqda-engine/src/variables.rs:459"
+      ]
+    },
+    {
       "template": "the rule {rule} picks no cases, so there is nothing to analyze",
       "files": [
         "prismqda-engine/src/statistics.rs:345"
@@ -3373,7 +3409,7 @@
     {
       "template": "the runs test needs a number (which it cuts in two) or a variable with exactly two values, and '{name}' is neither.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1345"
+        "prismqda-engine/src/statistics.rs:1361"
       ]
     },
     {
@@ -3392,7 +3428,7 @@
     {
       "template": "the script does not say where its data is",
       "files": [
-        "prismqda-api/src/lib.rs:2314"
+        "prismqda-api/src/lib.rs:2319"
       ]
     },
     {
@@ -3410,7 +3446,7 @@
     {
       "template": "the Shapiro-Wilk test needs from 3 to 5,000 values that are not all the same, and '{name}' has {count}.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1297"
+        "prismqda-engine/src/statistics.rs:1313"
       ]
     },
     {
@@ -3471,7 +3507,7 @@
     {
       "template": "the suggestion was already {status}, so it cannot be changed",
       "files": [
-        "prismqda-engine/src/proposal.rs:283"
+        "prismqda-engine/src/proposal.rs:307"
       ]
     },
     {
@@ -3526,19 +3562,19 @@
     {
       "template": "the words {start}..{end} do not fit the document",
       "files": [
-        "prismqda-engine/src/proposal.rs:287"
+        "prismqda-engine/src/proposal.rs:311"
       ]
     },
     {
       "template": "the words must stay inside the unit this suggestion belongs to",
       "files": [
-        "prismqda-engine/src/proposal.rs:299"
+        "prismqda-engine/src/proposal.rs:323"
       ]
     },
     {
       "template": "the words of a note or a link can be at most {MAX_LABEL} characters",
       "files": [
-        "prismqda-engine/src/concept_map.rs:95"
+        "prismqda-engine/src/concept_map.rs:97"
       ]
     },
     {
@@ -3550,19 +3586,19 @@
     {
       "template": "There are {n} cases and the model has {parameters} parameters to estimate (the intercept and each predictor). A logistic regression needs more cases than parameters, and in practice at least ten cases of the rarer outcome for each predictor; remove predictors, or use more cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1897"
+        "prismqda-engine/src/statistics.rs:1913"
       ]
     },
     {
       "template": "There are {n} cases and the model has {parameters} parameters to estimate (the intercept and each predictor). A regression needs more cases than parameters; remove predictors, or use more cases.",
       "files": [
-        "prismqda-engine/src/statistics.rs:1684"
+        "prismqda-engine/src/statistics.rs:1700"
       ]
     },
     {
       "template": "there are no words to look for: use the built-in list, or give some",
       "files": [
-        "prismqda-engine/src/text_models.rs:469"
+        "prismqda-engine/src/text_models.rs:474"
       ]
     },
     {
@@ -3599,7 +3635,7 @@
     {
       "template": "there is already a code named '{name}' at the new place",
       "files": [
-        "prismqda-engine/src/codebook.rs:414"
+        "prismqda-engine/src/codebook.rs:418"
       ]
     },
     {
@@ -3611,13 +3647,13 @@
     {
       "template": "there is already a map named '{name}'",
       "files": [
-        "prismqda-engine/src/concept_map.rs:181"
+        "prismqda-engine/src/concept_map.rs:183"
       ]
     },
     {
       "template": "there is already a map named '{new_name}'",
       "files": [
-        "prismqda-engine/src/concept_map.rs:206"
+        "prismqda-engine/src/concept_map.rs:208"
       ]
     },
     {
@@ -3635,13 +3671,13 @@
     {
       "template": "there is already a variable named '{map_or}'. Choose another name, or ask to replace it.",
       "files": [
-        "prismqda-engine/src/variables.rs:611"
+        "prismqda-engine/src/variables.rs:626"
       ]
     },
     {
       "template": "there is already a variable named '{name}'",
       "files": [
-        "prismqda-engine/src/variables.rs:281"
+        "prismqda-engine/src/variables.rs:289"
       ]
     },
     {
@@ -3653,7 +3689,7 @@
     {
       "template": "there is already an active code named '{name}' at this place",
       "files": [
-        "prismqda-engine/src/codebook.rs:459"
+        "prismqda-engine/src/codebook.rs:463"
       ]
     },
     {
@@ -3665,7 +3701,7 @@
     {
       "template": "there is no command named '{other}'",
       "files": [
-        "prismqda-api/src/lib.rs:2418"
+        "prismqda-api/src/lib.rs:2423"
       ]
     },
     {
@@ -3717,6 +3753,12 @@
       ]
     },
     {
+      "template": "there is no variable named {name}",
+      "files": [
+        "prismqda-engine/src/search.rs:600"
+      ]
+    },
+    {
       "template": "there is nothing in the notebook to export",
       "files": [
         "prismqda-export/src/notebook.rs:135"
@@ -3725,19 +3767,19 @@
     {
       "template": "there is nothing to suggest",
       "files": [
-        "prismqda-engine/src/proposal.rs:161"
+        "prismqda-engine/src/proposal.rs:185"
       ]
     },
     {
       "template": "there is too little text for {k} topics: {n} passages with enough words and {count} different words; ask for fewer topics, or choose more documents",
       "files": [
-        "prismqda-engine/src/text_models.rs:248"
+        "prismqda-engine/src/text_models.rs:253"
       ]
     },
     {
       "template": "these two nodes are already joined by a link with those words",
       "files": [
-        "prismqda-engine/src/concept_map.rs:394"
+        "prismqda-engine/src/concept_map.rs:396"
       ]
     },
     {
@@ -3756,7 +3798,7 @@
     {
       "template": "this code was merged into another one, so it cannot be changed",
       "files": [
-        "prismqda-engine/src/codebook.rs:456"
+        "prismqda-engine/src/codebook.rs:460"
       ]
     },
     {
@@ -3799,13 +3841,13 @@
     {
       "template": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "files": [
-        "prismqda-api/src/lib.rs:2663"
+        "prismqda-api/src/lib.rs:2668"
       ]
     },
     {
       "template": "this does not look like a key file: it needs the columns Original and Replacement",
       "files": [
-        "prismqda-api/src/deid.rs:146"
+        "prismqda-api/src/deid.rs:147"
       ]
     },
     {
@@ -3817,25 +3859,25 @@
     {
       "template": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "files": [
-        "prismqda-api/src/lib.rs:2049"
+        "prismqda-api/src/lib.rs:2053"
       ]
     },
     {
       "template": "this file is over 64 MB, far more than a codebook holds",
       "files": [
-        "prismqda-api/src/lib.rs:2038"
+        "prismqda-api/src/lib.rs:2042"
       ]
     },
     {
       "template": "this file makes {count} documents, so it cannot be the new version of one document",
       "files": [
-        "prismqda-api/src/lib.rs:2655"
+        "prismqda-api/src/lib.rs:2660"
       ]
     },
     {
       "template": "this file was already imported as source {existing}; import it again only if that is what you mean",
       "files": [
-        "prismqda-api/src/lib.rs:2583"
+        "prismqda-api/src/lib.rs:2588"
       ]
     },
     {
@@ -3848,7 +3890,7 @@
     {
       "template": "this is the file the document came from, so there is nothing new to carry over",
       "files": [
-        "prismqda-api/src/lib.rs:2669"
+        "prismqda-api/src/lib.rs:2674"
       ]
     },
     {
@@ -3898,7 +3940,7 @@
     {
       "template": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "files": [
-        "prismqda-engine/src/codebook.rs:682"
+        "prismqda-engine/src/codebook.rs:686"
       ]
     },
     {
@@ -3922,13 +3964,13 @@
     {
       "template": "this project codes whole units, and a section under a heading is a stretch of words, not a unit",
       "files": [
-        "prismqda-api/src/autocode.rs:238"
+        "prismqda-api/src/autocode.rs:242"
       ]
     },
     {
       "template": "this project codes whole units, so a suggestion can cover the matched words or the whole unit, not a sentence, paragraph, or number of words",
       "files": [
-        "prismqda-api/src/autocode.rs:178"
+        "prismqda-api/src/autocode.rs:182"
       ]
     },
     {
@@ -3994,7 +4036,7 @@
     {
       "template": "this recording was already imported as source {existing}; import it again only if that is what you mean",
       "files": [
-        "prismqda-api/src/lib.rs:2565"
+        "prismqda-api/src/lib.rs:2570"
       ]
     },
     {
@@ -4108,19 +4150,19 @@
     {
       "template": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "files": [
-        "prismqda-api/src/lib.rs:1374"
+        "prismqda-api/src/lib.rs:1377"
       ]
     },
     {
       "template": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "files": [
-        "prismqda-api/src/lib.rs:1342"
+        "prismqda-api/src/lib.rs:1345"
       ]
     },
     {
       "template": "type the full path of the file, for example C:\\Data\\wave2.xlsx",
       "files": [
-        "prismqda-api/src/datatools.rs:107"
+        "prismqda-api/src/datatools.rs:123"
       ]
     },
     {
@@ -4138,7 +4180,7 @@
     {
       "template": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "files": [
-        "prismqda-api/src/lib.rs:1356"
+        "prismqda-api/src/lib.rs:1359"
       ]
     },
     {
@@ -4187,14 +4229,14 @@
     {
       "template": "whether a case has a code, and how many excerpts carry it, are measures of one code; to put a set of codes in one variable, choose the code each case has most",
       "files": [
-        "prismqda-engine/src/variables.rs:444"
+        "prismqda-engine/src/variables.rs:452"
       ]
     },
     {
       "template": "write the words of the note",
       "files": [
-        "prismqda-engine/src/concept_map.rs:271",
-        "prismqda-engine/src/concept_map.rs:330"
+        "prismqda-engine/src/concept_map.rs:273",
+        "prismqda-engine/src/concept_map.rs:332"
       ]
     },
     {

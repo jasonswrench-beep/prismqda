@@ -3,6 +3,7 @@ import { goTo } from '../state/actions';
 import { appStore, useApp, type ExploreTool } from '../state/app';
 import { ConceptMapTool } from './explore/ConceptMap';
 import { Crosstabs } from './explore/Crosstabs';
+import { CompareCases } from './explore/CompareCases';
 import { CodeMatrix } from './explore/Matrix';
 import { QueryBuilder } from './explore/Query';
 import { DocumentPortrait } from './explore/Portrait';
@@ -14,6 +15,7 @@ import { t } from '../i18n';
 const TOOLS: { id: ExploreTool; label: string }[] = [
   { id: 'query', get label() { return t('Query Builder'); } },
   { id: 'matrix', get label() { return t('Code Matrix'); } },
+  { id: 'compare', get label() { return t('Compare Cases'); } },
   { id: 'crosstab', get label() { return t('Crosstabs'); } },
   { id: 'relations', get label() { return t('Code Relations'); } },
   { id: 'summary', get label() { return t('Code Summary'); } },
@@ -44,6 +46,9 @@ export function ExploreView() {
         </TabPanel>
         <TabPanel id="matrix" className="bk-editor-panel">
           <CodeMatrix />
+        </TabPanel>
+        <TabPanel id="compare" className="bk-editor-panel">
+          <CompareCases />
         </TabPanel>
         <TabPanel id="crosstab" className="bk-editor-panel">
           <Crosstabs />

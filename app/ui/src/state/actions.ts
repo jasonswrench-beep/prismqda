@@ -179,7 +179,7 @@ async function enterWorkspace(info: ProjectInfo): Promise<void> {
     detailTab: 'coding',
     workspace: 'code',
     exploreTool: 'query',
-    exploreMatrix: { rowKind: 'cases', variable: '', codeIds: [], descendants: appStore.get().settings.subcodes, metric: 'assignments', coderIds: [], percent: 'none' },
+    exploreMatrix: { rowKind: 'cases', variable: '', codeIds: [], descendants: appStore.get().settings.subcodes, metric: 'assignments', coderIds: [], percent: 'none', hideEmpty: false },
     exploreQuery: { draft: { ...emptyDraft(), descendants: appStore.get().settings.subcodes }, ran: null, saved: null },
     exploreCrosstab: { row: '', column: '', rowWidth: '', columnWidth: '', percent: 'none' },
     exploreMap: { mapId: null, selected: null },
@@ -1247,7 +1247,7 @@ export async function adjustSuggestion(id: number, start: number, end: number, c
 /** Opens the Explore page on one of its tools. */
 export function goExplore(tool: ExploreTool): void {
   appStore.set({ workspace: 'explore', exploreTool: tool });
-  const names: Record<ExploreTool, string> = { query: t('Query Builder'), matrix: t('Code Matrix'), crosstab: t('Crosstabs'), relations: t('Code Relations'), summary: t('Code Summary'), visualize: t('Visualizations'), map: t('Concept Map'), portrait: t('Document Portrait') };
+  const names: Record<ExploreTool, string> = { query: t('Query Builder'), matrix: t('Code Matrix'), compare: t('Compare Cases'), crosstab: t('Crosstabs'), relations: t('Code Relations'), summary: t('Code Summary'), visualize: t('Visualizations'), map: t('Concept Map'), portrait: t('Document Portrait') };
   announce(t('Explore: {value}.', { value: names[tool] }));
 }
 

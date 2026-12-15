@@ -963,6 +963,13 @@ export interface WordSpecArgs {
   limit?: number;
   /** Count the forms of an English word together (decision 202). */
   stem?: boolean;
+  /** The very general words too (will, get, like, just), and the person's own words. */
+  leave_out_general?: boolean;
+  leave_out?: string[];
+  /** Words not joined with others of the same stem. */
+  keep_apart?: string[];
+  /** Only the passages that can be coded. */
+  codable_only?: boolean;
 }
 
 export interface WordForm {
@@ -975,6 +982,9 @@ export interface WordCount {
   count: number;
   /** In how many documents the word is used. */
   documents: number;
+  /** In how many passages (turns, paragraphs, posts), and in how many cases. */
+  passages: number;
+  cases: number;
   /** When forms are counted together and there was more than one: each form and how often it was used. Empty otherwise. */
   forms: WordForm[];
 }
@@ -987,6 +997,8 @@ export interface TopicArgs {
   words_per_topic?: number;
   leave_out_common?: boolean;
   stem?: boolean;
+  leave_out_general?: boolean;
+  leave_out?: string[];
 }
 
 export interface TopicReport {
@@ -1884,6 +1896,8 @@ export interface SplitPlan {
 }
 
 export interface ContextArgs {
+  /** Only the passages that can be coded. */
+  codable_only?: boolean;
   query: string;
   source_ids?: number[];
   case_id?: number;
@@ -2247,6 +2261,8 @@ export interface ReportArgs {
   overwrite?: boolean;
   title?: string;
   sections?: ReportSectionId[];
+  /** The program's release, which the methods section names. */
+  app_version?: string;
 }
 
 /** One variable of the table a recorded script reads: its value for every case, null where it has none. */
@@ -2328,9 +2344,23 @@ export type AutoMethod = 'words' | 'speakers' | 'headings';
 export type AutoTarget = 'hit' | 'words' | 'sentence' | 'paragraph' | 'unit';
 
 /** Where Auto Code looks: the same narrowing a search takes. Absent means every document. */
+/** A variable and the value it must have: of cases, of whole documents, or of single posts, answers, or turns (units). */
+export interface VariableIs {
+  applies_to: 'case' | 'source' | 'unit';
+  name: string;
+  value: string;
+}
+
+export interface PlaceVariable {
+  applies_to: VariableIs['applies_to'];
+  name: string;
+  values: [string, number][];
+}
+
 export interface AutoScope {
   source_ids?: number[];
   case_id?: number;
+  variable?: VariableIs;
 }
 
 export interface SpeakerChoiceArg {
@@ -2350,6 +2380,8 @@ export interface AutocodeArgs extends AutoScope {
   speakers?: SpeakerChoiceArg[];
   code_id?: number;
   new_code?: string;
+  /** Suggest again what was already rejected. */
+  suggest_rejected?: boolean;
 }
 
 export interface SpeakerGroup {
@@ -2374,6 +2406,8 @@ export interface AutocodeExample {
   end: number;
   text: string;
   truncated: boolean;
+  skipped?: number;
+  marks?: [number, number][];
   before: string;
   after: string;
   code_name: string;
@@ -2388,6 +2422,7 @@ export interface AutocodePreview {
   documents: number;
   already_coded: number;
   already_waiting: number;
+  already_rejected?: number;
   left_out: number;
   truncated: boolean;
   codes: { code_id: number | null; name: string; new: boolean; suggestions: number }[];
@@ -2425,8 +2460,15 @@ export interface ProposalRow {
   source_name: string;
   text: string;
   truncated: boolean;
+  /** How many characters of the words come before `text`, when what matched is far into long words. */
+  skipped?: number;
+  /** What the search matched, as character positions in `text`. */
+  marks?: [number, number][];
   before: string;
   after: string;
+  case_names?: string[];
+  speaker?: string | null;
+  unit_values?: [string, string][];
   already_coded: boolean;
   /** The AI run that made it, for a suggestion from an AI. */
   ai_run_id?: number | null;
@@ -2658,6 +2700,8 @@ export interface CodeSummaryRow {
   documents: number;
   cases: number;
   coders: number;
+  /** True when the final layer was counted: no one coder made it. */
+  final_layer: boolean;
 }
 
 export interface CountedName {
@@ -2900,7 +2944,7 @@ export type TransformSpec = { target: string; replace?: boolean; level?: Level |
   | { kind: 'standardize'; source: string }
   | { kind: 'rank'; source: string; descending?: boolean }
   | { kind: 'cut'; source: string; cuts: number[]; right?: boolean }
-  | { kind: 'from_codes'; codes: number[]; measure: CodeMeasure; include_descendants?: boolean }
+  | { kind: 'from_codes'; codes: number[]; measure: CodeMeasure; include_descendants?: boolean; only?: string }
   | { kind: 'date_part'; source: string; part: DatePartId }
   | { kind: 'sample'; size: SampleSize; seed?: number; within?: string | null }
   | { kind: 'aggregate'; source: string; by: string[]; function: GroupFunctionId }
@@ -3339,6 +3383,28 @@ export interface QualitizeTakeBack {
   codes_retired: number;
 }
 
+/** Which columns of a spreadsheet of codings mean what. */
+export interface CodingMapping {
+  unit_id_column: string;
+  code_column: string;
+  coder_column?: string | null;
+  default_coder?: string | null;
+  rationale_column?: string | null;
+  confidence_column?: string | null;
+  /** The coders that are AI models, by the name the file uses. */
+  coders?: Record<string, { model: boolean; provider?: string | null; model_name?: string | null; model_version?: string | null }>;
+}
+
+export interface CodingImportReport {
+  codings: number;
+  codes_created: number;
+  coders_created: number;
+  unmatched_rows: number;
+  unmatched_examples: string[];
+  empty_rows: number;
+  excluded_unit_rows: number;
+}
+
 export interface TransformOutcome {
   variable: string;
   level: Level;
@@ -3389,6 +3455,8 @@ export interface Commands {
   'data.table': { args: { spec: DataTableSpec }; result: DataTableResult };
   'data.table_save': { args: { spec: DataTableSpec; path: string; format: 'csv' | 'xlsx'; overwrite?: boolean }; result: { path: string; rows: number; columns: number } };
   'data.inspect_file': { args: { path: string }; result: InspectedFile };
+  'codings.coders': { args: { path: string; column: string }; result: string[] };
+  'codings.import': { args: { path: string } & CodingMapping; result: CodingImportReport };
   'data.merge': {
     args: { path: string; key_column: string; match_on?: string | null; columns: { name: string; as?: string; level?: Level }[]; overwrite?: boolean };
     result: MergeResult;
@@ -3478,6 +3546,7 @@ export interface Commands {
   'codebook.versions': { args: Record<string, never>; result: CodebookVersion[] };
   'codebook.version': { args: { version: number }; result: CodebookSnapshot };
 
+  'coder.add': { args: { name: string; role?: 'human' | 'model'; provider?: string | null; model_name?: string | null; model_version?: string | null }; result: { id: number } };
   'coder.list': { args: Record<string, never>; result: CoderRow[] };
   'template.list': { args: Record<string, never>; result: TemplateRow[] };
   'template.state': { args: Record<string, never>; result: TemplateState };
@@ -3622,7 +3691,7 @@ export interface Commands {
   'deid.update': { args: { id: number } & Partial<Pick<DeidRule, 'term' | 'replacement' | 'kind' | 'match_case' | 'whole_word' | 'note'>>; result: DeidRule };
   'deid.remove': { args: { ids: number[] }; result: { removed: number } };
   'deid.set_exports': { args: { on: boolean }; result: DeidState };
-  'deid.suggest': { args: { source_ids?: number[]; limit?: number }; result: { suggestions: DeidSuggestion[] } };
+  'deid.suggest': { args: { source_ids?: number[]; limit?: number }; result: { suggestions: DeidSuggestion[]; skipped: { name: string; why: string }[] } };
   'deid.preview': { args: { source_ids?: number[] }; result: DeidPreview };
   'deid.leftovers': { args: Record<string, never>; result: { places: DeidPlace[] } };
   'deid.key': { args: { path: string; overwrite?: boolean }; result: { path: string; bytes: number; rows: number } };
@@ -3635,6 +3704,7 @@ export interface Commands {
   'search.run': { args: { query: string; source_ids?: number[]; limit?: number }; result: SearchResult };
   'autocode.preview': { args: AutocodeArgs; result: AutocodePreview };
   'autocode.propose': { args: AutocodeArgs; result: AutocodeProposed };
+  'autocode.variables': { args: undefined; result: PlaceVariable[] };
   'autocode.speakers': { args: AutoScope; result: SpeakerGroup[] };
   'autocode.headings': { args: AutoScope; result: { levels: HeadingLevel[] } };
   'proposal.list': { args: { status?: ProposalStatus; batch?: string; limit?: number; offset?: number }; result: ProposalRow[] };

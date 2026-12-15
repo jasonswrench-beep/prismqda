@@ -2,7 +2,8 @@ import type { WordContexts, WordFrequencies } from '../types';
 import { num, t, tn } from '../i18n';
 
 /** One sentence that says what was counted: how many words, out of how many, how many different, in how many documents. */
-export function frequencySummary(f: WordFrequencies): string {
+export function frequencySummary(f: WordFrequencies, ofCode = false): string {
+  if (f.documents === 0 && ofCode) return t('No document here has a passage with that code.');
   if (f.documents === 0) return t('There is no document of words to read.');
   const documents = tn(f.documents, { one: '{count} document', other: '{count} documents' });
   if (f.total_words === 0) return t('No words were found in {documents}.', { documents });
@@ -12,6 +13,11 @@ export function frequencySummary(f: WordFrequencies): string {
     distinct: num(f.distinct_words),
     documents,
   });
+}
+
+/** What a person typed as a list: words or phrases, separated by commas or semicolons, or one on each line. Spaces belong to a phrase. */
+export function phraseList(text: string): string[] {
+  return [...new Set(text.split(/[,;\r\n]+/).map((w) => w.replace(/\s+/g, ' ').trim()).filter((w) => w !== ''))];
 }
 
 /** A word's share of the words counted, as the language writes a percentage. */

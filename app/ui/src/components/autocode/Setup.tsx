@@ -10,7 +10,7 @@ import {
 import { goAutoCode, openAt, sendAutoCode, setAutoSetup } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { appStore, useApp } from '../../state/app';
-import type { AutocodePreview, AutoMethod, AutoScope, AutoTarget, HeadingLevel, SpeakerGroup } from '../../types';
+import type { AutocodePreview, AutoMethod, AutoScope, AutoTarget, HeadingLevel, PlaceVariable, SpeakerGroup } from '../../types';
 import { Notice, plural } from '../common';
 import { CheckPicker, useNames } from '../explore/shared';
 import { CodeSelect } from './CodeSelect';
@@ -27,6 +27,11 @@ const TARGETS: AutoTarget[] = ['hit', 'words', 'sentence', 'paragraph', 'unit'];
 
 /** The scope of the form as the engine takes it, or null while the form does not name one yet. */
 function scopeOf(s: AutoSetup): AutoScope | null {
+  const where = documentsOf(s);
+  return where && s.variable && s.variable.value !== '' ? { ...where, variable: s.variable } : where;
+}
+
+function documentsOf(s: AutoSetup): AutoScope | null {
   if (s.scope === 'documents') return s.sourceIds.length === 0 ? null : { source_ids: s.sourceIds };
   if (s.scope === 'case') return s.caseId === null ? null : { case_id: s.caseId };
   return {};
@@ -47,6 +52,8 @@ export function AutoCodeSetup() {
   const [error, setError] = useState<string | null>(null);
   const [groups, setGroups] = useState<SpeakerGroup[] | null>(null);
   const [levels, setLevels] = useState<HeadingLevel[] | null>(null);
+
+  const [variables, setVariables] = useState<PlaceVariable[]>([]);
 
   const unitMode = codingMode === 'unit';
   const built = useMemo(() => buildArgs(setup), [setup]);
@@ -99,6 +106,16 @@ export function AutoCodeSetup() {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [setup.method, scopeKey, version]);
+
+  useEffect(() => {
+    let live = true;
+    call('autocode.variables')
+      .then((list) => live && setVariables(list))
+      .catch(() => live && setVariables([]));
+    return () => {
+      live = false;
+    };
+  }, [version]);
 
   const find = async () => {
     setError(null);
@@ -185,6 +202,7 @@ export function AutoCodeSetup() {
             </select>
           </div>
         ) : null}
+        {variables.length > 0 ? <VariableLimit variables={variables} value={setup.variable} onChange={(variable) => update({ variable })} /> : null}
       </section>
 
       <section className="ac-card" aria-labelledby="h-ac-rule">
@@ -273,6 +291,8 @@ export function AutoCodeSetup() {
       <section className="ac-card" aria-labelledby="h-ac-words" data-testid="ac-readback">
         <h3 id="h-ac-words" className="bk-h3">{t('This run in words')}</h3>
         {words ? <p>{words}</p> : <p className="muted">{'problem' in built ? built.problem : ''}</p>}
+        <Checkbox isSelected={setup.suggestRejected} onChange={(on) => update({ suggestRejected: on })} className="check" data-testid="ac-again">
+          <Box />{t('Suggest again what was rejected before')}</Checkbox>
         <div className="actions">
           <Button className="primary" onPress={() => void find()} isDisabled={busy !== null} data-testid="ac-find">
             {busy === 'finding' ? t('Finding…') : t('Find')}
@@ -308,7 +328,7 @@ export function AutoCodeSetup() {
                 <ul className={`ac-examples${stale ? ' stale' : ''}`} aria-label={t('Examples of what it finds')}>
                   {result.examples.map((x) => (
                     <li key={`${x.source_id}-${x.start}-${x.end}`}>
-                      <Passage before={x.before} text={x.text} after={x.after} truncated={x.truncated} />
+                      <Passage before={x.before} text={x.text} after={x.after} truncated={x.truncated} skipped={x.skipped} marks={x.marks} />
                       <p className="muted">
                         {t('{source_name} · would be coded {code_name}', { source_name: x.source_name, code_name: x.code_name })}
                       </p>
@@ -328,6 +348,58 @@ export function AutoCodeSetup() {
         )}
       </section>
     </div>
+  );
+}
+
+const OF: Record<PlaceVariable['applies_to'], string> = {
+  get case() { return t('Variables of cases'); },
+  get source() { return t('Variables of documents'); },
+  get unit() { return t('Variables of single posts, answers, or turns'); },
+};
+
+/** Looking only where a variable has one value: answers but not questions, say. */
+function VariableLimit(props: { variables: PlaceVariable[]; value: AutoSetup['variable']; onChange: (v: AutoSetup['variable']) => void }) {
+  const { variables, value } = props;
+  const id = (v: { applies_to: string; name: string }) => `${v.applies_to}:${v.name}`;
+  const chosen = value ? variables.find((v) => id(v) === id(value)) : undefined;
+  return (
+    <>
+      <div className="field">
+        <label htmlFor="ac-variable">{t('Only where a variable has one value (optional)')}</label>
+        <select
+          id="ac-variable"
+          value={chosen ? id(chosen) : ''}
+          onChange={(e) => {
+            const v = variables.find((x) => id(x) === e.target.value);
+            props.onChange(v ? { applies_to: v.applies_to, name: v.name, value: '' } : null);
+          }}
+          data-testid="ac-variable"
+        >
+          <option value="">{t('No limit')}</option>
+          {(['unit', 'case', 'source'] as const).map((of) => {
+            const own = variables.filter((v) => v.applies_to === of);
+            return own.length === 0 ? null : (
+              <optgroup key={of} label={OF[of]}>
+                {own.map((v) => (
+                  <option key={id(v)} value={id(v)}>{v.name}</option>
+                ))}
+              </optgroup>
+            );
+          })}
+        </select>
+      </div>
+      {value && chosen ? (
+        <div className="field">
+          <label htmlFor="ac-variable-value">{t('The value of {name}', { name: chosen.name })}</label>
+          <select id="ac-variable-value" value={value.value} onChange={(e) => props.onChange({ ...value, value: e.target.value })} data-testid="ac-variable-value">
+            <option value="">{t('Choose a value…')}</option>
+            {chosen.values.map(([v, n]) => (
+              <option key={v} value={v}>{`${v} (${num(n)})`}</option>
+            ))}
+          </select>
+        </div>
+      ) : null}
+    </>
   );
 }
 

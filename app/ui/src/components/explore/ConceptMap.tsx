@@ -5,14 +5,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Input, Label, TextField } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
-import { edgePoint, KIND_WORDS, linkSentence, mapInWords, midpoint, moveBy, NODE_H, NODE_W, shorten, viewBoxFor } from '../../lib/conceptMap';
+import { edgePoint, KIND_WORDS, linkSentence, mapInWords, midpoint, moveBy, NODE_H, NODE_W, shorten, SWATCH_W, viewBoxFor, wrapLabel } from '../../lib/conceptMap';
 import { bumpData, goTo, selectCode, setExploreMap, undoLast } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { appStore, useApp } from '../../state/app';
 import type { ConceptMap, MapLayout, MapLink, MapNode, MapRow } from '../../types';
 import { Notice, plural } from '../common';
+import { StatExportDialog } from '../StatExportDialog';
 import { CheckPicker, codeChoices } from './shared';
-import { t, tn } from '../../i18n';
+import { num, t, tn } from '../../i18n';
 
 type Form = { mode: 'new' | 'rename'; name: string };
 
@@ -46,6 +47,8 @@ export function ConceptMapTool() {
   const [drag, setDrag] = useState<{ id: number; x: number; y: number } | null>(null);
   const [busy, setBusy] = useState(false);
   const svgRef = useRef<SVGSVGElement>(null);
+  const [size, setSize] = useState('fit');
+  const [picture, setPicture] = useState(false);
   const moved = useRef(false);
 
   useEffect(() => {
@@ -271,13 +274,33 @@ export function ConceptMapTool() {
         <>
           <AddToMap map={map} nodes={nodes} readOnly={readOnly} busy={busy} change={change} />
 
-          <div className="cm-canvas" data-testid="map-canvas">
+          <div className="actions cm-view">
+            <label htmlFor="cm-size">{t('Size of the drawing')}</label>
+            <select id="cm-size" value={size} onChange={(e) => setSize(e.target.value)} data-testid="map-size">
+              <option value="fit">{t('Fit the whole map')}</option>
+              {['0.75', '1', '1.25', '1.5'].map((s) => (
+                <option key={s} value={s}>{num(Number(s), { style: 'percent' })}</option>
+              ))}
+            </select>
+            <Button
+              onPress={() => {
+                // The picture is of the map, not of what is chosen on it.
+                setExploreMap({ selected: null });
+                setPicture(true);
+              }}
+              isDisabled={nodes.length === 0}
+              data-testid="map-picture"
+            >{t('Save as picture…')}</Button>
+          </div>
+          {picture ? <StatExportDialog target={{ kind: 'chart', svg: () => svgRef.current, name: map.name, heading: t('Save the map as a picture') }} onClose={() => setPicture(false)} /> : null}
+          <div className="cm-canvas" data-testid="map-canvas" tabIndex={size === 'fit' ? undefined : 0} role={size === 'fit' ? undefined : 'group'} aria-label={size === 'fit' ? undefined : t('The drawing, which scrolls')}>
             <svg
               ref={svgRef}
               viewBox={`${box.x} ${box.y} ${box.w} ${box.h}`}
               role="group"
               aria-label={t('Concept map {name}: {nodes} and {links}. The same map is written out below the drawing.', { name: map.name, nodes: tn(nodes.length, { one: '{count} node', other: '{count} nodes' }), links: tn(links.length, { one: '{count} link', other: '{count} links' }) })}
               className="cm-svg"
+              style={size === 'fit' ? { height: 'auto', aspectRatio: `${box.w} / ${box.h}`, maxHeight: '80vh', minHeight: '22rem' } : { width: box.w * Number(size), height: box.h * Number(size) }}
             >
               <defs>
                 <marker id="cm-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
@@ -325,13 +348,15 @@ export function ConceptMapTool() {
                     onPointerDown={(e) => startDrag(e, n)}
                   >
                     <rect width={NODE_W} height={NODE_H} rx={10} />
-                    {codeColor(n) ? <rect className="cm-swatch" width={9} height={NODE_H} rx={4} style={{ fill: codeColor(n) }} /> : null}
-                    <text className="cm-kind" x={NODE_W / 2} y={17} textAnchor="middle">
+                    {codeColor(n) ? <rect className="cm-swatch" width={SWATCH_W} height={NODE_H} rx={4} style={{ fill: codeColor(n) }} /> : null}
+                    <text className="cm-kind" x={(NODE_W + (codeColor(n) ? SWATCH_W : 0)) / 2} y={16} textAnchor="middle">
                       {KIND_WORDS[n.kind] ?? n.kind}
                     </text>
-                    <text className="cm-label" x={NODE_W / 2} y={35} textAnchor="middle">
-                      {shorten(n.label)}
-                    </text>
+                    {wrapLabel(n.label).map((line, i, all) => (
+                      <text key={i} className="cm-label" x={(NODE_W + (codeColor(n) ? SWATCH_W : 0)) / 2} y={(all.length === 1 ? 50 : all.length === 2 ? 41 : 35) + i * 18} textAnchor="middle">
+                        {line}
+                      </text>
+                    ))}
                     <title>{n.label}</title>
                   </g>
                 );

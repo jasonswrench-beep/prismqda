@@ -117,7 +117,8 @@ impl Api {
             "deid.suggest" => (|| {
                 let a: ScopeArgs = parse(cmd, args)?;
                 let suggestions = self.project()?.deid_suggest(a.source_ids.as_deref(), a.limit.unwrap_or(150))?;
-                Ok(json!({ "suggestions": suggestions }))
+                let skipped: Vec<Value> = self.project()?.deid_not_read(a.source_ids.as_deref())?.into_iter().map(|(name, why)| json!({ "name": name, "why": why })).collect();
+                Ok(json!({ "suggestions": suggestions, "skipped": skipped }))
             })(),
             "deid.preview" => (|| {
                 let a: ScopeArgs = parse(cmd, args)?;

@@ -48,7 +48,10 @@ export async function runMap(ctx, api) {
     await page.getByRole('button', { name: 'Add the case' }).click();
     await page.waitForFunction(() => document.querySelectorAll('[data-testid=map-node]').length === 3);
     h.equal((await current()).nodes[2].kind, 'case', 'a case can be put on the map too');
-    await page.screenshot({ path: `${ctx.shots}/explore-map.png`, fullPage: true });
+    const shape = page.viewportSize();
+    await page.setViewportSize({ width: 1366, height: 1900 });
+    await page.screenshot({ path: `${ctx.shots}/explore-map.png` });
+    await page.setViewportSize(shape);
     await axe('Explore, the Concept Map with three nodes');
   });
 

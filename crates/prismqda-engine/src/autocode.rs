@@ -160,11 +160,15 @@ impl Project {
             sources: HashSet<i64>,
         }
         let mut groups: HashMap<String, Acc> = HashMap::new();
-        let mut stmt = self.conn.prepare("SELECT speaker, excluded FROM unit WHERE source_id = ?1 AND speaker IS NOT NULL AND trim(speaker) <> ''")?;
+        let places = self.places(filter)?;
+        let mut stmt = self.conn.prepare("SELECT speaker, excluded, id, start_offset FROM unit WHERE source_id = ?1 AND speaker IS NOT NULL AND trim(speaker) <> ''")?;
         for (source_id, _) in self.scoped_sources(filter)? {
-            let rows = stmt.query_map([source_id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? != 0)))?;
+            let rows = stmt.query_map([source_id], |r| Ok((r.get::<_, String>(0)?, r.get::<_, i64>(1)? != 0, r.get::<_, i64>(2)?, r.get::<_, i64>(3)?)))?;
             for row in rows {
-                let (label, excluded) = row?;
+                let (label, excluded, unit_id, start) = row?;
+                if places.as_ref().is_some_and(|p| !p.holds(source_id, Some(unit_id), start)) {
+                    continue;
+                }
                 let acc = groups.entry(speaker_key(&label)).or_insert_with(|| Acc { spellings: HashMap::new(), turns: 0, left_out: 0, sources: HashSet::new() });
                 *acc.spellings.entry(label.trim().to_string()).or_default() += 1;
                 if excluded {
@@ -203,6 +207,7 @@ impl Project {
     pub fn speaker_turns(&self, filter: &SearchFilter, keys: &[String]) -> Result<Vec<SpeakerTurn>> {
         let wanted: HashSet<&str> = keys.iter().map(String::as_str).collect();
         let mut out = Vec::new();
+        let places = self.places(filter)?;
         let mut stmt = self
             .conn
             .prepare("SELECT id, start_offset, end_offset, speaker FROM unit WHERE source_id = ?1 AND excluded = 0 AND speaker IS NOT NULL ORDER BY start_offset")?;
@@ -210,6 +215,9 @@ impl Project {
             let rows = stmt.query_map([source_id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?, r.get::<_, String>(3)?)))?;
             for row in rows {
                 let (unit_id, start, end, speaker) = row?;
+                if places.as_ref().is_some_and(|p| !p.holds(source_id, Some(unit_id), start)) {
+                    continue;
+                }
                 let key = speaker_key(&speaker);
                 if wanted.contains(key.as_str()) {
                     out.push(SpeakerTurn { source_id, source_name: source_name.clone(), unit_id, start, end, speaker: speaker.trim().to_string(), key });
@@ -221,11 +229,12 @@ impl Project {
 
     /// How many headings of each level the chosen documents have (from the formatting kept when they were imported).
     pub fn heading_levels(&self, filter: &SearchFilter) -> Result<Vec<HeadingLevel>> {
+        let places = self.places(filter)?;
         let mut counts: HashMap<u8, (usize, usize)> = HashMap::new();
         for (source_id, _) in self.scoped_sources(filter)? {
             let runs = self.formatting_runs_of(source_id)?;
             let mut seen: HashSet<u8> = HashSet::new();
-            for run in runs.iter().filter(|r| r.kind == RunKind::Heading) {
+            for run in runs.iter().filter(|r| r.kind == RunKind::Heading && places.as_ref().is_none_or(|p| p.holds(source_id, None, r.start))) {
                 let level = run.level.unwrap_or(1);
                 let entry = counts.entry(level).or_default();
                 entry.0 += 1;
@@ -253,6 +262,7 @@ impl Project {
             Some(q) => Some(Query::parse(q)?),
             None => None,
         };
+        let places = self.places(filter)?;
         let mut out: Vec<Section> = Vec::new();
         for (source_id, source_name) in self.scoped_sources(filter)? {
             let mut heads: Vec<FormatRun> = self.formatting_runs_of(source_id)?.into_iter().filter(|r| r.kind == RunKind::Heading).collect();
@@ -285,7 +295,7 @@ impl Project {
                 let (c0, c1) = (counter.byte_of(begin), counter.byte_of(section_end));
                 let (lead, trail) = blank_edges(&text[c0..c1]);
                 let (start, end) = (begin + lead, section_end - trail);
-                if end > start {
+                if end > start && places.as_ref().is_none_or(|p| p.holds(source_id, None, start)) {
                     found.push(Section { source_id, source_name: source_name.clone(), start, end, heading: title, level });
                 }
             }
@@ -368,6 +378,28 @@ impl Project {
             }
         }
         Ok(out)
+    }
+}
+
+impl Project {
+    /// Takes out the suggestions a person has already turned down: the same words, code, and coder as a rejected one. Says how many.
+    /// A rejection made before the document's text was last changed points at places that have moved, so it no longer counts.
+    pub fn drop_rejected(&self, items: Vec<NewProposal>) -> Result<(Vec<NewProposal>, usize)> {
+        let mut turned_down: HashSet<(i64, i64, i64, i64, i64)> = HashSet::new();
+        let mut stmt = self.conn.prepare(
+            "SELECT p.payload_json FROM proposal p WHERE p.status = 'rejected' AND COALESCE(p.decided_by, '') <> 'text edit'
+               AND NOT EXISTS (SELECT 1 FROM event e WHERE e.target_type = 'source' AND e.target_id = json_extract(p.payload_json, '$.source_id')
+                               AND e.action IN ('source.edit', 'source.revise') AND e.ts > COALESCE(p.decided_at, ''))",
+        )?;
+        for row in stmt.query_map([], |r| r.get::<_, String>(0))? {
+            let p: serde_json::Value = serde_json::from_str(&row?)?;
+            let n = |k: &str| p[k].as_i64().unwrap_or(-1);
+            turned_down.insert((n("source_id"), n("start"), n("end"), n("code_id"), n("coder_id")));
+        }
+        let before = items.len();
+        let kept: Vec<NewProposal> = items.into_iter().filter(|i| !turned_down.contains(&(i.source_id, i.start, i.end, i.code_id, i.coder_id))).collect();
+        let dropped = before - kept.len();
+        Ok((kept, dropped))
     }
 }
 

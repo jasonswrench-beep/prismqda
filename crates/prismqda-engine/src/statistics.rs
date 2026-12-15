@@ -1003,7 +1003,23 @@ impl Project {
             let summary = analysis_bootstrap(&f, req, &result, b, clusters)?;
             result.details["bootstrap_analysis"] = summary;
         }
+        if f.columns.iter().any(|c| c.var.code_id.is_some()) {
+            if let Some(a) = self.uncoded_cases(&f)? {
+                result.assumptions.push(a);
+            }
+        }
         Ok(result)
+    }
+
+    /// How many of the cases analyzed hold a document that nobody has coded at all: for a variable made from a code they count as No or 0,
+    /// which is not the same as a case that was read and does not have the code. `None` when every case has a coding.
+    fn uncoded_cases(&self, f: &Frame) -> Result<Option<Assumption>> {
+        let members = self.cases_with_members()?;
+        let held: HashSet<i64> = f.cases.iter().map(|(id, _)| *id).filter(|id| members.contains(id)).collect();
+        let ids: Vec<i64> = self.list_codes()?.iter().map(|c| c.id).collect();
+        let counts = self.case_code_excerpts(&ids, false)?;
+        let uncoded = held.iter().filter(|id| counts.get(*id).is_none_or(|per_code| per_code.iter().all(|n| *n == 0))).count();
+        Ok((uncoded > 0).then(|| assumption("uncoded_cases", Status::Caution, None, &[("uncoded", uncoded as f64), ("cases", held.len() as f64)])))
     }
 
     /// The rows of the cases, grouped by their value of a variable: a case with no value is a group of its own.

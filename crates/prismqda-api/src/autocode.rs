@@ -77,7 +77,10 @@ pub(crate) struct AutocodeArgs {
     /// Defaults to the person using the project.
     #[serde(default)]
     pub(crate) coder_id: Option<i64>,
-    /// Where to look: `source_ids`, `case_id`, and for words `with_code`, `without_code`, `limit`.
+    /// Suggest again what a person has already rejected. Left out, and counted, unless asked for.
+    #[serde(default)]
+    suggest_rejected: bool,
+    /// Where to look: `source_ids`, `case_id`, `variable` (`applies_to`, `name`, `value`), and for words `with_code`, `without_code`, `limit`.
     #[serde(flatten)]
     filter: SearchFilter,
 }
@@ -135,6 +138,7 @@ struct Planned {
     left_out: usize,
     already_coded: usize,
     already_waiting: usize,
+    already_rejected: usize,
     kept: Vec<NewProposal>,
     new_codes: Vec<String>,
     /// The name of each code the run suggests, by id (negative for a new code).
@@ -193,7 +197,7 @@ fn plan(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Planned, ApiE
                     code_id: code,
                     coder_id: coder,
                     unit_id,
-                    rationale: format!("autocoded from search: {query}"),
+                    rationale: format!("{}{query}", prismqda_engine::FROM_SEARCH),
                 })
                 .collect();
             ("words", format!("Words: {}", cut(query, 60)), found, items)
@@ -269,7 +273,11 @@ fn plan(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Planned, ApiE
         other => return Err(ApiError::new("bad_args", format!("autocode: the method '{other}' should be words, speakers, or headings"))),
     };
 
-    let dropped = project.drop_known(items)?;
+    let mut dropped = project.drop_known(items)?;
+    let mut already_rejected = 0;
+    if !a.suggest_rejected {
+        (dropped.kept, already_rejected) = project.drop_rejected(dropped.kept)?;
+    }
     let names = dropped.kept.iter().map(|i| i.code_id).collect::<HashSet<_>>().into_iter().map(|id| (id, chooser.name_of(id))).collect();
     Ok(Planned {
         method,
@@ -279,6 +287,7 @@ fn plan(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Planned, ApiE
         left_out,
         already_coded: dropped.already_coded,
         already_waiting: dropped.already_waiting,
+        already_rejected,
         kept: dropped.kept,
         new_codes: chooser.new_codes,
         names,
@@ -354,7 +363,8 @@ fn words_spans(project: &Project, a: &AutocodeArgs, hits: &[prismqda_engine::Sea
 pub(crate) fn preview(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Value, ApiError> {
     let p = plan(project, a, coder)?;
     let places: Vec<(i64, i64, i64)> = p.kept.iter().take(6).map(|i| (i.source_id, i.start, i.end)).collect();
-    let passages = project.passages(&places)?;
+    let rationales: Vec<&str> = p.kept.iter().take(6).map(|i| i.rationale.as_str()).collect();
+    let passages = project.passages_marked(&places, &rationales)?;
     let examples: Vec<Value> = p
         .kept
         .iter()
@@ -362,7 +372,7 @@ pub(crate) fn preview(project: &Project, a: &AutocodeArgs, coder: i64) -> Result
         .map(|(i, text)| {
             json!({
                 "source_id": i.source_id, "source_name": text.source_name, "start": i.start, "end": i.end,
-                "text": text.text, "truncated": text.truncated, "before": text.before, "after": text.after,
+                "text": text.text, "truncated": text.truncated, "skipped": text.skipped, "marks": text.marks, "before": text.before, "after": text.after,
                 "code_name": p.names.get(&i.code_id).cloned().unwrap_or_default(),
             })
         })
@@ -384,6 +394,7 @@ pub(crate) fn preview(project: &Project, a: &AutocodeArgs, coder: i64) -> Result
         "documents": documents,
         "already_coded": p.already_coded,
         "already_waiting": p.already_waiting,
+        "already_rejected": p.already_rejected,
         "left_out": p.left_out,
         "truncated": p.truncated,
         "codes": codes,
@@ -400,7 +411,7 @@ pub(crate) fn propose(project: &mut Project, a: &AutocodeArgs, coder: i64) -> Re
             if p.found == 0 {
                 "the search found nothing to suggest a code for".to_string()
             } else {
-                "everything found is already coded this way or already waiting in the review queue".to_string()
+                "everything found is already coded this way, already waiting in the review queue, or already rejected".to_string()
             },
         ));
     }
@@ -444,6 +455,7 @@ pub(crate) fn propose(project: &mut Project, a: &AutocodeArgs, coder: i64) -> Re
         "left_out": p.left_out,
         "already_coded": p.already_coded,
         "already_waiting": p.already_waiting,
+        "already_rejected": p.already_rejected,
         "codes_created": created,
     }))
 }

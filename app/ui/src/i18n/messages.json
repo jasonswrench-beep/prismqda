@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 5996,
+  "count": 6113,
   "messages": [
     {
       "id": " and {n} more",
@@ -106,7 +106,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/text_models.rs:458"
+        "prismqda-engine/src/text_models.rs:463"
       ]
     },
     {
@@ -116,7 +116,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1464"
+        "prismqda-engine/src/statistics.rs:1480"
       ]
     },
     {
@@ -126,7 +126,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:628"
+        "prismqda-engine/src/codebook.rs:632"
       ]
     },
     {
@@ -136,7 +136,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1391"
+        "prismqda-engine/src/explore.rs:1399"
       ]
     },
     {
@@ -157,7 +157,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1948"
+        "prismqda-engine/src/statistics.rs:1964"
       ]
     },
     {
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2303"
+        "prismqda-api/src/lib.rs:2308"
       ]
     },
     {
@@ -352,13 +352,23 @@
       ]
     },
     {
+      "id": "'{name}' has no definition yet; write what the theme says in a sentence or two, then set it to defined",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/codebook.rs:350"
+      ]
+    },
+    {
       "id": "'{name}' has no values to cut.",
       "blanks": [
         "name"
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1339"
+        "prismqda-engine/src/statistics.rs:1355"
       ]
     },
     {
@@ -368,7 +378,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1319"
+        "prismqda-engine/src/statistics.rs:1335"
       ]
     },
     {
@@ -378,7 +388,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1752"
+        "prismqda-engine/src/statistics.rs:1768"
       ]
     },
     {
@@ -389,7 +399,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1509"
+        "prismqda-engine/src/statistics.rs:1525"
       ]
     },
     {
@@ -400,7 +410,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:390"
+        "prismqda-engine/src/variables.rs:398"
       ]
     },
     {
@@ -410,7 +420,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1014"
+        "prismqda-engine/src/statistics.rs:1030"
       ]
     },
     {
@@ -420,7 +430,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1933"
+        "prismqda-engine/src/statistics.rs:1949"
       ]
     },
     {
@@ -430,7 +440,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1737"
+        "prismqda-engine/src/statistics.rs:1753"
       ]
     },
     {
@@ -440,7 +450,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1043"
+        "prismqda-engine/src/statistics.rs:1059"
       ]
     },
     {
@@ -481,7 +491,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:720"
+        "prismqda-engine/src/variables.rs:735"
       ]
     },
     {
@@ -492,7 +502,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:719"
+        "prismqda-engine/src/variables.rs:734"
       ]
     },
     {
@@ -533,7 +543,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:217"
+        "prismqda-api/src/datatools.rs:249"
       ]
     },
     {
@@ -543,7 +553,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1065"
+        "prismqda-engine/src/statistics.rs:1081"
       ]
     },
     {
@@ -553,7 +563,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:655"
+        "prismqda-engine/src/variables.rs:670"
       ]
     },
     {
@@ -574,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2350"
+        "prismqda-api/src/lib.rs:2355"
       ]
     },
     {
@@ -584,8 +594,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1685",
-        "prismqda-engine/src/statistics.rs:1898"
+        "prismqda-engine/src/statistics.rs:1701",
+        "prismqda-engine/src/statistics.rs:1914"
       ]
     },
     {
@@ -595,7 +605,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1899"
+        "prismqda-engine/src/statistics.rs:1915"
       ]
     },
     {
@@ -625,7 +635,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:473"
+        "prismqda-engine/src/variables.rs:488"
       ]
     },
     {
@@ -648,7 +658,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:489"
+        "prismqda-engine/src/variables.rs:504"
       ]
     },
     {
@@ -659,7 +669,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1359"
+        "prismqda-engine/src/statistics.rs:1375"
       ]
     },
     {
@@ -669,8 +679,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1691",
-        "prismqda-engine/src/statistics.rs:1905"
+        "prismqda-engine/src/statistics.rs:1707",
+        "prismqda-engine/src/statistics.rs:1921"
       ]
     },
     {
@@ -982,6 +992,12 @@
       ]
     },
     {
+      "id": "(the passage starts earlier) …",
+      "files": [
+        "components/autocode/Passage.tsx"
+      ]
+    },
+    {
       "id": "(top level)",
       "files": [
         "lib/codebookDiff.ts"
@@ -1195,6 +1211,27 @@
       ]
     },
     {
+      "id": "{cases}, counted as {total} by their weights; {excluded} of that count had a missing value in a variable and were set aside.",
+      "blanks": [
+        "cases",
+        "total",
+        "excluded"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "{cases}, counted as {total} by their weights.",
+      "blanks": [
+        "cases",
+        "total"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
       "id": "{cases}, no percentage",
       "blanks": [
         "cases"
@@ -1253,7 +1290,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1756"
+        "prismqda-api/src/lib.rs:1759"
       ]
     },
     {
@@ -1264,7 +1301,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1759"
+        "prismqda-api/src/lib.rs:1762"
       ]
     },
     {
@@ -1414,6 +1451,18 @@
       ]
     },
     {
+      "id": "{codings} ({distinct_excerpts}) in {documents} and {cases}, in the final layer.",
+      "blanks": [
+        "codings",
+        "distinct_excerpts",
+        "documents",
+        "cases"
+      ],
+      "files": [
+        "components/explore/Summary.tsx"
+      ]
+    },
+    {
       "id": "{codings} are found both times.",
       "forms": {
         "one": "{codings} is found both times.",
@@ -1524,7 +1573,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:525"
+        "prismqda-import/src/table.rs:533"
       ]
     },
     {
@@ -1872,6 +1921,16 @@
       ]
     },
     {
+      "id": "{count} cases have no value: the rule leaves them out, or they hold no document.",
+      "forms": {
+        "one": "{count} case has no value: the rule leaves it out, or it holds no document.",
+        "other": "{count} cases have no value: the rule leaves them out, or they hold no document."
+      },
+      "files": [
+        "components/MixedMethodsView.tsx"
+      ]
+    },
+    {
       "id": "{count} cases have no weight or a weight of 0 and are left out.",
       "forms": {
         "one": "{count} case has no weight or a weight of 0 and is left out.",
@@ -2026,6 +2085,16 @@
       ]
     },
     {
+      "id": "{count} coders were added.",
+      "forms": {
+        "one": "{count} coder was added.",
+        "other": "{count} coders were added."
+      },
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "{count} codes",
       "forms": {
         "one": "{count} code",
@@ -2108,6 +2177,16 @@
       ]
     },
     {
+      "id": "{count} codes were made.",
+      "forms": {
+        "one": "{count} code was made.",
+        "other": "{count} codes were made."
+      },
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "{count} coding{value} of this code {value2} a rating. Remove the ratings first, or turn rating off and clear them together.",
       "blanks": [
         "count",
@@ -2116,7 +2195,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:372"
+        "prismqda-engine/src/codebook.rs:376"
       ]
     },
     {
@@ -2214,6 +2293,16 @@
       ],
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "{count} codings were brought in.",
+      "forms": {
+        "one": "{count} coding was brought in.",
+        "other": "{count} codings were brought in."
+      },
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -2420,6 +2509,26 @@
       "files": [
         "components/team/Class.tsx",
         "components/team/Coach.tsx"
+      ]
+    },
+    {
+      "id": "{count} documents were not looked at, so they may still hold names:",
+      "forms": {
+        "one": "{count} document was not looked at, so it may still hold names:",
+        "other": "{count} documents were not looked at, so they may still hold names:"
+      },
+      "files": [
+        "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "{count} documents were not looked at.",
+      "forms": {
+        "one": "{count} document was not looked at.",
+        "other": "{count} documents were not looked at."
+      },
+      "files": [
+        "components/PrivacyView.tsx"
       ]
     },
     {
@@ -3078,6 +3187,16 @@
       ]
     },
     {
+      "id": "{count} rows are for units that are left out of coding.",
+      "forms": {
+        "one": "{count} row is for a unit that is left out of coding.",
+        "other": "{count} rows are for units that are left out of coding."
+      },
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "{count} rows could not be read, and were skipped.",
       "forms": {
         "one": "{count} row could not be read, and was skipped.",
@@ -3085,6 +3204,29 @@
       },
       "files": [
         "components/LanguageDialogs.tsx"
+      ]
+    },
+    {
+      "id": "{count} rows have no unit, code, or coder.",
+      "forms": {
+        "one": "{count} row has no unit, code, or coder.",
+        "other": "{count} rows have no unit, code, or coder."
+      },
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "{count} rows name units that are not in the project, such as {names}.",
+      "forms": {
+        "one": "{count} row names a unit that is not in the project: {names}.",
+        "other": "{count} rows name units that are not in the project, such as {names}."
+      },
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -3118,6 +3260,16 @@
       },
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "{count} rows with no coding of these codes are left out of the table.",
+      "forms": {
+        "one": "{count} row with no coding of these codes is left out of the table.",
+        "other": "{count} rows with no coding of these codes are left out of the table."
+      },
+      "files": [
+        "components/explore/Matrix.tsx"
       ]
     },
     {
@@ -3541,6 +3693,16 @@
       ]
     },
     {
+      "id": "{count} were rejected before, so they are left out.",
+      "forms": {
+        "one": "{count} was rejected before, so it is left out.",
+        "other": "{count} were rejected before, so they are left out."
+      },
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
       "id": "{count} you have already coded were left out.",
       "forms": {
         "one": "{count} you have already coded was left out.",
@@ -3630,6 +3792,17 @@
       ],
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "{documents} (only where {name} is {value})",
+      "blanks": [
+        "documents",
+        "name",
+        "value"
+      ],
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -4858,7 +5031,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:2107"
+        "prismqda-engine/src/statistics.rs:2123"
       ]
     },
     {
@@ -5146,6 +5319,21 @@
       ]
     },
     {
+      "id": "{name} has a median of {median} across {n}, and the middle half lie between {q1} and {q3}. The values are skewed, so the median describes them better than the mean ({m}, SD = {sd}).",
+      "blanks": [
+        "name",
+        "median",
+        "n",
+        "q1",
+        "q3",
+        "m",
+        "sd"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
       "id": "{name} has no picture",
       "blanks": [
         "name"
@@ -5172,7 +5360,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:113"
+        "prismqda-api/src/datatools.rs:129"
       ]
     },
     {
@@ -5227,6 +5415,15 @@
       ],
       "files": [
         "state/launch.ts"
+      ]
+    },
+    {
+      "id": "{name} is an AI model",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -5406,6 +5603,16 @@
       ]
     },
     {
+      "id": "{name} with {name2}: one is a sub-code of the other, so they are not counted",
+      "blanks": [
+        "name",
+        "name2"
+      ],
+      "files": [
+        "components/explore/Relations.tsx"
+      ]
+    },
+    {
       "id": "{name} would be made. Its level would be {level}.",
       "blanks": [
         "name",
@@ -5432,6 +5639,44 @@
       ],
       "files": [
         "components/explore/Matrix.tsx"
+      ]
+    },
+    {
+      "id": "{name}, each case counted by its weight: {valid} in all have a value. Every category has the same count, {count} ({share}).",
+      "blanks": [
+        "name",
+        "valid",
+        "count",
+        "share"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "{name}, each case counted by its weight: {valid} in all have a value. The commonest are {label}, with {count} each ({share} each of those with a value).",
+      "blanks": [
+        "name",
+        "valid",
+        "label",
+        "count",
+        "share"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "{name}, each case counted by its weight: {valid} in all have a value. The commonest is {label}, with {count} ({share} of those with a value).",
+      "blanks": [
+        "name",
+        "valid",
+        "label",
+        "count",
+        "share"
+      ],
+      "files": [
+        "lib/statistics.ts"
       ]
     },
     {
@@ -5527,6 +5772,31 @@
       ]
     },
     {
+      "id": "{name}: {valid} cases have a value. Every category has the same count, {count} cases ({share}).",
+      "blanks": [
+        "name",
+        "valid",
+        "count",
+        "share"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "{name}: {valid} cases have a value. The commonest are {label}, with {count} cases each ({share} each of those with a value).",
+      "blanks": [
+        "name",
+        "valid",
+        "label",
+        "count",
+        "share"
+      ],
+      "files": [
+        "lib/statistics.ts"
+      ]
+    },
+    {
       "id": "{name}: {valid} cases have a value. The commonest is {label}, with {count} cases ({share} of those with a value).",
       "blanks": [
         "name",
@@ -5603,7 +5873,8 @@
         "count"
       ],
       "files": [
-        "components/ImportPage.tsx"
+        "components/ImportPage.tsx",
+        "lib/autocode.ts"
       ]
     },
     {
@@ -5787,7 +6058,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1363"
+        "prismqda-api/src/lib.rs:1366"
       ]
     },
     {
@@ -6031,7 +6302,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2686",
+        "prismqda-api/src/lib.rs:2691",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -6167,7 +6438,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:418"
+        "prismqda-import/src/table.rs:426"
       ]
     },
     {
@@ -6337,7 +6608,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2809"
+        "prismqda-api/src/lib.rs:2814"
       ]
     },
     {
@@ -6489,6 +6760,16 @@
       ],
       "files": [
         "components/SettingsView.tsx"
+      ]
+    },
+    {
+      "id": "{uncoded} of the {cases} cases that hold a document have no codings at all. They count here as not having the code (No, or 0), whether or not anybody has read them for it.",
+      "blanks": [
+        "uncoded",
+        "cases"
+      ],
+      "files": [
+        "lib/statistics.ts"
       ]
     },
     {
@@ -6854,6 +7135,16 @@
       ],
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "{what}, only for cases where {rule}",
+      "blanks": [
+        "what",
+        "rule"
+      ],
+      "files": [
+        "lib/variables.ts"
       ]
     },
     {
@@ -7324,7 +7615,7 @@
       "id": "1 row had no text in this column and was skipped",
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:416"
+        "prismqda-import/src/table.rs:424"
       ]
     },
     {
@@ -7385,14 +7676,14 @@
       "id": "a 'coded between' clause needs a first or a last day",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1387"
+        "prismqda-engine/src/explore.rs:1395"
       ]
     },
     {
       "id": "a 'text contains' clause has no text to look for",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1374"
+        "prismqda-engine/src/explore.rs:1382"
       ]
     },
     {
@@ -7490,6 +7781,19 @@
       ]
     },
     {
+      "id": "a * or ? needs letters beside it, as in meeting*",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/text_analytics.rs:264"
+      ]
+    },
+    {
+      "id": "A * stands for any letters and a ? for one: meeting* also finds meetings.",
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
       "id": "A 1 means",
       "files": [
         "components/CodebookEditor.tsx",
@@ -7556,7 +7860,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:2104"
+        "prismqda-engine/src/statistics.rs:2120"
       ]
     },
     {
@@ -7651,21 +7955,21 @@
       "id": "A cell counts pairs of codings, one of each code, whose words or picture areas overlap and that were made by the same coder. The diagonal counts the codings of the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:806"
+        "prismqda-engine/src/explore.rs:810"
       ]
     },
     {
       "id": "A cell counts pairs of codings, one of each code, whose words or picture areas overlap, whoever made them. The diagonal counts the codings of the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:807"
+        "prismqda-engine/src/explore.rs:811"
       ]
     },
     {
       "id": "A cell counts the cases that have a coding of both codes. The diagonal counts the cases that have the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:809"
+        "prismqda-engine/src/explore.rs:813"
       ]
     },
     {
@@ -7678,7 +7982,7 @@
       "id": "A cell counts the documents that have a coding of both codes, wherever in the document. The diagonal counts the documents that have the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:808"
+        "prismqda-engine/src/explore.rs:812"
       ]
     },
     {
@@ -7722,7 +8026,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1404"
+        "prismqda-engine/src/explore.rs:1412"
       ]
     },
     {
@@ -7732,7 +8036,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1365"
+        "prismqda-engine/src/explore.rs:1373"
       ]
     },
     {
@@ -7762,7 +8066,7 @@
       "id": "A code also counts the codings of its sub-codes.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:811"
+        "prismqda-engine/src/explore.rs:815"
       ]
     },
     {
@@ -7791,14 +8095,14 @@
       "id": "a code cannot be merged into itself",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:472"
+        "prismqda-engine/src/codebook.rs:476"
       ]
     },
     {
       "id": "a code cannot be merged into one of its own sub-codes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:481"
+        "prismqda-engine/src/codebook.rs:485"
       ]
     },
     {
@@ -7811,7 +8115,7 @@
       "id": "a code cannot be moved under itself or one of its own sub-codes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:410"
+        "prismqda-engine/src/codebook.rs:414"
       ]
     },
     {
@@ -7824,7 +8128,7 @@
       "id": "A code counts only its own codings.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:811"
+        "prismqda-engine/src/explore.rs:815"
       ]
     },
     {
@@ -7859,7 +8163,7 @@
       "id": "a code set needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:785"
+        "prismqda-engine/src/codebook.rs:789"
       ]
     },
     {
@@ -7929,14 +8233,14 @@
       "id": "A column counts only the codings of its own code, not those of its sub-codes.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:590"
+        "prismqda-engine/src/explore.rs:594"
       ]
     },
     {
       "id": "A column counts the codings of its code and of every sub-code. A parent's count looks at the codings themselves, so evidence two sub-codes share is counted once.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:588"
+        "prismqda-engine/src/explore.rs:592"
       ]
     },
     {
@@ -7985,7 +8289,7 @@
       "id": "a correlation needs at least three cases that have both values, and neither variable can be the same for every case.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1238"
+        "prismqda-engine/src/statistics.rs:1254"
       ]
     },
     {
@@ -8013,6 +8317,12 @@
       "id": "A CSV file with one row for each student, to open in a spreadsheet. A file that is already there is not replaced. The names in it are the students’ names, whatever list of names is applied to other exports.",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "A dash stands where one code is a sub-code of the other: the sub-code already counts as part of the code above it.",
+      "files": [
+        "components/explore/Relations.tsx"
       ]
     },
     {
@@ -8087,7 +8397,7 @@
       "id": "A document that belongs to several cases is counted in each of them.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:594"
+        "prismqda-engine/src/explore.rs:598"
       ]
     },
     {
@@ -8207,14 +8517,14 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:570"
+        "prismqda-engine/src/concept_map.rs:572"
       ]
     },
     {
       "id": "a link joins two different nodes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:376"
+        "prismqda-engine/src/concept_map.rs:378"
       ]
     },
     {
@@ -8237,7 +8547,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1944"
+        "prismqda-engine/src/statistics.rs:1960"
       ]
     },
     {
@@ -8271,7 +8581,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:87"
+        "prismqda-engine/src/concept_map.rs:89"
       ]
     },
     {
@@ -8305,7 +8615,7 @@
       "id": "a name for the project history is one to sixty characters, on one line",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1271"
+        "prismqda-api/src/lib.rs:1274"
       ]
     },
     {
@@ -8381,7 +8691,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:284"
+        "prismqda-engine/src/concept_map.rs:286"
       ]
     },
     {
@@ -8451,7 +8761,7 @@
       "id": "a partial correlation needs more cases than the variables plus three, numbers that are not constant, and controls that do not predict each other perfectly.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1536"
+        "prismqda-engine/src/statistics.rs:1552"
       ]
     },
     {
@@ -8592,7 +8902,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2658"
+        "prismqda-api/src/lib.rs:2663"
       ]
     },
     {
@@ -8731,7 +9041,7 @@
       "id": "a query's groups are nested too deeply",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1363"
+        "prismqda-engine/src/explore.rs:1371"
       ]
     },
     {
@@ -8795,7 +9105,7 @@
       "id": "a rating clause needs a lowest or a highest rating",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1380"
+        "prismqda-engine/src/explore.rs:1388"
       ]
     },
     {
@@ -8805,7 +9115,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:612",
+        "prismqda-engine/src/codebook.rs:616",
         "prismqda-engine/src/regions.rs:590"
       ]
     },
@@ -8920,6 +9230,12 @@
       ]
     },
     {
+      "id": "A row for each coding: which unit, which code, and who coded it. The unit is known by the identifier it had when its text was imported (the unit ID column), so import the text first. A code that is not in the codebook is made.",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "A row for each topic: what the words say, what the numbers say, and your mark on how they relate. Link a topic to a code and a variable and the words and numbers behind it are shown beside it.",
       "files": [
         "components/MixedDesign.tsx"
@@ -8935,13 +9251,19 @@
       "id": "a rule must give true or false for each case, like age >= 18 or site == \"North\", and this formula gives other values",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:670"
+        "prismqda-engine/src/variables.rs:685"
       ]
     },
     {
       "id": "A rule written as R does, such as age >= 30 & group == \"B\". Leave it empty to use every case.",
       "files": [
         "components/StatisticsView.tsx"
+      ]
+    },
+    {
+      "id": "A rule written as R does, such as Role == \"Participant\". A case the rule leaves out (a photo, a field note) has no value, and not No or 0. Leave it empty to give every case a value.",
+      "files": [
+        "components/MixedMethodsView.tsx"
       ]
     },
     {
@@ -9017,14 +9339,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2651"
+        "prismqda-api/src/lib.rs:2656"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2729"
+        "prismqda-api/src/lib.rs:2734"
       ]
     },
     {
@@ -9091,7 +9413,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:170"
+        "prismqda-api/src/datatools.rs:186"
       ]
     },
     {
@@ -9201,14 +9523,14 @@
       "id": "a value in the logistic regression is missing or not a number",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1910"
+        "prismqda-engine/src/statistics.rs:1926"
       ]
     },
     {
       "id": "a value in the regression is missing or not a number",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1696"
+        "prismqda-engine/src/statistics.rs:1712"
       ]
     },
     {
@@ -9230,13 +9552,23 @@
       ]
     },
     {
+      "id": "a variable belongs to a case, a source, or a unit, not to a {applies_to}",
+      "blanks": [
+        "applies_to"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/search.rs:596"
+      ]
+    },
+    {
       "id": "a variable can have up to 3 values that mean missing, and {count} were given",
       "blanks": [
         "count"
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:288"
+        "prismqda-engine/src/variables.rs:296"
       ]
     },
     {
@@ -9258,7 +9590,7 @@
       "id": "a variable needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:271"
+        "prismqda-engine/src/variables.rs:279"
       ]
     },
     {
@@ -9271,6 +9603,12 @@
       ]
     },
     {
+      "id": "A variable whose values are words goes out as words. To send numbers with labels, recode it into numbers in the Data editor first and give the numbers their labels there.",
+      "files": [
+        "components/ExportDialog.tsx"
+      ]
+    },
+    {
       "id": "A variable with two values needs no cut. The runs are counted in the order the cases have in the project.",
       "files": [
         "components/StatOptionsMore.tsx"
@@ -9280,13 +9618,22 @@
       "id": "a variable's name can be up to 100 characters, with no backtick or line break in it",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:274"
+        "prismqda-engine/src/variables.rs:282"
       ]
     },
     {
       "id": "A weight is how many times a case is counted: a whole number, 0 or more (a case with 0 or none is left out). The numbers are what you would get if each case were written out that many times, so a bootstrap cannot be added.",
       "files": [
         "components/StatisticsView.tsx"
+      ]
+    },
+    {
+      "id": "a weighted count of {count}",
+      "blanks": [
+        "count"
+      ],
+      "files": [
+        "lib/statistics.ts"
       ]
     },
     {
@@ -9780,6 +10127,18 @@
       ]
     },
     {
+      "id": "Add an AI model as a coder",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "Add an AI model as a coder…",
+      "files": [
+        "components/TeamView.tsx"
+      ]
+    },
+    {
       "id": "Add an entry",
       "files": [
         "components/MixedDesign.tsx"
@@ -9939,6 +10298,12 @@
       ]
     },
     {
+      "id": "Add the coder",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "Add the codes of a codebook file (REFI-QDA .qdc) from another program to the codebook",
       "files": [
         "state/commands.ts"
@@ -10069,6 +10434,15 @@
       ],
       "files": [
         "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Added {name} as a coder that is an AI model.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -10349,6 +10723,12 @@
       ]
     },
     {
+      "id": "Agreement with a model is reported as concordance, and the model is named in the methods section. Nothing is sent to the model: this only says whose codings are whose.",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "AI Assistant",
       "files": [
         "components/AiView.tsx",
@@ -10557,6 +10937,7 @@
     {
       "id": "All codes in use",
       "files": [
+        "components/explore/CompareCases.tsx",
         "components/explore/Relations.tsx"
       ]
     },
@@ -10953,6 +11334,12 @@
       ]
     },
     {
+      "id": "Analysis chooser",
+      "files": [
+        "components/StatisticsView.tsx"
+      ]
+    },
+    {
       "id": "Analysis of variance",
       "files": [
         "lib/statistics.ts"
@@ -10974,7 +11361,7 @@
       "id": "anchor examples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1727"
+        "prismqda-api/src/lib.rs:1730"
       ]
     },
     {
@@ -11348,7 +11735,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/text_models.rs:179"
+        "prismqda-engine/src/text_models.rs:184"
       ]
     },
     {
@@ -11391,7 +11778,7 @@
       "id": "Assignments count codings. Excerpts count distinct stretches of text or areas of a picture, so two coders or two codes on the same words or the same area count once. Documents and cases count how many have at least one coding.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:586"
+        "prismqda-engine/src/explore.rs:590"
       ]
     },
     {
@@ -11594,7 +11981,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:269"
+        "prismqda-api/src/autocode.rs:273"
       ]
     },
     {
@@ -11604,7 +11991,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:308"
+        "prismqda-api/src/autocode.rs:317"
       ]
     },
     {
@@ -11614,7 +12001,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:174"
+        "prismqda-api/src/autocode.rs:178"
       ]
     },
     {
@@ -11895,7 +12282,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:2197"
+        "prismqda-engine/src/statistics.rs:2213"
       ]
     },
     {
@@ -11921,7 +12308,7 @@
       "id": "both ends of a link must be on the same map",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:381"
+        "prismqda-engine/src/concept_map.rs:383"
       ]
     },
     {
@@ -11980,6 +12367,16 @@
       "id": "Brings columns of a spreadsheet, a text file of values, or an SPSS file in as variables of your cases, matching each row of the file to a case by a key, such as the name of the case or an identifier. A case the file has no row for gets no value. A row that matches no case brings nothing in, and the result says so.",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Brought in {count} codings.",
+      "forms": {
+        "one": "Brought in {count} coding.",
+        "other": "Brought in {count} codings."
+      },
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -12403,7 +12800,8 @@
         "components/WorkingSet.tsx",
         "components/autocode/Queue.tsx",
         "components/explore/ConceptMap.tsx",
-        "components/explore/SavedQueries.tsx"
+        "components/explore/SavedQueries.tsx",
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -12461,7 +12859,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:109",
+        "prismqda-api/src/datatools.rs:125",
         "prismqda-api/src/text_files.rs:53",
         "prismqda-api/src/text_files.rs:60"
       ]
@@ -12474,7 +12872,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2439"
+        "prismqda-api/src/lib.rs:2444"
       ]
     },
     {
@@ -12485,10 +12883,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2036",
         "prismqda-api/src/lib.rs:2040",
-        "prismqda-api/src/lib.rs:2047",
-        "prismqda-api/src/lib.rs:2051"
+        "prismqda-api/src/lib.rs:2044",
+        "prismqda-api/src/lib.rs:2051",
+        "prismqda-api/src/lib.rs:2055"
       ]
     },
     {
@@ -12499,7 +12897,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2693"
+        "prismqda-api/src/lib.rs:2698"
       ]
     },
     {
@@ -12521,7 +12919,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2833"
+        "prismqda-api/src/lib.rs:2838"
       ]
     },
     {
@@ -12532,7 +12930,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2830"
+        "prismqda-api/src/lib.rs:2835"
       ]
     },
     {
@@ -12629,15 +13027,15 @@
       ]
     },
     {
-      "id": "case matrix",
-      "files": [
-        "state/commands.ts"
-      ]
-    },
-    {
       "id": "Case name",
       "files": [
         "lib/deid.ts"
+      ]
+    },
+    {
+      "id": "case side by side passages two cases",
+      "files": [
+        "state/commands.ts"
       ]
     },
     {
@@ -12805,6 +13203,12 @@
       ]
     },
     {
+      "id": "Cases to compare",
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "Cases to show",
       "files": [
         "components/RetrievedPane.tsx"
@@ -12865,6 +13269,19 @@
       ],
       "files": [
         "components/RetrievedPane.tsx"
+      ]
+    },
+    {
+      "id": "Cases: {names}",
+      "forms": {
+        "one": "Case: {names}",
+        "other": "Cases: {names}"
+      },
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -13298,6 +13715,7 @@
     {
       "id": "Check the rule",
       "files": [
+        "components/MixedMethodsView.tsx",
         "components/StatisticsView.tsx"
       ]
     },
@@ -13400,6 +13818,7 @@
     {
       "id": "Choose a case",
       "files": [
+        "components/explore/CompareCases.tsx",
         "components/explore/ConceptMap.tsx"
       ]
     },
@@ -13471,7 +13890,7 @@
       "id": "choose a code, or give a name for a new one",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:107"
+        "prismqda-api/src/autocode.rs:110"
       ]
     },
     {
@@ -13495,7 +13914,8 @@
     {
       "id": "Choose a column",
       "files": [
-        "components/DataTools.tsx"
+        "components/DataTools.tsx",
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -13620,6 +14040,21 @@
       ]
     },
     {
+      "id": "Choose a value of {name}, or do not limit the run by a variable.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "Choose a value…",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Choose a variable",
       "files": [
         "components/DataTools.tsx",
@@ -13641,14 +14076,14 @@
       "id": "choose an active code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:291"
+        "prismqda-engine/src/proposal.rs:315"
       ]
     },
     {
       "id": "choose at least one code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:441"
+        "prismqda-engine/src/variables.rs:449"
       ]
     },
     {
@@ -13690,7 +14125,7 @@
       "id": "choose at least one code to put on the map",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:473"
+        "prismqda-engine/src/concept_map.rs:475"
       ]
     },
     {
@@ -13704,7 +14139,7 @@
       "id": "choose at least one coding to move to the new code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:519"
+        "prismqda-engine/src/codebook.rs:523"
       ]
     },
     {
@@ -13754,7 +14189,7 @@
       "id": "choose at least one section for the report",
       "engine": true,
       "files": [
-        "prismqda-export/src/report.rs:720"
+        "prismqda-export/src/report.rs:725"
       ]
     },
     {
@@ -13767,7 +14202,7 @@
       "id": "choose at least one speaker",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:203"
+        "prismqda-api/src/autocode.rs:207"
       ]
     },
     {
@@ -13787,7 +14222,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/datatable.rs:283",
-        "prismqda-engine/src/variables.rs:529"
+        "prismqda-engine/src/variables.rs:544"
       ]
     },
     {
@@ -13975,9 +14410,21 @@
       ]
     },
     {
+      "id": "Choose the column that holds the code.",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "Choose the column that holds the words of each post or comment.",
       "files": [
         "lib/socialMapping.ts"
+      ]
+    },
+    {
+      "id": "Choose the column that names the unit.",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -13985,6 +14432,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/datatable.rs:125"
+      ]
+    },
+    {
+      "id": "Choose the column that says who coded, or type one name.",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -14168,6 +14621,12 @@
       ]
     },
     {
+      "id": "Choose two cases to begin.",
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "choose two different variables for the two axes",
       "engine": true,
       "files": [
@@ -14196,7 +14655,7 @@
       "id": "choose which heading levels to use (1 to 6)",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:235"
+        "prismqda-api/src/autocode.rs:239"
       ]
     },
     {
@@ -14422,7 +14881,8 @@
         "components/QdpxImportDialog.tsx",
         "components/Splash.tsx",
         "components/SplitPane.tsx",
-        "components/StatExportDialog.tsx"
+        "components/StatExportDialog.tsx",
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -14546,6 +15006,7 @@
         "components/StartScreen.tsx",
         "components/TeamView.tsx",
         "components/autocode/Queue.tsx",
+        "components/explore/CompareCases.tsx",
         "components/explore/Portrait.tsx",
         "components/explore/Summary.tsx",
         "components/team/Class.tsx",
@@ -14588,7 +15049,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:101"
+        "prismqda-api/src/autocode.rs:104"
       ]
     },
     {
@@ -14610,7 +15071,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:573",
+        "prismqda-engine/src/codebook.rs:577",
         "prismqda-engine/src/regions.rs:517"
       ]
     },
@@ -15103,6 +15564,7 @@
         "components/Dashboard.tsx",
         "components/GridView.tsx",
         "components/WorkingSet.tsx",
+        "components/explore/CompareCases.tsx",
         "components/explore/Relations.tsx",
         "state/commands.ts"
       ]
@@ -15205,6 +15667,7 @@
       "id": "Codes to compare",
       "files": [
         "components/MixedMethodsView.tsx",
+        "components/explore/CompareCases.tsx",
         "components/explore/Relations.tsx"
       ]
     },
@@ -15324,7 +15787,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:533"
+        "prismqda-engine/src/codebook.rs:537"
       ]
     },
     {
@@ -15498,7 +15961,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:433"
+        "prismqda-import/src/table.rs:441"
       ]
     },
     {
@@ -15612,6 +16075,8 @@
     {
       "id": "Compare Cases",
       "files": [
+        "components/ExploreView.tsx",
+        "state/actions.ts",
         "state/commands.ts"
       ]
     },
@@ -16093,9 +16558,30 @@
       ]
     },
     {
+      "id": "Count one by one",
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
+      "id": "Count only the passages that can be coded: not the turns left out of coding (an interviewer, for example), speaker names, or the heading of a transcript",
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
       "id": "Count the cases that are",
       "files": [
         "components/StatOptionsMore.tsx"
+      ]
+    },
+    {
+      "id": "Count the forms of {word} one by one",
+      "blanks": [
+        "word"
+      ],
+      "files": [
+        "components/TextAnalyticsView.tsx"
       ]
     },
     {
@@ -16136,7 +16622,7 @@
       "id": "counterexamples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1735"
+        "prismqda-api/src/lib.rs:1738"
       ]
     },
     {
@@ -16311,7 +16797,7 @@
       "id": "Cronbach's alpha needs at least three cases that have a value for every item, and a sum of the items that is not the same for every case.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1611"
+        "prismqda-engine/src/statistics.rs:1627"
       ]
     },
     {
@@ -17666,14 +18152,14 @@
       "id": "each group needs at least one value.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1453"
+        "prismqda-engine/src/statistics.rs:1469"
       ]
     },
     {
       "id": "each group needs at least two cases, and the values cannot all be the same.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1130"
+        "prismqda-engine/src/statistics.rs:1146"
       ]
     },
     {
@@ -17787,7 +18273,7 @@
       "id": "Each row is a month in which codings were made, by the date of each coding in UTC. A month with no coding is a row of zeros.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:597"
+        "prismqda-engine/src/explore.rs:601"
       ]
     },
     {
@@ -17797,7 +18283,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:596"
+        "prismqda-engine/src/explore.rs:600"
       ]
     },
     {
@@ -17864,14 +18350,14 @@
       "id": "each variable needs at least two different values among the cases that have both, so there is no table to test.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1182"
+        "prismqda-engine/src/statistics.rs:1198"
       ]
     },
     {
       "id": "each variable needs at least two different values among the cases that have both.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1516"
+        "prismqda-engine/src/statistics.rs:1532"
       ]
     },
     {
@@ -18262,13 +18748,23 @@
       "id": "every case falls on the same side, so there is no change of value to count: try another cut.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1347"
+        "prismqda-engine/src/statistics.rs:1363"
       ]
     },
     {
       "id": "Every case.",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Every category has the same count: {count} of {valid}.",
+      "blanks": [
+        "count",
+        "valid"
+      ],
+      "files": [
+        "lib/charts.ts"
       ]
     },
     {
@@ -18419,14 +18915,14 @@
       "id": "every pair has the same two values, so there is no difference to rank.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1085"
+        "prismqda-engine/src/statistics.rs:1101"
       ]
     },
     {
       "id": "every pair has the same two values, so there is no sign to count.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1408"
+        "prismqda-engine/src/statistics.rs:1424"
       ]
     },
     {
@@ -18482,22 +18978,22 @@
       "id": "every value equals the value compared with, so there is no sign to count.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1419"
+        "prismqda-engine/src/statistics.rs:1435"
       ]
     },
     {
       "id": "every value equals the value compared with, so there is nothing to rank.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1101"
+        "prismqda-engine/src/statistics.rs:1117"
       ]
     },
     {
       "id": "every value is the same, so there is nothing to rank.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1123",
-        "prismqda-engine/src/statistics.rs:1151"
+        "prismqda-engine/src/statistics.rs:1139",
+        "prismqda-engine/src/statistics.rs:1167"
       ]
     },
     {
@@ -19057,6 +19553,12 @@
       ]
     },
     {
+      "id": "Final layer",
+      "files": [
+        "components/explore/Summary.tsx"
+      ]
+    },
+    {
       "id": "Find",
       "files": [
         "components/WorkingSet.tsx",
@@ -19204,6 +19706,12 @@
       ]
     },
     {
+      "id": "First case",
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "First number",
       "files": [
         "lib/statistics.ts",
@@ -19239,7 +19747,7 @@
       "id": "Fisher's exact test is built for tables with two rows and two columns. This table is larger; use the chi-square test, and combine categories if the expected counts are small.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1206"
+        "prismqda-engine/src/statistics.rs:1222"
       ]
     },
     {
@@ -19252,6 +19760,12 @@
       "id": "Fit a curve to two numbers",
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "Fit the whole map",
+      "files": [
+        "components/explore/ConceptMap.tsx"
       ]
     },
     {
@@ -19612,7 +20126,7 @@
       "id": "Friedman's test needs at least two cases that have every value, and values that are not all the same within each case.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1434"
+        "prismqda-engine/src/statistics.rs:1450"
       ]
     },
     {
@@ -19736,7 +20250,8 @@
     {
       "id": "Full path of the file",
       "files": [
-        "components/DataTools.tsx"
+        "components/DataTools.tsx",
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -19810,7 +20325,7 @@
       "id": "give a step (1, 2, ...) for each predictor, or none at all",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1719"
+        "prismqda-engine/src/statistics.rs:1735"
       ]
     },
     {
@@ -19824,7 +20339,7 @@
       "id": "give a word, or the words of a phrase, to look for",
       "engine": true,
       "files": [
-        "prismqda-engine/src/text_analytics.rs:296"
+        "prismqda-engine/src/text_analytics.rs:414"
       ]
     },
     {
@@ -19848,10 +20363,16 @@
       ]
     },
     {
+      "id": "Give the coder a name, and say which model it is.",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "give the map a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:84"
+        "prismqda-engine/src/concept_map.rs:86"
       ]
     },
     {
@@ -19971,7 +20492,7 @@
       ]
     },
     {
-      "id": "Go to Statistics: describe variables and test them with the test chooser, with an output notebook of APA tables",
+      "id": "Go to Statistics: describe variables and test them with the Analysis chooser, with an output notebook of APA tables",
       "files": [
         "state/commands.ts"
       ]
@@ -20160,7 +20681,7 @@
       ]
     },
     {
-      "id": "Groups of words that tend to appear in the same passages, found from the words alone. You choose how many. A topic is a way to find passages to read; it is not a finding, and not yet a theme. Another number of topics gives other groups, so try more than one. Nothing leaves this computer.",
+      "id": "Groups of words that tend to appear in the same passages, found from the words alone. You choose how many. A topic is a way to find passages to read; it is not a finding, and not yet a theme. Another number of topics gives other groups, so try more than one. Turns left out of coding (an interviewer, for example) are not read. Nothing leaves this computer.",
       "files": [
         "components/text/TopicsTab.tsx"
       ]
@@ -20533,7 +21054,7 @@
       ]
     },
     {
-      "id": "How many passages use positive words, negative words, both, or neither, by a list of English words. A word that follows not, never, no or the like within three words is counted the other way. A list of words cannot tell irony, or a word used in its own way in your field, so use the counts to find passages to read, and read a sample of each kind before relying on them. Nothing leaves this computer.",
+      "id": "How many passages use positive words, negative words, both, or neither, by a list of English words. A word that follows not, never, no or the like within three words is counted the other way. A list of words cannot tell irony, or a word used in its own way in your field, so use the counts to find passages to read, and read a sample of each kind before relying on them. Turns left out of coding (an interviewer, for example) are not read. Nothing leaves this computer.",
       "files": [
         "components/text/SentimentTab.tsx"
       ]
@@ -20834,6 +21355,18 @@
       ]
     },
     {
+      "id": "Import codings from a spreadsheet",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "Import codings from a spreadsheet…",
+      "files": [
+        "components/TeamView.tsx"
+      ]
+    },
+    {
       "id": "Import Data",
       "files": [
         "components/Dashboard.tsx",
@@ -20896,6 +21429,12 @@
       ],
       "files": [
         "components/Reader.tsx"
+      ]
+    },
+    {
+      "id": "Import the codings",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -21001,7 +21540,8 @@
         "components/ImportFolderDialog.tsx",
         "components/ImportPage.tsx",
         "components/QdcImportDialog.tsx",
-        "components/QdpxImportDialog.tsx"
+        "components/QdpxImportDialog.tsx",
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -21084,6 +21624,12 @@
       ]
     },
     {
+      "id": "In cases",
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
       "id": "In documents",
       "files": [
         "components/TextAnalyticsView.tsx"
@@ -21100,6 +21646,12 @@
       "id": "In layers (arrows point down)",
       "files": [
         "components/explore/ConceptMap.tsx"
+      ]
+    },
+    {
+      "id": "In passages",
+      "files": [
+        "components/TextAnalyticsView.tsx"
       ]
     },
     {
@@ -21675,7 +22227,7 @@
       "id": "keep between 1 and 50 backups",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1256"
+        "prismqda-api/src/lib.rs:1259"
       ]
     },
     {
@@ -21740,7 +22292,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:2110"
+        "prismqda-engine/src/statistics.rs:2126"
       ]
     },
     {
@@ -22066,6 +22618,18 @@
       "id": "Leave out the names of the cases",
       "files": [
         "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "Leave out the rows with nothing in them",
+      "files": [
+        "components/explore/Matrix.tsx"
+      ]
+    },
+    {
+      "id": "Leave out very general English words too (will, get, like, just, one, and so on)",
+      "files": [
+        "components/text/LeaveOutWords.tsx"
       ]
     },
     {
@@ -22513,6 +23077,15 @@
       ]
     },
     {
+      "id": "List {count} more",
+      "blanks": [
+        "count"
+      ],
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
       "id": "list at least one student",
       "engine": true,
       "files": [
@@ -22666,6 +23239,12 @@
       "id": "Look for names and identifiers",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Look only in the passages that can be coded",
+      "files": [
+        "components/TextAnalyticsView.tsx"
       ]
     },
     {
@@ -23454,7 +24033,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1490"
+        "prismqda-engine/src/statistics.rs:1506"
       ]
     },
     {
@@ -23786,6 +24365,21 @@
       ]
     },
     {
+      "id": "Merge is gray because {names} exist in the project already. Tick the line above to fill them in, give the columns other names, or untick them.",
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Merge is gray because nothing is ticked under Bring in. Tick at least one column.",
+      "files": [
+        "components/DataTools.tsx"
+      ]
+    },
+    {
       "id": "Merge it now",
       "files": [
         "components/team/Merge.tsx"
@@ -24048,7 +24642,7 @@
       ]
     },
     {
-      "id": "More negative words (separate them with commas or spaces)",
+      "id": "More negative words and phrases (separate them with commas, or put each on its own line)",
       "files": [
         "components/text/SentimentTab.tsx"
       ]
@@ -24063,7 +24657,7 @@
       ]
     },
     {
-      "id": "More positive words (separate them with commas or spaces)",
+      "id": "More positive words and phrases (separate them with commas, or put each on its own line)",
       "files": [
         "components/text/SentimentTab.tsx"
       ]
@@ -24555,6 +25149,12 @@
       ]
     },
     {
+      "id": "Name of the coder",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "Name of the map",
       "files": [
         "components/explore/ConceptMap.tsx"
@@ -24950,7 +25550,7 @@
       "id": "no case changed its answer between the two, so there is nothing to test.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1498"
+        "prismqda-engine/src/statistics.rs:1514"
       ]
     },
     {
@@ -25025,8 +25625,8 @@
         "prismqda-engine/src/explore.rs:446",
         "prismqda-engine/src/explore/joint.rs:46",
         "prismqda-engine/src/statistics.rs:210",
-        "prismqda-engine/src/variables.rs:230",
-        "prismqda-engine/src/variables.rs:384"
+        "prismqda-engine/src/variables.rs:238",
+        "prismqda-engine/src/variables.rs:392"
       ]
     },
     {
@@ -25201,6 +25801,12 @@
       ]
     },
     {
+      "id": "No document here has a passage with that code.",
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "No document is added.",
       "files": [
         "lib/merge.ts"
@@ -25244,7 +25850,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1379"
+        "prismqda-engine/src/statistics.rs:1395"
       ]
     },
     {
@@ -25303,6 +25909,12 @@
       "id": "No key file was saved. The copy does not hold the list, so keep it here if you need to know who is who.",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "No limit",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -25394,13 +26006,19 @@
       "id": "no pair of cases differs on both variables, so there is no order to measure.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1518"
+        "prismqda-engine/src/statistics.rs:1534"
       ]
     },
     {
       "id": "No pair of cases has anything to be compared on.",
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "No passage",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -25440,7 +26058,7 @@
       "id": "no project is open; create or open one first",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1134"
+        "prismqda-api/src/lib.rs:1137"
       ]
     },
     {
@@ -25541,6 +26159,12 @@
       "id": "No stretch of this recording is coded yet.",
       "files": [
         "components/ClipTools.tsx"
+      ]
+    },
+    {
+      "id": "No such column: one coder made them all",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -25664,6 +26288,7 @@
         "components/JointMore.tsx",
         "components/VariablesView.tsx",
         "components/explore/shared.tsx",
+        "components/team/ImportCodings.tsx",
         "lib/codebookDiff.ts"
       ]
     },
@@ -26035,6 +26660,12 @@
       ]
     },
     {
+      "id": "Nothing found to suggest in the documents that were looked at.",
+      "files": [
+        "components/PrivacyView.tsx"
+      ]
+    },
+    {
       "id": "Nothing found to suggest.",
       "files": [
         "components/PrivacyView.tsx"
@@ -26065,7 +26696,7 @@
       ]
     },
     {
-      "id": "Nothing has been run yet. Choose what you want to do on the right; each analysis you run is added here as a page with its tables, a results sentence, and the conditions it depends on.",
+      "id": "Nothing has been run yet. Choose what you want to do under Analysis chooser; each analysis you run is added here as a page with its tables, a results sentence, and the conditions it depends on.",
       "files": [
         "components/StatisticsView.tsx"
       ]
@@ -26679,7 +27310,7 @@
       "id": "only a note has words of its own; a code, case, or memo shows its own name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:326"
+        "prismqda-engine/src/concept_map.rs:328"
       ]
     },
     {
@@ -26700,14 +27331,14 @@
       "id": "only active codes can be merged",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:478"
+        "prismqda-engine/src/codebook.rs:482"
       ]
     },
     {
       "id": "only an active code can be split",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:523"
+        "prismqda-engine/src/codebook.rs:527"
       ]
     },
     {
@@ -26719,6 +27350,7 @@
     {
       "id": "Only cases where",
       "files": [
+        "components/MixedMethodsView.tsx",
         "components/StatisticsView.tsx"
       ]
     },
@@ -26778,6 +27410,12 @@
       ]
     },
     {
+      "id": "Only the codes every case has",
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "Only the documents I choose",
       "files": [
         "components/team/Packets.tsx"
@@ -26790,6 +27428,12 @@
       ],
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "Only the first 2,000 passages of a case are read; choose some codes to see the rest.",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -26861,6 +27505,12 @@
       ]
     },
     {
+      "id": "Only where a variable has one value (optional)",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Only whether each case is above the pooled median is used, so this is a weaker test than Kruskal-Wallis, but it needs the fewest assumptions.",
       "files": [
         "lib/statistics2.ts"
@@ -26878,6 +27528,7 @@
         "components/TeamView.tsx",
         "components/TextAnalyticsView.tsx",
         "components/ThemesView.tsx",
+        "components/explore/CompareCases.tsx",
         "components/explore/SavedQueries.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx"
@@ -27395,7 +28046,8 @@
         "name"
       ],
       "files": [
-        "components/ThemesView.tsx"
+        "components/ThemesView.tsx",
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -29155,6 +29807,12 @@
       ]
     },
     {
+      "id": "Put two or three cases next to each other and read what each has under the same code. For the numbers of every case at once, use the Code Matrix.",
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "QDC codebook",
       "files": [
         "components/ExportDialog.tsx"
@@ -29237,7 +29895,7 @@
       "id": "query.update: to change what the query asks, give the draft and the spec together",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1546"
+        "prismqda-api/src/lib.rs:1549"
       ]
     },
     {
@@ -30641,7 +31299,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1021"
+        "prismqda-engine/src/statistics.rs:1037"
       ]
     },
     {
@@ -31185,18 +31843,18 @@
       ]
     },
     {
+      "id": "Run the analysis",
+      "files": [
+        "components/StatisticsView.tsx"
+      ]
+    },
+    {
       "id": "Run the analysis on page {n} again",
       "blanks": [
         "n"
       ],
       "files": [
         "components/StatNotebookParts.tsx"
-      ]
-    },
-    {
-      "id": "Run the test",
-      "files": [
-        "components/StatisticsView.tsx"
       ]
     },
     {
@@ -31438,7 +32096,8 @@
       "id": "Save as picture…",
       "files": [
         "components/JointMore.tsx",
-        "components/StatCharts.tsx"
+        "components/StatCharts.tsx",
+        "components/explore/ConceptMap.tsx"
       ]
     },
     {
@@ -31568,6 +32227,12 @@
       "id": "Save the list as a key file",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Save the map as a picture",
+      "files": [
+        "components/explore/ConceptMap.tsx"
       ]
     },
     {
@@ -32054,21 +32719,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2054"
+        "prismqda-api/src/lib.rs:2058"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2022"
+        "prismqda-api/src/lib.rs:2026"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2792"
+        "prismqda-api/src/lib.rs:2797"
       ]
     },
     {
@@ -32085,7 +32750,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:276"
+        "prismqda-engine/src/concept_map.rs:278"
       ]
     },
     {
@@ -32120,6 +32785,15 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:263"
+      ]
+    },
+    {
+      "id": "Say which model {names} is.",
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -32298,6 +32972,12 @@
       ]
     },
     {
+      "id": "Second case",
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "Second document",
       "files": [
         "components/SplitPane.tsx"
@@ -32344,6 +33024,12 @@
       "id": "See the numbers as a table",
       "files": [
         "components/explore/Visualizations.tsx"
+      ]
+    },
+    {
+      "id": "See the numbers in the Code Matrix",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -32878,6 +33564,16 @@
       ]
     },
     {
+      "id": "Show all {count} passages whole",
+      "forms": {
+        "one": "Show {count} whole passage",
+        "other": "Show all {count} passages whole"
+      },
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "Show all, {count} more",
       "blanks": [
         "count"
@@ -32927,6 +33623,13 @@
       ],
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "Show less",
+      "files": [
+        "components/explore/CompareCases.tsx",
+        "components/explore/shared.tsx"
       ]
     },
     {
@@ -33096,6 +33799,18 @@
       "id": "Show the waveform",
       "files": [
         "components/Waveform.tsx"
+      ]
+    },
+    {
+      "id": "Show the whole passage",
+      "files": [
+        "components/explore/shared.tsx"
+      ]
+    },
+    {
+      "id": "Show the whole text",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -33272,6 +33987,12 @@
       "id": "Single cases, one at a time",
       "files": [
         "components/StatisticsView.tsx"
+      ]
+    },
+    {
+      "id": "Size of the drawing",
+      "files": [
+        "components/explore/ConceptMap.tsx"
       ]
     },
     {
@@ -33983,6 +34704,12 @@
       ]
     },
     {
+      "id": "Suggest again what was rejected before",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Suggest codes for every turn {where} by {list}.",
       "blanks": [
         "where",
@@ -34015,7 +34742,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:174"
+        "prismqda-engine/src/proposal.rs:198"
       ]
     },
     {
@@ -34028,7 +34755,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:170"
+        "prismqda-engine/src/proposal.rs:194"
       ]
     },
     {
@@ -34293,12 +35020,6 @@
       ]
     },
     {
-      "id": "Test chooser",
-      "files": [
-        "components/StatisticsView.tsx"
-      ]
-    },
-    {
       "id": "Tests each grouping and what the two do together on the number, with type III sums of squares. Every combination of the two groupings needs at least one case.",
       "files": [
         "lib/statistics2.ts"
@@ -34402,7 +35123,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:280"
+        "prismqda-engine/src/concept_map.rs:282"
       ]
     },
     {
@@ -34717,7 +35438,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:2148"
+        "prismqda-engine/src/statistics.rs:2164"
       ]
     },
     {
@@ -34730,7 +35451,7 @@
       "id": "the analysis of variance needs more cases than groups, and values that are not all the same within the groups.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1156"
+        "prismqda-engine/src/statistics.rs:1172"
       ]
     },
     {
@@ -34839,7 +35560,7 @@
       "id": "the binomial test needs at least one case and a share between 0 and 1.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1362"
+        "prismqda-engine/src/statistics.rs:1378"
       ]
     },
     {
@@ -34856,7 +35577,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:2144"
+        "prismqda-engine/src/statistics.rs:2160"
       ]
     },
     {
@@ -34909,7 +35630,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2552"
+        "prismqda-api/src/lib.rs:2557"
       ]
     },
     {
@@ -35127,14 +35848,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2364"
+        "prismqda-api/src/lib.rs:2369"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2362"
+        "prismqda-api/src/lib.rs:2367"
       ]
     },
     {
@@ -35239,7 +35960,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:103"
+        "prismqda-api/src/autocode.rs:106"
       ]
     },
     {
@@ -35394,7 +36115,7 @@
       "id": "the coding numbers must be in ascending order, each once",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1415"
+        "prismqda-engine/src/explore.rs:1423"
       ]
     },
     {
@@ -35425,6 +36146,17 @@
       "id": "The colors, and what they stand for",
       "files": [
         "components/StatCharts.tsx"
+      ]
+    },
+    {
+      "id": "the column '{column}' holds {count} different values, which is more than the coders of a study. Choose the column that names who coded.",
+      "blanks": [
+        "column",
+        "count"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-api/src/datatools.rs:227"
       ]
     },
     {
@@ -35460,9 +36192,45 @@
       ]
     },
     {
+      "id": "The column case_id is the number PrismQDA gave the case, and not the id in your survey. To match this table with survey data in PrismStatistics, match on the variable of the cases that holds the survey’s id, or on case_name when the cases are named by it.",
+      "files": [
+        "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "The column of confidence",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "The column of notes or reasons",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "The column of the file that holds the key",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "The column that holds the code",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "The column that names the unit",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "The column that says who coded",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -35475,6 +36243,17 @@
       "id": "The combinations hold different numbers of cases, so the main effects are not simply differences between the marginal means below.",
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "The commonest are {label}, with {count} each of {valid} cases.",
+      "blanks": [
+        "label",
+        "count",
+        "valid"
+      ],
+      "files": [
+        "lib/charts.ts"
       ]
     },
     {
@@ -35708,7 +36487,7 @@
       "id": "the differences between the two variables are all the same, so a t test cannot be done.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1091"
+        "prismqda-engine/src/statistics.rs:1107"
       ]
     },
     {
@@ -35852,7 +36631,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2346"
+        "prismqda-api/src/lib.rs:2351"
       ]
     },
     {
@@ -35863,6 +36642,12 @@
       "engine": true,
       "files": [
         "prismqda-export/src/notebook.rs:157"
+      ]
+    },
+    {
+      "id": "The drawing, which scrolls",
+      "files": [
+        "components/explore/ConceptMap.tsx"
       ]
     },
     {
@@ -35905,7 +36690,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1381"
+        "prismqda-engine/src/statistics.rs:1397"
       ]
     },
     {
@@ -35957,7 +36742,17 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:208"
+        "prismqda-api/src/datatools.rs:240"
+      ]
+    },
+    {
+      "id": "the file has no column named '{column}'",
+      "blanks": [
+        "column"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-api/src/datatools.rs:224"
       ]
     },
     {
@@ -35967,7 +36762,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:210"
+        "prismqda-api/src/datatools.rs:242"
       ]
     },
     {
@@ -35977,7 +36772,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:215"
+        "prismqda-api/src/datatools.rs:247"
       ]
     },
     {
@@ -36133,14 +36928,14 @@
       "id": "the first date is after the last date",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1407"
+        "prismqda-engine/src/explore.rs:1415"
       ]
     },
     {
       "id": "the first day is after the last day",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1394"
+        "prismqda-engine/src/explore.rs:1402"
       ]
     },
     {
@@ -36186,7 +36981,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2813",
+        "prismqda-api/src/lib.rs:2818",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -36216,7 +37011,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2772"
+        "prismqda-api/src/lib.rs:2777"
       ]
     },
     {
@@ -36226,7 +37021,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:418"
+        "prismqda-engine/src/variables.rs:426"
       ]
     },
     {
@@ -36236,7 +37031,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:412"
+        "prismqda-engine/src/variables.rs:420"
       ]
     },
     {
@@ -36394,7 +37189,7 @@
       "id": "the key file has no rows with both an original and a replacement",
       "engine": true,
       "files": [
-        "prismqda-api/src/deid.rs:172"
+        "prismqda-api/src/deid.rs:173"
       ]
     },
     {
@@ -36479,8 +37274,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:277",
-        "prismqda-engine/src/variables.rs:397"
+        "prismqda-engine/src/variables.rs:285",
+        "prismqda-engine/src/variables.rs:405"
       ]
     },
     {
@@ -36493,7 +37288,7 @@
       "id": "the limits must both be dates written year-month-day (2024-03-14) or both be numbers",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1410"
+        "prismqda-engine/src/explore.rs:1418"
       ]
     },
     {
@@ -36602,7 +37397,7 @@
       "id": "the list is empty, so there is no key to save",
       "engine": true,
       "files": [
-        "prismqda-api/src/deid.rs:134"
+        "prismqda-api/src/deid.rs:135"
       ]
     },
     {
@@ -36616,8 +37411,8 @@
       "id": "the list is empty, so there is nothing to replace; add the names to find first",
       "engine": true,
       "files": [
-        "prismqda-api/src/deid.rs:186",
-        "prismqda-api/src/deid.rs:206",
+        "prismqda-api/src/deid.rs:187",
+        "prismqda-api/src/deid.rs:207",
         "prismqda-engine/src/deid.rs:1029",
         "prismqda-engine/src/deid.rs:1237"
       ]
@@ -36654,7 +37449,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2015"
+        "prismqda-api/src/lib.rs:2019"
       ]
     },
     {
@@ -36717,7 +37512,7 @@
       "id": "the lowest number is above the highest",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1408"
+        "prismqda-engine/src/explore.rs:1416"
       ]
     },
     {
@@ -36834,7 +37629,7 @@
       "id": "the median test needs some cases above the pooled median and some at or below it.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1458"
+        "prismqda-engine/src/statistics.rs:1474"
       ]
     },
     {
@@ -36921,7 +37716,7 @@
       "id": "the Moses test needs at least 3 cases in the control group (more if you trim) and 1 in the other.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1468"
+        "prismqda-engine/src/statistics.rs:1484"
       ]
     },
     {
@@ -36986,6 +37781,12 @@
       "id": "The name of the case",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "The name the lists and the reports use.",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -37066,7 +37867,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1317"
+        "prismqda-engine/src/statistics.rs:1333"
       ]
     },
     {
@@ -37259,7 +38060,7 @@
       "id": "the one-sample chi-square needs at least two categories with cases.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1389"
+        "prismqda-engine/src/statistics.rs:1405"
       ]
     },
     {
@@ -37621,6 +38422,15 @@
       ]
     },
     {
+      "id": "The passages of {cases}, code by code",
+      "blanks": [
+        "cases"
+      ],
+      "files": [
+        "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
       "id": "The passages the class coded least like the instructor",
       "files": [
         "components/team/Class.tsx"
@@ -37701,7 +38511,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1361"
+        "prismqda-api/src/lib.rs:1364"
       ]
     },
     {
@@ -37711,7 +38521,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1359"
+        "prismqda-api/src/lib.rs:1362"
       ]
     },
     {
@@ -37744,14 +38554,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2340"
+        "prismqda-api/src/lib.rs:2345"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2338"
+        "prismqda-api/src/lib.rs:2343"
       ]
     },
     {
@@ -37790,8 +38600,8 @@
       "id": "the place on the map is not a number",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:287",
-        "prismqda-engine/src/concept_map.rs:307"
+        "prismqda-engine/src/concept_map.rs:289",
+        "prismqda-engine/src/concept_map.rs:309"
       ]
     },
     {
@@ -37858,7 +38668,7 @@
       "id": "The predictors separate the two outcomes perfectly, or almost perfectly (for example, every case in one category has the same outcome), so the coefficients have no best value and any estimate would be meaningless. Leave out the predictor that does it, join categories, or use more cases.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1911"
+        "prismqda-engine/src/statistics.rs:1927"
       ]
     },
     {
@@ -37974,7 +38784,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2774",
+        "prismqda-api/src/lib.rs:2779",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -37992,7 +38802,7 @@
       "id": "the query has no conditions yet",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1369"
+        "prismqda-engine/src/explore.rs:1377"
       ]
     },
     {
@@ -38162,7 +38972,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2573"
+        "prismqda-api/src/lib.rs:2578"
       ]
     },
     {
@@ -38258,6 +39068,16 @@
       ]
     },
     {
+      "id": "the rule {rule} picks no cases, so no case would have a value",
+      "blanks": [
+        "rule"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/variables.rs:459"
+      ]
+    },
+    {
       "id": "the rule {rule} picks no cases, so there is nothing to analyze",
       "blanks": [
         "rule"
@@ -38274,13 +39094,13 @@
         "total"
       ],
       "files": [
-        "components/StatisticsView.tsx"
+        "lib/caseRule.ts"
       ]
     },
     {
       "id": "The rule picks no cases.",
       "files": [
-        "components/StatisticsView.tsx"
+        "lib/caseRule.ts"
       ]
     },
     {
@@ -38296,7 +39116,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1345"
+        "prismqda-engine/src/statistics.rs:1361"
       ]
     },
     {
@@ -38430,7 +39250,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2314"
+        "prismqda-api/src/lib.rs:2319"
       ]
     },
     {
@@ -38539,7 +39359,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1297"
+        "prismqda-engine/src/statistics.rs:1313"
       ]
     },
     {
@@ -38953,7 +39773,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:283"
+        "prismqda-engine/src/proposal.rs:307"
       ]
     },
     {
@@ -39252,6 +40072,15 @@
       ]
     },
     {
+      "id": "The value of {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "The values of {name}",
       "blanks": [
         "name"
@@ -39435,7 +40264,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:287"
+        "prismqda-engine/src/proposal.rs:311"
       ]
     },
     {
@@ -39484,7 +40313,7 @@
       "id": "the words must stay inside the unit this suggestion belongs to",
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:299"
+        "prismqda-engine/src/proposal.rs:323"
       ]
     },
     {
@@ -39494,7 +40323,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:95"
+        "prismqda-engine/src/concept_map.rs:97"
       ]
     },
     {
@@ -39631,7 +40460,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1897"
+        "prismqda-engine/src/statistics.rs:1913"
       ]
     },
     {
@@ -39642,7 +40471,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/statistics.rs:1684"
+        "prismqda-engine/src/statistics.rs:1700"
       ]
     },
     {
@@ -39733,7 +40562,7 @@
       "id": "there are no words to look for: use the built-in list, or give some",
       "engine": true,
       "files": [
-        "prismqda-engine/src/text_models.rs:469"
+        "prismqda-engine/src/text_models.rs:474"
       ]
     },
     {
@@ -39811,7 +40640,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:414"
+        "prismqda-engine/src/codebook.rs:418"
       ]
     },
     {
@@ -39831,7 +40660,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:181"
+        "prismqda-engine/src/concept_map.rs:183"
       ]
     },
     {
@@ -39841,7 +40670,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:206"
+        "prismqda-engine/src/concept_map.rs:208"
       ]
     },
     {
@@ -39871,7 +40700,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:611"
+        "prismqda-engine/src/variables.rs:626"
       ]
     },
     {
@@ -39881,7 +40710,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:281"
+        "prismqda-engine/src/variables.rs:289"
       ]
     },
     {
@@ -39901,7 +40730,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:459"
+        "prismqda-engine/src/codebook.rs:463"
       ]
     },
     {
@@ -39918,6 +40747,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/ai.rs:424"
+      ]
+    },
+    {
+      "id": "There is no code that every one of these cases has.",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -39939,7 +40774,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2418"
+        "prismqda-api/src/lib.rs:2423"
       ]
     },
     {
@@ -40056,6 +40891,16 @@
       ]
     },
     {
+      "id": "there is no variable named {name}",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/search.rs:600"
+      ]
+    },
+    {
       "id": "There is nothing behind this number.",
       "files": [
         "components/explore/shared.tsx"
@@ -40096,7 +40941,7 @@
       "id": "there is nothing to suggest",
       "engine": true,
       "files": [
-        "prismqda-engine/src/proposal.rs:161"
+        "prismqda-engine/src/proposal.rs:185"
       ]
     },
     {
@@ -40108,7 +40953,13 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/text_models.rs:248"
+        "prismqda-engine/src/text_models.rs:253"
+      ]
+    },
+    {
+      "id": "There must be at least two cases to compare. Cases are made on the Cases page or when a file is imported.",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -40121,6 +40972,12 @@
       "id": "These are the choices the analysis pages begin with. Each page lets you change them for the analysis in front of you; here you change where it begins. They belong to this computer and not to a project.",
       "files": [
         "components/SettingsView.tsx"
+      ]
+    },
+    {
+      "id": "These cases have no coded passage for these codes.",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -40211,7 +41068,7 @@
       "id": "these two nodes are already joined by a link with those words",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:394"
+        "prismqda-engine/src/concept_map.rs:396"
       ]
     },
     {
@@ -40257,6 +41114,12 @@
       "id": "They see this as a memo in the packet: which codes to use, what to do with unclear passages, when to send it back.",
       "files": [
         "components/team/Packets.tsx"
+      ]
+    },
+    {
+      "id": "Third case (not needed)",
+      "files": [
+        "components/explore/CompareCases.tsx"
       ]
     },
     {
@@ -40340,7 +41203,7 @@
       "id": "this code was merged into another one, so it cannot be changed",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:456"
+        "prismqda-engine/src/codebook.rs:460"
       ]
     },
     {
@@ -40420,7 +41283,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2663"
+        "prismqda-api/src/lib.rs:2668"
       ]
     },
     {
@@ -40433,7 +41296,7 @@
       "id": "this does not look like a key file: it needs the columns Original and Replacement",
       "engine": true,
       "files": [
-        "prismqda-api/src/deid.rs:146"
+        "prismqda-api/src/deid.rs:147"
       ]
     },
     {
@@ -40469,14 +41332,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2049"
+        "prismqda-api/src/lib.rs:2053"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2038"
+        "prismqda-api/src/lib.rs:2042"
       ]
     },
     {
@@ -40486,7 +41349,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2655"
+        "prismqda-api/src/lib.rs:2660"
       ]
     },
     {
@@ -40496,7 +41359,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2583"
+        "prismqda-api/src/lib.rs:2588"
       ]
     },
     {
@@ -40559,7 +41422,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2669"
+        "prismqda-api/src/lib.rs:2674"
       ]
     },
     {
@@ -40759,7 +41622,7 @@
       "id": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:682"
+        "prismqda-engine/src/codebook.rs:686"
       ]
     },
     {
@@ -40838,7 +41701,7 @@
       "id": "this project codes whole units, and a section under a heading is a stretch of words, not a unit",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:238"
+        "prismqda-api/src/autocode.rs:242"
       ]
     },
     {
@@ -40857,7 +41720,7 @@
       "id": "this project codes whole units, so a suggestion can cover the matched words or the whole unit, not a sentence, paragraph, or number of words",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:178"
+        "prismqda-api/src/autocode.rs:182"
       ]
     },
     {
@@ -41111,7 +41974,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2565"
+        "prismqda-api/src/lib.rs:2570"
       ]
     },
     {
@@ -42002,14 +42865,14 @@
       "id": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1374"
+        "prismqda-api/src/lib.rs:1377"
       ]
     },
     {
       "id": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1342"
+        "prismqda-api/src/lib.rs:1345"
       ]
     },
     {
@@ -42022,7 +42885,7 @@
       "id": "type the full path of the file, for example C:\\Data\\wave2.xlsx",
       "engine": true,
       "files": [
-        "prismqda-api/src/datatools.rs:107"
+        "prismqda-api/src/datatools.rs:123"
       ]
     },
     {
@@ -42073,7 +42936,7 @@
       "id": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1356"
+        "prismqda-api/src/lib.rs:1359"
       ]
     },
     {
@@ -42999,7 +43862,8 @@
     {
       "id": "Variables of cases",
       "files": [
-        "components/StatisticsView.tsx"
+        "components/StatisticsView.tsx",
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -43009,6 +43873,18 @@
       ],
       "files": [
         "lib/merge.ts"
+      ]
+    },
+    {
+      "id": "Variables of documents",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "Variables of single posts, answers, or turns",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -43027,6 +43903,12 @@
       "id": "Variables to compare on",
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "Version (if you know it)",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -43816,7 +44698,7 @@
       "id": "whether a case has a code, and how many excerpts carry it, are measures of one code; to put a set of codes in one variable, choose the code each case has most",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:444"
+        "prismqda-engine/src/variables.rs:452"
       ]
     },
     {
@@ -43881,6 +44763,21 @@
       ]
     },
     {
+      "id": "Which model",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "Which model {name} is",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
       "id": "Which model gave the answer",
       "files": [
         "components/ThemeAi.tsx"
@@ -43896,6 +44793,12 @@
       "id": "Which of several codes a case has most",
       "files": [
         "components/MixedMethodsView.tsx"
+      ]
+    },
+    {
+      "id": "Which of the coders are AI models",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -43968,6 +44871,18 @@
       "id": "White text on black with a yellow accent and strong outlines.",
       "files": [
         "lib/settings.ts"
+      ]
+    },
+    {
+      "id": "Who made these codings",
+      "files": [
+        "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "Who makes it (if you want it named)",
+      "files": [
+        "components/team/ImportCodings.tsx"
       ]
     },
     {
@@ -44232,6 +45147,12 @@
       ]
     },
     {
+      "id": "Words to count on their own (separate them with commas)",
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
       "id": "Words to find",
       "files": [
         "components/PrivacyView.tsx",
@@ -44440,8 +45361,8 @@
       "id": "write the words of the note",
       "engine": true,
       "files": [
-        "prismqda-engine/src/concept_map.rs:271",
-        "prismqda-engine/src/concept_map.rs:330"
+        "prismqda-engine/src/concept_map.rs:273",
+        "prismqda-engine/src/concept_map.rs:332"
       ]
     },
     {
@@ -44686,6 +45607,12 @@
       ],
       "files": [
         "components/StatNotebookParts.tsx"
+      ]
+    },
+    {
+      "id": "Your own words to leave out (separate them with commas)",
+      "files": [
+        "components/text/LeaveOutWords.tsx"
       ]
     },
     {

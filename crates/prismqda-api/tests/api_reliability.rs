@@ -141,3 +141,36 @@ fn per_code_view_and_bad_requests_come_back_as_plain_errors() {
     assert_eq!(err(&mut s.api, "reliability.run", json!({ "coder_ids": [s.ada] })).code, "invalid");
     assert_eq!(err(&mut s.api, "reliability.run", json!({})).code, "bad_args");
 }
+
+#[test]
+fn codings_from_a_spreadsheet_come_in_with_the_model_as_a_model_and_a_sub_code_is_found_by_its_name() {
+    let dir = TempDir::new().unwrap();
+    let mut a = Api::new("Ada").without_backup_on_open();
+    ok(&mut a, "project.create", json!({ "path": dir.path().join("codings.pqda"), "name": "C" }));
+    let survey = dir.path().join("survey.csv");
+    std::fs::write(&survey, "rid,answer\nR1,The fares went up again this year\nR2,The bus is always late in winter\n").unwrap();
+    ok(&mut a, "import.run", json!({ "path": survey, "mapping": { "text_columns": ["answer"], "unit_id_column": "rid" } }));
+    let parent = ok(&mut a, "code.add", json!({ "name": "Barriers" }))["id"].clone();
+    ok(&mut a, "code.add", json!({ "name": "Cost", "parent_id": parent }));
+    let model = ok(&mut a, "coder.add", json!({ "name": "Model A", "role": "model", "model_name": "A 1" }))["id"].clone();
+    let file = dir.path().join("codings.csv");
+    std::fs::write(&file, "unit,code,coder\nR1,cost,Model A\nR2,Late,Model A\nR2,Late,Ben\nR9,Late,Ben\n").unwrap();
+    assert_eq!(ok(&mut a, "codings.coders", json!({ "path": file, "column": "coder" })), json!(["Ben", "Model A"]));
+    let r = ok(&mut a, "codings.import", json!({ "path": file, "unit_id_column": "unit", "code_column": "code", "coder_column": "coder", "coders": { "Model A": { "model": true, "model_name": "A 1" } } }));
+    assert_eq!((r["codings"].as_i64(), r["codes_created"].as_i64(), r["coders_created"].as_i64(), r["unmatched_rows"].as_i64()), (Some(3), Some(1), Some(1), Some(1)), "{r}");
+    let coders = ok(&mut a, "coder.list", json!({}));
+    let model_row = coders.as_array().unwrap().iter().find(|c| c["id"] == model).unwrap();
+    assert_eq!(model_row["role"], "model", "the model added by hand is the one the codings went to");
+    assert_eq!(err(&mut a, "codings.coders", json!({ "path": file, "column": "nope" })).code, "invalid");
+}
+
+#[test]
+fn a_document_an_agreement_run_holds_is_named_as_not_looked_at_for_names() {
+    let dir = TempDir::new().unwrap();
+    let mut s = setup(&dir);
+    assert_eq!(ok(&mut s.api, "deid.suggest", json!({}))["skipped"], json!([]));
+    ok(&mut s.api, "reliability.run", json!({ "coder_ids": [s.ada, s.ben], "mode": "single_label" }));
+    let skipped = ok(&mut s.api, "deid.suggest", json!({}))["skipped"].clone();
+    assert_eq!(skipped.as_array().unwrap().len(), 1);
+    assert!(skipped[0]["why"].as_str().unwrap().contains("agreement run"), "{skipped}");
+}

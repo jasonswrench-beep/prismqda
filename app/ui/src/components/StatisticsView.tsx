@@ -38,6 +38,7 @@ import { StatChartFigure } from './StatCharts';
 import { Tick } from './Tick';
 import { NoteCard, NotebookBar, PageTools, inSection } from './StatNotebookParts';
 import { compareText, dateTime, num, t, tn } from '../i18n';
+import { checkRule } from '../lib/caseRule';
 
 /**
  * Statistics: tests on the variables of cases. Rows are cases and only cases, so a person is never counted once for each of their
@@ -318,7 +319,7 @@ function Chooser({ data }: { data: StatVariables | null }) {
   const taken = new Set([...Object.values(s.picks), ...s.predictors.map((p) => p.key), ...s.list]);
   return (
     <section className="ac-card stats-chooser" aria-labelledby="h-stats-choose" data-testid="stats-chooser">
-      <h3 id="h-stats-choose" className="bk-h3">{t('Test chooser')}</h3>
+      <h3 id="h-stats-choose" className="bk-h3">{t('Analysis chooser')}</h3>
       {error ? <Notice>{error}</Notice> : null}
       <fieldset className="stats-fieldset">
         <legend>{t('What do you want to do?')}</legend>
@@ -541,26 +542,12 @@ function Chooser({ data }: { data: StatVariables | null }) {
 
       <div className="actions">
         <Button className="primary" onPress={() => void run()} isDisabled={busy || why !== null} data-testid="stats-run">
-          {busy ? t('Running…') : t('Run the test')}
+          {busy ? t('Running…') : t('Run the analysis')}
         </Button>
       </div>
       {why ? <p className="muted" data-testid="stats-why">{why}</p> : null}
     </section>
   );
-}
-
-/** Asks the engine how many cases a rule picks, or why the rule cannot be used. */
-async function checkRule(rule: string, show: (r: { text: string; bad: boolean }) => void): Promise<void> {
-  try {
-    const r = await call('variable.rule', { formula: rule.trim() });
-    const text = r.matched === 0 ? t('The rule picks no cases.') : t('The rule picks {matched} of {total} cases.', { matched: num(r.matched), total: num(r.total) });
-    show({ text, bad: r.matched === 0 });
-    announce(text);
-  } catch (e) {
-    const message = toApiError(e).message;
-    show({ text: message, bad: true });
-    announce(message, 'assertive');
-  }
 }
 
 /** The procedures with no interval of their own, for which a confidence level would mean nothing. */
@@ -701,7 +688,7 @@ function Notebook() {
       {exporting ? <StatExportDialog target={{ kind: 'notebook' }} onClose={() => setExporting(false)} /> : null}
       {notebook.length === 0 ? (
         <p className="muted" data-testid="stats-empty">
-          {t('Nothing has been run yet. Choose what you want to do on the right; each analysis you run is added here as a page with its tables, a results sentence, and the conditions it depends on.')}
+          {t('Nothing has been run yet. Choose what you want to do under Analysis chooser; each analysis you run is added here as a page with its tables, a results sentence, and the conditions it depends on.')}
         </p>
       ) : (
         <ol className="stats-pages">

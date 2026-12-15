@@ -17,8 +17,9 @@ fn names(codes: &[prismqda_engine::CodeRef]) -> String {
     }
 }
 
+/// A whole percent, a half rounded up as the class review in the window rounds it (72.5 is 73).
 fn percent(share: Option<f64>) -> String {
-    share.map_or_else(String::new, |s| format!("{:.0} percent", s * 100.0))
+    share.map_or_else(String::new, |s| format!("{} percent", (s * 100.0).round()))
 }
 
 /// The sections of the passages, in the order a student should read them: what was left out, then what was coded otherwise, then what only
@@ -115,6 +116,13 @@ pub fn feedback_file_name(student: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_half_of_a_percent_is_rounded_up_as_the_window_does() {
+        assert_eq!(super::percent(Some(29.0 / 40.0)), "73 percent");
+        assert_eq!(super::percent(Some(0.724)), "72 percent");
+        assert_eq!(super::percent(None), "");
+    }
 
     #[test]
     fn a_file_name_is_made_from_the_name_without_what_windows_refuses() {

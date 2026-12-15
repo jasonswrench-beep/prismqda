@@ -2,8 +2,10 @@
 // words, and how a key moves a node.
 import { t } from '../i18n';
 
-export const NODE_W = 176;
-export const NODE_H = 48;
+export const NODE_W = 200;
+export const NODE_H = 82;
+/** The strip of the code's color at the left of a node. */
+export const SWATCH_W = 9;
 const PAD = 70;
 
 export interface Point {
@@ -45,6 +47,51 @@ export function midpoint(a: Point, b: Point): Point {
 export function shorten(text: string, max = 24): string {
   const chars = Array.from(text.replace(/\s+/g, ' ').trim());
   return chars.length > max ? `${chars.slice(0, max - 1).join('').trimEnd()}…` : chars.join('');
+}
+
+/** About how wide a letter of a node's name is, in the units of the map (14 px, semibold). */
+function letterWidth(c: string): number {
+  if (/[ilIj.,:;'|!()\[\]]/.test(c)) return 4.6;
+  if (/[mwMW@%]/.test(c)) return 13;
+  if (/[\u2E80-\uFFFF]/.test(c) || (c.codePointAt(0) ?? 0) > 0xffff) return 14.5;
+  if (/[A-Z0-9&]/.test(c)) return 9.8;
+  return c === ' ' ? 4.2 : 8.1;
+}
+
+/**
+ * A node's words on up to `lines` lines that fit inside its box, broken between words where there is a space to break at. Only words that
+ * do not fit even so end in an ellipsis.
+ */
+export function wrapLabel(text: string, lines = 3, room = NODE_W - SWATCH_W - 14): string[] {
+  const width = (s: string) => Array.from(s).reduce((n, c) => n + letterWidth(c), 0);
+  const words = text.replace(/\s+/g, ' ').trim().split(' ').filter((w) => w !== '');
+  const out: string[] = [];
+  let line = '';
+  for (const word of words) {
+    let rest = word;
+    const joined = line === '' ? rest : `${line} ${rest}`;
+    if (width(joined) <= room) {
+      line = joined;
+      continue;
+    }
+    if (line !== '') out.push(line);
+    // A word longer than the box is broken where it must be.
+    while (width(rest) > room) {
+      const letters = Array.from(rest);
+      let n = letters.length;
+      while (n > 1 && width(letters.slice(0, n).join('')) > room) n--;
+      out.push(letters.slice(0, n).join(''));
+      rest = letters.slice(n).join('');
+    }
+    line = rest;
+  }
+  if (line !== '') out.push(line);
+  if (out.length <= lines) return out;
+  const kept = out.slice(0, lines);
+  let last = Array.from(kept[lines - 1]);
+  while (last.length > 1 && width(`${last.join('')}…`) > room) last = last.slice(0, -1);
+  kept[lines - 1] = `${last.join('').trimEnd()}…`;
+  return kept;
 }
 
 export const KIND_WORDS: Record<string, string> = { get code() { return t('code'); }, get case() { return t('case'); }, get memo() { return t('memo'); }, get note() { return t('note'); } };

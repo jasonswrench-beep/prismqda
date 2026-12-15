@@ -345,6 +345,10 @@ impl Project {
             Some(other) => return Err(Error::Invalid(format!("a theme is a candidate, reviewed, or defined, not '{other}'"))),
             None => before.theme_stage.clone(),
         };
+        // A theme is defined once it is named and defined, so the stage needs the words (a stage already set is left alone).
+        if edit.theme_stage.as_deref() == Some("defined") && before.theme_stage != "defined" && edit.definition.as_ref().unwrap_or(&before.definition).trim().is_empty() {
+            return Err(Error::Invalid(format!("'{}' has no definition yet; write what the theme says in a sentence or two, then set it to defined", before.name)));
+        }
         let group = match &edit.exclusive_group {
             Some(g) => clean_group_name(&tx, g, id)?,
             None => before.exclusive_group.clone(),

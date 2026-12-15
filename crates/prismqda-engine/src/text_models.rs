@@ -17,7 +17,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::project::Project;
 use crate::search::SearchFilter;
-use crate::text_analytics::{tokens, COMMON_WORDS};
+use crate::text_analytics::{left_out_words, tokens};
 use crate::{Error, Result};
 
 /// The most topics asked for, and the most passages read for topics.
@@ -107,11 +107,16 @@ pub struct TopicSpec {
     /// Treat the forms of an English word as one (decision 202).
     #[serde(default)]
     pub stem: bool,
+    /// Leave out the very general words too, and the person's own words to leave out (see `WordSpec`).
+    #[serde(default)]
+    pub leave_out_general: bool,
+    #[serde(default)]
+    pub leave_out: Vec<String>,
 }
 
 impl Default for TopicSpec {
     fn default() -> Self {
-        Self { source_ids: None, case_id: None, topics: 5, words_per_topic: 8, leave_out_common: true, stem: false }
+        Self { source_ids: None, case_id: None, topics: 5, words_per_topic: 8, leave_out_common: true, stem: false, leave_out_general: false, leave_out: Vec::new() }
     }
 }
 
@@ -179,7 +184,7 @@ impl Project {
             return Err(Error::Invalid(format!("ask for from 2 to {MAX_TOPICS} topics")));
         }
         let per_topic = spec.words_per_topic.clamp(3, 20);
-        let common: HashSet<&str> = if spec.leave_out_common { COMMON_WORDS.split_whitespace().collect() } else { HashSet::new() };
+        let left_out = left_out_words(spec.leave_out_common, spec.leave_out_general, &spec.leave_out);
         let mut passages = self.text_passages(&spec.source_ids, spec.case_id)?;
         let mut notes = Vec::new();
         if passages.len() > MAX_TOPIC_PASSAGES {
@@ -193,7 +198,7 @@ impl Project {
         for p in &passages {
             let mut counts: BTreeMap<String, u32> = BTreeMap::new();
             for t in tokens(&p.text) {
-                if t.word.chars().count() < 3 || common.contains(t.word.as_str()) {
+                if t.word.chars().count() < 3 || left_out.contains(&t.word) {
                     continue;
                 }
                 let key = if spec.stem { crate::stem::stem(&t.word) } else { t.word.clone() };
@@ -366,10 +371,10 @@ pub struct SentimentSpec {
     pub source_ids: Option<Vec<i64>>,
     #[serde(default)]
     pub case_id: Option<i64>,
-    /// Words to count as positive, over and above the built-in list.
+    /// Words and phrases to count as positive, over and above the built-in list.
     #[serde(default)]
     pub positive_words: Vec<String>,
-    /// Words to count as negative, over and above the built-in list.
+    /// Words and phrases to count as negative, over and above the built-in list.
     #[serde(default)]
     pub negative_words: Vec<String>,
     /// Leave the built-in list out and use only the person's words.
@@ -437,12 +442,12 @@ pub struct SentimentReport {
 }
 
 fn clean_words(words: &[String]) -> Vec<String> {
+    // Each entry is a word or a phrase ("cut off"), in the form the words of the text have.
     let mut out: Vec<String> = Vec::new();
     for w in words {
-        for t in tokens(w) {
-            if !out.contains(&t.word) {
-                out.push(t.word);
-            }
+        let phrase = tokens(w).into_iter().map(|t| t.word).collect::<Vec<_>>().join(" ");
+        if !phrase.is_empty() && !out.contains(&phrase) {
+            out.push(phrase);
         }
     }
     out
@@ -468,6 +473,8 @@ impl Project {
         if positive.is_empty() && negative.is_empty() {
             return Err(Error::Invalid("there are no words to look for: use the built-in list, or give some".to_string()));
         }
+        // The most words any phrase on the lists has.
+        let longest = positive.iter().chain(&negative).map(|w| w.split(' ').count()).max().unwrap_or(1);
         let denials: HashSet<&str> = DENIALS.split_whitespace().collect();
         let examples = spec.examples.min(20);
 
@@ -484,18 +491,26 @@ impl Project {
         for p in &passages {
             let toks = tokens(&p.text);
             let (mut pos_words, mut neg_words): (Vec<String>, Vec<String>) = (Vec::new(), Vec::new());
-            for (i, t) in toks.iter().enumerate() {
-                let is_pos = positive.contains(&t.word);
-                let is_neg = negative.contains(&t.word);
-                if !is_pos && !is_neg {
+            let mut next = 0;
+            for i in 0..toks.len() {
+                if i < next {
                     continue;
                 }
+                // The longest phrase that starts here, and else the word itself; the words of a phrase are not counted again.
+                let Some((said, is_pos, n)) = (1..=longest.min(toks.len() - i)).rev().find_map(|n| {
+                    let said = toks[i..i + n].iter().map(|t| t.word.as_str()).collect::<Vec<_>>().join(" ");
+                    let is_pos = positive.contains(&said);
+                    (is_pos || negative.contains(&said)).then_some((said, is_pos, n))
+                }) else {
+                    continue;
+                };
+                next = i + n;
                 let denied = toks[i.saturating_sub(3)..i].iter().any(|b| denials.contains(b.word.as_str()) || b.word.ends_with("n't"));
                 match (is_pos, denied) {
-                    (true, false) => pos_words.push(t.word.clone()),
-                    (true, true) => neg_words.push(format!("not {}", t.word)),
-                    (false, false) => neg_words.push(t.word.clone()),
-                    (false, true) => pos_words.push(format!("not {}", t.word)),
+                    (true, false) => pos_words.push(said),
+                    (true, true) => neg_words.push(format!("not {said}")),
+                    (false, false) => neg_words.push(said),
+                    (false, true) => pos_words.push(format!("not {said}")),
                 }
             }
             let kind = match (pos_words.is_empty(), neg_words.is_empty()) {

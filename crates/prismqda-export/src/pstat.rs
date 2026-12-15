@@ -342,6 +342,7 @@ pub fn export_case_table(project: &Project, options: &PstatOptions) -> Result<(V
     }
 
     // What the person should know about what is in the file.
+    notes.push("case_id is the number PrismQDA gave the case, not the id in a survey file. To match with survey data, match on the variable that holds the survey's id, or on case_name when the cases are named by it.".to_string());
     if table.codes_left_out > 0 {
         notes.push(format!(
             "{} retired or merged code{} {} left out; only active codes have variables.",

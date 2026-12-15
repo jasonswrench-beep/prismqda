@@ -1082,3 +1082,27 @@ test('while the page describes, it offers describing one variable and no test; w
   // With no variable chosen there is nothing to offer in either scope.
   assert.deepEqual(methodsInScope('descriptive', methodsFor('describe', [undefined], 0)), []);
 });
+
+test('a tie names every commonest category, and a weighted page never calls the weights cases', () => {
+  const cats = (a: number, b: number, c: number) => [{ value: 'M', label: 'Mentoring', count: a, percent: 0.4, valid_percent: 0.4 }, { value: 'W', label: 'Workload', count: b, percent: 0.4, valid_percent: 0.4 }, { value: 'O', label: 'Other', count: c, percent: 0.2, valid_percent: 0.2 }];
+  const page = (a: number, b: number, c: number, patch: Partial<StatResult> = {}) => result({ variables: [{ ...vref('Topic'), measure: 'nominal' }], details: { kind: 'frequencies', valid: a + b + c, categories: cats(a, b, c) } as unknown as StatResult['details'], ...patch });
+  assert.equal(resultSentence(page(40, 40, 20)), 'Topic: 100 cases have a value. The commonest are Mentoring and Workload, with 40 cases each (40.0% each of those with a value).');
+  assert.match(resultSentence(page(40, 30, 20)), /The commonest is Mentoring, with 40 cases/);
+  const weight = { variable: 'Answers', cases: 168, counted: 899, left_out: 0 };
+  const weighted = page(400, 300, 199, { weight, n_used: 899, cases_total: 899 });
+  assert.equal(usedLine(weighted), '168 cases were used, counted as 899 by their weights.');
+  assert.doesNotMatch(resultSentence(weighted), /\d cases/);
+});
+
+test('a skewed number is told by its median and quartiles', () => {
+  const d = { n: 40, sum: 0, mean: 9.1, sd: 8.2, median: 6, q1: 3, q3: 12, skewness: 1.62 };
+  const page = (status: 'ok' | 'caution', skewness: number) =>
+    result({ variables: [vref('Posts')], details: { kind: 'descriptives', descriptives: { ...d, skewness } } as unknown as StatResult['details'], assumptions: [{ id: 'normality', status, group: null, numbers: { skewness, kurtosis: 0, n: 40 } }] });
+  assert.match(resultSentence(page('caution', 1.62)), /^Posts has a median of 6\.00 across 40 cases, and the middle half lie between 3\.00 and 12\.00\./);
+  assert.match(resultSentence(page('ok', 0.2)), /^Posts has a mean of 9\.10/);
+});
+
+test('a page on a code says how many cases have no codings at all', () => {
+  const line = assumptionLine({ id: 'uncoded_cases', status: 'caution', group: null, numbers: { uncoded: 160, cases: 168 } });
+  assert.match(line.text, /^160 of the 168 cases that hold a document have no codings at all\./);
+});

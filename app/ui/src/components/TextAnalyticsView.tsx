@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Button, Input, Label, Tab, TabList, TabPanel, Tabs, TextField } from 'react-aria-components';
+import { Button, Input, Label, Tab, TabList, TabPanel, Tabs, Text, TextField } from 'react-aria-components';
 import { call, toApiError } from '../bridge';
-import { barWidth, contextSummary, frequencySummary, shareOf } from '../lib/textAnalytics';
+import { barWidth, contextSummary, frequencySummary, phraseList, shareOf } from '../lib/textAnalytics';
 import { pathLabel } from '../lib/tree';
 import { openAt } from '../state/actions';
 import { announce } from '../state/announce';
@@ -11,6 +11,7 @@ import type { WordContexts, WordFrequencies } from '../types';
 import { Notice } from './common';
 import { StaleSet } from './WorkingSet';
 import { Tick } from './Tick';
+import { LeaveOutWords } from './text/LeaveOutWords';
 import { SentimentTab } from './text/SentimentTab';
 import { TopicsTab } from './text/TopicsTab';
 import { compareText, num, t } from '../i18n';
@@ -64,6 +65,11 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
   const [codeId, setCodeId] = useState('');
   const [common, setCommon] = useState(true);
   const [stem, setStem] = useState(false);
+  const [general, setGeneral] = useState(false);
+  const [own, setOwn] = useState('');
+  const [apart, setApart] = useState('');
+  const [codable, setCodable] = useState(true);
+  const [ofCode, setOfCode] = useState(false);
   const [minLength, setMinLength] = useState('3');
   const [limit, setLimit] = useState('100');
   const [result, setResult] = useState<WordFrequencies | null>(null);
@@ -72,7 +78,7 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
   const [error, setError] = useState<string | null>(null);
   const activeCodes = useMemo(() => codes.filter((c) => c.status === 'active').sort((a, b) => compareText(pathLabel(codes, a.id), pathLabel(codes, b.id))), [codes]);
 
-  const count = async () => {
+  const count = async (keepApart = apart) => {
     setError(null);
     setBusy(true);
     const setThen = appStore.get().workingSet;
@@ -82,12 +88,17 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
         ...(codeId ? { code_ids: [Number(codeId)] } : {}),
         leave_out_common: common,
         stem,
+        leave_out_general: general,
+        leave_out: phraseList(own),
+        ...(stem ? { keep_apart: phraseList(keepApart) } : {}),
+        codable_only: codable,
         min_length: Math.max(1, Math.floor(Number(minLength)) || 1),
         limit: Math.max(1, Math.floor(Number(limit)) || 100),
       });
       setResult(r);
       setRanSet(setThen);
-      announce(frequencySummary(r));
+      setOfCode(codeId !== '');
+      announce(frequencySummary(r, codeId !== ''));
     } catch (e) {
       setError(toApiError(e).message);
     } finally {
@@ -119,7 +130,15 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
         </select>
       </div>
       <Tick isSelected={common} onChange={setCommon} testId="text-common">{t('Leave out common English words (the, and, of, and so on)')}</Tick>
+      <LeaveOutWords id="text" general={general} onGeneral={setGeneral} own={own} onOwn={setOwn} />
       <Tick isSelected={stem} onChange={setStem} testId="text-stem">{t('Count the forms of an English word together (connect, connected, connecting)')}</Tick>
+      {stem ? (
+        <TextField value={apart} onChange={setApart} className="field">
+          <Label>{t('Words to count on their own (separate them with commas)')}</Label>
+          <Input data-testid="text-apart" />
+        </TextField>
+      ) : null}
+      <Tick isSelected={codable} onChange={setCodable} testId="text-codable">{t('Count only the passages that can be coded: not the turns left out of coding (an interviewer, for example), speaker names, or the heading of a transcript')}</Tick>
       <div className="team-sample">
         <TextField value={minLength} onChange={setMinLength} className="field" type="number">
           <Label>{t('Shortest word, in letters')}</Label>
@@ -137,7 +156,7 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
       {result ? (
         <div data-testid="text-result">
           <StaleSet since={ranSet} what="results" />
-          <p role="status" data-testid="text-summary">{frequencySummary(result)}</p>
+          <p role="status" data-testid="text-summary">{frequencySummary(result, ofCode)}</p>
           {result.words.length > 0 ? (
             <div className="table-wrap" tabIndex={-1}>
               <table className="data" data-testid="text-table">
@@ -148,6 +167,8 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
                     <th scope="col">{t('Times used')}</th>
                     <th scope="col">{t('Share')}</th>
                     <th scope="col">{t('In documents')}</th>
+                    <th scope="col">{t('In passages')}</th>
+                    {cases.length > 0 ? <th scope="col">{t('In cases')}</th> : null}
                     {result.words.some((w) => w.forms.length > 0) ? <th scope="col">{t('Forms counted together')}</th> : null}
                     <th scope="col"><span className="visually-hidden">{t('Bar')}</span></th>
                     <th scope="col"><span className="visually-hidden">{t('Where it is used')}</span></th>
@@ -160,7 +181,25 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
                       <td>{num(w.count)}</td>
                       <td>{shareOf(w.count, result.counted_words)}</td>
                       <td>{num(w.documents)}</td>
-                      {result.words.some((x) => x.forms.length > 0) ? <td data-testid="text-forms">{w.forms.map((f) => t('{word} ({count})', { word: f.word, count: num(f.count) })).join(', ')}</td> : null}
+                      <td>{num(w.passages)}</td>
+                      {cases.length > 0 ? <td>{num(w.cases)}</td> : null}
+                      {result.words.some((x) => x.forms.length > 0) ? <td data-testid="text-forms">{w.forms.map((f) => t('{word} ({count})', { word: f.word, count: num(f.count) })).join(', ')}
+                        {w.forms.length > 1 ? (
+                          <>
+                            {' '}
+                            <Button
+                              className="bk-link"
+                              aria-label={t('Count the forms of {word} one by one', { word: w.word })}
+                              onPress={() => {
+                                const next = [...new Set([...phraseList(apart), ...w.forms.map((f) => f.word)])].join(', ');
+                                setApart(next);
+                                void count(next);
+                              }}
+                              data-testid="text-split"
+                            >{t('Count one by one')}</Button>
+                          </>
+                        ) : null}
+                      </td> : null}
                       <td aria-hidden="true">
                         <span className="text-bar" style={{ width: `${barWidth(w.count, max)}%` }} />
                       </td>
@@ -179,24 +218,28 @@ function WordsTab({ onSee }: { onSee: (word: string) => void }) {
   );
 }
 
+/** How many uses are listed at first, and how many more each time. */
+const CONTEXTS = 200;
+
 function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) {
   const cases = useApp((s) => s.cases);
   const [query, setQuery] = useState('');
   const [caseId, setCaseId] = useState('');
   const [around, setAround] = useState('6');
+  const [codable, setCodable] = useState(false);
   const [result, setResult] = useState<WordContexts | null>(null);
   const [ranSet, setRanSet] = useState<WorkingSet | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const search = async (wanted?: string) => {
+  const search = async (wanted?: string, limit = CONTEXTS) => {
     const q = (wanted ?? query).trim();
     setError(null);
     if (q === '') return setError(t('Type a word, or the words of a phrase, to look for.'));
     setBusy(true);
     const setThen = appStore.get().workingSet;
     try {
-      const r = await call('analytics.kwic', { query: q, ...(caseId ? { case_id: Number(caseId) } : {}), words_around: Math.max(0, Math.floor(Number(around)) || 0) });
+      const r = await call('analytics.kwic', { query: q, ...(caseId ? { case_id: Number(caseId) } : {}), words_around: Math.max(0, Math.floor(Number(around)) || 0), limit, codable_only: codable });
       setResult(r);
       setRanSet(setThen);
       announce(contextSummary(r));
@@ -223,6 +266,7 @@ function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) 
       <TextField value={query} onChange={setQuery} className="field">
         <Label>{t('A word, or the words of a phrase')}</Label>
         <Input data-testid="text-query" />
+        <Text slot="description">{t('A * stands for any letters and a ? for one: meeting* also finds meetings.')}</Text>
       </TextField>
       <div className="team-sample">
         <div className="field">
@@ -239,6 +283,7 @@ function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) 
           <Input min={0} />
         </TextField>
       </div>
+      <Tick isSelected={codable} onChange={setCodable} testId="kwic-codable">{t('Look only in the passages that can be coded')}</Tick>
       <div className="actions">
         <Button className="primary" onPress={() => void search()} isDisabled={busy} data-testid="text-search">{busy ? t('Looking…') : t('Find it')}</Button>
       </div>
@@ -273,6 +318,11 @@ function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) 
                   ))}
                 </tbody>
               </table>
+            </div>
+          ) : null}
+          {result.items.length < result.total ? (
+            <div className="actions">
+              <Button onPress={() => void search(undefined, result.items.length + CONTEXTS)} isDisabled={busy} data-testid="kwic-more">{t('List {count} more', { count: num(Math.min(CONTEXTS, result.total - result.items.length)) })}</Button>
             </div>
           ) : null}
         </div>

@@ -563,9 +563,13 @@ impl Project {
             }
             grand.add(r, &cs);
         }
+        // Cases and documents outside the scope (the working set) are no rows at all: a zero there would say nobody was coded, not that
+        // nobody was looked at.
+        let outside = |key: &str, prefix: &str, scope: &Option<Vec<i64>>| scope.as_ref().is_some_and(|ids| key.strip_prefix(prefix).and_then(|k| k.parse::<i64>().ok()).is_some_and(|id| !ids.contains(&id)));
         let rows = plan
             .rows
             .iter()
+            .filter(|(key, _, _)| !outside(key, "case:", &spec.scope.case_ids) && !outside(key, "source:", &spec.scope.source_ids))
             .map(|(key, label, size)| MatrixRow {
                 key: key.clone(),
                 label: label.clone(),
@@ -871,6 +875,8 @@ pub struct CodeSummary {
     pub documents: i64,
     pub cases: i64,
     pub coders: i64,
+    /// True when the final layer was counted: its codings are the team's decisions, so they are no one coder's.
+    pub final_layer: bool,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -886,6 +892,7 @@ pub struct CodeProfile {
     pub summary: CodeSummary,
     pub by_document: Vec<CountedName>,
     pub by_case: Vec<CountedName>,
+    /// Empty when the final layer was counted: no one coder made it.
     pub by_coder: Vec<CountedName>,
     /// The codes whose codings overlap this code's (the same coder), with how many pairs.
     pub together_with: Vec<CountedName>,
@@ -913,11 +920,12 @@ impl Project {
         }
         let mut stmt = self.conn.prepare("SELECT id, name, parent_id, status FROM code ORDER BY sort_order, name, id")?;
         let rows = stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, Option<i64>>(2)?, r.get::<_, String>(3)?)))?;
+        let final_layer = scope.layer.as_deref() == Some("final");
         let mut out = Vec::new();
         for row in rows {
             let (id, name, parent_id, status) = row?;
             let (a, coders, own) = acc.remove(&id).map(|(a, c, o)| (a.counts(), c.len() as i64, o)).unwrap_or_default();
-            out.push(CodeSummary { code_id: id, name, parent_id, status, own_assignments: own, assignments: a.assignments, excerpts: a.excerpts, documents: a.documents, cases: a.cases, coders });
+            out.push(CodeSummary { code_id: id, name, parent_id, status, own_assignments: own, assignments: a.assignments, excerpts: a.excerpts, documents: a.documents, cases: a.cases, coders, final_layer });
         }
         Ok(out)
     }
@@ -1008,7 +1016,7 @@ impl Project {
             summary,
             by_document: counted(by_doc, &sources),
             by_case: counted(by_case, &cases.names),
-            by_coder: counted(by_coder, &coders),
+            by_coder: if scope.layer.as_deref() == Some("final") { Vec::new() } else { counted(by_coder, &coders) },
             together_with,
             coding_ids: mine.iter().map(|r| r.id).collect(),
         })

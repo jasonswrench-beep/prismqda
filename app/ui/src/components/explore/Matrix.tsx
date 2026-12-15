@@ -9,6 +9,7 @@ import { announce } from '../../state/announce';
 import { appStore, useApp, type MatrixSetup } from '../../state/app';
 import type { CaseVariable, MatrixResult, MatrixSpec } from '../../types';
 import { Notice, plural } from '../common';
+import { Tick } from '../Tick';
 import { CheckPicker, EvidenceList, codeChoices } from './shared';
 import { compareText, num, rich, t, tn } from '../../i18n';
 import { engineText } from '../../i18n/engine';
@@ -201,6 +202,8 @@ export function CodeMatrix() {
   };
 
   const max = result ? Math.max(0, ...result.rows.flatMap((r) => r.cells.map((c) => pick(c, metric)))) : 0;
+  const rows = result ? (setup.hideEmpty ? result.rows.filter((r) => r.total.assignments > 0) : result.rows) : [];
+  const hidden = (result?.rows.length ?? 0) - rows.length;
   const showN = result?.rows.some((r) => r.size !== null) ?? false;
 
   return (
@@ -217,6 +220,8 @@ export function CodeMatrix() {
             {setup.coderIds.length > 0
               ? rich('Looked at {codings} in {documents} by the coders chosen. The metric is <strong>{metric}</strong>.', { codings: tn(result.universe.assignments, { one: '{count} coding', other: '{count} codings' }), documents: tn(result.universe.documents, { one: '{count} document', other: '{count} documents' }), metric: metricLabel(metric), strong: (inside) => <strong>{inside}</strong> })
               : rich('Looked at {codings} in {documents}. The metric is <strong>{metric}</strong>.', { codings: tn(result.universe.assignments, { one: '{count} coding', other: '{count} codings' }), documents: tn(result.universe.documents, { one: '{count} document', other: '{count} documents' }), metric: metricLabel(metric), strong: (inside) => <strong>{inside}</strong> })}</p>
+          <Tick isSelected={setup.hideEmpty} onChange={(v) => setExploreMatrix({ hideEmpty: v })} testId="matrix-hide-empty">{t('Leave out the rows with nothing in them')}</Tick>
+          {hidden > 0 ? <p className="muted" data-testid="matrix-hidden">{tn(hidden, { one: '{count} row with no coding of these codes is left out of the table.', other: '{count} rows with no coding of these codes are left out of the table.' })}</p> : null}
           <div className="ex-table-wrap">
             <table className="ex-matrix" data-testid="matrix-table">
               <caption>
@@ -235,7 +240,7 @@ export function CodeMatrix() {
                 </tr>
               </thead>
               <tbody>
-                {result.rows.map((row) => (
+                {rows.map((row) => (
                   <tr key={row.key}>
                     <th scope="row">{row.label}</th>
                     {showN ? <td className="ex-num">{row.size ?? ''}</td> : null}

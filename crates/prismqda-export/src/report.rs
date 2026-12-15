@@ -57,6 +57,9 @@ pub struct ReportOptions {
     /// The sections to include; `ReportSection::defaults()` when absent.
     #[serde(default)]
     pub sections: Option<Vec<ReportSection>>,
+    /// The program's release, for the methods section to name; this library's own when absent.
+    #[serde(default)]
+    pub app_version: Option<String>,
 }
 
 fn plural(n: usize, one: &str, many: &str) -> String {
@@ -87,7 +90,9 @@ fn study_blocks(project: &Project, info: &ProjectInfo) -> Result<Vec<Block>, Exp
     let memos = project.list_memos(None, None)?.len();
     let mut rows: Vec<Vec<String>> = vec![vec!["Project".into(), info.name.clone()]];
     if !info.method_template.trim().is_empty() {
-        rows.push(vec!["Method template".into(), info.method_template.clone()]);
+        // The name the person chose it by, not the id it is kept under.
+        let name = prismqda_engine::find_template(&info.method_template).map_or_else(|| info.method_template.clone(), |t| t.name);
+        rows.push(vec!["Method template".into(), name]);
     }
     if !info.research_questions.trim().is_empty() {
         rows.push(vec!["Research questions".into(), info.research_questions.trim().to_string()]);
@@ -415,7 +420,7 @@ fn ethics_section(project: &Project) -> Result<Vec<Block>, ExportError> {
 }
 
 
-fn methods_section(project: &Project, info: &ProjectInfo) -> Result<Vec<Block>, ExportError> {
+fn methods_section(project: &Project, info: &ProjectInfo, release: &str) -> Result<Vec<Block>, ExportError> {
     let sources = project.list_sources()?;
     let codes = project.list_codes()?;
     let coders = project.list_coders()?;
@@ -472,7 +477,7 @@ fn methods_section(project: &Project, info: &ProjectInfo) -> Result<Vec<Block>, 
         if defined == 1 { "has" } else { "have" },
         if snapshots > 0 { format!(" The codebook was saved as a version {} time{}.", snapshots, if snapshots == 1 { "" } else { "s" }) } else { String::new() },
         info.codings,
-        if info.codings == 1 { "coding of words was" } else { "codings of words were" },
+        if info.codings == 1 { "coding was" } else { "codings were" },
     )));
 
     // Coders.
@@ -544,7 +549,7 @@ fn methods_section(project: &Project, info: &ProjectInfo) -> Result<Vec<Block>, 
 
     // Software.
     blocks.push(Block::Heading(3, "Software".into()));
-    blocks.push(Block::paragraph(format!("The analysis was done in PrismQDA {}, a free program that keeps all the data on the researcher's own computer.", env!("CARGO_PKG_VERSION"))));
+    blocks.push(Block::paragraph(format!("The analysis was done in PrismQDA {}, a free program that keeps all the data on the researcher's own computer.", release)));
     Ok(blocks)
 }
 
@@ -753,7 +758,7 @@ pub fn export_report(project: &Project, options: &ReportOptions) -> Result<Vec<u
         blocks.extend(ai_section(project)?);
     }
     if has(ReportSection::Methods) {
-        blocks.extend(methods_section(project, &info)?);
+        blocks.extend(methods_section(project, &info, options.app_version.as_deref().unwrap_or(env!("CARGO_PKG_VERSION")))?);
     }
     if has(ReportSection::Themes) {
         blocks.extend(themes_section(project)?);

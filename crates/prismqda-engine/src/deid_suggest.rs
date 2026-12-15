@@ -149,6 +149,11 @@ fn number_after(prefix: &str, label: &str) -> Option<u32> {
 }
 
 impl Project {
+    /// The documents `deid_suggest` does not look in, with the reason for each, so nobody takes silence about them for an absence of names.
+    pub fn deid_not_read(&self, source_ids: Option<&[i64]>) -> Result<Vec<(String, String)>> {
+        Ok(self.deid_sources(source_ids)?.into_iter().filter_map(|s| s.cannot.map(|why| (s.name, why))).collect())
+    }
+
     /// What the program thinks may identify someone in the documents, most often found first. Terms already in the list are left out.
     pub fn deid_suggest(&self, source_ids: Option<&[i64]>, limit: usize) -> Result<Vec<DeidSuggestion>> {
         let limit = limit.clamp(1, 500);

@@ -10,7 +10,7 @@ import { announce } from '../state/announce';
 import type { CaseData, DataTableResult, DataTableSpec, FileColumn, GroupFunctionId, InspectedFile, Level, MergeResult, SortKeySpec } from '../types';
 import { Notice } from './common';
 import { Tick } from './Tick';
-import { num, t, tn } from '../i18n';
+import { list, num, t, tn } from '../i18n';
 
 const CASE_COLUMN = 'Case';
 
@@ -91,7 +91,7 @@ export function SortDialog(props: { data: CaseData; keys: SortKeySpec[]; onApply
 // ---------------------------------------------------------------- a file's columns
 
 /** A path to a file with a Browse button in the window, and a button that reads it. */
-function FileChooser(props: { id: string; label: string; path: string; setPath: (v: string) => void; onRead: () => void; busy: boolean; read: InspectedFile | null }) {
+export function FileChooser(props: { id: string; label: string; path: string; setPath: (v: string) => void; onRead: () => void; busy: boolean; read: InspectedFile | null }) {
   const choose = async () => {
     const files = await browseManyFiles('documents');
     if (files[0]) props.setPath(files[0]);
@@ -117,7 +117,7 @@ function FileChooser(props: { id: string; label: string; path: string; setPath: 
   );
 }
 
-function useInspect() {
+export function useInspect() {
   const [path, setPath] = useState('');
   const [read, setRead] = useState<InspectedFile | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -464,6 +464,15 @@ export function MergeDialog(props: { data: CaseData; onClose: () => void }) {
   const existing = new Set(data.variables.map((v) => v.name.toLowerCase()));
   const clash = chosen.filter((c) => existing.has((rows[c.name]?.name ?? c.name).trim().toLowerCase()));
   const canMerge = file.read !== null && key !== '' && chosen.length > 0 && (clash.length === 0 || overwrite) && !busy && result === null;
+  /** Why Merge cannot be chosen yet, in words; null when it can, or when the merge is done. */
+  const whyNot =
+    result !== null || busy
+      ? null
+      : chosen.length === 0
+        ? t('Merge is gray because nothing is ticked under Bring in. Tick at least one column.')
+        : clash.length > 0 && !overwrite
+          ? t('Merge is gray because {names} exist in the project already. Tick the line above to fill them in, give the columns other names, or untick them.', { names: list(clash.map((c) => rows[c.name]?.name ?? c.name)) })
+          : null;
   const setRow = (name: string, patch: Partial<MergeRow>) => setRows({ ...rows, [name]: { ...rows[name], ...patch } });
 
   const merge = async () => {
@@ -567,7 +576,7 @@ export function MergeDialog(props: { data: CaseData; onClose: () => void }) {
                   </table>
                 </div>
               </fieldset>
-              {clash.length > 0 ? (
+              {clash.length > 0 && result === null ? (
                 <Tick isSelected={overwrite} onChange={setOverwrite} testId="merge-overwrite">
                   {t('Fill in the variables that exist already ({names}) for the cases the file has; the other cases keep what they have', { names: clash.map((c) => rows[c.name]?.name ?? c.name).join(', ') })}
                 </Tick>
@@ -576,6 +585,7 @@ export function MergeDialog(props: { data: CaseData; onClose: () => void }) {
                 <Button type="submit" className="primary" isDisabled={!canMerge} data-testid="merge-go">{t('Merge')}</Button>
                 <Button type="button" onPress={props.onClose} data-testid="merge-close">{t('Close')}</Button>
               </div>
+              {whyNot ? <p className="muted" role="status" data-testid="merge-why">{whyNot}</p> : null}
             </form>
           ) : (
             <div className="actions">

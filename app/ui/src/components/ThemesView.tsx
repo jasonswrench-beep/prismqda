@@ -99,7 +99,8 @@ function ThemeCardView(props: { card: ThemeCard; themes: ThemeCard[]; readOnly: 
   const setStage = async (stage: ThemeStage) => {
     setError(null);
     try {
-      await call('code.update', { id: card.id, theme_stage: stage });
+      // A definition that is typed but not saved yet goes with the stage that needs it.
+      await call('code.update', { id: card.id, theme_stage: stage, ...(stage === 'defined' && definition !== card.definition && definition.trim() !== '' ? { definition } : {}) });
       announce(t('{name} is now {stage}.', { name: card.name, stage: STAGES.find((s) => s.id === stage)!.label().toLowerCase() }));
       props.onChanged();
     } catch (e) {

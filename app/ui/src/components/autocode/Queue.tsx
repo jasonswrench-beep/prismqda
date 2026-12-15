@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, Radio, RadioGroup } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
-import { batchLine, describeOutcome, moveEnd, moveStart, snippet, spanOf, windowOf, windowParts, type DecisionNote, type TextWindow } from '../../lib/autocode';
+import { batchLine, belongsTo, describeOutcome, moveEnd, moveStart, snippet, spanOf, windowOf, windowParts, type DecisionNote, type TextWindow } from '../../lib/autocode';
 import { formatWhen } from '../../lib/eventWording';
 import { adjustSuggestion, decideSuggestions, goAutoCode, openAt, setAutoBatch, undoLast } from '../../state/actions';
 import { announce } from '../../state/announce';
@@ -294,7 +294,8 @@ function SuggestionRow(props: {
         {!pending ? <span className={`ac-status ${row.status}`}>{row.status === 'accepted' ? t('Accepted') : t('Rejected')}</span> : null}
         {pending && row.already_coded ? <span className="ac-status warn">{t('Already coded this way by the same coder')}</span> : null}
       </div>
-      <Passage before={row.before} text={row.text} after={row.after} truncated={row.truncated} testId="ac-passage" />
+      <Passage before={row.before} text={row.text} after={row.after} truncated={row.truncated} skipped={row.skipped} marks={row.marks} testId="ac-passage" />
+      {belongsTo(row) !== '' ? <p className="ac-belongs" data-testid="ac-belongs">{belongsTo(row)}</p> : null}
       <p className="muted ac-meta">
         {t('{source_name} · characters {start} to {end} · {rationale}', { source_name: row.source_name, start: num(row.start + 1), end: num(row.end), rationale: row.rationale })}
       </p>

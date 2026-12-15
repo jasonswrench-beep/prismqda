@@ -1,6 +1,6 @@
 //! Text analytics, the second part (decision 202): the forms of a word counted together, topics, and sentiment.
 
-use prismqda_engine::{Error, ImportBatch, ImportedSource, ImportedUnit, NewCode, NewCoder, NewCoding, NewProject, OpenOptions, Project, SentimentSpec, SourceType, TopicSpec, UnitKind, WordSpec};
+use prismqda_engine::{ContextSpec, Error, ImportBatch, ImportedSource, ImportedUnit, NewCode, NewCoder, NewCoding, NewProject, OpenOptions, Project, SentimentSpec, SourceType, TopicSpec, UnitKind, WordSpec};
 use tempfile::TempDir;
 
 fn options() -> OpenOptions {
@@ -172,4 +172,43 @@ fn a_persons_own_words_override_the_list_and_a_contradiction_is_refused() {
     assert!(only.notes.iter().all(|n| !n.contains("built-in list is a short one")));
     assert!(matches!(p.sentiment(&SentimentSpec { positive_words: vec!["fine".into()], negative_words: vec!["Fine".into()], ..Default::default() }), Err(Error::Invalid(_))));
     assert!(matches!(p.sentiment(&SentimentSpec { own_words_only: true, ..Default::default() }), Err(Error::Invalid(_))), "no words to look for");
+}
+
+#[test]
+fn turns_left_out_of_coding_and_the_persons_own_words_can_stay_out_of_a_count() {
+    let mut b = batch("Talk", &paragraphs(&["Interviewer asks about the workload.", "The workload will grow. Willing staff will leave.", "Willful neglect of workload."]));
+    b.sources[0].units[0].excluded = true;
+    let dir = TempDir::new().unwrap();
+    let mut p = Project::create(dir.path().join("t.pqda"), &NewProject::new("Text"), &options()).unwrap();
+    p.apply_import(&b).unwrap();
+    let count = |spec: &WordSpec, word: &str| p.word_frequencies(spec).unwrap().words.iter().find(|w| w.word == word).map(|w| (w.count, w.passages));
+    assert_eq!(count(&WordSpec::default(), "workload"), Some((3, 3)), "every turn is read unless asked otherwise");
+    let codable = WordSpec { codable_only: true, ..Default::default() };
+    assert_eq!(count(&codable, "workload"), Some((2, 2)));
+    assert_eq!(count(&codable, "interviewer"), None);
+    assert_eq!(count(&WordSpec { leave_out: vec!["Workload".into()], ..Default::default() }, "workload"), None);
+    assert_eq!(count(&WordSpec { leave_out_general: true, ..Default::default() }, "will"), None, "a very general word");
+    assert_eq!(count(&WordSpec::default(), "will"), Some((2, 1)));
+
+    // The forms of one stem can be counted one by one.
+    let joined = p.word_frequencies(&WordSpec { stem: true, ..Default::default() }).unwrap();
+    assert!(joined.words.iter().any(|w| w.forms.len() > 1 && w.forms.iter().any(|f| f.word == "willing")), "{:?}", joined.words);
+    let apart = p.word_frequencies(&WordSpec { stem: true, keep_apart: vec!["willing".into(), "willful".into()], ..Default::default() }).unwrap();
+    for (word, n) in [("will", 2), ("willing", 1), ("willful", 1)] {
+        assert_eq!(apart.words.iter().find(|w| w.word == word).map(|w| w.count), Some(n), "{word}");
+    }
+
+    // Looking a word up can keep to the same passages.
+    let find = |codable_only| p.keywords_in_context(&ContextSpec { query: "work*".into(), source_ids: None, case_id: None, words_around: 2, limit: 10, codable_only }).unwrap();
+    assert_eq!((find(false).total, find(true).total), (3, 2));
+    assert_eq!(p.keywords_in_context(&ContextSpec { query: "will*".into(), source_ids: None, case_id: None, words_around: 2, limit: 10, codable_only: false }).unwrap().total, 4);
+}
+
+#[test]
+fn a_phrase_can_be_on_the_sentiment_lists() {
+    let (p, _dir, _) = project(&paragraphs(&["I feel cut off from the team.", "They cut the grass.", "It is not cut off at all."]));
+    let r = p.sentiment(&SentimentSpec { own_words_only: true, negative_words: vec!["cut off".into()], examples: 5, ..Default::default() }).unwrap();
+    assert_eq!((r.counts.negative, r.counts.positive, r.counts.neutral), (1, 1, 1), "{r:?}");
+    assert_eq!(r.most_negative[0].negative_words, ["cut off"]);
+    assert_eq!(r.negative_list, 1);
 }

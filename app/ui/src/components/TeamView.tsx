@@ -5,6 +5,7 @@ import { COEFFICIENTS, canMeasure, codeMeasure, coderLabel, disagreementShare, f
 import { announce } from '../state/announce';
 import { useApp } from '../state/app';
 import type { AgreementReport, AgreementRunRow } from '../types';
+import { AddModelDialog, ImportCodingsDialog } from './team/ImportCodings';
 import { ClassTab } from './team/Class';
 import { CoachTab } from './team/Coach';
 import { DisagreementsTab } from './team/Disagreements';
@@ -36,6 +37,8 @@ export function TeamView() {
   const [seed, setSeed] = useState('1');
   const [term, setTerm] = useState<Term>('');
   const [areas, setAreas] = useState(true);
+  const readOnly = useApp((s) => s.project?.read_only ?? true);
+  const [adding, setAdding] = useState<'model' | 'codings' | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [report, setReport] = useState<AgreementReport | null>(null);
@@ -132,7 +135,13 @@ export function TeamView() {
             <Tick key={c.id} isSelected={picked.includes(c.id)} onChange={(on) => toggle(c.id, on)} testId={`team-coder-${c.id}`}>{coderLabel(c)}</Tick>
           ))}
         </fieldset>
+        <div className="actions">
+          <Button isDisabled={readOnly} onPress={() => setAdding('model')} data-testid="team-add-model">{t('Add an AI model as a coder…')}</Button>
+          <Button isDisabled={readOnly} onPress={() => setAdding('codings')} data-testid="team-import-codings">{t('Import codings from a spreadsheet…')}</Button>
+        </div>
       </section>
+      {adding === 'model' ? <AddModelDialog onClose={() => setAdding(null)} /> : null}
+      {adding === 'codings' ? <ImportCodingsDialog onClose={() => setAdding(null)} /> : null}
 
       <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as 'agreement' | 'disagreements' | 'merge' | 'packets' | 'class' | 'coach')} className="bk-editor-tabs">
         <TabList aria-label={t('Team')} className="bk-editor-tablist">

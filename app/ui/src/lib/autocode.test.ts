@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AutocodePreview, BatchSummary } from '../types';
-import { batchLine, buildArgs, describeOutcome, emptySetup, moveEnd, moveStart, previewSentences, readback, setupKey, snippet, spanOf, windowOf, windowParts, type AutoSetup, type Names } from './autocode';
+import { batchLine, belongsTo, buildArgs, describeOutcome, emptySetup, moveEnd, moveStart, pieces, previewSentences, readback, setupKey, snippet, spanOf, windowOf, windowParts, type AutoSetup, type Names } from './autocode';
 
 const names: Names = {
   code: (id) => ({ 1: 'Cost', 2: 'Access' })[id] ?? `code ${id}`,
@@ -156,4 +156,19 @@ test('a snippet makes spaces single and cuts long passages', () => {
   assert.equal(snippet('  one \n two  '), 'one two');
   assert.equal(snippet('abcdefghij', 5), 'abcde…');
   assert.equal(snippet('\u{1F600}\u{1F600}\u{1F600}', 2), '\u{1F600}\u{1F600}…', 'a symbol is one character');
+});
+
+test('a run can be limited by a variable, once its value is chosen, and can bring back what was rejected', () => {
+  const role = { applies_to: 'case' as const, name: 'Role', value: '' };
+  assert.match((buildArgs(words({ variable: role })) as { problem: string }).problem, /Choose a value of Role/);
+  const built = buildArgs(words({ variable: { ...role, value: 'Lead' }, suggestRejected: true }));
+  assert.ok('args' in built);
+  assert.deepEqual(built.args, { method: 'words', query: 'cost', target: 'sentence', code_id: 1, variable: { ...role, value: 'Lead' }, suggest_rejected: true });
+  assert.equal(readback(built.args, names), 'Find cost in every document (only where Role is Lead), and suggest the code Cost for the whole sentence.');
+});
+
+test('what matched is cut out of a passage, and a suggestion says whose words it is', () => {
+  assert.deepEqual(pieces('the cost 😀 cost', [[4, 8], [11, 15]]), [{ text: 'the ', match: false }, { text: 'cost', match: true }, { text: ' 😀 ', match: false }, { text: 'cost', match: true }]);
+  assert.equal(belongsTo({ case_names: ['Thread 4'], speaker: 'mina', unit_values: [['post_type', 'answer'], ['author', 'mina']] }), 'Case: Thread 4 · mina · post_type: answer');
+  assert.equal(belongsTo({}), '');
 });

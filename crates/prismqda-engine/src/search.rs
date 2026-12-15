@@ -292,6 +292,32 @@ impl Query {
         let scan = self.scan(text);
         self.eval_in(&scan, 0, text.len())
     }
+
+    /// What to point out in a piece of text that a search led to: what matched in it, or, when the whole search is only satisfied by
+    /// more text than this piece, every word of the search that is in it (but not those after NOT).
+    pub(crate) fn marks_in(&self, text: &str) -> Vec<(usize, usize)> {
+        fn wanted(node: &Node, out: &mut Vec<usize>) {
+            match node {
+                Node::Term(i) => out.push(*i),
+                Node::And(parts) | Node::Or(parts) => parts.iter().for_each(|p| wanted(p, out)),
+                Node::Not(_) => {}
+                Node::Near(a, b, _) => {
+                    wanted(a, out);
+                    wanted(b, out);
+                }
+            }
+        }
+        let scan = self.scan(text);
+        if let Some(spans) = self.eval_in(&scan, 0, text.len()).filter(|s| !s.is_empty()) {
+            return spans;
+        }
+        let mut terms = Vec::new();
+        wanted(&self.root, &mut terms);
+        let mut spans: Vec<(usize, usize)> = terms.into_iter().flat_map(|i| scan.matches[i].iter().copied()).collect();
+        spans.sort_unstable();
+        spans.dedup();
+        spans
+    }
 }
 
 /// Where every term of a query matched in a whole text.
@@ -373,6 +399,52 @@ fn eval(node: &Node, scan: &Scan, from: usize, to: usize) -> (bool, Spans) {
     }
 }
 
+/// A variable and the value it must have: a variable of cases, of whole documents, or of the single posts, answers, or turns (units).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct VariableIs {
+    /// `case`, `source`, or `unit`.
+    pub applies_to: String,
+    pub name: String,
+    pub value: String,
+}
+
+/// A variable a search can be limited by, with its values.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PlaceVariable {
+    pub applies_to: String,
+    pub name: String,
+    /// Its values, and how many cases, documents, or units have each.
+    pub values: Vec<(String, i64)>,
+}
+
+/// A variable with more different values than this is not offered to limit a search by: it is a number or a name of each place.
+const MAX_PLACE_VALUES: usize = 200;
+
+/// The places where a variable has the wanted value.
+pub(crate) struct Places {
+    applies_to: String,
+    ids: std::collections::HashSet<i64>,
+    cases: Option<crate::explore::CaseMap>,
+    /// For a variable of units: where those units are, by document, for a place that is not itself a unit.
+    spans: std::collections::HashMap<i64, Vec<(i64, i64)>>,
+}
+
+impl Places {
+    pub(crate) fn holds(&self, source_id: i64, unit_id: Option<i64>, start: i64) -> bool {
+        match (&self.cases, self.applies_to.as_str()) {
+            (Some(cases), _) => cases.cases_at(source_id, unit_id, start).iter().any(|c| self.ids.contains(c)),
+            (None, "source") => self.ids.contains(&source_id),
+            _ => match unit_id {
+                Some(u) => self.ids.contains(&u),
+                None => self.spans.get(&source_id).is_some_and(|spans| {
+                    let i = spans.partition_point(|s| s.0 <= start);
+                    i > 0 && start < spans[i - 1].1
+                }),
+            },
+        }
+    }
+}
+
 /// How to narrow a search.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct SearchFilter {
@@ -388,6 +460,9 @@ pub struct SearchFilter {
     /// Only scopes that do not carry this code yet.
     #[serde(default)]
     pub without_code: Option<i64>,
+    /// Only places where a variable has this value.
+    #[serde(default)]
+    pub variable: Option<VariableIs>,
     /// Stop collecting after this many hits (the total is still counted).
     #[serde(default)]
     pub limit: Option<usize>,
@@ -463,6 +538,7 @@ impl Project {
     pub fn search(&self, query: &str, filter: &SearchFilter) -> Result<SearchResults> {
         let q = Query::parse(query)?;
         let limit = filter.limit.unwrap_or(1000);
+        let places = self.places(filter)?;
 
         let mut out = SearchResults { hits: Vec::new(), total: 0, truncated: false };
         for (id, name) in self.scoped_sources(filter)? {
@@ -476,6 +552,9 @@ impl Project {
                 let scope_text = &text[b0..b1];
                 let Some(spans) = q.eval_in(&scan, b0, b1) else { continue };
                 let (s0, s1) = (counter.at(b0), counter.at(b1));
+                if places.as_ref().is_some_and(|p| !p.holds(id, unit_id, s0)) {
+                    continue;
+                }
                 if let Some(c) = filter.with_code {
                     if !overlaps(&coded, c, s0, s1) {
                         continue;
@@ -507,6 +586,54 @@ impl Project {
             }
         }
         self.name_units(&mut out.hits)?;
+        Ok(out)
+    }
+
+    /// Where the variable a filter names has the wanted value; nothing when the filter names none.
+    pub(crate) fn places(&self, filter: &SearchFilter) -> Result<Option<Places>> {
+        let Some(v) = &filter.variable else { return Ok(None) };
+        if !matches!(v.applies_to.as_str(), "case" | "source" | "unit") {
+            return Err(Error::Invalid(format!("a variable belongs to a case, a source, or a unit, not to a {}", v.applies_to)));
+        }
+        let known: i64 = self.conn.query_row("SELECT COUNT(*) FROM attribute WHERE applies_to = ?1 AND name = ?2", params![v.applies_to, v.name], |r| r.get(0))?;
+        if known == 0 {
+            return Err(Error::Invalid(format!("there is no variable named {}", v.name)));
+        }
+        let mut stmt = self.conn.prepare(
+            "SELECT av.target_id FROM attribute_value av JOIN attribute a ON a.id = av.attribute_id WHERE a.applies_to = ?1 AND a.name = ?2 AND trim(av.value) = trim(?3)",
+        )?;
+        let ids: std::collections::HashSet<i64> = stmt.query_map(params![v.applies_to, v.name, v.value], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        let mut spans: std::collections::HashMap<i64, Vec<(i64, i64)>> = Default::default();
+        if v.applies_to == "unit" {
+            let mut stmt = self.conn.prepare("SELECT id, source_id, start_offset, end_offset FROM unit ORDER BY source_id, start_offset")?;
+            for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?, r.get::<_, i64>(3)?)))? {
+                let (id, source, start, end) = row?;
+                if ids.contains(&id) {
+                    spans.entry(source).or_default().push((start, end));
+                }
+            }
+        }
+        let cases = if v.applies_to == "case" { Some(self.case_map()?) } else { None };
+        Ok(Some(Places { applies_to: v.applies_to.clone(), ids, cases, spans }))
+    }
+
+    /// The variables a search or an autocoding run can be limited by: those of cases, documents, and units that do not have more
+    /// different values than anyone could choose from.
+    pub fn place_variables(&self) -> Result<Vec<PlaceVariable>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT a.applies_to, a.name, trim(av.value), COUNT(*) FROM attribute_value av JOIN attribute a ON a.id = av.attribute_id
+             WHERE a.applies_to IN ('case', 'source', 'unit') AND a.name <> 'external_id' AND av.value IS NOT NULL AND trim(av.value) <> ''
+             GROUP BY a.id, trim(av.value) ORDER BY a.applies_to, a.name, trim(av.value)",
+        )?;
+        let mut out: Vec<PlaceVariable> = Vec::new();
+        for row in stmt.query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?, r.get::<_, i64>(3)?)))? {
+            let (applies_to, name, value, n) = row?;
+            match out.last_mut() {
+                Some(last) if last.applies_to == applies_to && last.name == name => last.values.push((value, n)),
+                _ => out.push(PlaceVariable { applies_to, name, values: vec![(value, n)] }),
+            }
+        }
+        out.retain(|v| v.values.len() <= MAX_PLACE_VALUES);
         Ok(out)
     }
 

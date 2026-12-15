@@ -68,7 +68,7 @@ fn only_the_words_inside_coded_passages_can_be_counted_and_a_code_includes_its_s
     for chosen in [price, money] {
         let f = w.p.word_frequencies(&WordSpec { code_ids: vec![chosen], ..Default::default() }).unwrap();
         assert_eq!(names(&f), [("fares", 1), ("high", 1)], "code {chosen}");
-        assert_eq!((f.total_words, f.counted_words), (4, 2));
+        assert_eq!((f.total_words, f.counted_words, f.documents), (4, 2, 1), "only the document that has such a passage is counted");
     }
     assert!(w.p.word_frequencies(&WordSpec { code_ids: vec![9999], ..Default::default() }).is_err(), "a code that is not there");
 }
@@ -104,11 +104,11 @@ fn a_picture_is_not_material_to_count() {
     let f = w.p.word_frequencies(&WordSpec::default()).unwrap();
     assert_eq!((f.documents, f.total_words), (2, 22), "the picture's description is not counted");
     assert!(!f.words.iter().any(|x| x.word == "pixels" || x.word == "description"));
-    assert!(w.p.keywords_in_context(&ContextSpec { query: "pixels".into(), source_ids: None, case_id: None, words_around: 3, limit: 10 }).unwrap().items.is_empty());
+    assert!(w.p.keywords_in_context(&ContextSpec { query: "pixels".into(), source_ids: None, case_id: None, words_around: 3, limit: 10, codable_only: false }).unwrap().items.is_empty());
 }
 
 fn spec(query: &str, around: usize, limit: usize) -> ContextSpec {
-    ContextSpec { query: query.into(), source_ids: None, case_id: None, words_around: around, limit }
+    ContextSpec { query: query.into(), source_ids: None, case_id: None, words_around: around, limit, codable_only: false }
 }
 
 #[test]

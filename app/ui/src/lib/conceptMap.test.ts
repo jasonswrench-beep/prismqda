@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { edgePoint, linkSentence, mapInWords, midpoint, moveBy, NODE_H, NODE_W, shorten, viewBoxFor } from './conceptMap';
+import { edgePoint, linkSentence, mapInWords, midpoint, moveBy, NODE_H, NODE_W, shorten, viewBoxFor, wrapLabel } from './conceptMap';
 
 test('the canvas holds every node with room round it and is never smaller than a usable size', () => {
   const empty = viewBoxFor([]);
@@ -60,4 +60,16 @@ test('the map in words lists each link, and the nodes joined to nothing', () => 
   assert.deepEqual(words.sentences, ['Cost leads to Anxiety']);
   assert.deepEqual(words.alone, ['A thought']);
   assert.deepEqual(mapInWords([], []), { sentences: [], alone: [] });
+});
+
+test('a node name is written on up to three lines inside its box, and only the rest is cut', () => {
+  assert.deepEqual(wrapLabel('Cost'), ['Cost']);
+  const two = wrapLabel('Wanting support from the manager');
+  assert.equal(two.join(' '), 'Wanting support from the manager');
+  assert.ok(two.length === 2, two.join('|'));
+  const long = wrapLabel('The organization says wellbeing matters but the workload says otherwise, every single week of the year');
+  assert.equal(long.length, 3);
+  assert.ok(long[2].endsWith('…'));
+  assert.ok(wrapLabel('Donaudampfschifffahrtsgesellschaft').length >= 2, 'a word longer than the box is broken');
+  assert.deepEqual(wrapLabel('  '), []);
 });

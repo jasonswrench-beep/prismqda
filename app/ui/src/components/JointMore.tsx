@@ -169,7 +169,7 @@ export function SideBySides() {
 // ---------------------------------------------------------------- the deviation table
 
 function signed(x: number, digits: number): string {
-  return `${x > 0 ? '+' : x < 0 ? '−' : ''}${num(Math.abs(x), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  return `${x > 0 ? '+' : x < 0 ? '-' : ''}${num(Math.abs(x), { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 function DeviationList(props: { title: string; groupKey: string; rows: DeviationRow[]; open: string | null; onOpen: (key: string | null) => void; none: string }) {

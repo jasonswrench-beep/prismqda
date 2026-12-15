@@ -61,7 +61,7 @@ export function emptyThemeAi(): ThemeAiState {
 }
 
 /** The tools on the Explore page, in the order of the book's tab row. */
-export type ExploreTool = 'query' | 'matrix' | 'crosstab' | 'relations' | 'summary' | 'visualize' | 'map' | 'portrait';
+export type ExploreTool = 'query' | 'matrix' | 'compare' | 'crosstab' | 'relations' | 'summary' | 'visualize' | 'map' | 'portrait';
 
 /** How the code matrix (and the charts drawn from it) is set up; it is kept while moving between the tools. */
 export interface MatrixSetup {
@@ -75,6 +75,8 @@ export interface MatrixSetup {
   coderIds: number[];
   /** Whether the table shows numbers only or each as a percentage of a stated whole. */
   percent: PercentMode;
+  /** Leave out the rows with nothing in them. */
+  hideEmpty: boolean;
 }
 
 /** The concept map that is open, and the node chosen on it. */
@@ -303,7 +305,7 @@ export const initialState: AppState = {
   detailTab: 'coding',
   workspace: 'code',
   exploreTool: 'query',
-  exploreMatrix: { rowKind: 'cases', variable: '', codeIds: [], descendants: true, metric: 'assignments', coderIds: [], percent: 'none' },
+  exploreMatrix: { rowKind: 'cases', variable: '', codeIds: [], descendants: true, metric: 'assignments', coderIds: [], percent: 'none', hideEmpty: false },
   exploreQuery: { draft: emptyDraft(), ran: null, saved: null },
   exploreCrosstab: { row: '', column: '', rowWidth: '', columnWidth: '', percent: 'none' },
   exploreMap: { mapId: null, selected: null },

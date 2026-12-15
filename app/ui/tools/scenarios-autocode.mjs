@@ -300,4 +300,28 @@ export async function runAutoCode(ctx, api) {
     await page.getByTestId('autocode-queue').waitFor();
     h.check(true, 'which opens the review queue');
   });
+
+  await S('what a person turned down is not suggested again unless they ask for it', async () => {
+    await open('setup');
+    const cost = await codeNamed('Cost');
+    await radio('Words').filter({ hasText: /Passages that contain/ }).click();
+    await lookIn('ac-words');
+    await page.getByLabel('Words to find').fill('worry');
+    await page.getByLabel('Each suggestion covers').selectOption('hit');
+    await page.getByLabel('Code to suggest', { exact: true }).selectOption(String(cost.id));
+    await found();
+    await page.getByTestId('ac-send').click();
+    await page.getByTestId('autocode-queue').waitFor();
+    await page.getByTestId('ac-reject-all').click();
+    await page.getByTestId('ac-result').waitFor();
+    await page.screenshot({ path: `${ctx.shots}/autocode-queue-after.png`, fullPage: true });
+    await open('setup');
+    let sentences = await found();
+    h.check(sentences.some((s) => /rejected|turned down/i.test(s)), `the run says it was turned down before: ${sentences.join(' | ')}`);
+    h.equal(await page.getByTestId('ac-send').isDisabled(), true, 'so there is nothing to send');
+    await page.getByTestId('ac-again').click();
+    sentences = await found();
+    h.check(sentences.some((s) => /^[1-9]\d* suggestions? in/.test(s)), `asked for, it is suggested again: ${sentences.join(' | ')}`);
+    await page.getByTestId('ac-again').click();
+  });
 }

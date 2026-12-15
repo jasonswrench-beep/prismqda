@@ -11,6 +11,7 @@ import { Notice, plural } from './common';
 import { OfflineAndEthics } from './OfflineEthics';
 import { Tick } from './Tick';
 import { num, t, tn } from '../i18n';
+import { engineText } from '../i18n/engine';
 
 /** What the form at the top of the list holds: new words to find, or a change to one line of the list. */
 interface Form {
@@ -36,6 +37,7 @@ export function PrivacyView() {
   const [form, setForm] = useState<Form>(EMPTY_FORM);
   const [formProblem, setFormProblem] = useState<string | null>(null);
   const [suggestions, setSuggestions] = useState<DeidSuggestion[] | null>(null);
+  const [skipped, setSkipped] = useState<{ name: string; why: string }[]>([]);
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [labels, setLabels] = useState<Record<string, string>>({});
   const [preview, setPreview] = useState<DeidPreview | null>(null);
@@ -135,9 +137,11 @@ export function PrivacyView() {
     run('suggest', async () => {
       const r = await call('deid.suggest', {});
       setSuggestions(r.suggestions);
+      setSkipped(r.skipped);
       setTicked(new Set());
       setLabels(Object.fromEntries(r.suggestions.map((s) => [s.term, s.replacement])));
-      announce(r.suggestions.length === 0 ? t('Nothing found to suggest.') : tn(r.suggestions.length, { one: '{count} suggestion.', other: '{count} suggestions.' }));
+      const found = r.suggestions.length === 0 ? t('Nothing found to suggest.') : tn(r.suggestions.length, { one: '{count} suggestion.', other: '{count} suggestions.' });
+      announce(r.skipped.length === 0 ? found : `${found} ${tn(r.skipped.length, { one: '{count} document was not looked at.', other: '{count} documents were not looked at.' })}`);
     });
 
   const addTicked = (asOne: boolean) => {
@@ -363,9 +367,21 @@ export function PrivacyView() {
         <div className="actions">
           <Button onPress={() => void look()} isDisabled={busy !== null || sources.length === 0} data-testid="privacy-look">{busy === 'suggest' ? t('Looking…') : t('Look for names and identifiers')}</Button>
         </div>
+        {suggestions !== null && skipped.length > 0 ? (
+          <div className="notice" data-testid="privacy-skipped">
+            <p>{tn(skipped.length, { one: '{count} document was not looked at, so it may still hold names:', other: '{count} documents were not looked at, so they may still hold names:' })}</p>
+            <ul>
+              {skipped.map((s) => (
+                <li key={s.name}>
+                  <strong>{s.name}</strong>: {engineText(s.why)}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
         {suggestions !== null ? (
           suggestions.length === 0 ? (
-            <p className="muted" data-testid="privacy-no-suggestions">{t('Nothing found to suggest.')}</p>
+            <p className="muted" data-testid="privacy-no-suggestions">{skipped.length > 0 ? t('Nothing found to suggest in the documents that were looked at.') : t('Nothing found to suggest.')}</p>
           ) : (
             <>
               <div className="actions">

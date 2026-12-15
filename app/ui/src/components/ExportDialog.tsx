@@ -89,7 +89,12 @@ export function ExportDialog() {
   const suggestion = `${(project?.name ?? 'PrismQDA').replace(/[\\/:*?"<>|]/g, '-')} ${what === 'project' ? t('project') : what === 'codebook' ? t('codebook') : what === 'report' ? t('report') : what === 'casetable' ? t('case table') : t('coded segments')}.${chosenFormat}`;
 
   const changeWhat = (w: What) => {
+    if (w === what) return;
     setWhat(w);
+    // A name given for a report is not the name of a spreadsheet: what was typed or saved belonged to the other choice.
+    setPath('');
+    setSaved(null);
+    setTable(null);
     if (!FORMATS[w].some((f) => f.id === format)) setFormat(FORMATS[w][0].id);
   };
 
@@ -130,7 +135,7 @@ export function ExportDialog() {
         announce(t('Saved {path}.', { path: made.path }));
         return;
       }
-      const release = what === 'codebook' && chosenFormat === 'qdc' ? await programRelease() : undefined;
+      const release = what === 'report' || (what === 'codebook' && chosenFormat === 'qdc') ? await programRelease() : undefined;
       const r =
         what === 'project'
           ? await call('export.qdpx', { path: target, overwrite: fromDialog, ...(withRecordings ? { include_recordings: true } : {}) })
@@ -141,6 +146,7 @@ export function ExportDialog() {
                 path: target,
                 overwrite: fromDialog,
                 ...(title.trim() ? { title: title.trim() } : {}),
+                ...(release ? { app_version: release } : {}),
                 // Kept in the order the report has them, whatever order the boxes were ticked in.
                 sections: REPORT_SECTIONS.filter((s) => sections.includes(s.id)).map((s) => s.id),
               })
@@ -206,7 +212,11 @@ export function ExportDialog() {
             </RadioGroup>
 
             {formats.length > 1 ? (
-            <RadioGroup value={chosenFormat} onChange={(v) => setFormat(v as ExportFormat)} className="field">
+            <RadioGroup value={chosenFormat} onChange={(v) => {
+                // The path keeps its name and takes the ending of the format chosen.
+                if (path.toLowerCase().endsWith(`.${chosenFormat}`)) setPath(`${path.slice(0, -chosenFormat.length)}${v}`);
+                setFormat(v as ExportFormat);
+              }} className="field">
               <Label>{t('File type')}</Label>
               {formats.map((f) => (
                 <Radio key={f.id} value={f.id}>
@@ -243,6 +253,8 @@ export function ExportDialog() {
             ) : what === 'casetable' ? (
               <>
                 <p className="help" data-testid="casetable-note">{t('A case is a person, a site, or a family, and never a coding: many codings come from one person. For each code the file says whether any document of the case carries it and on how many excerpts. A case that holds no document has no value for a code.')}</p>
+                <p className="help" data-testid="casetable-key">{t('The column case_id is the number PrismQDA gave the case, and not the id in your survey. To match this table with survey data in PrismStatistics, match on the variable of the cases that holds the survey’s id, or on case_name when the cases are named by it.')}</p>
+                <p className="help" data-testid="casetable-words">{t('A variable whose values are words goes out as words. To send numbers with labels, recode it into numbers in the Data editor first and give the numbers their labels there.')}</p>
                 <Tick isSelected={leaveNames} onChange={setLeaveNames} testId="export-casetable-names">
                   <span className="radio-title">{t('Leave out the names of the cases')}</span> <span className="radio-help">{t('Each case is then known by its number only, which PrismQDA also keeps in the file so that a table made later can be matched to this one.')}</span>
                 </Tick>

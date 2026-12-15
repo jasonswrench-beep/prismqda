@@ -3156,6 +3156,14 @@
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
+/* Inside long suggested words, what the search matched stands out from the rest. */
+p.ac-passage .ac-words.has-marks {
+  text-decoration: none;
+}
+p.ac-passage .ac-match {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
 .ac-context {
   color: var(--muted);
 }
@@ -3469,6 +3477,9 @@ button.primary[data-pressed] {
 }
 .cm-many {
   max-width: 24rem;
+}
+.cm-many .ex-explore-check {
+  align-self: flex-start;
 }
 .cm-number {
   width: 5rem;
@@ -5163,8 +5174,13 @@ svg [tabindex]:focus-visible {
 }
 
 /* ---- Mixed Methods: codes into variables, and variables into codes ---- */
+/* The joint displays and the triangulation matrix are wide: the page takes the window, and only its reading text keeps a line's length. */
 .view-page.mixed-page {
-  max-width: 64rem;
+  max-width: none;
+}
+.mixed-page p,
+.mixed-page .field {
+  max-width: 60rem;
 }
 .mixed-card .actions {
   margin-top: 0.4rem;
@@ -5392,4 +5408,39 @@ svg [tabindex]:focus-visible {
   border: 1px solid var(--border);
   border-radius: 6px;
   font: inherit;
+}
+
+/* ---- Explore > Compare Cases ---- */
+.cc-table-wrap {
+  overflow-x: auto;
+}
+.cc-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.cc-table caption {
+  text-align: start;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+}
+.cc-table th,
+.cc-table td {
+  border: 1px solid var(--line);
+  padding: 0.5rem 0.7rem;
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.cc-table thead th:first-child {
+  width: 11rem;
+}
+.cc-table .code-dot {
+  margin-inline-end: 0.4rem;
+}
+.cc-passage + .cc-passage {
+  margin-top: 0.7rem;
+}
+.cm-view {
+  align-items: center;
 }

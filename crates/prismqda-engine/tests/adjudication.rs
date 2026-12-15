@@ -219,6 +219,7 @@ fn the_final_layer_is_the_decisions_and_what_the_coders_agreed_on_and_leaves_ope
     let scope = Scope { layer: Some("final".into()), ..Default::default() };
     let profile = w.p.code_profile(w.cost, false, &scope).unwrap();
     assert_eq!(profile.coding_ids.len(), 2, "the decided unit and the agreed one");
+    assert!(profile.summary.final_layer && profile.by_coder.is_empty(), "the final layer is the team's, so no one coder is credited with it");
     assert_eq!(w.p.code_profile(w.cost, false, &Scope::default()).unwrap().coding_ids.len(), 5, "the coders' own: five");
     let evidence = w.p.coded_segments(&SegmentFilter { coding_ids: Some(profile.coding_ids.clone()), ..Default::default() }).unwrap();
     assert_eq!(evidence.len(), 2, "both numbers are found, the decision's among them");

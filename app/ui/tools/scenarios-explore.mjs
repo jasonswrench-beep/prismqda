@@ -31,7 +31,7 @@ export async function runExplore(ctx, api) {
   await S('Explore opens from the ribbon with its tools', async () => {
     await goTool('Query');
     const tabs = (await page.getByRole('tablist', { name: 'Explore tools' }).getByRole('tab').allTextContents()).map((t) => t.trim());
-    h.equal(tabs, ['Query Builder', 'Code Matrix', 'Crosstabs', 'Code Relations', 'Code Summary', 'Visualizations', 'Concept Map', 'Document Portrait'], 'the book\'s tabs that are built');
+    h.equal(tabs, ['Query Builder', 'Code Matrix', 'Compare Cases', 'Crosstabs', 'Code Relations', 'Code Summary', 'Visualizations', 'Concept Map', 'Document Portrait'], 'the book\'s tabs that are built');
     h.check(!/not built yet/.test(await page.getByRole('main').innerText()), 'every tool of the page is built, so nothing on it says it is not');
     await page.getByTestId('query-tool').waitFor();
     h.equal(await page.getByTestId('run-query').isDisabled(), true, 'a query with no conditions cannot be run');
@@ -113,9 +113,25 @@ export async function runExplore(ctx, api) {
     await axe('Explore, a query with no matches');
   });
 
-  await S('Compare Cases opens the code matrix by cases, with every number opening its evidence and the totals counted once', async () => {
+  await S('Compare Cases puts the passages of two cases side by side, code by code, and leads to the numbers', async () => {
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
     await page.getByRole('button', { name: 'Compare Cases' }).click();
+    await page.getByTestId('compare-tool').waitFor();
+    h.check(/Choose two cases to begin/.test(await page.getByTestId('compare-tool').innerText()), 'it asks for two cases first');
+    await page.getByTestId('compare-case-1').selectOption({ label: 'Commuters' });
+    await page.getByTestId('compare-case-2').selectOption({ label: 'Urban Residents' });
+    const side = page.getByTestId('compare-table');
+    await side.waitFor();
+    const grid = await cells(side);
+    h.equal(grid[0].slice(1), ['Commuters', 'Urban Residents'], 'a column for each case');
+    const reliability = grid.find((r) => r[0] === 'Reliability');
+    h.check(reliability && /No passage/.test(reliability[1]) && /signal failure/.test(reliability[2]), 'each cell holds the words, and an empty one says so');
+    await axe('Explore, two cases side by side');
+    await page.screenshot({ path: `${ctx.shots}/explore-compare.png`, fullPage: true });
+    await page.getByTestId('compare-matrix').click();
+  });
+
+  await S('the numbers of every case are in the code matrix, with every number opening its evidence and the totals counted once', async () => {
     await page.getByTestId('matrix-tool').waitFor();
     h.equal(await page.getByLabel('Rows', { exact: true }).inputValue(), 'cases', 'Compare Cases sets the rows to cases');
     await choose('Codes for the columns', ['Reliability', 'Cost']);

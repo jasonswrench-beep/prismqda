@@ -12,7 +12,7 @@ import type { NotebookFileFormat } from '../types';
 import { Notice } from './common';
 
 /** What is being saved: the whole notebook, or one chart (given by a function that finds its drawing on the page when it is saved). */
-export type ExportTarget = { kind: 'notebook' } | { kind: 'chart'; svg: () => SVGSVGElement | null; name: string };
+export type ExportTarget = { kind: 'notebook' } | { kind: 'chart'; svg: () => SVGSVGElement | null; name: string; heading?: string };
 
 type Format = NotebookFileFormat | 'r' | 'png' | 'svg';
 
@@ -109,7 +109,7 @@ export function StatExportDialog({ target, onClose }: { target: ExportTarget; on
       <Modal className="modal modal-wide">
         <Dialog className="dialog" aria-labelledby="stat-export-title" data-testid="stat-export-dialog">
           <Heading slot="title" id="stat-export-title" className="dialog-title">
-            {chart ? t('Save the chart as a picture') : t('Export the notebook')}
+            {target.kind === 'chart' ? (target.heading ?? t('Save the chart as a picture')) : t('Export the notebook')}
           </Heading>
           {error ? <Notice>{error}</Notice> : null}
           {saved ? (

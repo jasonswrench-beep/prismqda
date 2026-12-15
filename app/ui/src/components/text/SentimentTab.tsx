@@ -8,13 +8,9 @@ import type { WorkingSet } from '../../lib/workingSet';
 import type { SentimentCounts, SentimentReport } from '../../types';
 import { Notice } from '../common';
 import { StaleSet } from '../WorkingSet';
+import { phraseList } from '../../lib/textAnalytics';
 import { Tick } from '../Tick';
 import { num, t, tn } from '../../i18n';
-
-/** The words a person typed, one to a line or separated by commas, as a list. */
-export function wordList(text: string): string[] {
-  return text.split(/[\s,;]+/).map((w) => w.trim()).filter((w) => w !== '');
-}
 
 /** A kind's share of the passages, as the language writes a percentage. */
 function share(count: number, of: number): string {
@@ -78,7 +74,7 @@ export function SentimentTab() {
     setBusy(true);
     const setThen = appStore.get().workingSet;
     try {
-      const r = await call('analytics.sentiment', { ...(caseId ? { case_id: Number(caseId) } : {}), positive_words: wordList(positive), negative_words: wordList(negative), own_words_only: ownOnly, examples: 5 });
+      const r = await call('analytics.sentiment', { ...(caseId ? { case_id: Number(caseId) } : {}), positive_words: phraseList(positive), negative_words: phraseList(negative), own_words_only: ownOnly, examples: 5 });
       setResult(r);
       setRanSet(setThen);
       announce(t('{passages} passages read: {positive} positive, {negative} negative, {mixed} mixed, {neutral} neutral.', { passages: num(r.passages), positive: num(r.counts.positive), negative: num(r.counts.negative), mixed: num(r.counts.mixed), neutral: num(r.counts.neutral) }));
@@ -110,7 +106,7 @@ export function SentimentTab() {
   return (
     <section className="ac-card" aria-labelledby="h-text-sentiment" data-testid="text-sentiment">
       <h3 id="h-text-sentiment" className="bk-h3">{t('Sentiment')}</h3>
-      <p className="help">{t('How many passages use positive words, negative words, both, or neither, by a list of English words. A word that follows not, never, no or the like within three words is counted the other way. A list of words cannot tell irony, or a word used in its own way in your field, so use the counts to find passages to read, and read a sample of each kind before relying on them. Nothing leaves this computer.')}</p>
+      <p className="help">{t('How many passages use positive words, negative words, both, or neither, by a list of English words. A word that follows not, never, no or the like within three words is counted the other way. A list of words cannot tell irony, or a word used in its own way in your field, so use the counts to find passages to read, and read a sample of each kind before relying on them. Turns left out of coding (an interviewer, for example) are not read. Nothing leaves this computer.')}</p>
       {error ? <Notice>{error}</Notice> : null}
       <div className="field">
         <label htmlFor="sentiment-case">{t('Documents')}</label>
@@ -123,11 +119,11 @@ export function SentimentTab() {
       </div>
       <div className="team-sample">
         <div className="field">
-          <label htmlFor="sentiment-positive">{t('More positive words (separate them with commas or spaces)')}</label>
+          <label htmlFor="sentiment-positive">{t('More positive words and phrases (separate them with commas, or put each on its own line)')}</label>
           <textarea id="sentiment-positive" rows={3} value={positive} onChange={(e) => setPositive(e.target.value)} data-testid="sentiment-positive" />
         </div>
         <div className="field">
-          <label htmlFor="sentiment-negative">{t('More negative words (separate them with commas or spaces)')}</label>
+          <label htmlFor="sentiment-negative">{t('More negative words and phrases (separate them with commas, or put each on its own line)')}</label>
           <textarea id="sentiment-negative" rows={3} value={negative} onChange={(e) => setNegative(e.target.value)} data-testid="sentiment-negative" />
         </div>
       </div>

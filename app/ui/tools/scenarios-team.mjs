@@ -305,4 +305,47 @@ export async function runTeam(ctx, api) {
     h.equal((await rpc('reliability.list')).find((r) => r.id === first).archived, true, 'archiving takes the run out of use');
     await axe('the Team page with the runs listed');
   });
+
+  await S('an AI model is added as a coder, and codings made elsewhere come in from a spreadsheet with the model as a model', async () => {
+    await page.getByTestId('team-add-model').click();
+    const add = page.getByRole('dialog', { name: 'Add an AI model as a coder' });
+    await add.waitFor();
+    await axe('the window that adds an AI model as a coder');
+    await add.getByTestId('model-coder-add').click();
+    h.check(/Give the coder a name/.test(await add.innerText()), 'a model with no name is refused in words');
+    await add.getByTestId('model-coder-name').fill('Sheet model');
+    await add.getByTestId('model-coder-model').fill('Model S 1');
+    await add.getByTestId('model-coder-add').click();
+    await add.waitFor({ state: 'hidden' });
+    await page.locator('.team-coders label').filter({ hasText: 'Sheet model (AI model)' }).waitFor();
+
+    const survey = path.join(workDir, 'sheet-survey.csv');
+    fs.writeFileSync(survey, 'rid,answer\nSH1,The ferry was cancelled twice this week\nSH2,The ferry crew were kind to everyone\n', 'utf8');
+    const imported = await rpc('import.run', { path: survey, mapping: { text_columns: ['answer'], unit_id_column: 'rid' } });
+    const sheet = path.join(workDir, 'sheet-codings.csv');
+    fs.writeFileSync(sheet, 'unit,code,coder,note\nSH1,Sheet delay,Sheet model,late\nSH2,Sheet kindness,Sheet model,\nSH9,Sheet delay,Sheet model,\n', 'utf8');
+    await page.getByTestId('team-import-codings').click();
+    const d = page.getByRole('dialog', { name: 'Import codings from a spreadsheet' });
+    await d.waitFor();
+    await d.getByTestId('codings-file').fill(sheet);
+    await d.getByTestId('codings-file-read').click();
+    await d.getByTestId('codings-who').waitFor();
+    h.equal([await d.getByTestId('codings-unit').inputValue(), await d.getByTestId('codings-code').inputValue(), await d.getByTestId('codings-coder').inputValue(), await d.getByTestId('codings-note').inputValue()], ['unit', 'code', 'coder', 'note'], 'the columns are guessed from their names');
+    await d.getByTestId('codings-model-Sheet model').click();
+    h.check(await d.getByTestId('codings-go').isDisabled() && /Say which model/.test(await d.getByTestId('codings-why').innerText()), 'a model has to be named');
+    await d.getByLabel('Which model Sheet model is').fill('Model S 1');
+    await axe('the window that imports codings from a spreadsheet');
+    await page.screenshot({ path: `${ctx.shots}/team-import-codings.png` });
+    await d.getByTestId('codings-go').click();
+    await d.getByTestId('codings-result').waitFor();
+    const said = await d.getByTestId('codings-result').innerText();
+    h.check(/2 codings were brought in/.test(said) && /2 codes were made/.test(said) && /SH9/.test(said) && !/coder was added/.test(said), `the result is told: ${said.replace(/\s+/g, ' ')}`);
+    const codings = await rpc('coding.list', { source_id: imported.outcome.source_ids[0] });
+    const model = (await rpc('coder.list')).filter((c) => c.name === 'Sheet model');
+    h.equal([codings.length, model.length, codings.every((c) => c.coder_id === model[0].id)], [2, 1, true], 'the codings belong to the model added by hand');
+    await d.getByTestId('codings-close').click();
+    await d.waitFor({ state: 'hidden' });
+    // Nothing of this step stays for the steps that follow.
+    for (const c of codings) await rpc('coding.remove', { id: c.id });
+  });
 }

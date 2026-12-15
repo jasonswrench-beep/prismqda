@@ -12,13 +12,20 @@ use crate::event;
 use crate::model::{Origin, ProposalOrigin};
 use crate::ops::{apply_coding_in, NewCoding};
 use crate::project::Project;
-use crate::search::CharCounter;
+use crate::search::{CharCounter, Query};
 use crate::{Error, Result};
 
 /// How many characters of the text around a suggestion the queue shows on each side.
 const CONTEXT_CHARS: i64 = 70;
 /// How many characters of the suggested words a row carries; longer passages say so.
 const TEXT_CHARS: usize = 800;
+/// When the first match is further in than the row would show, how many characters before it the shown text starts.
+const LEAD_CHARS: usize = 250;
+/// How the rationale of a suggestion that a search found begins; the search follows.
+pub const FROM_SEARCH: &str = "autocoded from search: ";
+/// How many variables of its unit a suggestion names, and how long a value may be to be named.
+const UNIT_VALUES: usize = 4;
+const UNIT_VALUE_CHARS: usize = 40;
 
 /// One suggested coding.
 #[derive(Debug, Clone, PartialEq, Deserialize)]
@@ -55,9 +62,18 @@ pub struct ProposalRow {
     pub text: String,
     /// True when `text` stops before the end of the suggested words.
     pub truncated: bool,
+    /// How many characters of the suggested words come before `text`: 0 unless what matched is far into long words.
+    pub skipped: usize,
+    /// What the search matched, as character positions in `text`; empty when it is the whole text or no search found it.
+    pub marks: Vec<(usize, usize)>,
     /// The words just before and just after, cut at the line break, so a suggestion can be read in place.
     pub before: String,
     pub after: String,
+    /// The cases these words belong to.
+    pub case_names: Vec<String>,
+    /// Who speaks or writes here, and the variables of the post, answer, or turn (a name and a value each).
+    pub speaker: Option<String>,
+    pub unit_values: Vec<(String, String)>,
     /// True when this coder has already given this code to all of these words, so accepting would repeat a coding.
     pub already_coded: bool,
     /// The AI run that made it, for a suggestion from an AI.
@@ -71,6 +87,9 @@ pub struct Passage {
     pub text: String,
     /// True when `text` stops before the end of the words.
     pub truncated: bool,
+    /// See `ProposalRow`.
+    pub skipped: usize,
+    pub marks: Vec<(usize, usize)>,
     pub before: String,
     pub after: String,
 }
@@ -127,8 +146,13 @@ fn row_from(r: &rusqlite::Row) -> rusqlite::Result<ProposalRow> {
         source_name: String::new(),
         text: String::new(),
         truncated: false,
+        skipped: 0,
+        marks: Vec::new(),
         before: String::new(),
         after: String::new(),
+        case_names: Vec::new(),
+        speaker: None,
+        unit_values: Vec::new(),
         already_coded: false,
         ai_run_id: r.get(8)?,
     })
@@ -409,6 +433,16 @@ impl Project {
     /// line break), in the same order as asked. Each document's text is read once and walked in order, so a long list
     /// over one big document stays quick. A place that does not fit its document comes back empty.
     pub fn passages(&self, places: &[(i64, i64, i64)]) -> Result<Vec<Passage>> {
+        self.passages_marked(places, &[])
+    }
+
+    /// Like [`passages`](Self::passages), for places found by a rule: `rationales` says why each was suggested, and where that names a
+    /// search, what the search matched is pointed out, and words too long to show whole are shown from just before the first match.
+    pub fn passages_marked(&self, places: &[(i64, i64, i64)], rationales: &[&str]) -> Result<Vec<Passage>> {
+        let mut searches: HashMap<&str, Option<Query>> = HashMap::new();
+        for q in rationales.iter().filter_map(|r| r.strip_prefix(FROM_SEARCH)) {
+            searches.entry(q).or_insert_with(|| Query::parse(q).ok());
+        }
         let mut out = vec![Passage::default(); places.len()];
         let mut by_source: HashMap<i64, Vec<usize>> = HashMap::new();
         for (i, (source_id, _, _)) in places.iter().enumerate() {
@@ -434,10 +468,34 @@ impl Project {
                 let after = &text[b_end..b_after];
                 let before = before.rfind(['\n', '\r']).map_or(before, |p| &before[p + 1..]);
                 let after = after.find(['\n', '\r']).map_or(after, |p| &after[..p]);
+                let query = rationales.get(i).and_then(|r| r.strip_prefix(FROM_SEARCH)).and_then(|q| searches.get(q)).and_then(Option::as_ref);
+                let mut marks: Vec<(usize, usize)> = Vec::new();
+                for (a, b) in query.map(|q| q.marks_in(words)).unwrap_or_default() {
+                    let (a, b) = (words[..a].chars().count(), words[..b].chars().count());
+                    match marks.last_mut() {
+                        Some(last) if a <= last.1 => last.1 = last.1.max(b),
+                        _ => marks.push((a, b)),
+                    }
+                }
+                let chars: Vec<char> = words.chars().collect();
+                let total = chars.len();
+                // Long words whose first match would be out of sight are shown from the start of a word a little before it.
+                let skipped = match marks.first() {
+                    Some((a, b)) if total > TEXT_CHARS && *b > TEXT_CHARS => {
+                        let from = a.saturating_sub(LEAD_CHARS);
+                        (from..*a).find(|&k| k > 0 && chars[k - 1].is_whitespace() && !chars[k].is_whitespace()).unwrap_or(from)
+                    }
+                    _ => 0,
+                };
+                let shown = (total - skipped).min(TEXT_CHARS);
+                let marks: Vec<(usize, usize)> =
+                    marks.into_iter().filter(|(a, _)| *a < skipped + shown).map(|(a, b)| (a - skipped, (b - skipped).min(shown))).filter(|m| *m != (0, total)).collect();
                 out[i] = Passage {
                     source_name: name.clone(),
-                    truncated: words.chars().count() > TEXT_CHARS,
-                    text: words.chars().take(TEXT_CHARS).collect(),
+                    truncated: total > skipped + shown,
+                    skipped,
+                    marks,
+                    text: chars[skipped..skipped + shown].iter().collect(),
                     before: before.to_string(),
                     after: after.to_string(),
                 };
@@ -446,10 +504,43 @@ impl Project {
         Ok(out)
     }
 
+    /// Says whose words each suggestion is: the cases, the speaker, and the variables of the post, answer, or turn.
+    fn fill_belonging(&self, rows: &mut [ProposalRow]) -> Result<()> {
+        if rows.is_empty() {
+            return Ok(());
+        }
+        let cases = self.case_map()?;
+        let mut unit_at = self.conn.prepare("SELECT id FROM unit WHERE source_id = ?1 AND start_offset <= ?2 AND end_offset > ?2 ORDER BY start_offset DESC LIMIT 1")?;
+        let mut speaker = self.conn.prepare("SELECT speaker FROM unit WHERE id = ?1")?;
+        let mut values = self.conn.prepare(
+            "SELECT a.name, trim(av.value) FROM attribute_value av JOIN attribute a ON a.id = av.attribute_id
+             WHERE a.applies_to = 'unit' AND a.name <> 'external_id' AND av.target_id = ?1 AND trim(av.value) <> '' AND length(av.value) <= ?2 ORDER BY a.id LIMIT ?3",
+        )?;
+        for r in rows {
+            let unit: Option<i64> = match r.unit_id {
+                Some(u) => Some(u),
+                None => unit_at.query_row(params![r.source_id, r.start], |row| row.get(0)).optional()?,
+            };
+            let mut names: Vec<String> = cases.cases_at(r.source_id, unit, r.start).iter().filter_map(|c| cases.names.get(c).cloned()).collect();
+            names.sort();
+            r.case_names = names;
+            if let Some(u) = unit {
+                r.speaker = speaker.query_row([u], |row| row.get::<_, Option<String>>(0)).optional()?.flatten().filter(|s| !s.trim().is_empty());
+                r.unit_values = values.query_map(params![u, UNIT_VALUE_CHARS as i64, UNIT_VALUES as i64], |row| Ok((row.get(0)?, row.get(1)?)))?.collect::<std::result::Result<_, _>>()?;
+            }
+        }
+        Ok(())
+    }
+
     /// Fills in the document name, the suggested words, the text around them, and whether the coding already exists.
     fn fill_passages(&self, rows: &mut [ProposalRow]) -> Result<()> {
         let places: Vec<(i64, i64, i64)> = rows.iter().map(|r| (r.source_id, r.start, r.end)).collect();
-        for (row, p) in rows.iter_mut().zip(self.passages(&places)?) {
+        let rationales: Vec<String> = rows.iter().map(|r| r.rationale.clone()).collect();
+        let rationales: Vec<&str> = rationales.iter().map(String::as_str).collect();
+        self.fill_belonging(rows)?;
+        for (row, p) in rows.iter_mut().zip(self.passages_marked(&places, &rationales)?) {
+            row.skipped = p.skipped;
+            row.marks = p.marks;
             row.source_name = p.source_name;
             row.text = p.text;
             row.truncated = p.truncated;

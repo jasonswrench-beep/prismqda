@@ -99,3 +99,22 @@ For the way back: when PrismQDA sends a case table for a project made from a `.p
 (`case_name` also holds it unless names are left out), so that PrismStatistics can match the table to its data. If the core prefers it,
 `case-table.json` can name the original file and the variable it matched on (`source_file`, `source_key_variable`), and PrismQDA will
 write them.
+
+## R7. The case table and survey data: a name that is not `case_id`, words as labelled numbers, and a choice of cases
+
+**For:** three faults found while the book's chapters on PrismStatistics were written (PrismQDA fix list, PQ-93, PQ-94 and PQ-96).
+
+1. **The name.** `case_id` in section 7.3 is PrismQDA's own number for the case (1, 2, 3). Survey files often have a `case_id` of their
+   own (1001, 1002), and the banner in PrismStatistics says to match on `case_id`, so a merge can match nobody or the wrong people.
+   Asked: the name `prismqda_case` in the next version of the profile, or an optional member of `case-table.json` that names the
+   variable to match on (`match_variable`), chosen by the person in the Export window, which PrismStatistics offers first.
+2. **Categories written as words.** Section 7.3 writes a column as text when any value is a word, and keeps value labels on numeric
+   columns only, so Role or Work setting loses its labels and, for an ordinal variable, its order. Asked: a nominal or ordinal attribute
+   whose values are words may be written as the numbers 1, 2, 3 with the words as value labels, and its entry in `attributes` says so
+   (`numbered: true`).
+3. **Which cases.** Section 7.3 says that every case is written and that no selection applies. A photo or an email that is a case then
+   enters the percentages beside the people. Asked: a selection is allowed when `case-table.json` says its rule (`only`) and how many
+   cases it left out.
+
+Until then PrismQDA follows 7.3 as it stands. The Export window and the file's notes say what `case_id` is and what to match on, the
+window says how to send numbers with labels (recode the variable first), and Codes into variables takes a rule for which cases.

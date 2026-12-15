@@ -272,3 +272,76 @@ fn text_edits_reject_waiting_suggestions_and_the_queue_shows_that() {
     assert_eq!(rejected.as_array().unwrap().len(), 2);
     assert_eq!(rejected[0]["decided_by"], "text edit");
 }
+
+#[test]
+fn what_was_rejected_is_left_out_of_the_next_run_unless_it_is_asked_for() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, _, code) = doc_project(&dir);
+    let run = json!({ "query": "cost", "code_id": code, "target": "sentence" });
+    ok(&mut a, "autocode.propose", run.clone());
+    let first = ok(&mut a, "proposal.list", json!({}))[0]["id"].clone();
+    ok(&mut a, "proposal.decide", json!({ "ids": [first], "accept": false }));
+    let p = ok(&mut a, "autocode.preview", run.clone());
+    assert_eq!((p["suggestions"].as_i64(), p["already_rejected"].as_i64(), p["already_waiting"].as_i64()), (Some(0), Some(1), Some(1)));
+    let mut again = run;
+    again["suggest_rejected"] = json!(true);
+    let p = ok(&mut a, "autocode.preview", again);
+    assert_eq!((p["suggestions"].as_i64(), p["already_rejected"].as_i64()), (Some(1), Some(0)));
+}
+
+#[test]
+fn a_long_passage_is_shown_around_what_matched_with_the_match_marked() {
+    let dir = TempDir::new().unwrap();
+    let mut a = create(&dir, None);
+    let text = format!("{}the cost of it. {}", "A long story. ".repeat(90), "And more. ".repeat(90));
+    import(&mut a, &dir, "long.txt", &text, json!({}));
+    let code = ok(&mut a, "code.add", json!({ "name": "Cost" }))["id"].as_i64().unwrap();
+    ok(&mut a, "autocode.propose", json!({ "query": "cost", "code_id": code, "target": "paragraph" }));
+    let row = ok(&mut a, "proposal.list", json!({}))[0].clone();
+    let shown: Vec<char> = row["text"].as_str().unwrap().chars().collect();
+    let (from, to) = (row["marks"][0][0].as_u64().unwrap() as usize, row["marks"][0][1].as_u64().unwrap() as usize);
+    assert_eq!(shown[from..to].iter().collect::<String>(), "cost");
+    assert!(row["skipped"].as_u64().unwrap() > 0 && row["truncated"] == json!(true));
+    // A suggestion that is only the matched words needs no mark inside it.
+    ok(&mut a, "autocode.propose", json!({ "query": "story", "code_id": code, "target": "hit" }));
+    let rows = ok(&mut a, "proposal.list", json!({}));
+    assert_eq!((rows[1]["text"].as_str(), rows[1]["marks"].clone()), (Some("story"), json!([])));
+}
+
+#[test]
+fn a_run_can_look_only_where_a_variable_has_a_value_and_says_whose_words_it_found() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, source, code) = doc_project(&dir);
+    let other = import(&mut a, &dir, "other.txt", "Another cost.", json!({}));
+    for (case, doc, role) in [("Ana", source, "Lead"), ("Bo", other, "Member")] {
+        let id = ok(&mut a, "case.add", json!({ "name": case }))["id"].as_i64().unwrap();
+        ok(&mut a, "case.assign", json!({ "case_id": id, "source_id": doc }));
+        if case == "Ana" {
+            ok(&mut a, "variable.define", json!({ "name": "Role", "level": "nominal" }));
+        }
+        ok(&mut a, "variable.set_values", json!({ "variable": "Role", "changes": [{ "case_id": id, "value": role }] }));
+    }
+    let listed = ok(&mut a, "autocode.variables", json!({}));
+    assert_eq!(listed, json!([{ "applies_to": "case", "name": "Role", "values": [["Lead", 1], ["Member", 1]] }]));
+    let mut run = json!({ "query": "cost", "code_id": code, "target": "sentence", "variable": { "applies_to": "case", "name": "Role", "value": "Member" } });
+    assert_eq!(ok(&mut a, "autocode.preview", run.clone())["found"], 1);
+    ok(&mut a, "autocode.propose", run.clone());
+    assert_eq!(ok(&mut a, "proposal.list", json!({}))[0]["case_names"], json!(["Bo"]));
+    run["variable"]["name"] = json!("Nothing");
+    assert_eq!(err(&mut a, "autocode.preview", run).code, "invalid");
+}
+
+#[test]
+fn a_rejection_from_before_the_text_changed_no_longer_hides_a_suggestion() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, source, code) = doc_project(&dir);
+    let run = json!({ "query": "stayed", "code_id": code, "target": "hit" });
+    ok(&mut a, "autocode.propose", run.clone());
+    let first = ok(&mut a, "proposal.list", json!({}))[0]["id"].clone();
+    ok(&mut a, "proposal.decide", json!({ "ids": [first], "accept": false }));
+    assert_eq!(ok(&mut a, "autocode.preview", run.clone())["already_rejected"].as_i64(), Some(1));
+    std::thread::sleep(std::time::Duration::from_millis(20));
+    ok(&mut a, "source.edit", json!({ "id": source, "text": DOC.replace("It keeps coming up", "It comes up again") }));
+    let p = ok(&mut a, "autocode.preview", run);
+    assert_eq!((p["suggestions"].as_i64(), p["already_rejected"].as_i64()), (Some(1), Some(0)));
+}

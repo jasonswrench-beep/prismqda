@@ -102,7 +102,13 @@ impl Table {
         let words: Vec<&str> = name.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
         const COUNTS: [&str; 18] =
             ["n", "num", "number", "count", "counts", "numbers", "total", "age", "years", "months", "days", "hours", "minutes", "seconds", "posts", "answers", "replies", "words"];
-        const RATINGS: [&str; 8] = ["rating", "score", "sat", "satisfaction", "likert", "agree", "agreement", "scale"];
+        const RATINGS: [&str; 10] = ["rating", "ratings", "score", "scores", "sat", "satisfaction", "likert", "agree", "agreement", "scale"];
+        // A participant number or a survey's id names its row: it is not a quantity, and its order says nothing.
+        const IDS: [&str; 8] = ["id", "ids", "pid", "uid", "respondent", "participant", "subject", "case"];
+        const NUMBERS: [&str; 5] = ["number", "num", "no", "nr", "code"];
+        if words.iter().any(|w| IDS.contains(w)) && words.last().is_some_and(|w| IDS.contains(w) || NUMBERS.contains(w)) {
+            return Level::Nominal;
+        }
         if words.iter().any(|w| COUNTS.contains(w)) {
             return Level::Ratio;
         }
@@ -126,7 +132,9 @@ impl Table {
                 return Level::Interval;
             }
         }
-        if distinct <= 7 && whole && !rating_name {
+        // Few values, but past any scale of categories and never the same twice, are amounts.
+        let amounts = hi > 10.0 && distinct == values.len() && distinct > 3;
+        if distinct <= 7 && whole && !rating_name && !amounts {
             Level::Ordinal
         } else {
             Level::Ratio
@@ -573,6 +581,10 @@ mod tests {
         assert_eq!(coded.guess_level(0), Level::Interval, "a missing code does not hide the rating");
         coded.columns[0].value_labels.insert("0".into(), "Not at all".into());
         assert_eq!(coded.preview(2).columns[0].samples, ["0 = Not at all", "3"]);
+        assert_eq!(col("survey_id", &[1004.0, 1009.0, 1011.0]).guess_level(0), Level::Nominal, "an id names a person");
+        assert_eq!(col("Participant number", &[1.0, 2.0, 3.0, 4.0]).guess_level(0), Level::Nominal, "and so does a participant number");
+        assert_eq!(col("participant_age", &[31.0, 42.0, 55.0]).guess_level(0), Level::Ratio, "but a participant's age is an age");
+        assert_eq!(col("job_satisfaction", &[5.0, 5.0, 3.0, 6.0, 7.0]).guess_level(0), Level::Interval, "a score, even when nobody chose over 7");
         assert_eq!(col("income", &(0..40).map(|i| f64::from(i) * 1000.0).collect::<Vec<_>>()).guess_level(0), Level::Ratio);
     }
 

@@ -94,6 +94,23 @@ export async function runMixed(ctx, api) {
     await axe('Mixed Methods, a variable made from a code');
   });
 
+  await S('a rule says which cases get a value, and the others have none rather than No', async () => {
+    await page.locator('#mixed-code').selectOption({ label: 'Mx Welcome' });
+    await page.getByTestId('mixed-only').fill('`Mx site` == "Mx North"');
+    await page.getByTestId('mixed-only-check').click();
+    await page.getByText(/^The rule picks 4 of \d+ cases\.$/).first().waitFor();
+    await page.locator('#mixed-name').fill('Asked in the north');
+    await page.getByTestId('mixed-make').click();
+    await page.getByText(/^Made the variable Asked in the north\./).waitFor();
+    h.equal(await column('Asked in the north'), ['1', '1', '0', '0', null, null, null, null], 'only the four cases of the rule have a value');
+    h.check(/the rule leaves them out/.test(await text(page.getByTestId('mixed-result'))), 'and the page says why the others have none');
+    await axe('Mixed Methods, a variable for some of the cases');
+    await page.screenshot({ path: `${ctx.shots}/mixed-rule.png`, fullPage: true });
+    await rpc('variable.delete', { applies_to: 'case', name: 'Asked in the north' });
+    await page.reload();
+    await open();
+  });
+
   await S('how many excerpts carry a code counts distinct excerpts, and a name that is taken is not taken over', async () => {
     await choose(/How many excerpts carry a code/);
     await page.locator('#mixed-code').selectOption({ label: 'Mx Welcome' });
@@ -376,7 +393,7 @@ export async function runMixed(ctx, api) {
     h.check(north.includes('Mx Doubt') && north.includes('4 of 4 (100%)') && north.includes('1 of 4 (25%)') && north.includes('+75 points') && north.includes('+2.19'), `the North has Doubt more often: ${north}`);
     h.check(!north.includes('Mx Welcome') && north.includes('No code is less common here than in the other cases.'), 'and no code less often, and Welcome is in neither list');
     const south = await text(await group('Mx South'));
-    h.check(south.includes('Mx Doubt') && south.includes('\u221275 points') && south.includes('\u22122.19') && south.includes('No code is more common here than in the other cases.'), `the South has it less often: ${south}`);
+    h.check(south.includes('Mx Doubt') && south.includes('-75 points') && south.includes('-2.19') && south.includes('No code is more common here than in the other cases.'), `the South has it less often: ${south}`);
     await (await group('Mx North')).getByTestId('jd-dev-cases').click();
     h.equal((await (await group('Mx North')).locator('.jd-case-list li').allTextContents()).map((s) => s.trim()).sort(), ['M1', 'M2', 'M3', 'M4'], 'the cases behind a figure can be listed');
     await axe('Mixed Methods, a deviation table');
@@ -594,6 +611,10 @@ export async function runMixed(ctx, api) {
     await page.getByTestId('md-tri-evidence').waitFor();
     await page.getByTestId('evidence-count').waitFor();
     h.check((await text(page.getByTestId('md-tri-evidence'))).includes('7 codings'), 'and Show all opens the seven excerpts behind the count');
+    const shape = page.viewportSize();
+    await page.setViewportSize({ width: 1366, height: 1900 });
+    await page.screenshot({ path: `${ctx.shots}/mixed-triangulation.png` });
+    await page.setViewportSize(shape);
   });
 
   await S('the integration log keeps dated entries in your words, refuses a date that is not one, and takes a step recorded from the page', async () => {

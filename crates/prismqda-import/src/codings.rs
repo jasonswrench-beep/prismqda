@@ -84,12 +84,10 @@ pub fn import_codings(project: &mut Project, table: &Table, mapping: &CodingMapp
     }
 
     let mut report = CodingImportReport::default();
-    let mut code_ids: HashMap<String, i64> = project
-        .list_codes()?
-        .into_iter()
-        .filter(|c| c.status == "active" && c.parent_id.is_none())
-        .map(|c| (c.name.to_lowercase(), c.id))
-        .collect();
+    // A code at the top of the codebook has the name first; a sub-code is found by its name too, so it is not made a second time.
+    let mut active: Vec<_> = project.list_codes()?.into_iter().filter(|c| c.status == "active").collect();
+    active.sort_by_key(|c| c.parent_id.is_none());
+    let mut code_ids: HashMap<String, i64> = active.into_iter().map(|c| (c.name.to_lowercase(), c.id)).collect();
     let mut coder_ids: HashMap<String, i64> = HashMap::new();
     let text_of = |row: &Vec<Cell>, i: usize| row.get(i).map(Cell::text).unwrap_or_default().trim().to_string();
 
@@ -140,7 +138,9 @@ pub fn import_codings(project: &mut Project, table: &Table, mapping: &CodingMapp
             None => {
                 let spec = mapping.coders.get(&coder_name).cloned().unwrap_or_default();
                 let local = format!("import-{}", coder_name.to_lowercase().replace(' ', "-"));
-                let existing = project.list_coders()?.into_iter().find(|c| c.local_id == local).map(|c| c.id);
+                // The coder an earlier file made, or an AI model the person has already added under this name.
+                let known = project.list_coders()?;
+                let existing = known.iter().find(|c| c.local_id == local).or_else(|| known.iter().find(|c| spec.model && c.role == "model" && c.name.eq_ignore_ascii_case(&coder_name))).map(|c| c.id);
                 let id = match existing {
                     Some(id) => id,
                     None => {

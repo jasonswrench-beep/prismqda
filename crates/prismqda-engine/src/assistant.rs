@@ -264,7 +264,7 @@ impl Project {
             "find_text" => {
                 let query = args.get("query").and_then(Value::as_str).unwrap_or("").to_string();
                 let (ids, left_out) = self.searchable_documents()?;
-                let r = self.keywords_in_context(&ContextSpec { query, source_ids: Some(ids), case_id: None, words_around: int(args, "words_around")?.unwrap_or(6).clamp(0, 50) as usize, limit: int(args, "limit")?.unwrap_or(30).clamp(1, 100) as usize })?;
+                let r = self.keywords_in_context(&ContextSpec { query, source_ids: Some(ids), case_id: None, words_around: int(args, "words_around")?.unwrap_or(6).clamp(0, 50) as usize, limit: int(args, "limit")?.unwrap_or(30).clamp(1, 100) as usize, codable_only: false })?;
                 Ok(json!({ "total": r.total, "documents": r.documents, "places": r.items, "left_out_documents": left_out, "note": if left_out > 0 { "Documents with passages marked do not share are not searched." } else { "" } }))
             }
             "word_frequencies" => {

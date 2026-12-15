@@ -1,6 +1,6 @@
 // Pieces the Explore tools share: a picker for several things at once, the evidence behind a number, and name lookups.
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Checkbox, CheckboxGroup, Dialog, DialogTrigger, Input, Label, Popover, SearchField } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
 import { flattenTree, buildCodeTree } from '../../lib/tree';
@@ -104,11 +104,23 @@ export function CheckPicker(props: {
   );
 }
 
+/** How many characters of a passage the evidence shows before it asks to show the rest. */
+const EVIDENCE_WORDS = 400;
+
 /** The codings behind a number: the words, the code, the document, and a way back to the place in the document. */
 export function EvidenceList(props: { title: string; codingIds: number[]; onClose: () => void; testId?: string }) {
   const [rows, setRows] = useState<SegmentRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const key = props.codingIds.join(',');
+  const [whole, setWhole] = useState<ReadonlySet<number>>(new Set());
+  const box = useRef<HTMLElement>(null);
+  // The evidence opens under the table, which may be longer than the window: bring it into sight.
+  useEffect(() => {
+    if (rows !== null && box.current) {
+      const r = box.current.getBoundingClientRect();
+      if (r.top > window.innerHeight * 0.6 || r.top < 0) box.current.scrollIntoView({ block: 'start' });
+    }
+  }, [rows, props.title]);
   useEffect(() => {
     let live = true;
     setRows(null);
@@ -127,7 +139,7 @@ export function EvidenceList(props: { title: string; codingIds: number[]; onClos
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
   return (
-    <section className="ex-evidence" aria-labelledby="h-evidence" data-testid={props.testId ?? 'evidence'}>
+    <section ref={box} className="ex-evidence" aria-labelledby="h-evidence" data-testid={props.testId ?? 'evidence'}>
       <div className="ex-evidence-head">
         <h3 id="h-evidence" className="bk-h3">
           {props.title}
@@ -148,7 +160,10 @@ export function EvidenceList(props: { title: string; codingIds: number[]; onClos
           <ul className="bk-example-list">
             {rows.map((s) => (
               <li key={s.coding_id}>
-                <SegmentQuote text={s.text} sourceId={s.source_id} region={s.region} page={s.page} max={400} />
+                <SegmentQuote text={s.text} sourceId={s.source_id} region={s.region} page={s.page} max={whole.has(s.coding_id) ? undefined : EVIDENCE_WORDS} />
+                {s.kind === 'text' && Array.from(s.text.replace(/\s+/g, ' ').trim()).length > EVIDENCE_WORDS ? (
+                  <Button className="bk-link" onPress={() => setWhole((was) => { const next = new Set(was); if (next.has(s.coding_id)) next.delete(s.coding_id); else next.add(s.coding_id); return next; })} aria-expanded={whole.has(s.coding_id)} data-testid="evidence-whole">{whole.has(s.coding_id) ? t('Show less') : t('Show the whole passage')}</Button>
+                ) : null}
                 <p className="muted">
                   {s.code_name} · {s.source_name} · {s.coder_name}
                 </p>

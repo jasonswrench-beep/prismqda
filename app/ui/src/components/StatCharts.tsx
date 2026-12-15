@@ -167,7 +167,8 @@ function Histogram(p: Props & { chart: Extract<StatChart, { kind: 'histogram' }>
   const W = p.W;
   const { chart: c } = p;
   const H = 320;
-  const m = { l: 56, r: 16, t: 14, b: 54 };
+  // Room at the right for half of the last label, which sits on the end of the axis.
+  const m = { l: 56, r: Math.max(16, axisNumber(c.bins[c.bins.length - 1].hi).length * 4 + 4), t: 14, b: 54 };
   const lo = c.bins[0].lo;
   const hi = c.bins[c.bins.length - 1].hi;
   const x = scale([lo, hi], [m.l, W - m.r]);

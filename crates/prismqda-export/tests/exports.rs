@@ -659,7 +659,7 @@ fn a_report_holds_the_sections_asked_for_and_says_only_what_the_project_holds() 
     assert!(!usual.contains("Decision timeline"));
 
     // Other sections, a title of the person's own, and the order the report keeps whatever the order asked for.
-    let chosen = ReportOptions { title: Some("  My report  ".into()), sections: Some(vec![ReportSection::Timeline, ReportSection::Memos]) };
+    let chosen = ReportOptions { title: Some("  My report  ".into()), sections: Some(vec![ReportSection::Timeline, ReportSection::Memos]), app_version: None };
     let other = report_text(&export_report(&p, &chosen).unwrap());
     assert!(other.starts_with("My report"), "{other}");
     assert!(other.contains("Money keeps coming up") && other.contains("Fares first.") && other.contains("Then the stops."));
@@ -673,7 +673,17 @@ fn a_report_holds_the_sections_asked_for_and_says_only_what_the_project_holds() 
     let nothing = report_text(&export_report(&empty, &ReportOptions::default()).unwrap());
     assert!(nothing.contains("The project holds no documents.") && nothing.contains("The codebook has no active codes.") && nothing.contains("No agreement between coders was measured in this project."), "{nothing}");
     assert!(nothing.contains("Agreement between coders was not measured."));
-    assert!(export_report(&p, &ReportOptions { title: None, sections: Some(vec![]) }).is_err());
+    assert!(export_report(&p, &ReportOptions { title: None, sections: Some(vec![]), app_version: None }).is_err());
+
+    // The method goes by its name, and the methods section names the release that wrote the report and counts codings, not codings of words.
+    let mut new = NewProject::new("Reflexive");
+    new.method_template = "reflexive_ta".into();
+    let reflexive = Project::create(dir.path().join("reflexive.pqda"), &new, &opts()).unwrap();
+    let text = report_text(&export_report(&reflexive, &ReportOptions::default()).unwrap());
+    assert!(text.contains("Reflexive thematic analysis") && !text.contains("reflexive_ta"), "{text}");
+    let released = report_text(&export_report(&p, &ReportOptions { app_version: Some("9.8.7".into()), ..Default::default() }).unwrap());
+    assert!(released.contains("PrismQDA 9.8.7"), "{released}");
+    assert!(released.contains("8 codings were made in all") && !released.contains("codings of words"), "{released}");
 }
 
 #[test]
@@ -681,7 +691,7 @@ fn a_report_tells_the_decisions_that_settled_disagreements_and_says_when_there_a
     use prismqda_export::{export_report, ReportOptions, ReportSection};
     let dir = TempDir::new().unwrap();
     let mut p = study_fixture(&dir);
-    let ask = |p: &Project, sections: Vec<ReportSection>| report_text(&export_report(p, &ReportOptions { title: None, sections: Some(sections) }).unwrap());
+    let ask = |p: &Project, sections: Vec<ReportSection>| report_text(&export_report(p, &ReportOptions { title: None, sections: Some(sections), app_version: None }).unwrap());
     let before = ask(&p, vec![ReportSection::Adjudication, ReportSection::Methods]);
     assert!(before.contains("No unit that coders coded differently has been settled."), "{before}");
     assert!(!before.contains("Adjudication
@@ -712,7 +722,7 @@ fn the_coded_passages_of_a_report_crop_the_areas_of_pictures() {
     use prismqda_export::{export_report, ReportOptions, ReportSection};
     let dir = TempDir::new().unwrap();
     let pics = picture_fixture(&dir);
-    let bytes = export_report(&pics.p, &ReportOptions { title: None, sections: Some(vec![ReportSection::Passages]) }).unwrap();
+    let bytes = export_report(&pics.p, &ReportOptions { title: None, sections: Some(vec![ReportSection::Passages]), app_version: None }).unwrap();
     let document = zip_entry(&bytes, "word/document.xml");
     assert_eq!(document.matches("<pic:pic>").count(), 3, "the three areas of the upright picture are shown, the turned photograph is not");
     assert!(document.contains("<a:srcRect l=\"50000\" t=\"0\" r=\"0\" b=\"50000\"/>"));
@@ -734,7 +744,7 @@ fn writes_sample_files_for_manual_checks() {
     let every = prismqda_export::ReportOptions { title: None, sections: Some(vec![
         prismqda_export::ReportSection::Study, prismqda_export::ReportSection::Documents, prismqda_export::ReportSection::Codebook, prismqda_export::ReportSection::Passages,
         prismqda_export::ReportSection::Agreement, prismqda_export::ReportSection::Memos, prismqda_export::ReportSection::AiUse, prismqda_export::ReportSection::Methods, prismqda_export::ReportSection::Timeline,
-    ]) };
+    ]), app_version: None };
     std::fs::write(dir.join("report.docx"), prismqda_export::export_report(&study, &every).unwrap()).unwrap();
     // Areas of a picture: in Word and Excel the top right quarter must be all green, and the box round the ellipse the lower left.
     let pics_temp = TempDir::new().unwrap();
@@ -758,7 +768,7 @@ fn the_mixed_methods_section_says_the_design_the_log_and_the_matrix_and_nothing_
     use prismqda_export::{export_report, ReportOptions, ReportSection};
     let dir = TempDir::new().unwrap();
     let mut p = study_fixture(&dir);
-    let ask = |p: &Project| report_text(&export_report(p, &ReportOptions { title: None, sections: Some(vec![ReportSection::MixedMethods]) }).unwrap());
+    let ask = |p: &Project| report_text(&export_report(p, &ReportOptions { title: None, sections: Some(vec![ReportSection::MixedMethods]), app_version: None }).unwrap());
 
     // Nothing kept, and it says so.
     let nothing = ask(&p);

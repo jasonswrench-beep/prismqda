@@ -8,7 +8,9 @@ import type { WorkingSet } from '../../lib/workingSet';
 import type { TopicReport } from '../../types';
 import { Notice } from '../common';
 import { StaleSet } from '../WorkingSet';
+import { phraseList } from '../../lib/textAnalytics';
 import { Tick } from '../Tick';
+import { LeaveOutWords } from './LeaveOutWords';
 import { num, t, tn } from '../../i18n';
 
 /** What was read, in one sentence. */
@@ -28,6 +30,8 @@ export function TopicsTab() {
   const [count, setCount] = useState('5');
   const [common, setCommon] = useState(true);
   const [stem, setStem] = useState(false);
+  const [general, setGeneral] = useState(false);
+  const [own, setOwn] = useState('');
   const [result, setResult] = useState<TopicReport | null>(null);
   const [ranSet, setRanSet] = useState<WorkingSet | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,7 +42,7 @@ export function TopicsTab() {
     setBusy(true);
     const setThen = appStore.get().workingSet;
     try {
-      const r = await call('analytics.topics', { ...(caseId ? { case_id: Number(caseId) } : {}), topics: Number(count), leave_out_common: common, stem });
+      const r = await call('analytics.topics', { ...(caseId ? { case_id: Number(caseId) } : {}), topics: Number(count), leave_out_common: common, stem, leave_out_general: general, leave_out: phraseList(own) });
       setResult(r);
       setRanSet(setThen);
       announce(topicsSummary(r));
@@ -53,7 +57,7 @@ export function TopicsTab() {
   return (
     <section className="ac-card" aria-labelledby="h-text-topics" data-testid="text-topics">
       <h3 id="h-text-topics" className="bk-h3">{t('Topics')}</h3>
-      <p className="help">{t('Groups of words that tend to appear in the same passages, found from the words alone. You choose how many. A topic is a way to find passages to read; it is not a finding, and not yet a theme. Another number of topics gives other groups, so try more than one. Nothing leaves this computer.')}</p>
+      <p className="help">{t('Groups of words that tend to appear in the same passages, found from the words alone. You choose how many. A topic is a way to find passages to read; it is not a finding, and not yet a theme. Another number of topics gives other groups, so try more than one. Turns left out of coding (an interviewer, for example) are not read. Nothing leaves this computer.')}</p>
       {error ? <Notice>{error}</Notice> : null}
       <div className="team-sample">
         <div className="field">
@@ -75,6 +79,7 @@ export function TopicsTab() {
         </div>
       </div>
       <Tick isSelected={common} onChange={setCommon} testId="topics-common">{t('Leave out common English words (the, and, of, and so on)')}</Tick>
+      <LeaveOutWords id="topics" general={general} onGeneral={setGeneral} own={own} onOwn={setOwn} />
       <Tick isSelected={stem} onChange={setStem} testId="topics-stem">{t('Count the forms of an English word together (connect, connected, connecting)')}</Tick>
       <div className="actions">
         <Button className="primary" onPress={() => void run()} isDisabled={busy} data-testid="topics-run">{busy ? t('Looking for topics…') : t('Find the topics')}</Button>

@@ -926,7 +926,7 @@ fn only_the_last_twenty_earlier_runs_are_kept() {
 // ---------------------------------------------------------------- quantitizing and qualitizing
 
 fn from_codes(target: &str, codes: &[i64], measure: prismqda_engine::CodeMeasure) -> prismqda_engine::TransformSpec {
-    prismqda_engine::TransformSpec { target: target.to_string(), replace: false, level: None, kind: prismqda_engine::TransformKind::FromCodes { codes: codes.to_vec(), measure, include_descendants: true } }
+    prismqda_engine::TransformSpec { target: target.to_string(), replace: false, level: None, kind: prismqda_engine::TransformKind::FromCodes { codes: codes.to_vec(), measure, include_descendants: true, only: None } }
 }
 
 /// The values of a variable of cases, case by case, as the data editor holds them.
@@ -1693,4 +1693,40 @@ fn the_design_the_matrix_and_the_log_are_in_the_file_when_it_is_opened_again() {
     assert!(rows[0].evidence.is_some(), "the evidence is worked out again from the project");
     let dates: Vec<String> = p.integration_log().unwrap().into_iter().map(|e| e.on_date).collect();
     assert!(dates.len() == 2 && dates.iter().any(|d| d == "2026-04-01"), "{dates:?}");
+}
+
+#[test]
+fn a_rule_says_which_cases_get_a_value_from_the_coding_and_is_kept_with_the_variable() {
+    use prismqda_engine::{CodeMeasure, TransformKind};
+    let (mut p, _dir, welcome) = world();
+    let mut spec = from_codes("Has Welcome, group A", &[welcome], CodeMeasure::Present);
+    let TransformKind::FromCodes { only, .. } = &mut spec.kind else { unreachable!() };
+    *only = Some("Group == \"A\"".into());
+    let picked = p.filter_cases("Group == \"A\"").unwrap().len();
+    let made = p.transform(&spec).unwrap();
+    assert!(picked > 0 && picked < 14, "{picked}");
+    assert_eq!((made.cases_with_value, made.cases_missing), (picked, 14 - picked), "a case the rule leaves out has no value, not No");
+    p.recompute_variable("Has Welcome, group A").unwrap();
+    assert_eq!(column(&p, "Has Welcome, group A").iter().flatten().count(), picked, "making it again keeps the rule");
+    let TransformKind::FromCodes { only, .. } = &mut spec.kind else { unreachable!() };
+    *only = Some("Group == \"Nobody\"".into());
+    spec.target = "Nobody".into();
+    assert!(p.transform(&spec).unwrap_err().to_string().contains("picks no cases"));
+}
+
+#[test]
+fn a_page_on_a_code_says_how_many_cases_nobody_has_coded_and_a_page_on_a_variable_does_not() {
+    let (mut p, _dir, welcome) = world();
+    let run = |p: &Project, key: &str| {
+        let req: StatRequest = serde_json::from_value(json!({ "procedure": "describe", "variables": [key] })).unwrap();
+        p.run_statistic(&req).unwrap().assumptions.into_iter().find(|a| a.id == "uncoded_cases")
+    };
+    let a = run(&p, &format!("code:{welcome}:present")).expect("ten cases have no coding");
+    assert_eq!((a.numbers["uncoded"], a.numbers["cases"]), (10.0, 14.0));
+    assert!(run(&p, "attr:Score").is_none());
+    // A case coded with another code has been read, so it is not among them.
+    let other = p.add_code(&NewCode::new("Other")).unwrap();
+    let cy = p.add_coder(&NewCoder::human("Cy")).unwrap();
+    p.apply_coding(&NewCoding::new(3, 0, 4, other, cy)).unwrap();
+    assert_eq!(run(&p, &format!("code:{welcome}:present")).unwrap().numbers["uncoded"], 9.0);
 }

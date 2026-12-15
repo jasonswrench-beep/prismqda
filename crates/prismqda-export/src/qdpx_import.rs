@@ -356,6 +356,14 @@ fn media_marker(node: &Node) -> Option<String> {
 }
 
 /// What `%20` and the like in a path of the format stand for.
+/// A case named "P10 (P10)" (a speaker and the recording, both called P10) is "P10": the second says nothing the first does not.
+fn said_once(name: &str) -> String {
+    match name.strip_suffix(')').and_then(|n| n.split_once(" (")) {
+        Some((first, again)) if first.trim() == again.trim() && !first.trim().is_empty() => first.trim().to_string(),
+        _ => name.to_string(),
+    }
+}
+
 fn percent_decoded(s: &str) -> String {
     let b = s.as_bytes();
     let mut out = Vec::with_capacity(b.len());
@@ -1054,6 +1062,7 @@ pub fn import_qdpx(qdpx: &[u8], project_path: &Path, name: Option<&str>) -> Resu
             if case.name.is_empty() {
                 case.name = "Case".to_string();
             }
+            case.name = said_once(&case.name);
             for vv in c.kids("VariableValue") {
                 if let (Some(var), Some(value)) = (vv.kid("VariableRef").and_then(Node::target).and_then(|g| var_name.get(g)), value_of(vv)) {
                     case.attrs.push((var.clone(), value));
@@ -1584,6 +1593,13 @@ pub fn import_qdpx(qdpx: &[u8], project_path: &Path, name: Option<&str>) -> Resu
 
 #[cfg(test)]
 mod percent_tests {
+    #[test]
+    fn a_case_named_twice_is_named_once() {
+        assert_eq!(super::said_once("P10 (P10)"), "P10");
+        assert_eq!(super::said_once("Ana (P10)"), "Ana (P10)");
+        assert_eq!(super::said_once("P10"), "P10");
+    }
+
     use super::percent_decoded;
 
     #[test]

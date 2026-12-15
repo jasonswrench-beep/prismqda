@@ -3246,8 +3246,10 @@ select {
 }
 .pt-mark {
   position: absolute;
+  box-sizing: border-box;
   height: 9px;
   min-width: 4px;
+  min-height: 0;
   padding: 0;
   border: 0;
   border-radius: 2px;
@@ -3282,7 +3284,7 @@ select {
 }
 .pt-row {
   display: grid;
-  grid-template-columns: minmax(8rem, 16rem) 1fr;
+  grid-template-columns: minmax(8rem, 16rem) minmax(0, 1fr);
   gap: 0.6rem;
   align-items: center;
   margin: 0 0 0.35rem;

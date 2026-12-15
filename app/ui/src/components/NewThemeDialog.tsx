@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Button, Dialog, Heading, Input, Label, Modal, ModalOverlay, TextArea, TextField } from 'react-aria-components';
 import { call, toApiError } from '../bridge';
+import { nextColor } from '../lib/labels';
 import { refreshCodes, goTo } from '../state/actions';
 import { announce } from '../state/announce';
 import { appStore, useApp } from '../state/app';
@@ -27,7 +28,7 @@ export function NewThemeDialog(props: { codeIds: number[] }) {
     setBusy(true);
     let made: { id: number; name: string } | null = null;
     try {
-      const theme = await call('code.add', { name: name.trim(), theme: true, definition });
+      const theme = await call('code.add', { name: name.trim(), theme: true, definition, color: nextColor(codes) });
       made = theme;
       for (const c of chosen) await call('code.move', { id: c.id, parent_id: theme.id });
       await refreshCodes();

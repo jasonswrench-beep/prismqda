@@ -43,7 +43,19 @@ export async function runText(ctx, api) {
     h.check(first.includes('zorbles') && first.includes('3') && first.includes('30'), `the commonest word, its count and share: ${first.replace(/\s+/g, ' ')}`);
     h.check(/glimmer/.test(await rows().nth(1).innerText()), 'then the next');
     h.equal(await rows().count(), 7, 'seven different words are listed');
+    const head = (await page.getByTestId('text-table').locator('thead').innerText()).replace(/\s+/g, ' ');
+    h.check(/In cases/.test(head), `in how many cases is said beside in how many documents: ${head}`);
     await axe('Text Analytics with a count');
+    const shape = page.viewportSize();
+    await page.setViewportSize({ width: 1366, height: 1900 });
+    await page.screenshot({ path: `${ctx.shots}/text-words.png` });
+    await page.setViewportSize(shape);
+    // A person's own words can be left out.
+    await page.getByTestId('text-own').fill('Zorbles, kind');
+    await page.getByTestId('text-count').click();
+    await page.waitForFunction(() => !/10 of 23/.test(document.querySelector('[data-testid=text-summary]')?.textContent ?? '10 of 23'), null, { timeout: 5000 });
+    h.check(!/zorbles/.test(await page.getByTestId('text-table').innerText()), 'the person\'s own words are left out, whatever their capitals');
+    await page.getByTestId('text-own').fill('');
   });
 
   await S('common words and short words can be counted too, and only the words inside a code can be counted', async () => {
@@ -63,7 +75,7 @@ export async function runText(ctx, api) {
     await page.locator('#text-case').selectOption({ label: 'The documents of the case Text case' });
     await page.locator('#text-code').selectOption({ label: 'Only the words inside passages coded Text money' });
     await count();
-    h.equal((await page.getByTestId('text-summary').innerText()).trim(), '2 of 4 words were counted, 2 of them different, in 2 documents.', 'only the first sentence is counted');
+    h.equal((await page.getByTestId('text-summary').innerText()).trim(), '2 of 4 words were counted, 2 of them different, in 1 document.', 'only the first sentence is counted, and only the document that has it');
     const text = await page.getByTestId('text-table').innerText();
     h.check(/zorbles/.test(text) && /round/.test(text) && !/puzzle/.test(text), 'and only its words are listed');
   });

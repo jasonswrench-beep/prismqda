@@ -178,10 +178,15 @@ export function derivedLine(def: VariableDef, codeName: (id: number) => string =
   const spec: TransformSpec | undefined = def.derived?.transform;
   if (!spec) return null;
   switch (spec.kind) {
-    case 'from_codes':
-      if (spec.measure === 'present') return t('From the coding: whether a case has {code}', { code: codeName(spec.codes[0]) });
-      if (spec.measure === 'count') return t('From the coding: how many excerpts carry {code}', { code: codeName(spec.codes[0]) });
-      return t('From the coding: which of {codes} a case has most', { codes: spec.codes.map(codeName).join(', ') });
+    case 'from_codes': {
+      const what =
+        spec.measure === 'present'
+          ? t('From the coding: whether a case has {code}', { code: codeName(spec.codes[0]) })
+          : spec.measure === 'count'
+            ? t('From the coding: how many excerpts carry {code}', { code: codeName(spec.codes[0]) })
+            : t('From the coding: which of {codes} a case has most', { codes: spec.codes.map(codeName).join(', ') });
+      return spec.only ? t('{what}, only for cases where {rule}', { what, rule: spec.only }) : what;
+    }
     case 'compute':
       return t('Computed: {formula}', { formula: spec.formula });
     case 'recode':

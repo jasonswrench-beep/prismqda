@@ -77,6 +77,7 @@ test('a variable made from the coding names the codes it follows', () => {
   const made = (transform: TransformSpec) => def({ derived: { transform, made_with: 'codes' } });
   const name = (id: number) => (id === 3 ? 'Trust' : id === 4 ? 'Doubt' : `code ${id}`);
   assert.equal(derivedLine(made({ target: 'T', kind: 'from_codes', codes: [3], measure: 'present' }), name), 'From the coding: whether a case has Trust');
+  assert.equal(derivedLine(made({ target: 'T', kind: 'from_codes', codes: [3], measure: 'present', only: 'Role == "Participant"' }), name), 'From the coding: whether a case has Trust, only for cases where Role == "Participant"');
   assert.equal(derivedLine(made({ target: 'T', kind: 'from_codes', codes: [3], measure: 'count' }), name), 'From the coding: how many excerpts carry Trust');
   assert.equal(derivedLine(made({ target: 'T', kind: 'from_codes', codes: [3, 4], measure: 'dominant' }), name), 'From the coding: which of Trust, Doubt a case has most');
   assert.equal(derivedLine(made({ target: 'T', kind: 'from_codes', codes: [9], measure: 'present' })), 'From the coding: whether a case has code 9', 'without a lookup the id is shown');

@@ -905,6 +905,9 @@ struct ReportArgs {
     /// Which sections: study, documents, codebook, passages, agreement, adjudication, memos, ai_use, methods, ethics, mixed_methods, timeline. When absent, the usual six.
     #[serde(default)]
     sections: Option<Vec<prismqda_export::ReportSection>>,
+    /// The program's release, which the methods section names.
+    #[serde(default)]
+    app_version: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -1817,6 +1820,7 @@ impl Api {
                 };
                 autocode::propose(self.project()?, &a, coder)
             }
+            "autocode.variables" => to_json(&self.project()?.place_variables()?),
             "autocode.speakers" => {
                 let a: autocode::ScopeArgs = parse(cmd, args)?;
                 autocode::speakers(self.project()?, &a)
@@ -2294,8 +2298,9 @@ impl Api {
             }
             "export.report" => {
                 let a: ReportArgs = parse(cmd, args)?;
+                let release = checked_release(a.app_version.as_deref());
                 let _scrub = self.scrub_scope()?;
-                let bytes = prismqda_export::export_report(self.project()?, &prismqda_export::ReportOptions { title: a.title, sections: a.sections })?;
+                let bytes = prismqda_export::export_report(self.project()?, &prismqda_export::ReportOptions { title: a.title, sections: a.sections, app_version: Some(release) })?;
                 write_export(&a.path, prismqda_export::Format::Docx, a.overwrite, &bytes)
             }
             "export.notebook" => {
@@ -2912,4 +2917,15 @@ fn summarize(batch: &ImportBatch) -> Value {
         "cases": batch.cases.len(),
         "case_attributes": batch.case_attributes.len(),
     })
+}
+
+#[cfg(test)]
+mod release_tests {
+    /// The library names its version in reports and files when no window says the release, so the two must be the same.
+    #[test]
+    fn the_library_and_the_program_have_one_version() {
+        let shell = include_str!("../../../app/src-tauri/Cargo.toml");
+        let version = shell.lines().find_map(|l| l.strip_prefix("version = \"")).and_then(|v| v.split('"').next()).unwrap();
+        assert_eq!(version, env!("CARGO_PKG_VERSION"), "raise the version in Cargo.toml and in app/src-tauri/Cargo.toml together");
+    }
 }

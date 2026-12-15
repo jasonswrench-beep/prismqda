@@ -108,7 +108,15 @@ pub enum CodeMeasure {
 pub enum TransformKind {
     /// A variable of cases from the coding (quantitizing): whether a case has a code, how many excerpts carry it, or which of a set of codes it
     /// has most. A case that holds no document has no value. Made again, it follows the coding as it is then.
-    FromCodes { codes: Vec<i64>, measure: CodeMeasure, #[serde(default = "yes")] include_descendants: bool },
+    /// `only` is a rule for which cases get a value (`role == "Participant"`); the others have none.
+    FromCodes {
+        codes: Vec<i64>,
+        measure: CodeMeasure,
+        #[serde(default = "yes")]
+        include_descendants: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        only: Option<String>,
+    },
     /// A new variable from a formula over the others (R's syntax, see `prismqda_stats::formula`).
     Compute { formula: String },
     Recode { source: String, rules: Vec<RecodeRule>, #[serde(default)] otherwise: Otherwise },
@@ -430,7 +438,7 @@ impl Project {
                     .collect();
                 Ok(Computed { values, level: level_or(suggested)?, labels: BTreeMap::new() })
             }
-            TransformKind::FromCodes { codes, measure, include_descendants } => {
+            TransformKind::FromCodes { codes, measure, include_descendants, only } => {
                 let mut wanted: Vec<i64> = Vec::new();
                 for c in codes {
                     if !wanted.contains(c) {
@@ -444,7 +452,14 @@ impl Project {
                     return Err(Error::Invalid("whether a case has a code, and how many excerpts carry it, are measures of one code; to put a set of codes in one variable, choose the code each case has most".to_string()));
                 }
                 let names: Vec<String> = wanted.iter().map(|c| self.code_name(*c)).collect::<Result<_>>()?;
-                let per_case = self.case_code_excerpts(&wanted, *include_descendants)?;
+                let mut per_case = self.case_code_excerpts(&wanted, *include_descendants)?;
+                if let Some(rule) = only.as_deref().map(str::trim).filter(|r| !r.is_empty()) {
+                    let keep = self.filter_cases(rule)?;
+                    if keep.is_empty() {
+                        return Err(Error::Invalid(format!("the rule {rule} picks no cases, so no case would have a value")));
+                    }
+                    per_case.retain(|case, _| keep.contains(case));
+                }
                 let values: Vec<Option<String>> = data
                     .cases
                     .iter()

@@ -14,7 +14,7 @@ import type {
   StatVariable,
   StatVariableKind,
 } from '../types';
-import { num, t, tn } from '../i18n';
+import { list, num, t, tn } from '../i18n';
 import type { StatisticsScope } from './settings';
 import { analysisTables } from './statBoot';
 import { extraGoals, extraMethods, extraProcedureName, extraReading, extraSentence, extraTables, extraTitle } from './statistics2';
@@ -24,7 +24,7 @@ import { extraGoals, extraMethods, extraProcedureName, extraReading, extraSenten
 /** A number to a fixed count of decimals as the language writes it; null (no value) is a dash. */
 export function fmt(x: StatNumber | undefined, digits = 2): string {
   if (x === null || x === undefined || Number.isNaN(x)) return '—';
-  if (!Number.isFinite(x)) return x > 0 ? '∞' : '−∞';
+  if (!Number.isFinite(x)) return x > 0 ? '∞' : '-∞';
   return num(x, { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
@@ -408,6 +408,9 @@ export function assumptionLine(a: StatAssumption): AssumptionLine {
       break;
     case 'independence':
       text = t('Each row is one case. Codings are never rows, so one person is not counted many times.');
+      break;
+    case 'uncoded_cases':
+      text = t('{uncoded} of the {cases} cases that hold a document have no codings at all. They count here as not having the code (No, or 0), whether or not anybody has read them for it.', { uncoded: num(n.uncoded), cases: num(n.cases) });
       break;
     case 'sample_size':
       text =
@@ -849,25 +852,42 @@ export function resultSentence(r: StatResult): string {
       return regressionSentence(r);
     case 'describe': {
       if (d.kind === 'frequencies' && d.categories && d.categories.length > 0) {
-        const top = d.categories.reduce((a, b) => (b.count > a.count ? b : a));
-        return t('{name}: {valid} cases have a value. The commonest is {label}, with {count} cases ({share} of those with a value).', {
+        const most = Math.max(...d.categories.map((c) => c.count));
+        const tops = d.categories.filter((c) => c.count === most);
+        const facts = {
           name: names[0],
           valid: num(d.valid ?? 0),
-          label: valueLabel(r.variables[0].kind, top.value, top.label),
-          count: num(top.count),
-          share: percentText(top.valid_percent),
-        });
+          label: list(tops.map((c) => valueLabel(r.variables[0].kind, c.value, c.label))),
+          count: num(most),
+          share: percentText(tops[0].valid_percent),
+        };
+        const all = tops.length > 1 && tops.length === d.categories.length;
+        // A weighted count adds up the weights: it is not a number of cases.
+        if (r.weight) {
+          if (all) return t('{name}, each case counted by its weight: {valid} in all have a value. Every category has the same count, {count} ({share}).', facts);
+          if (tops.length > 1) return t('{name}, each case counted by its weight: {valid} in all have a value. The commonest are {label}, with {count} each ({share} each of those with a value).', facts);
+          return t('{name}, each case counted by its weight: {valid} in all have a value. The commonest is {label}, with {count} ({share} of those with a value).', facts);
+        }
+        if (all) return t('{name}: {valid} cases have a value. Every category has the same count, {count} cases ({share}).', facts);
+        if (tops.length > 1) return t('{name}: {valid} cases have a value. The commonest are {label}, with {count} cases each ({share} each of those with a value).', facts);
+        return t('{name}: {valid} cases have a value. The commonest is {label}, with {count} cases ({share} of those with a value).', facts);
       }
       const s = d.descriptives;
       if (!s || s.mean === null) return t('{name}: there are too few values to describe.', { name: names[0] });
-      return t('{name} has a mean of {m} (SD = {sd}) across {n}. The middle half of the cases lie between {q1} and {q3}.', {
+      const facts = {
         name: names[0],
         m: fmt(s.mean),
         sd: fmt(s.sd),
-        n: tn(s.n, { one: '{count} case', other: '{count} cases' }),
+        median: fmt(s.median),
+        n: r.weight ? t('a weighted count of {count}', { count: num(s.n) }) : tn(s.n, { one: '{count} case', other: '{count} cases' }),
         q1: fmt(s.q1),
         q3: fmt(s.q3),
-      });
+      };
+      // Where the page itself warns of the shape, a mean alone would mislead: the median and the quartiles come first.
+      const warned = r.assumptions.some((a) => a.id === 'normality' && a.status !== 'ok');
+      return warned && s.skewness !== null && Math.abs(s.skewness) >= 1
+        ? t('{name} has a median of {median} across {n}, and the middle half lie between {q1} and {q3}. The values are skewed, so the median describes them better than the mean ({m}, SD = {sd}).', facts)
+        : t('{name} has a mean of {m} (SD = {sd}) across {n}. The middle half of the cases lie between {q1} and {q3}.', facts);
     }
     case 'one_sample_t': {
       const x = d.t_test;
@@ -1144,6 +1164,11 @@ export function resultReading(r: StatResult): string {
 
 /** The plain facts about which cases were used. */
 export function usedLine(r: StatResult): string {
+  if (r.weight) {
+    // The weights added up are not cases: the line keeps the two apart.
+    const facts = { cases: tn(r.weight.cases - r.weight.left_out, { one: '{count} case was used', other: '{count} cases were used' }), total: num(r.cases_total), excluded: num(r.n_excluded) };
+    return r.n_excluded > 0 ? t('{cases}, counted as {total} by their weights; {excluded} of that count had a missing value in a variable and were set aside.', facts) : t('{cases}, counted as {total} by their weights.', facts);
+  }
   const used = tn(r.n_used, { one: '{count} case was used', other: '{count} cases were used' });
   return r.n_excluded > 0
     ? t('{used} of {total}; {excluded} had a missing value in a variable and were set aside.', { used, total: num(r.cases_total), excluded: num(r.n_excluded) })

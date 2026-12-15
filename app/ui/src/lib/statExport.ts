@@ -12,7 +12,7 @@ import { assumptionLine, chosenCasesLine, resultReading, resultSentence, resultT
 /** The style properties a chart's marks and words need once the page's style sheet is no longer there to give them. */
 const DRAWN = [
   'fill', 'fill-opacity', 'stroke', 'stroke-width', 'stroke-opacity', 'stroke-dasharray', 'stroke-linecap', 'stroke-linejoin', 'opacity',
-  'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'display', 'visibility',
+  'paint-order', 'text-transform', 'letter-spacing', 'font-size', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline', 'display', 'visibility',
 ];
 /** The font the drawing asks for. The page's own is not in the file, so a font nearly everyone has comes first. */
 const FONT = "'Segoe UI', Arial, Helvetica, sans-serif";
@@ -52,7 +52,7 @@ export function drawSvg(source: SVGSVGElement): Drawing {
     clone.setAttribute('width', String(width));
     clone.setAttribute('height', String(height));
     const background = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-    for (const [k, v] of [['x', '0'], ['y', '0'], ['width', String(width)], ['height', String(height)], ['fill', '#ffffff']]) background.setAttribute(k, v);
+    for (const [k, v] of [['x', String(box.x)], ['y', String(box.y)], ['width', String(width)], ['height', String(height)], ['fill', '#ffffff']]) background.setAttribute(k, v);
     // The background is drawn first, and the name of the chart comes before it for anything that reads the file.
     clone.insertBefore(background, clone.firstChild);
     const label = source.getAttribute('aria-label');

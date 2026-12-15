@@ -17,7 +17,9 @@ const MAX_NAME: usize = 80;
 const MAX_LABEL: usize = 200;
 /// Where a layout puts nodes, in the map's own units: the nodes are about 160 wide and 40 tall.
 const GAP_X: f64 = 220.0;
-const GAP_Y: f64 = 110.0;
+const GAP_Y: f64 = 130.0;
+/// The most nodes side by side in a layer; a longer layer goes on in a row beneath, so the map stays readable.
+const ROW: usize = 6;
 
 /// A place on the map to one decimal. Places are written into the log and read back when a change is undone, and a number with
 /// only one decimal comes back exactly, where a long fraction can come back a digit different.
@@ -628,20 +630,34 @@ fn place_nodes(nodes: &[MapNode], links: &[MapLink], how: &str) -> Vec<(f64, f64
                 }
             }
             let depth = layer.iter().copied().max().unwrap_or(0);
-            let mut in_layer = vec![0usize; depth + 1];
-            let mut width = vec![0usize; depth + 1];
-            for l in &layer {
-                width[*l] += 1;
+            // Within a layer the nodes follow the nodes above that point to them, so what belongs together stands together.
+            let mut place = vec![(0.0, 0.0); n];
+            let mut y = 0.0;
+            for l in 0..=depth {
+                let mut members: Vec<usize> = (0..n).filter(|i| layer[*i] == l).collect();
+                if l > 0 {
+                    let mut want = vec![f64::MAX; n];
+                    for &i in &members {
+                        let above: Vec<f64> = edges.iter().filter(|(a, b)| *b == i && layer[*a] < l).map(|(a, _)| place[*a].0).collect();
+                        if !above.is_empty() {
+                            want[i] = above.iter().sum::<f64>() / above.len() as f64;
+                        }
+                    }
+                    members.sort_by(|a, b| want[*a].total_cmp(&want[*b]).then(a.cmp(b)));
+                }
+                if members.is_empty() {
+                    continue;
+                }
+                let rows = members.len().div_ceil(ROW);
+                let per_row = members.len().div_ceil(rows);
+                for row in members.chunks(per_row) {
+                    for (slot, &i) in row.iter().enumerate() {
+                        place[i] = ((slot as f64 - (row.len() as f64 - 1.0) / 2.0) * GAP_X, y);
+                    }
+                    y += GAP_Y;
+                }
             }
-            (0..n)
-                .map(|i| {
-                    let l = layer[i];
-                    let slot = in_layer[l];
-                    in_layer[l] += 1;
-                    let x = (slot as f64 - (width[l] as f64 - 1.0) / 2.0) * GAP_X;
-                    (x, l as f64 * GAP_Y)
-                })
-                .collect()
+            place
         }
     }
 }
@@ -672,6 +688,21 @@ mod tests {
         // An undirected link does not make layers.
         let flat = place_nodes(&nodes[..2], &[link(1, 1, 2, false)], "layers");
         assert_eq!((flat[0].1, flat[1].1), (0.0, 0.0));
+    }
+
+    #[test]
+    fn a_long_layer_goes_on_in_rows_and_keeps_what_belongs_together_together() {
+        // Two themes; the odd codes hang under the first, the even ones under the second.
+        let nodes: Vec<MapNode> = (1..=16).map(node).collect();
+        let links: Vec<MapLink> = (3..=16).map(|i| link(i, if i % 2 == 1 { 1 } else { 2 }, i, true)).collect();
+        let p = place_nodes(&nodes, &links, "layers");
+        let widest = p.iter().map(|a| a.0).fold(f64::MIN, f64::max) - p.iter().map(|a| a.0).fold(f64::MAX, f64::min);
+        assert!(widest <= (ROW as f64 - 1.0) * GAP_X, "no row is longer than {ROW}: {widest}");
+        let distinct: HashSet<(i64, i64)> = p.iter().map(|(x, y)| (x.round() as i64, y.round() as i64)).collect();
+        assert_eq!(distinct.len(), 16);
+        assert!(p[2..].iter().all(|a| a.1 > p[0].1), "the codes are beneath the themes");
+        assert_eq!(p[2].1, p[4].1, "3 and 5, both under the first theme, are in one row");
+        assert!(p[15].1 > p[2].1, "and the second theme's come after");
     }
 
     #[test]

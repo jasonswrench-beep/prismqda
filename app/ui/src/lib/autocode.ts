@@ -1,7 +1,7 @@
 // Auto Code: turning the setup form into a request, saying in words what a run will do, and moving the edges of a
 // suggestion by whole words. All of it is plain functions so it can be tested without a screen.
 
-import type { AutocodeArgs, AutocodePreview, AutoMethod, AutoTarget, BatchSummary, ProposalRow, SpeakerChoiceArg } from '../types';
+import type { AutocodeArgs, AutocodePreview, AutoMethod, AutoTarget, BatchSummary, ProposalRow, SpeakerChoiceArg, VariableIs } from '../types';
 import { num, t, tn } from '../i18n';
 
 /** What the person chose for one speaker. */
@@ -19,6 +19,9 @@ export interface AutoSetup {
   scope: 'all' | 'documents' | 'case';
   sourceIds: number[];
   caseId: number | null;
+  /** Only places where a variable has a value; null for no limit. The value is empty until one is chosen. */
+  variable: VariableIs | null;
+  suggestRejected: boolean;
   // Words
   query: string;
   target: AutoTarget;
@@ -43,6 +46,8 @@ export function emptySetup(): AutoSetup {
     scope: 'all',
     sourceIds: [],
     caseId: null,
+    variable: null,
+    suggestRejected: false,
     query: '',
     target: 'sentence',
     around: 5,
@@ -74,7 +79,14 @@ export interface Names {
   speaker?: (key: string) => string;
 }
 
-function scopeArgs(s: AutoSetup): { scope: Pick<AutocodeArgs, 'source_ids' | 'case_id'> } | { problem: string } {
+function scopeArgs(s: AutoSetup): { scope: Pick<AutocodeArgs, 'source_ids' | 'case_id' | 'variable' | 'suggest_rejected'> } | { problem: string } {
+  const where = documentArgs(s);
+  if ('problem' in where) return where;
+  if (s.variable !== null && s.variable.value === '') return { problem: t('Choose a value of {name}, or do not limit the run by a variable.', { name: s.variable.name }) };
+  return { scope: { ...where.scope, ...(s.variable ? { variable: s.variable } : {}), ...(s.suggestRejected ? { suggest_rejected: true } : {}) } };
+}
+
+function documentArgs(s: AutoSetup): { scope: Pick<AutocodeArgs, 'source_ids' | 'case_id'> } | { problem: string } {
   if (s.scope === 'documents') {
     return s.sourceIds.length === 0 ? { problem: t('Choose at least one document, or look in every document.') } : { scope: { source_ids: s.sourceIds } };
   }
@@ -141,7 +153,8 @@ function codeWords(a: { code_id?: number; new_code?: string }, names: Names): st
 
 /** What the request will do, as one sentence a person can check before anything is found. */
 export function readback(a: AutocodeArgs, names: Names): string {
-  const where = a.source_ids ? (a.source_ids.length === 1 ? t('in {name}', { name: names.source(a.source_ids[0]) }) : t('in {count} chosen documents', { count: a.source_ids.length })) : a.case_id !== undefined ? t('in the documents of the case {name}', { name: names.case(a.case_id) }) : t('in every document');
+  const documents = a.source_ids ? (a.source_ids.length === 1 ? t('in {name}', { name: names.source(a.source_ids[0]) }) : t('in {count} chosen documents', { count: a.source_ids.length })) : a.case_id !== undefined ? t('in the documents of the case {name}', { name: names.case(a.case_id) }) : t('in every document');
+  const where = a.variable ? t('{documents} (only where {name} is {value})', { documents, name: a.variable.name, value: a.variable.value }) : documents;
   switch (a.method) {
     case 'words': {
       const cover: Record<AutoTarget, string> = {
@@ -181,10 +194,37 @@ export function previewSentences(p: AutocodePreview): string[] {
   out.push(p.found === 0 ? t('Nothing was found.') : t('Found {count}.', { count: count(p.found, unit) }));
   if (p.already_coded > 0) out.push(tn(p.already_coded, { one: '{count} {be} already coded this way, so it is left out.', other: '{count} {be} already coded this way, so they are left out.' }, { be: be(p.already_coded) }));
   if (p.already_waiting > 0) out.push(tn(p.already_waiting, { one: '{count} {be} already waiting in the review queue, so it is left out.', other: '{count} {be} already waiting in the review queue, so they are left out.' }, { be: be(p.already_waiting) }));
+  const turnedDown = p.already_rejected ?? 0;
+  if (turnedDown > 0) out.push(tn(turnedDown, { one: '{count} was rejected before, so it is left out.', other: '{count} were rejected before, so they are left out.' }));
   if (p.left_out > 0) out.push(t("{count} {be} left out of coding in these documents (an interviewer's, for example).", { count: tn(p.left_out, { one: '{count} turn', other: '{count} turns' }), be: be(p.left_out) }));
   if (p.truncated) out.push(t('There were more than one run can use, so only the first ones are included.'));
   out.push(p.suggestions === 0 ? t('There is nothing new to send.') : t('{count} in {count2} can be sent to the review queue.', { count: tn(p.suggestions, { one: '{count} suggestion', other: '{count} suggestions' }), count2: tn(p.documents, { one: '{count} document', other: '{count} documents' }) }));
   return out;
+}
+
+/** A text cut into pieces at what matched, so each match can be pointed out. The positions count characters. */
+export function pieces(text: string, marks: [number, number][] = []): { text: string; match: boolean }[] {
+  const chars = Array.from(text);
+  const out: { text: string; match: boolean }[] = [];
+  let at = 0;
+  for (const [a, b] of marks) {
+    if (a > at) out.push({ text: chars.slice(at, a).join(''), match: false });
+    out.push({ text: chars.slice(a, b).join(''), match: true });
+    at = b;
+  }
+  if (at < chars.length) out.push({ text: chars.slice(at).join(''), match: false });
+  return out;
+}
+
+/** Whose words a suggestion is: its cases, its speaker, and the variables of its post, answer, or turn. Empty when nothing is known. */
+export function belongsTo(row: Pick<ProposalRow, 'case_names' | 'speaker' | 'unit_values'>): string {
+  const parts: string[] = [];
+  const cases = row.case_names ?? [];
+  const names = cases.length > 3 ? t('{names}, and {count} more', { names: cases.slice(0, 3).join(', '), count: cases.length - 3 }) : cases.join(', ');
+  if (cases.length > 0) parts.push(tn(cases.length, { one: 'Case: {names}', other: 'Cases: {names}' }, { names }));
+  if (row.speaker && !cases.includes(row.speaker)) parts.push(row.speaker);
+  for (const [name, value] of row.unit_values ?? []) if (!cases.includes(value) && value !== row.speaker) parts.push(`${name}: ${value}`);
+  return parts.join(' · ');
 }
 
 /** One line for a batch in the list of runs. */
@@ -237,8 +277,8 @@ const WORD = /[\p{L}\p{N}]/u;
 const isWord = (c: string | undefined): boolean => c !== undefined && (WORD.test(c) || c === "'" || c === '’');
 
 /** The window for a suggestion, or null when its words are too long to have been sent whole. */
-export function windowOf(row: Pick<ProposalRow, 'before' | 'text' | 'after' | 'start' | 'truncated'>): TextWindow | null {
-  if (row.truncated) return null;
+export function windowOf(row: Pick<ProposalRow, 'before' | 'text' | 'after' | 'start' | 'truncated' | 'skipped'>): TextWindow | null {
+  if (row.truncated || (row.skipped ?? 0) > 0) return null;
   const before = Array.from(row.before);
   const text = Array.from(row.text);
   return { chars: [...before, ...text, ...Array.from(row.after)], a: before.length, b: before.length + text.length, origin: row.start - before.length };

@@ -119,6 +119,8 @@ test('means with intervals, counts of categories, and a table of cases are told 
   assert.equal(chartTitle(bars, r), 'Counts of Group');
   assert.equal(chartDescription(bars, r), 'The commonest is North, with 7 of 10 cases.');
   assert.deepEqual(chartTable(bars, r, String).rows[0], ['North', '7', '70.0%']);
+  const tied: StatChart = { ...bars, categories: [{ value: 'N', label: 'North', count: 4 }, { value: 'S', label: 'South', count: 4 }, { value: 'E', label: 'East', count: 2 }] };
+  assert.equal(chartDescription(tied, r), 'The commonest are North and South, with 4 each of 10 cases.');
 
   const stacked: StatChart = { kind: 'stacked', row: 1, col: 0, row_values: ['A', 'B'], row_labels: ['A', 'B'], col_values: ['0', '1'], col_labels: ['0', '1'], counts: [[3, 1], [1, 3]] };
   const coded = result({ variables: [{ key: 'code:1:present', name: 'Trust', kind: 'code_present', code_id: 1, measure: 'nominal' }, ...result().variables.slice(1)] });

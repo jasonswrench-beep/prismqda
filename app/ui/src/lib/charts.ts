@@ -2,7 +2,7 @@
 // and the table of what is drawn (which stands beside every chart, so that nothing is told by a picture alone).
 
 import type { StatChart, StatResult, StatSubject } from '../types';
-import { num, t, tn } from '../i18n';
+import { list, num, t, tn } from '../i18n';
 import { fmt, fmtNoZero, percentText, valueLabel, variableLabel } from './statistics';
 import { curveName } from './statistics2';
 
@@ -150,8 +150,13 @@ export function chartDescription(c: StatChart, r: StatResult): string {
       });
     }
     case 'bars': {
-      const top = c.categories.reduce((a, b) => (b.count > a.count ? b : a));
-      return t('The commonest is {label}, with {count} of {valid} cases.', { label: groupLabel(r, c.subject.type === 'variable' ? c.subject.index : 0, top.value, top.label), count: num(top.count), valid: num(c.valid) });
+      const most = Math.max(...c.categories.map((k) => k.count));
+      const tops = c.categories.filter((k) => k.count === most);
+      const label = list(tops.map((k) => groupLabel(r, c.subject.type === 'variable' ? c.subject.index : 0, k.value, k.label)));
+      const facts = { label, count: num(most), valid: num(c.valid) };
+      if (tops.length === c.categories.length && tops.length > 1) return t('Every category has the same count: {count} of {valid}.', facts);
+      if (tops.length > 1) return t('The commonest are {label}, with {count} each of {valid} cases.', facts);
+      return t('The commonest is {label}, with {count} of {valid} cases.', facts);
     }
     case 'box': {
       const hi = c.groups.reduce((a, b) => (b.median > a.median ? b : a));

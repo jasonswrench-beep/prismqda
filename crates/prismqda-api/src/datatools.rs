@@ -6,7 +6,7 @@ use std::fs;
 use std::path::PathBuf;
 
 use prismqda_engine::{long_to_wide, wide_to_long, DataTable, GroupTable, LongToWide, MergeColumn, MergeSpec, SortKey, WideToLong, MAX_TABLE_ROWS};
-use prismqda_import::{open_bytes, Cell, ImportOptions, Opened, Table};
+use prismqda_import::{import_codings, open_bytes, CodingMapping, Cell, ImportOptions, Opened, Table};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -14,6 +14,22 @@ use crate::{export_target, parse, to_json, write_file, Api, ApiError, ApiResult}
 
 /// The most rows of a table shown in the window; the rest are in the file that is saved.
 const SHOWN_ROWS: usize = 50;
+
+/// The most coders a file of codings may name.
+const MAX_CODERS: usize = 50;
+
+#[derive(Deserialize)]
+struct CodersArgs {
+    path: String,
+    column: String,
+}
+
+#[derive(Deserialize)]
+struct CodingsArgs {
+    path: String,
+    #[serde(flatten)]
+    mapping: CodingMapping,
+}
 
 #[derive(Deserialize)]
 struct SortArgs {
@@ -200,6 +216,22 @@ impl Api {
                     })
                     .collect();
                 Ok(json!({ "columns": columns, "rows": table.rows.len(), "file_name": PathBuf::from(&a.path).file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default() }))
+            })(),
+            // Codings made elsewhere: a spreadsheet with a row for each coding. First who coded, so the person can say which are AI models.
+            "codings.coders" => (|| {
+                let a: CodersArgs = parse(cmd, args)?;
+                let table = read_table(&a.path)?;
+                let at = table.column_index(&a.column).ok_or_else(|| ApiError::new("invalid", format!("the file has no column named '{}'", a.column)))?;
+                let names: std::collections::BTreeSet<String> = table.rows.iter().filter_map(|r| r.get(at)).map(|c| c.text().trim().to_string()).filter(|n| !n.is_empty()).collect();
+                if names.len() > MAX_CODERS {
+                    return Err(ApiError::new("invalid", format!("the column '{}' holds {} different values, which is more than the coders of a study. Choose the column that names who coded.", a.column, names.len())));
+                }
+                to_json(&names)
+            })(),
+            "codings.import" => (|| {
+                let a: CodingsArgs = parse(cmd, args)?;
+                let table = read_table(&a.path)?;
+                to_json(&import_codings(self.project()?, &table, &a.mapping)?)
             })(),
             "data.merge" => (|| {
                 let a: MergeArgs = parse(cmd, args)?;

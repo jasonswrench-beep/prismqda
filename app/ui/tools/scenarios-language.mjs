@@ -40,6 +40,7 @@ export async function runLanguage(ctx, api) {
     add(await rpc('code.list'));
     add(await rpc('case.list'));
     add(await rpc('case.variables').catch(() => []));
+    add(await rpc('autocode.variables').catch(() => []));
     add(await rpc('coder.list').catch(() => []));
     add(await rpc('memo.list', {}).catch(() => []));
     add(await rpc('project.info'));

@@ -225,8 +225,12 @@ export async function runDataTools(ctx, api) {
     await dlg.getByTestId('merge-key').selectOption('who');
     for (const name of ['Dt age', 'Dt mood']) h.check(await dlg.getByTestId(`merge-include-${name}`).getByRole('checkbox').isChecked(), `${name} is ticked to begin with`);
     await axe('the Merge variables from a file window');
+    for (const name of ['Dt age', 'Dt mood']) await dlg.getByTestId(`merge-include-${name}`).click();
+    h.check(await dlg.getByTestId('merge-go').isDisabled() && /nothing is ticked/.test(await text(dlg.getByTestId('merge-why'))), 'with nothing ticked Merge is gray and the window says why');
+    for (const name of ['Dt age', 'Dt mood']) await dlg.getByTestId(`merge-include-${name}`).click();
     await dlg.getByTestId('merge-go').click();
     await dlg.getByTestId('merge-result').waitFor();
+    h.equal(await dlg.getByTestId('merge-overwrite').count(), 0, 'after the merge the window does not offer to fill in what it has just made');
     h.check(/3 cases had a row in the file/.test(await text(dlg.getByTestId('merge-matched'))), `three respondents matched, without regard to capitals: ${await text(dlg.getByTestId('merge-matched'))}`);
     h.check(/1 row of the file matches no case.*D9/.test(await text(dlg.getByTestId('merge-unmatched-rows'))), 'the row that matched no case is named');
     h.equal([await valueOf('D1', 'Dt age'), await valueOf('D2', 'Dt age'), await valueOf('D3', 'Dt age'), await valueOf('D4', 'Dt mood')], ['31', '40', null, 'up'], 'the values are in, and a case the file lacks has none');

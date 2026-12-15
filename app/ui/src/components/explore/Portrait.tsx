@@ -213,10 +213,13 @@ export function DocumentPortrait() {
                   </li>
                 ))}
               </ul>
-              <div className="pt-axis pt-axis-line" aria-hidden="true">
-                <span>0%</span>
-                <span>50%</span>
-                <span>100%</span>
+              <div className="pt-row" aria-hidden="true">
+                <span />
+                <div className="pt-axis pt-axis-line" data-testid="pt-axis-line">
+                  <span>0%</span>
+                  <span>50%</span>
+                  <span>100%</span>
+                </div>
               </div>
               <UseTable portrait={one} />
             </figure>

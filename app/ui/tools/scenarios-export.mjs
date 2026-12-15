@@ -83,6 +83,9 @@ export async function runExport(ctx, api) {
     const said = page.getByText(/^Saved .*codebook-csv\.csv/).first();
     await said.waitFor({ timeout: 5000 }).catch(() => {});
     h.check(await said.isVisible(), 'the dialog says where the file went');
+    // What to export changes: the name of the file just saved does not stay behind for another kind of file.
+    await d.getByText('The coded passages', { exact: false }).first().click();
+    h.equal(await d.getByLabel('Where to save it').inputValue(), '', 'a path given for one thing is not kept for another');
   });
 
   await S('an export never replaces a file that is already there', async () => {
