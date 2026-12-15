@@ -71,8 +71,8 @@ const FIELD_WORDS: Record<string, string> = {
   get exclusive_group() { return t('group'); },
   get rated() { return t('rating setting'); },
   get rating_label() { return t('rating name'); },
-  get rating_low() { return t('scale'); },
-  get rating_high() { return t('scale'); },
+  get rating_low() { return t('meaning of a 1'); },
+  get rating_high() { return t('meaning of a 5'); },
 };
 
 function joinWords(words: string[]): string {
@@ -316,6 +316,8 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
       const where = l.sourceName(e.target_id);
       return done(after.do_not_share === true ? (where ? t('Marked {name} as never to be put in an AI prompt packet', { name: quoted(where, 60) }) : t('Marked a document as never to be put in an AI prompt packet')) : where ? t('Allowed {name} in AI prompt packets again', { name: quoted(where, 60) }) : t('Allowed a document in AI prompt packets again'));
     }
+    case 'project.research_questions':
+      return done(str(after.research_questions) === '' ? t('Cleared the research question') : t('Changed the research question'));
     case 'project.ai_mode':
       return done(str(after.ai_mode) === 'off' ? t('Switched AI prompt packets off for this project') : t('Allowed AI prompt packets in this project'));
     case 'ai.packet': {
@@ -349,6 +351,10 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
       if (now.derived !== null && now.derived !== undefined) return done(t('Made the variable {name} again', { name }), tn(values, { one: '{count} case has a value', other: '{count} cases have a value' }));
       return done(tn(values, { one: 'Changed {name} for one case', other: 'Changed {name} for {count} cases' }, { name }));
     }
+    case 'case.rename':
+      return done(t('Renamed the case {name} to {name2}', { name: quoted(str(before.name), 60), name2: quoted(str(after.name), 60) }));
+    case 'case.delete':
+      return done(t('Deleted the case {name}', { name: quoted(str(before.name), 60) }));
     case 'case.assign':
       return done(t('Put a document in a case'));
     case 'case.unassign':

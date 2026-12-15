@@ -123,7 +123,11 @@ export function ClipTools(props: ClipToolsProps) {
   const onFieldKey = (e: KeyboardEvent<HTMLInputElement>, which: 'start' | 'end') => {
     if (e.key === 'Enter') {
       e.preventDefault();
-      commitTyped(which, which === 'start' ? startText : endText);
+      // What is in the box now, not the last value React saw: a time pasted or filled in without a keystroke still counts.
+      const text = e.currentTarget.value;
+      if (which === 'start') setStartText(text);
+      else setEndText(text);
+      commitTyped(which, text);
     }
   };
 

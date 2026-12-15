@@ -88,7 +88,7 @@ export async function runData(ctx, api) {
     const dialog = await openImport(path.join(workDir, 'nope.txt'));
     await dialog.getByRole('button', { name: 'Check this file' }).click();
     const queue = dialog.getByTestId('import-queue');
-    await queue.getByText(/cannot read/).waitFor();
+    await queue.getByText(/cannot read/i).waitFor();
     h.check(/Failed/.test(await queue.locator('tr', { hasText: 'nope.txt' }).innerText()), 'a missing file is marked Failed, and says it cannot be read');
     await dialog.getByRole('textbox', { name: 'File to import' }).fill(path.join(workDir, 'fake.docx'));
     await dialog.getByRole('button', { name: 'Check this file' }).click();
@@ -105,6 +105,68 @@ export async function runData(ctx, api) {
     h.check(/tried again, or removed/.test(await dialog.innerText()), 'and the page says what can be done');
     for (let n = 0; n < 3; n++) await queue.getByRole('button', { name: /^Remove / }).first().click();
     await dialog.getByText(/Nothing is queued/).waitFor();
+    await page.getByRole('button', { name: 'Back to the coding workspace' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+  });
+
+  await S('a library file imported twice is recognized source by source, and a comment table, a facts-only sheet, and interviewers are handled', async () => {
+    const library = (extra) => JSON.stringify({
+      manifest: { format: 'prism-family-exchange', version: '1.0', producer: 'Prism Reference Manager', producer_version: '1.0' },
+      sources: [{ id: 'bc-1', citekey: 'doe2020', csl: { id: 'bc-1', type: 'book', title: 'Made-up waiting', author: [{ family: 'Doe', given: 'Ann' }], issued: { 'date-parts': [[2020]] } } }],
+      excerpts: [{ id: 'bx-1', type: 'comment', source_ids: ['bc-1'], exact_text: '', user_text: 'A first thought.' }, ...extra],
+    });
+    const first = path.join(workDir, 'library-one.json');
+    const second = path.join(workDir, 'library-two.json');
+    fs.writeFileSync(first, library([]));
+    fs.writeFileSync(second, library([{ id: 'bx-2', type: 'comment', source_ids: ['bc-1'], exact_text: '', user_text: 'A second thought.' }]));
+    const before = (await rpc('source.list')).length;
+    const dialog = await openImport(first);
+    const add = async (file) => {
+      await dialog.getByRole('textbox', { name: 'File to import' }).fill(file);
+      await dialog.getByRole('button', { name: 'Check this file' }).click();
+    };
+    const go = dialog.getByRole('button', { name: 'Import', exact: true });
+    await dialog.getByRole('button', { name: 'Check this file' }).click();
+    await go.click();
+    await dialog.getByTestId('import-finished').waitFor();
+    h.equal((await rpc('source.list')).length, before + 1, 'the first import adds the source');
+    await add(second);
+    await dialog.getByTestId('known-sources').waitFor();
+    h.check(/1 source of this file is already in the project/.test(await dialog.getByTestId('known-sources').innerText()), 'the second file says its source is already here');
+    await axe('the choice for sources that are already here');
+    await dialog.getByTestId('known-choice').selectOption('update');
+    await go.click();
+    await dialog.getByText(/1 document was updated from library-two\.json/).waitFor();
+    h.equal((await rpc('source.list')).length, before + 1, 'updating adds no second copy');
+
+    const comments = path.join(workDir, 'comments.csv');
+    fs.writeFileSync(comments, 'post_id,thread_id,parent_id,author,body\n1,A,,ann,Is the bus late again today for anyone?\n2,A,1,bo,It is always late on that line.\n3,B,,cy,A second thread starts here with words.\n');
+    await add(comments);
+    await dialog.getByTestId('table-rows').selectOption('comments');
+    h.equal(await dialog.getByLabel('What column parent_id is for').inputValue(), 'reply_to', 'the reply column is guessed');
+    await axe('the comment table choices');
+    await go.click();
+    await dialog.getByText(/Imported 2 sources with 3 units from comments\.csv/).waitFor();
+    h.check(true, 'each thread becomes one document, with a unit for each comment');
+
+    const facts = path.join(workDir, 'facts.csv');
+    fs.writeFileSync(facts, 'thread_id,answers_included,site\nA,2,one\nB,3,two\n');
+    await add(facts);
+    await dialog.getByTestId('facts-only').waitFor();
+    h.check(/Merge from a file/.test(await dialog.getByTestId('facts-only').innerText()), 'a sheet of facts points to Merge from a file');
+    await dialog.getByTestId('import-queue').getByRole('button', { name: 'Remove facts.csv from the queue' }).click();
+
+    const captions = path.join(workDir, 'voices.vtt');
+    fs.writeFileSync(captions, 'WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v Mo>How was it?\n\n00:00:03.000 --> 00:00:05.000\n<v Ann>It was slow.\n');
+    await add(captions);
+    await dialog.getByTestId('reading-choices').locator('summary').click();
+    await dialog.getByTestId('reading-choices').getByRole('textbox', { name: 'Interviewer names in a transcript' }).fill('Mo');
+    await axe('how one file is read');
+    await go.click();
+    await dialog.getByText(/from voices\.vtt/).waitFor();
+    const made = (await rpc('source.list')).find((s) => s.name === 'voices');
+    const units = await rpc('unit.list', { source_id: made.id });
+    h.equal(units.filter((u) => u.excluded).length, 1, 'the interviewer\'s turn is left out of coding');
     await page.getByRole('button', { name: 'Back to the coding workspace' }).click();
     await dialog.waitFor({ state: 'hidden' });
   });
@@ -468,6 +530,26 @@ export async function runData(ctx, api) {
     h.equal((await rpc('coding.list', { source_id: big.id })).length, 4, 'four codings in the engine');
     await page.waitForFunction(() => [...document.querySelectorAll('[role=treegrid][aria-label="Documents"] [role=row]')].some((r) => /4 of 15,000 units coded/.test(r.getAttribute('aria-label') ?? '')));
     h.check(true, 'the progress text counts units');
+    // A place found by the text search is gone to: the grid moves to its row, and the result said which row it is.
+    await page.keyboard.press('Control+k');
+    const box = page.getByRole('dialog', { name: 'Search or run a command' });
+    await box.waitFor();
+    await page.keyboard.type('"Response 7123"');
+    const found = box.locator('.palette-hit').first();
+    await found.waitFor({ timeout: 20000 });
+    h.check(/row 7,123/.test(await found.innerText()), `the result names the row: ${(await found.innerText()).slice(0, 80)}`);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /Response 7123/.test(document.querySelector('.grid-row.active')?.textContent ?? ''), null, { timeout: 10000 });
+    h.check(true, 'and the grid goes to it');
+    // More than the first 20 places can be listed.
+    await page.keyboard.press('Control+k');
+    await box.waitFor();
+    await page.keyboard.type('Response*');
+    await box.getByTestId('palette-more').click();
+    await page.waitForFunction(() => document.querySelectorAll('.palette-hit').length === 70, null, { timeout: 20000 });
+    h.check(true, 'Show more lists 50 more places');
+    await page.keyboard.press('Escape');
+    await box.waitFor({ state: 'detached' });
     // The Document view asks before drawing 15,000 units.
     // The way to show a document is in the reader's More menu ("Show this document as").
     await page.getByRole('main').getByRole('button', { name: 'More document actions' }).click();

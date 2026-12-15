@@ -151,7 +151,7 @@ export type DialogState =
   | { kind: 'import-folder' }
   | { kind: 'replace-exclusive'; pending: PendingReplace }
   | { kind: 'counterexample'; codeId: number }
-  | { kind: 'export'; what?: 'codebook' | 'segments' | 'report' | 'project' | 'casetable'; sections?: ReportSectionId[] }
+  | { kind: 'export'; what?: 'codebook' | 'segments' | 'report' | 'project' | 'casetable'; sections?: ReportSectionId[]; listed?: ListedPassages }
   | { kind: 'import-qdpx' }
   | { kind: 'import-qdc' }
   | { kind: 'link-passage'; codingId: number }
@@ -169,6 +169,7 @@ export type DialogState =
   | { kind: 'add-language' }
   | { kind: 'translator-file'; id?: string }
   | { kind: 'new-case' }
+  | { kind: 'edit-case'; caseId: number }
   | { kind: 'new-code'; parentId: number | null }
   | { kind: 'merge'; codeId: number }
   | { kind: 'split'; codeId: number }
@@ -416,6 +417,15 @@ export function lineRangeOf(start: number, end: number): { first: number; last: 
 export function focusPane(id: string): void {
   const el = document.getElementById(id);
   if (el) el.focus();
+}
+
+/** The passages Retrieved Segments lists and the ones whose row is checked, by number, for the export dialog it opens. */
+export interface ListedPassages {
+  shown: number[];
+  checked: number[];
+  /** What narrows the list, in words; null when nothing does. */
+  filters: string | null;
+  layer?: 'final';
 }
 
 /** Thresholds beyond which the Grid view is the default (specification: large sources). */

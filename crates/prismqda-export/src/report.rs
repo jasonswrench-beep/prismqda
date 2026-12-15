@@ -123,7 +123,7 @@ fn documents_blocks(project: &Project) -> Result<Vec<Block>, ExportError> {
 }
 
 fn codebook_section(project: &Project) -> Result<Vec<Block>, ExportError> {
-    let lines = codebook_lines(project, &CodebookOptions { include_inactive: false })?;
+    let lines = codebook_lines(project, &CodebookOptions::default())?;
     let mut blocks = vec![Block::Heading(2, "Codebook".into())];
     if lines.is_empty() {
         blocks.push(Block::paragraph("The codebook has no active codes."));
@@ -569,6 +569,7 @@ fn timeline_section(project: &Project) -> Result<Vec<Block>, ExportError> {
             "ai.packet" => format!("Built a prompt packet of {}.", plural(after["passages"].as_u64().unwrap_or(0) as usize, "passage", "passages")),
             "codebook.snapshot" => "Saved a version of the codebook.".to_string(),
             "project.ai_mode" => "Changed whether AI may be used.".to_string(),
+            "project.research_questions" => "Changed the research question.".to_string(),
             "query.save" => format!("Saved the query {}.", after["name"].as_str().unwrap_or("")),
             "phase.move" => "Moved on to another phase of the method.".to_string(),
             _ => continue,

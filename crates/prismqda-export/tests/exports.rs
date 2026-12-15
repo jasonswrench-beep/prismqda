@@ -85,7 +85,7 @@ fn retired_codes_are_left_out_unless_asked_for() {
     let mut f = fixture(&dir);
     let cost = f.p.list_codes().unwrap().into_iter().find(|c| c.name == "Cost").unwrap().id;
     f.p.retire_code(cost).unwrap();
-    let rows = |include| table(&export_codebook(&f.p, Format::Xlsx, &CodebookOptions { include_inactive: include }).unwrap(), "c.xlsx").rows.len();
+    let rows = |include| table(&export_codebook(&f.p, Format::Xlsx, &CodebookOptions { include_inactive: include, ..CodebookOptions::default() }).unwrap(), "c.xlsx").rows.len();
     assert_eq!(rows(false), 2);
     assert_eq!(rows(true), 3);
 }
@@ -542,7 +542,7 @@ fn csv_and_excel_tell_a_stretch_of_a_recording_in_words_and_in_seconds() {
     let dir = TempDir::new().unwrap();
     let p = clip_fixture(&dir);
     let csv = String::from_utf8(export_segments(&p, Format::Csv, &SegmentFilter::default()).unwrap()).unwrap();
-    assert!(csv.lines().next().unwrap().ends_with("Recording from (seconds),Recording to (seconds)"), "{csv}");
+    assert!(csv.lines().next().unwrap().ends_with("Recording from (seconds),Recording to (seconds),Case"), "{csv}");
     assert!(csv.contains("[Stretch of a recording] Recording, 0:12.0 to 0:45.5 (0:33.5 long)"), "{csv}");
     assert!(csv.contains(",12,45.5"), "the times are in seconds in columns of their own: {csv}");
     // Words keep their place, and a stretch has none.

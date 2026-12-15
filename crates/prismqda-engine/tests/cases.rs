@@ -322,6 +322,8 @@ fn imported_cases_list_their_sources_and_can_be_added_to() {
     assert_eq!(imported.notes, "");
     assert_eq!(imported.source_ids, vec![thread_id]);
     assert_eq!((imported.sources, imported.units), (1, 1));
+    // It reaches one document, and both units of it: the one it holds and the other, through the document it holds whole.
+    assert_eq!((imported.documents, imported.units_reached, imported.open_at), (1, 2, Some((thread_id, 0))));
 
     w.p.assign_source_to_case(imported.id, w.a).unwrap();
     let mut want = vec![w.a, thread_id];
@@ -331,13 +333,44 @@ fn imported_cases_list_their_sources_and_can_be_added_to() {
 }
 
 #[test]
+fn a_case_that_holds_only_answers_reaches_their_document() {
+    let dir = TempDir::new().unwrap();
+    let mut w = world(&dir);
+    let answers = ImportedSource {
+        name: "Answers".to_string(),
+        source_type: SourceType::Survey,
+        folder: String::new(),
+        text: "First answer\n\nSecond".to_string(),
+        runs: vec![],
+        units: vec![ImportedUnit::new(0, 12, UnitKind::SurveyResponse), ImportedUnit::new(14, 20, UnitKind::SurveyResponse)],
+        default_unit_kind: UnitKind::SurveyResponse,
+        unit_attributes: vec![],
+        original_file_hash: None,
+        settings: serde_json::Value::Null,
+        warnings: vec![],
+    };
+    let batch = ImportBatch {
+        sources: vec![answers],
+        cases: vec![ImportedCase { name: "R017".into(), attrs: vec![], members: vec![CaseMember { source: 0, unit: Some(1) }] }],
+        images: Vec::new(),
+        pdfs: Vec::new(),
+        case_attributes: vec![],
+    };
+    let out = w.p.apply_import(&batch).unwrap();
+    let r = w.p.list_cases().unwrap().into_iter().find(|c| c.name == "R017").unwrap();
+    assert_eq!((r.sources, r.units), (0, 1), "the member counts are as they were");
+    assert_eq!((r.documents, r.units_reached, r.open_at), (1, 1, Some((out.source_ids[0], 14))), "it reaches the document, at its answer");
+    assert_eq!(w.p.get_case(r.id).unwrap(), r, "one case reads the same as the list");
+}
+
+#[test]
 fn the_cases_row_serializes_with_every_field() {
     let dir = TempDir::new().unwrap();
     let mut w = world(&dir);
     let case = w.p.add_case("Urban Residents", "notes here").unwrap();
     w.p.assign_source_to_case(case.id, w.b).unwrap();
     let v = serde_json::to_value(&w.p.list_cases().unwrap()[0]).unwrap();
-    assert_eq!(v, json!({ "id": case.id, "name": "Urban Residents", "notes": "notes here", "sources": 1, "units": 0, "source_ids": [w.b] }));
+    assert_eq!(v, json!({ "id": case.id, "name": "Urban Residents", "notes": "notes here", "sources": 1, "units": 0, "source_ids": [w.b], "documents": 1, "units_reached": 0, "open_at": [w.b, 0] }));
 }
 
 #[test]
@@ -384,4 +417,59 @@ fn listing_thousands_of_cases_reads_the_member_table_once() {
 
 fn raw_set_version(path: &std::path::Path, v: i32) {
     Connection::open(path).unwrap().pragma_update(None, "user_version", v).unwrap();
+}
+
+#[test]
+fn a_case_is_renamed_unless_another_has_the_name_and_undo_puts_the_name_back() {
+    let dir = TempDir::new().unwrap();
+    let mut w = world(&dir);
+    let p09 = w.p.add_case("P09", "").unwrap().id;
+    w.p.add_case("P10", "").unwrap();
+    assert_eq!(w.p.rename_case(p09, " Participant 9 ").unwrap().name, "Participant 9");
+    assert!(w.p.rename_case(p09, "p10").unwrap_err().to_string().contains("already a case named 'P10'"));
+    assert!(w.p.rename_case(p09, " ").is_err());
+    assert!(matches!(w.p.rename_case(99, "X").unwrap_err(), Error::NotFound { .. }));
+    assert_eq!(w.p.rename_case(p09, "PARTICIPANT 9").unwrap().name, "PARTICIPANT 9", "only its capitals may change");
+    let events = actions(&w.p).len();
+    w.p.rename_case(p09, "PARTICIPANT 9").unwrap();
+    assert_eq!(actions(&w.p).len(), events, "the same name is no change");
+    w.p.undo().unwrap().unwrap();
+    assert_eq!(w.p.undo().unwrap().unwrap().what, "Put back the case's earlier name");
+    assert_eq!(w.p.get_case(p09).unwrap().name, "P09");
+}
+
+#[test]
+fn a_deleted_case_leaves_its_documents_and_undo_brings_back_all_it_held() {
+    let dir = TempDir::new().unwrap();
+    let mut w = world(&dir);
+    let id = w.p.add_case("P09", "a note").unwrap().id;
+    let other = w.p.add_case("P10", "").unwrap().id;
+    w.p.assign_source_to_case(id, w.a).unwrap();
+    w.p.assign_source_to_case(other, w.a).unwrap();
+    let unit = w.p.add_unit(w.b, UnitKind::Sentence, 0, 5, None).unwrap();
+    raw(&w.p).execute("INSERT INTO case_member (case_id, unit_id) VALUES (?1, ?2)", [id, unit]).unwrap();
+    raw(&w.p).execute_batch(&format!(
+        "INSERT INTO attribute (id, name, applies_to, level) VALUES (71, 'Age', 'case', 'ratio'), (72, 'Pages', 'source', 'ratio');
+         INSERT INTO attribute_value (attribute_id, target_id, value) VALUES (71, {id}, '31'), (71, {other}, '40'), (72, {id}, '12');"
+    )).unwrap();
+    let before = w.p.get_case(id).unwrap();
+    let values = |p: &Project| -> Vec<(i64, i64, String)> {
+        let c = raw(p);
+        let mut s = c.prepare("SELECT attribute_id, target_id, value FROM attribute_value ORDER BY 1, 2").unwrap();
+        let rows = s.query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?))).unwrap();
+        rows.map(Result::unwrap).collect()
+    };
+    let all = values(&w.p);
+
+    w.p.delete_case(id).unwrap();
+    assert!(w.p.get_case(id).is_err());
+    assert_eq!(members(&w.p, id), 0);
+    assert_eq!(members(&w.p, other), 1, "the other case is as it was");
+    assert_eq!(values(&w.p), [(71, other, "40".to_string()), (72, id, "12".to_string())], "a document with the same number keeps its value");
+    assert_eq!(w.p.list_sources().unwrap().len(), 3, "no document goes");
+
+    assert_eq!(w.p.undo().unwrap().unwrap().what, "Put back the case you deleted, with what belonged to it");
+    assert_eq!(w.p.get_case(id).unwrap(), before);
+    assert_eq!(values(&w.p), all);
+    assert!(matches!(w.p.delete_case(99).unwrap_err(), Error::NotFound { .. }));
 }

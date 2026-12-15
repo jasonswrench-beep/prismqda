@@ -7,7 +7,9 @@ import { browseManyFiles, listenForFileDrops, nativeDialogsAvailable, cleanTyped
 import { announce } from '../state/announce';
 import { goTo, refreshCases, refreshSources, reviseDocument, selectSource } from '../state/actions';
 import { appStore, useApp } from '../state/app';
-import type { ImportSummary, InspectResult, RevisionOutcome, SourceType, UnitKind } from '../types';
+import type { ImportSummary, InspectResult, KnownOutcome, KnownSources, RevisionOutcome, SocialMapping, SourceType, SurveyMapping, UnitKind } from '../types';
+import { SOCIAL_ROLES, SOCIAL_ROLE_LABELS, setSocialRole, socialChoicesFromTable, socialMappingFrom, validateSocial, type SocialChoices, type SocialRole } from '../lib/socialMapping';
+import { ReadingChoices, readingOptions } from './ReadingChoices';
 import { Icon, type IconName } from './Icon';
 import { Tick } from './Tick';
 import { Notice, SOURCE_TYPE_LABELS, UNIT_KIND_LABELS, plural } from './common';
@@ -15,7 +17,6 @@ import { num, rich, t, tn } from '../i18n';
 import { engineText } from '../i18n/engine';
 
 const ROLES: ColumnRole[] = ['unused', 'id', 'unit_id', 'text', 'attribute', 'unit_attribute'];
-const SOURCE_TYPES: SourceType[] = ['document', 'transcript', 'survey', 'social', 'pdf', 'other'];
 /** What the Type column says for a file, from the kind of file it was read as and how many sources it holds. */
 const FORMAT_LABELS: Record<string, (count: number) => string> = {
   ris: (n) => tn(n, { one: 'Reference', other: 'References' }),
@@ -34,9 +35,7 @@ function typeLabel(first: { source_type: string; format?: string | null }, count
   return SOURCE_TYPE_LABELS[first.source_type] ?? first.source_type;
 }
 
-const UNIT_KINDS: UnitKind[] = ['sentence', 'paragraph', 'speaker_turn', 'survey_response', 'post', 'comment'];
-
-/** The six ways in that the book shows. The ones whose importers do not exist yet are shown, and say so. */
+/** The ways in, by kind of material. One whose importer does not exist yet would be shown, and say so. */
 const KINDS: { id: ImportKindId | null; label: string; hint: string; icon: IconName; built: boolean }[] = [
   { id: 'documents', get label() { return t('Documents'); }, get hint() { return t('PDF, DOCX, TXT, and spreadsheets'); }, icon: 'src-text', built: true },
   { id: 'media', get label() { return t('Audio / Video'); }, get hint() { return t('MP3, MP4, WAV; captions optional'); }, icon: 'src-video', built: true },
@@ -44,6 +43,7 @@ const KINDS: { id: ImportKindId | null; label: string; hint: string; icon: IconN
   { id: 'reference', get label() { return t('Reference Library'); }, get hint() { return t('RIS, BibTeX, CSL JSON'); }, icon: 'src-reference', built: true },
   { id: 'web', get label() { return t('Web / News'); }, get hint() { return t('Saved pages and feeds'); }, icon: 'src-web', built: true },
   { id: 'email', get label() { return t('Email'); }, get hint() { return t('EML, MBOX'); }, icon: 'src-email', built: true },
+  { id: 'social', get label() { return t('Comments / Social media'); }, get hint() { return t('YouTube or Reddit JSON; a table of comments'); }, icon: 'src-social', built: true },
 ];
 
 /** What is chosen for the next files that are added, and for each file once it is in the queue. */
@@ -64,22 +64,37 @@ interface Item extends QueueItem {
   inspect: InspectResult | null;
   summary: ImportSummary | null;
   choices: Choices;
-  result: { names: string[]; sourceIds: number[]; units: number; report: ImportSummary; revision?: RevisionOutcome & { backup: string } } | null;
+  /** What each row of a spreadsheet is: one person's answers, or one post or comment. */
+  rows: 'answers' | 'comments';
+  social: SocialChoices;
+  /** What to do with the sources of a library file that are already in the project. */
+  known: KnownSources;
+  result: { names: string[]; sourceIds: number[]; units: number; report: ImportSummary; revision?: RevisionOutcome & { backup: string }; known?: KnownOutcome } | null;
 }
 
 const EMPTY: Options = { folder: '', caseName: '', sourceType: '', unitKind: '', interviewers: '', pictureWhen: false, pictureCamera: false, picturePlace: false };
 
 const engineOptions = (o: Options) => ({
   ...(o.folder.trim() ? { folder: o.folder.trim() } : {}),
-  ...(o.sourceType ? { source_type: o.sourceType } : {}),
-  ...(o.unitKind ? { unit_kind: o.unitKind } : {}),
-  ...(o.interviewers.trim() ? { interviewers: o.interviewers.split(',').map((s) => s.trim()).filter(Boolean) } : {}),
+  ...readingOptions(o),
   ...(o.pictureWhen || o.pictureCamera || o.picturePlace ? { picture_variables: { when: o.pictureWhen, camera: o.pictureCamera, place: o.picturePlace } } : {}),
 });
 
+/** What is still wrong with the choices for a spreadsheet, or null when it can go in. */
+const tableProblem = (i: Item): string | null => (i.rows === 'comments' ? validateSocial(i.social) : validateChoices(i.choices));
+
+/** The mapping the engine wants for a spreadsheet, whichever kind of rows it has. */
+function tableMapping(i: Item): { mapping: SurveyMapping } | { social_mapping: SocialMapping } | Record<string, never> {
+  if (i.inspect?.kind !== 'table') return {};
+  return i.rows === 'comments' ? { social_mapping: socialMappingFrom(i.social) } : { mapping: mappingFromChoices(i.inspect.table, i.choices) };
+}
+
+/** The sources of a library file that are already documents of the project. */
+const knownOf = (i: Pick<Item, 'inspect'>) => (i.inspect?.kind === 'batch' ? i.inspect.known ?? [] : []);
+
 /** A spreadsheet whose columns still need a decision counts as needing one; otherwise it is ready. */
 function shownStatus(i: Item): ItemStatus {
-  if (i.status === 'ready' && i.inspect?.kind === 'table' && validateChoices(i.choices)) return 'needs-choice';
+  if (i.status === 'ready' && i.inspect?.kind === 'table' && tableProblem(i)) return 'needs-choice';
   return i.status;
 }
 
@@ -120,7 +135,10 @@ export function ImportPage() {
         inspect: r,
         summary: table ? null : r.summary,
         choices: table ? choicesFromSuggestion(r.table, r.suggested_mapping) : {},
-        status: r.duplicate_of !== null ? 'duplicate' : 'ready',
+        rows: options.sourceType === 'social' ? 'comments' : 'answers',
+        social: table ? socialChoicesFromTable(r.table) : {},
+        // A library file is looked at source by source, so the same file again is not a duplicate as a whole.
+        status: r.duplicate_of !== null && knownOf({ inspect: r }).length === 0 ? 'duplicate' : 'ready',
         error: undefined,
       };
     } catch (e) {
@@ -137,7 +155,7 @@ export function ImportPage() {
     for (const raw of paths) {
       const file = cleanTypedPath(raw);
       if (file === '' || alreadyQueued(known, file) || fresh.some((f) => f.path === file)) continue;
-      fresh.push({ id: nextId.current++, path: file, status: 'checking', duplicate: 'skip', options: { ...defaults }, inspect: null, summary: null, choices: {}, result: null });
+      fresh.push({ id: nextId.current++, path: file, status: 'checking', duplicate: 'skip', options: { ...defaults }, inspect: null, summary: null, choices: {}, rows: 'answers', social: {}, known: 'skip', result: null });
     }
     if (fresh.length === 0) {
       if (paths.length > 0) setNotice(t('That file is already in the queue.'));
@@ -202,13 +220,13 @@ export function ImportPage() {
       const r = await call('import.run', {
         path: chosen,
         ...engineOptions(item.options),
-        ...(item.inspect?.kind === 'table' ? { mapping: mappingFromChoices(item.inspect.table, item.choices) } : {}),
-        ...(again || item.inspect?.duplicate_of != null ? { force: true } : {}),
+        ...tableMapping(item),
+        ...(knownOf(item).length > 0 ? { known: item.known } : again || item.inspect?.duplicate_of != null ? { force: true } : {}),
       });
       await refreshSources();
       const made = appStore.get().sources.filter((s) => r.outcome.source_ids.includes(s.id));
       await assignCase(item.options.caseName, r.outcome.source_ids);
-      patch(item.id, { status: 'complete', result: { names: made.map((s) => s.name), sourceIds: r.outcome.source_ids, units: r.outcome.units_created, report: r.summary } });
+      patch(item.id, { status: 'complete', result: { names: made.map((s) => s.name), sourceIds: r.outcome.source_ids, units: r.outcome.units_created, report: r.summary, known: r.known } });
       return true;
     } catch (e) {
       const err = toApiError(e);
@@ -335,34 +353,7 @@ export function ImportPage() {
                 ))}
               </datalist>
             </TextField>
-            <div className="field">
-              <label htmlFor="imp-type">{t('Kind of material')}</label>
-              <select id="imp-type" value={defaults.sourceType} onChange={(e) => setDefaults({ ...defaults, sourceType: e.target.value as SourceType | '' })}>
-                <option value="">{t('Work it out from the file')}</option>
-                {SOURCE_TYPES.map((k) => (
-                  <option key={k} value={k}>
-                    {SOURCE_TYPE_LABELS[k]}
-                  </option>
-                ))}
-              </select>
-              <p className="help">{t('Choose Transcript to split a document into speaker turns.')}</p>
-            </div>
-            <div className="field">
-              <label htmlFor="imp-unit">{t('Split into units by')}</label>
-              <select id="imp-unit" value={defaults.unitKind} onChange={(e) => setDefaults({ ...defaults, unitKind: e.target.value as UnitKind | '' })}>
-                <option value="">{t('The usual choice for this kind of material')}</option>
-                {UNIT_KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {UNIT_KIND_LABELS[k]}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <TextField value={defaults.interviewers} onChange={(v) => setDefaults({ ...defaults, interviewers: v })} className="field">
-              <Label>{t('Interviewer names in a transcript')}</Label>
-              <Input />
-              <Text slot="description">{t('Separate names with commas. Their turns are left out of coding.')}</Text>
-            </TextField>
+            <ReadingChoices idPrefix="imp" value={defaults} onChange={(change) => setDefaults({ ...defaults, ...change })} />
             <p className="muted">{t('These choices apply to the files you add from now on.')}</p>
           </details>
           <div className="actions">
@@ -446,7 +437,7 @@ export function ImportPage() {
       </section>
 
       {current && current.status !== 'checking' && current.status !== 'failed' && current.status !== 'complete' ? (
-        <Preview item={current} patch={(change) => patch(current.id, change)} onDuplicate={(a) => setDuplicate(current.id, a)} cases={cases.map((c) => c.name)} onRevise={(id) => void reviseItem(current, id)} busy={busy} />
+        <Preview item={current} patch={(change) => patch(current.id, change)} onDuplicate={(a) => setDuplicate(current.id, a)} onReread={(options) => void inspectItem(current.id, current.path, options)} cases={cases.map((c) => c.name)} onRevise={(id) => void reviseItem(current, id)} busy={busy} />
       ) : null}
 
       {current && current.status === 'failed' ? (
@@ -476,7 +467,10 @@ export function ImportPage() {
                   {i.result!.revision ? (
                     <>{rich('Replaced the text of <strong>{value}</strong> with {file}. {revision} A backup copy of the project was saved first ({file2}).', { value: i.result!.names[0], file: fileNameOf(i.path), revision: revisionLine(i.result!.revision), file2: fileNameOf(i.result!.revision.backup), strong: (inside) => <strong>{inside}</strong> })}</>
                   ) : (
-                    <>{rich('Imported {sources} with {units} from {file}: <strong>{list}</strong>.', { sources: tn(i.result!.names.length, { one: '{count} source', other: '{count} sources' }), units: tn(i.result!.units, { one: '{count} unit', other: '{count} units' }), file: fileNameOf(i.path), list: i.result!.names.join(', '), strong: (inside) => <strong>{inside}</strong> })}</>
+                    <>
+                      {i.result!.known && i.result!.names.length === 0 ? null : rich('Imported {sources} with {units} from {file}: <strong>{list}</strong>.', { sources: tn(i.result!.names.length, { one: '{count} source', other: '{count} sources' }), units: tn(i.result!.units, { one: '{count} unit', other: '{count} units' }), file: fileNameOf(i.path), list: i.result!.names.join(', '), strong: (inside) => <strong>{inside}</strong> })}
+                      {i.result!.known ? <> {knownLine(i.result!.known, fileNameOf(i.path))}</> : null}
+                    </>
                   )}
                 </li>
               ))}
@@ -515,7 +509,7 @@ export function ImportPage() {
 
 // ---------------------------------------------------------------- the preview of the chosen file
 
-function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: Item & { status: ItemStatus }; patch: (change: Partial<Item>) => void; onDuplicate: (a: DuplicateAction) => void; cases: string[]; onRevise: (sourceId: number) => void; busy: boolean }) {
+function Preview({ item, patch, onDuplicate, onReread, cases, onRevise, busy }: { item: Item & { status: ItemStatus }; onReread: (options: Options) => void; patch: (change: Partial<Item>) => void; onDuplicate: (a: DuplicateAction) => void; cases: string[]; onRevise: (sourceId: number) => void; busy: boolean }) {
   const inspect = item.inspect;
   const duplicate = inspect?.duplicate_of ?? null;
   const duplicateName = useMemo(() => {
@@ -529,12 +523,12 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
 
   const previewTable = async () => {
     if (inspect.kind !== 'table') return;
-    const missing = validateChoices(item.choices);
+    const missing = tableProblem(item);
     setProblem(missing);
     if (missing) return;
     setAsking(true);
     try {
-      const r = await call('import.inspect', { path: item.path, ...engineOptions(item.options), mapping: mappingFromChoices(inspect.table, item.choices) });
+      const r = await call('import.inspect', { path: item.path, ...engineOptions(item.options), ...tableMapping(item) });
       if (r.kind === 'table') patch({ summary: r.summary });
     } catch (e) {
       patch({ error: toApiError(e).message });
@@ -543,6 +537,12 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
     }
   };
 
+  const known = knownOf(item);
+  const blocked = inspect.kind === 'table' ? tableProblem(item) : null;
+  // A sheet with a person or case ID and facts but no words of its own: those facts belong to cases that are already here.
+  const factsOnly = inspect.kind === 'table' && item.rows === 'answers' && blocked !== null && Object.values(item.choices).some((c) => c.role === 'id' || c.role === 'attribute') && !inspect.table.columns.some((c) => c.suggested_role === 'text');
+  const words = inspect.kind === 'batch' && item.summary?.sources[0]?.format !== 'image' && !(inspect.media && inspect.media.captions === null);
+
   return (
     <section aria-labelledby="h-preview" className="bk-import-preview">
       <h3 id="h-preview">{t('Preview: {file}', { file: fileNameOf(item.path) })}</h3>
@@ -550,7 +550,29 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
         {rich('<strong>File:</strong> <span>{path}</span>', { path: item.path, strong: (inside) => <strong>{inside}</strong>, span: (inside) => <span className="mono">{inside}</span> })}
       </p>
 
-      {duplicate !== null ? (
+      {known.length > 0 ? (
+        <fieldset className="bk-picture-facts" data-testid="known-sources">
+          <legend>{tn(known.length, { one: '{count} source of this file is already in the project', other: '{count} sources of this file are already in the project' })}</legend>
+          <p className="help">{t('Already here: {names}.', { names: known.length > 6 ? t('{names}, and {count} more', { names: known.slice(0, 6).map((k) => k.name).join('; '), count: known.length - 6 }) : known.map((k) => k.name).join('; ') })}</p>
+          <div className="field">
+            <label htmlFor="known-choice">{t('What to do with them')}</label>
+            <select id="known-choice" value={item.known} onChange={(e) => patch({ known: e.target.value as KnownSources })} data-testid="known-choice">
+              <option value="skip">{t('Leave them as they are and bring in only what is new')}</option>
+              <option value="update">{t('Update them from this file, keeping their codings')}</option>
+              <option value="again">{t('Add them again as second copies')}</option>
+            </select>
+            <p className="help">
+              {item.known === 'update'
+                ? t('Each document takes the text of this file, with its new excerpts, and every coding follows the words that survive. A coding whose words are gone is removed, and History lists it. A backup copy of the project is saved first. The variables of their cases are not changed.')
+                : item.known === 'again'
+                  ? t('Each gets a second document and a second case, with none of the coding of the first.')
+                  : t('New excerpts of these sources do not come in. Choose Update to bring them in.')}
+            </p>
+          </div>
+        </fieldset>
+      ) : null}
+
+      {duplicate !== null && known.length === 0 ? (
         <div className="bk-duplicate" data-testid="duplicate-box">
           <Notice kind="warning">{rich('This exact file was already imported as <strong>{duplicateName}</strong>. A file with the same content counts as a duplicate even if its name is different. Importing it again makes a second copy, with its own codings.', { duplicateName, strong: (inside) => <strong>{inside}</strong> })}</Notice>
           <div className="actions">
@@ -563,8 +585,22 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
       {inspect.kind === 'table' ? (
         <section aria-labelledby="imp-columns">
           <h4 id="imp-columns">{t('Tell PrismQDA what each column is')}</h4>
-          <p className="help">{t('This spreadsheet has {rows}. Pick the column that identifies each person, the columns with the words people wrote, and the columns that describe the people. PrismQDA made a first guess.', { rows: tn(inspect.table.row_count, { one: '{count} row', other: '{count} rows' }) })}</p>
-          {problem ? <Notice>{problem}</Notice> : validateChoices(item.choices) ? <Notice kind="info">{validateChoices(item.choices)}</Notice> : null}
+          <div className="field">
+            <label htmlFor="imp-rows">{t('Each row of this spreadsheet is')}</label>
+            <select id="imp-rows" value={item.rows} onChange={(e) => patch({ rows: e.target.value as Item['rows'], summary: null })} data-testid="table-rows">
+              <option value="answers">{t('One person’s answers')}</option>
+              <option value="comments">{t('One post or comment')}</option>
+            </select>
+          </div>
+          {item.rows === 'comments' ? <p className="help">{t('This spreadsheet has {rows}. Pick the column with the words of each post or comment. With an ID and the ID it replies to, the replies are put under what they answer; with a thread column, each thread becomes one document. PrismQDA made a first guess from the names of the columns.', { rows: tn(inspect.table.row_count, { one: '{count} row', other: '{count} rows' }) })}</p> : <p className="help">{t('This spreadsheet has {rows}. Pick the column that identifies each person, the columns with the words people wrote, and the columns that describe the people. PrismQDA made a first guess.', { rows: tn(inspect.table.row_count, { one: '{count} row', other: '{count} rows' }) })}</p>}
+          {factsOnly ? (
+            <div data-testid="facts-only">
+              <Notice kind="info">{t('This spreadsheet seems to hold facts about cases and no words to code, so it does not make documents. To add its columns as variables of cases that are already in the project, use Merge from a file in the Data editor.')}</Notice>
+              <div className="actions">
+                <Button onPress={() => goTo('variables')}>{t('Go to the Data editor')}</Button>
+              </div>
+            </div>
+          ) : problem && blocked ? <Notice>{blocked}</Notice> : blocked ? <Notice kind="info">{blocked}</Notice> : null}
           {inspect.warnings.length > 0 ? (
             <ul className="warning-list">
               {inspect.warnings.map((w, i) => (
@@ -579,7 +615,7 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
                 <tr>
                   <th scope="col">{t('Column')}</th>
                   <th scope="col">{t('What it is for')}</th>
-                  <th scope="col">{t('Kind of values')}</th>
+                  {item.rows === 'answers' ? <th scope="col">{t('Kind of values')}</th> : null}
                   <th scope="col">{t('Examples')}</th>
                 </tr>
               </thead>
@@ -591,6 +627,15 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
                     <tr key={col.name}>
                       <th scope="row">{col.name}</th>
                       <td>
+                        {item.rows === 'comments' ? (
+                          <select aria-label={t('What column {name} is for', { name: col.name })} value={item.social[col.name] ?? 'unused'} onChange={(e) => patch({ social: setSocialRole(item.social, col.name, e.target.value as SocialRole), summary: null })}>
+                            {SOCIAL_ROLES.map((r) => (
+                              <option key={r} value={r}>
+                                {SOCIAL_ROLE_LABELS[r]}
+                              </option>
+                            ))}
+                          </select>
+                        ) : (
                         <select aria-label={t('What column {name} is for', { name: col.name })} value={c?.role ?? 'unused'} onChange={(e) => patch({ choices: setRole(item.choices, col.name, e.target.value as ColumnRole) })}>
                           {ROLES.map((r) => (
                             <option key={r} value={r}>
@@ -598,8 +643,9 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
                             </option>
                           ))}
                         </select>
+                        )}
                       </td>
-                      <td>
+                      {item.rows === 'answers' ? <td>
                         {needsLevel ? (
                           <select aria-label={t('Kind of values in column {name}', { name: col.name })} value={c.level} onChange={(e) => patch({ choices: setLevel(item.choices, col.name, e.target.value as (typeof LEVELS)[number]) })}>
                             {LEVELS.map((l) => (
@@ -611,7 +657,7 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
                         ) : (
                           <span className="muted">{col.looks_like === 'number' ? 'numbers' : col.looks_like}</span>
                         )}
-                      </td>
+                      </td> : null}
                       <td className="samples">{col.samples.slice(0, 2).join(' | ') || <span className="muted">{t('empty')}</span>}</td>
                     </tr>
                   );
@@ -641,7 +687,7 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
 
       {inspect.kind === 'batch' && item.summary?.sources[0]?.format === 'image' ? (
         <p className="bk-recording" data-testid="picture-note">
-          {rich('<strong>Picture:</strong> the file is kept inside the project exactly as it is, so the project can be copied or sent without it. Once it is in, write a description of it (the words a screen reader speaks), then draw rectangles, ellipses, or outlines over parts of it and give them codes. PrismQDA keeps PNG, JPEG, GIF, WebP, and BMP; save a TIFF or HEIC picture as a PNG or JPEG first.', { strong: (inside) => <strong>{inside}</strong> })}</p>
+          {rich('<strong>Picture:</strong> the file is kept inside the project exactly as it is, so the project can be copied or sent without the original file. Once it is in, write a description of it (the words a screen reader speaks), then draw rectangles, ellipses, or outlines over parts of it and give them codes. PrismQDA keeps PNG, JPEG, GIF, WebP, and BMP; save a TIFF or HEIC picture as a PNG or JPEG first.', { strong: (inside) => <strong>{inside}</strong> })}</p>
       ) : null}
 
       {inspect.kind === 'batch' && item.summary?.sources[0]?.format === 'image' && inspect.picture && (inspect.picture.taken || inspect.picture.camera || inspect.picture.place) ? (
@@ -651,7 +697,20 @@ function Preview({ item, patch, onDuplicate, cases, onRevise, busy }: { item: It
           {inspect.picture.taken ? <Tick isSelected={item.options.pictureWhen} onChange={(on) => setOpt({ pictureWhen: on })} testId="picture-when">{t('When it was taken: {when}', { when: inspect.picture.taken })}</Tick> : null}
           {inspect.picture.camera ? <Tick isSelected={item.options.pictureCamera} onChange={(on) => setOpt({ pictureCamera: on })} testId="picture-camera">{t('What it was taken with: {camera}', { camera: inspect.picture.camera })}</Tick> : null}
           {inspect.picture.place ? <Tick isSelected={item.options.picturePlace} onChange={(on) => setOpt({ picturePlace: on })} testId="picture-place">{t('Where it was taken, as latitude and longitude. A precise place can show where a person lives, so keep it only if your study needs it and your ethics approval allows it.')}</Tick> : null}
+          {item.options.pictureWhen || item.options.pictureCamera || item.options.picturePlace ? <p className="help" data-testid="picture-case-note">{t('The case that holds these facts is named for the picture. If the picture belongs to a person or site, name that case below under Case as well: the picture joins it, and the camera’s facts stay on the case of the picture.')}</p> : null}
         </fieldset>
+      ) : null}
+
+      {words ? (
+        <details className="advanced" data-testid="reading-choices">
+          <summary>{t('How this file is read')}</summary>
+          <ReadingChoices
+            idPrefix="one"
+            value={item.options}
+            onChange={setOpt}
+            onDone={(next) => onReread({ ...item.options, ...next })}
+          />
+        </details>
       ) : null}
 
       {item.summary ? <SummaryView summary={item.summary} /> : inspect.kind === 'table' ? <p className="help">{t('Use "Show what will be imported" to preview the result before importing.')}</p> : null}
@@ -754,6 +813,19 @@ function Report({ summary }: { summary: ImportSummary }) {
 }
 
 // ---------------------------------------------------------------- a newer version of a document
+
+/** What was done with the sources of a library file that were already here, in a sentence or two. */
+function knownLine(k: KnownOutcome, file: string): string {
+  const parts: string[] = [];
+  if (k.skipped > 0) parts.push(tn(k.skipped, { one: '{count} source of {file} was already in the project and was left as it is.', other: '{count} sources of {file} were already in the project and were left as they are.' }, { file }));
+  if (k.updated.length > 0) parts.push(tn(k.updated.length, { one: '{count} document was updated from {file}.', other: '{count} documents were updated from {file}.' }, { file }));
+  const removed = k.updated.reduce((n, u) => n + u.codings_removed, 0);
+  if (removed > 0) parts.push(tn(removed, { one: '{count} coding was removed because its words are gone (History lists it).', other: '{count} codings were removed because their words are gone (History lists them).' }));
+  if (k.unchanged > 0) parts.push(tn(k.unchanged, { one: '{count} source had nothing new.', other: '{count} sources had nothing new.' }));
+  if (k.backup) parts.push(t('A backup copy of the project was saved first ({file}).', { file: fileNameOf(k.backup) }));
+  for (const f of k.failed) parts.push(t('{name} was not updated: {reason}', { name: f.name, reason: engineText(f.message) }));
+  return parts.join(' ');
+}
 
 /** What a revision did to the codings, in a sentence. */
 function revisionLine(o: RevisionOutcome): string {

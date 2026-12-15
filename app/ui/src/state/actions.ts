@@ -1052,8 +1052,8 @@ export async function mergeCodes(from: number, into: number): Promise<void> {
   announce(t('Merged {a} into {b}. {count} moved.', { a, b, count: tn(r.codings_moved, { one: '{count} coding', other: '{count} codings' }) }));
 }
 
-export async function splitCode(from: number, name: string, codingIds: number[], definition: string): Promise<CodeRow> {
-  const code = await call('code.split', { from, name: name.trim(), coding_ids: codingIds, ...(definition.trim() ? { definition: definition.trim() } : {}) });
+export async function splitCode(from: number, name: string, codingIds: number[], definition: string, color: string): Promise<CodeRow> {
+  const code = await call('code.split', { from, name: name.trim(), coding_ids: codingIds, color, ...(definition.trim() ? { definition: definition.trim() } : {}) });
   await Promise.all([refreshCodes(), reloadCodings(), refreshSources()]);
   appStore.set({ selectedCodeId: code.id });
   announce(t('Split {count} off into the new code {name}.', { count: tn(codingIds.length, { one: '{count} coding', other: '{count} codings' }), name: code.name }));
@@ -1160,6 +1160,19 @@ export async function sendAiAnswer(runId: number, model: string, answer: string)
     return { outcome };
   } catch (e) {
     return { problem: toApiError(e).message };
+  }
+}
+
+/** Changes the research question kept with the open project. Returns a problem in words, or null when it was saved. */
+export async function setResearchQuestions(text: string): Promise<string | null> {
+  try {
+    const info = await call('project.set_research_questions', { text });
+    appStore.set({ project: info });
+    bumpData();
+    announce(t('Saved the research question.'));
+    return null;
+  } catch (e) {
+    return toApiError(e).message;
   }
 }
 
@@ -1469,12 +1482,17 @@ export async function openAt(sourceId: number, start: number, end: number, codin
     selectCoding(codingId);
     return;
   }
-  if (isBigSource(source)) {
-    // A very large source opens in the grid, which cannot select by position; say so rather than do nothing.
-    announce(t('Opened {name}. It is large, so it is shown as a grid and the passage is not selected.', { name: source.name }));
-    return;
+  if (isBigSource(source) && !appStore.get().allowBigDocument[sourceId]) {
+    if (source.units === 0) {
+      // Text with no units has no rows to go to; say so rather than do nothing.
+      announce(t('Opened {name}. It is large, so it is shown as a grid and the passage is not selected.', { name: source.name }));
+      return;
+    }
+    // A very large source is shown as a grid, which goes to the row that holds the passage.
+    if (appStore.get().viewChoice[sourceId] !== 'thread') setView(sourceId, 'grid');
+  } else {
+    setView(sourceId, 'document');
   }
-  setView(sourceId, 'document');
   appStore.set({ pendingJump: { sourceId, start, end, ...(codingId !== undefined ? { codingId } : {}) } });
 }
 

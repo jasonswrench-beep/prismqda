@@ -4,7 +4,10 @@ import { call, toApiError } from '../bridge';
 import { formatWhen } from '../lib/eventWording';
 import { announce } from '../state/announce';
 import { appStore, useApp } from '../state/app';
-import type { MemoKind, MemoRow, MemoScope } from '../types';
+import type { MemoKind, MemoRow, MemoScope, SegmentRow } from '../types';
+import { excerpt } from '../lib/excerpt';
+import { describeShape } from '../lib/regions';
+import { openAt } from '../state/actions';
 import { Notice, plural } from './common';
 import { t, tn } from '../i18n';
 
@@ -38,6 +41,7 @@ export function MemosPanel(props: PanelProps) {
   const codes = useApp((s) => s.codes);
   const sources = useApp((s) => s.sources);
   const [memos, setMemos] = useState<MemoRow[] | null>(null);
+  const [passages, setPassages] = useState<ReadonlyMap<number, SegmentRow>>(new Map());
   const [error, setError] = useState<string | null>(null);
   const [kind, setKind] = useState<MemoKind>('analytic');
   const [title, setTitle] = useState('');
@@ -46,8 +50,13 @@ export function MemosPanel(props: PanelProps) {
   const load = useCallback(async () => {
     try {
       const args = scope === null ? {} : { scope, ...(targetId !== null ? { target_id: targetId } : {}) };
-      setMemos(await call('memo.list', args));
+      const list = await call('memo.list', args);
+      setMemos(list);
       setError(null);
+      // The list of every memo names the passage each coding memo is about, and leads to it.
+      const about = scope === null ? [...new Set(list.filter((m) => m.scope === 'coding' && m.target_id !== null).map((m) => m.target_id as number))] : [];
+      const found = about.length > 0 ? (await call('segments.list', { coding_ids: about, limit: about.length })).segments : [];
+      setPassages(new Map(found.map((s) => [s.coding_id, s])));
     } catch (e) {
       setError(toApiError(e).message);
     }
@@ -72,6 +81,8 @@ export function MemosPanel(props: PanelProps) {
     }
   };
 
+  const passageOf = (m: MemoRow): SegmentRow | null => (m.scope === 'coding' && m.target_id !== null ? (passages.get(m.target_id) ?? null) : null);
+
   const aboutWhat = (m: MemoRow): string => {
     switch (m.scope) {
       case 'project':
@@ -80,8 +91,11 @@ export function MemosPanel(props: PanelProps) {
         return namedOr(t('the source {name}', { name: sources.find((s) => s.id === m.target_id)?.name ?? '' }), t('the source'), sources.find((s) => s.id === m.target_id)?.name);
       case 'code':
         return namedOr(t('the code {name}', { name: codes.find((c) => c.id === m.target_id)?.name ?? '' }), t('the code'), codes.find((c) => c.id === m.target_id)?.name);
-      case 'coding':
+      case 'coding': {
+        const s = passageOf(m);
+        if (s) return t('a passage of {source} coded {code}: {passage}', { source: s.source_name, code: s.code_name, passage: s.region?.shape === 'span' ? describeShape(s.region) : s.kind === 'text' ? `“${excerpt(s.text, 120)}”` : s.text });
         return (m.target_id ?? 0) < 0 ? t('an area of a picture or a stretch of a recording') : t('a coding');
+      }
       default:
         return m.scope;
     }
@@ -128,14 +142,14 @@ export function MemosPanel(props: PanelProps) {
       {memos && memos.length === 0 ? <p className="muted">{t('No memos yet.')}</p> : null}
       <ul className="memo-list">
         {(memos ?? []).map((m) => (
-          <MemoItem key={`${m.id}-${m.updated_at}`} memo={m} readOnly={readOnly} showAbout={scope === null ? aboutWhat(m) : null} onChanged={load} idPrefix={props.idPrefix} />
+          <MemoItem key={`${m.id}-${m.updated_at}`} memo={m} readOnly={readOnly} showAbout={scope === null ? aboutWhat(m) : null} passage={passageOf(m)} onChanged={load} idPrefix={props.idPrefix} />
         ))}
       </ul>
     </div>
   );
 }
 
-function MemoItem(props: { memo: MemoRow; readOnly: boolean; showAbout: string | null; onChanged: () => Promise<void>; idPrefix: string }) {
+function MemoItem(props: { memo: MemoRow; readOnly: boolean; showAbout: string | null; passage: SegmentRow | null; onChanged: () => Promise<void>; idPrefix: string }) {
   const { memo } = props;
   const [title, setTitle] = useState(memo.title);
   const [body, setBody] = useState(memo.body);
@@ -169,6 +183,11 @@ function MemoItem(props: { memo: MemoRow; readOnly: boolean; showAbout: string |
         {props.showAbout ? <span className="muted">{t('about {showAbout}', { showAbout: props.showAbout })}</span> : null}
         <span className="muted">{t('Updated {when}', { when: formatWhen(memo.updated_at) })}</span>
       </div>
+      {props.passage ? (
+        <div className="actions">
+          <Button onPress={() => void openAt(props.passage!.source_id, props.passage!.start, props.passage!.end, props.passage!.coding_id)} aria-label={t('Open the passage the memo {title} is about', { title: memo.title })} data-testid="memo-open">{t('Open at source')}</Button>
+        </div>
+      ) : null}
       {error ? <Notice>{error}</Notice> : null}
       <TextField value={title} onChange={setTitle} className="field" isReadOnly={props.readOnly}>
         <Label>{t('Title')}</Label>

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { call } from '../bridge';
 import { abbreviations, patternFor } from '../lib/labels';
 import { codingsAtCaret, paragraphsOf, scopeAt } from '../lib/scope';
 import { documentTarget } from '../lib/targets';
@@ -44,7 +45,30 @@ export function DocumentView(props: { data: SourceData }) {
     return m;
   }, [codes, labels]);
   const paragraphs = useMemo(() => paragraphsOf(data.text, data.index), [data.text, data.index]);
-  const scope = useMemo(() => scopeAt({ paragraphs, units: data.units, mode, caret }), [paragraphs, data.units, mode, caret]);
+  // The case each unit belongs to (a survey answer's respondent), so Codings here can say whose answer the caret is in.
+  const cases = useApp((s) => s.cases);
+  const [unitCases, setUnitCases] = useState<{ unit_id: number; case_id: number }[]>([]);
+  useEffect(() => {
+    let live = true;
+    setUnitCases([]);
+    if (data.units.length === 0) return;
+    call('case.unit_members', { source_id: data.id })
+      .then((rows) => live && setUnitCases(rows))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [data.id, data.units.length, cases]);
+  const caseOf = useMemo(() => {
+    const names = new Map(cases.map((c) => [c.id, c.name]));
+    const m = new Map<number, string>();
+    for (const r of unitCases) {
+      const n = names.get(r.case_id);
+      if (n !== undefined && !m.has(r.unit_id)) m.set(r.unit_id, n);
+    }
+    return m;
+  }, [unitCases, cases]);
+  const scope = useMemo(() => scopeAt({ paragraphs, units: data.units, mode, caret, caseOf }), [paragraphs, data.units, mode, caret, caseOf]);
 
   // Arriving from a search result or a retrieved passage: select that passage once the text is drawn.
   const arrival = useApp((s) => s.pendingJump);
@@ -110,6 +134,14 @@ export function DocumentView(props: { data: SourceData }) {
     },
     [data.text, data.index],
   );
+
+  // A coding chosen another way (E at the caret, a click on its stripe, a row in Retrieved Segments) is where the person is working:
+  // Codings here follows it, even when the text's own caret did not move there.
+  useEffect(() => {
+    if (selectedCodingId === null) return;
+    const c = data.codings.find((x) => x.id === selectedCodingId);
+    if (c) setCaret((at) => (at >= c.start && at < c.end ? at : c.start));
+  }, [selectedCodingId, data.codings]);
 
   const here = useMemo(() => codingsAtCaret(data.codings, caret, data.index.scalarLength), [data.codings, caret, data.index]);
 

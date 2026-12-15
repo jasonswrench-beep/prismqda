@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_PASSAGES, describeFilters, describePassages, passagesRequest, previewText, pruneActive, scopeChip, searchRows, sortRows, toggleId, type ResultRow } from './retrieval';
+import { MAX_PASSAGES, MAX_SEARCHED, describeFilters, describePassages, passagesRequest, previewText, pruneActive, scopeChip, searchRows, sortRows, toggleId, type ResultRow } from './retrieval';
 
 test('toggling adds a code that is missing and removes one that is there, keeping the order', () => {
   assert.deepEqual(toggleId([], 3), [3]);
@@ -42,6 +42,12 @@ test('the status bar names every filter that narrows the table, or nothing', () 
   assert.equal(describeFilters({ codeCount: 0, mode: 'all', caseName: null, query: '   ' }), null);
   assert.equal(describeFilters({ codeCount: 2, mode: 'open', caseName: 'Urban Residents', query: ' bus ' }), '2 codes, open document, case Urban Residents, search "bus"');
   assert.equal(describeFilters({ codeCount: 1, mode: 'all', caseName: null, query: '' }), '1 code');
+  assert.equal(describeFilters({ codeCount: 0, mode: 'all', caseName: null, query: 'bus', workingSet: true }), 'search "bus", working set');
+});
+
+test('a case is asked of the engine, and a search asks for every row it has to look through', () => {
+  assert.deepEqual(passagesRequest([], 'all', null, 9), { limit: MAX_PASSAGES, workingSet: true, case_ids: [9] });
+  assert.equal(passagesRequest([], 'all', null, null, true).limit, MAX_SEARCHED);
 });
 
 test('the sentence names the codes, the place, and says when the list is cut short', () => {

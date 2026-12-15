@@ -3,7 +3,7 @@ import { Announcer } from './components/Announcer';
 import { CodeDialogs } from './components/CodeDialogsHost';
 import { HelpDialog } from './components/HelpDialog';
 import { AddLanguageDialog, TranslatorFileDialog } from './components/LanguageDialogs';
-import { NewCaseDialog } from './components/CaseDialog';
+import { EditCaseDialog, NewCaseDialog } from './components/CaseDialog';
 import { PassphraseDialog } from './components/PassphraseDialog';
 import { LinkPassageDialog } from './components/PassageLinks';
 import { NewThemeDialog } from './components/NewThemeDialog';
@@ -136,6 +136,7 @@ export function App() {
       {dialog?.kind === 'help' ? <HelpDialog /> : null}
       {dialog?.kind === 'pick-code' ? <CodePickerDialog /> : null}
       {dialog?.kind === 'new-case' ? <NewCaseDialog /> : null}
+      {dialog?.kind === 'edit-case' ? <EditCaseDialog key={dialog.caseId} caseId={dialog.caseId} /> : null}
       {dialog?.kind === 'new-project' ? <NewProjectDialog /> : null}
       {dialog?.kind === 'open-project' ? <OpenProjectDialog /> : null}
       {dialog?.kind === 'locate-project' ? <OpenProjectDialog locate={{ path: dialog.path, name: dialog.name }} /> : null}

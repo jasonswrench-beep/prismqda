@@ -1,12 +1,13 @@
 import { useEffect, useId, useMemo, useState } from 'react';
-import { Button, Dialog, DialogTrigger, Menu, MenuItem, MenuTrigger, Popover } from 'react-aria-components';
+import { Button, Dialog, DialogTrigger, FieldError, Label, Menu, MenuItem, MenuTrigger, Popover, TextArea, TextField } from 'react-aria-components';
 import { call } from '../bridge';
 import { areaChart, busiestDay, changesPerDay, friendlyTime, ringSlices, typeShares } from '../lib/dashboard';
 import { PALETTE } from '../lib/labels';
-import { goTo, showPassages } from '../state/actions';
+import { goTo, setResearchQuestions, showPassages } from '../state/actions';
 import { appStore, useApp } from '../state/app';
 import { commandById, runCommand } from '../state/commands';
 import { Icon, type IconName } from './Icon';
+import { MethodPhases } from './MethodPhases';
 import { SOURCE_TYPE_LABELS, plural } from './common';
 import { num, t, tn } from '../i18n';
 
@@ -45,9 +46,7 @@ export function DashboardTop({ memoCount }: { memoCount: number | null }) {
             <span className="bk-dash-name">{project?.name ?? t('Project')}</span>
             <ProjectInfo memoCount={memoCount} units={units} />
           </div>
-          <p className="bk-dash-about" data-testid="dashboard-about">
-            {project?.research_questions?.trim() ? project.research_questions : t('No research question was recorded when this project was made. Study details can be written as a memo.')}
-          </p>
+          <ResearchQuestion />
         </div>
         <div className="bk-dash-side">
           <SavedStamp />
@@ -77,12 +76,81 @@ export function DashboardTop({ memoCount }: { memoCount: number | null }) {
         <TypeRing />
       </div>
 
+      <MethodPhases />
+
       <div className="bk-dash-actions">
         <Button onPress={() => void runCommand(commandById('new-project'))}>{t('New Project')}</Button>
         <Button onPress={() => void runCommand(commandById('import'))}>{t('Import Data')}</Button>
       </div>
     </>
   );
+}
+
+/** The research question kept with the project, and an Edit that changes it (Undo puts the old one back). */
+function ResearchQuestion() {
+  const project = useApp((s) => s.project);
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState('');
+  const [problem, setProblem] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const question = project?.research_questions?.trim() ?? '';
+  if (editing) {
+    const save = async () => {
+      setBusy(true);
+      const p = await setResearchQuestions(draft);
+      setBusy(false);
+      if (p) setProblem(p);
+      else setEditing(false);
+    };
+    return (
+      <div className="bk-dash-about-edit" data-testid="dashboard-about-edit">
+        <TextField value={draft} onChange={setDraft} className="field" autoFocus isInvalid={!!problem} validationBehavior="aria">
+          <Label>{t('Research question')}</Label>
+          <TextArea rows={3} />
+          <FieldError>{problem}</FieldError>
+        </TextField>
+        <div className="actions">
+          <Button onPress={() => setEditing(false)}>{t('Cancel')}</Button>
+          <Button className="primary" isDisabled={busy} onPress={() => void save()}>{t('Save')}</Button>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <p className="bk-dash-about" data-testid="dashboard-about">
+      {question ? project?.research_questions : t('No research question has been recorded for this project yet.')}{' '}
+      {project && !project.read_only ? (
+        <Button
+          className="bk-link"
+          data-testid="dashboard-about-edit-button"
+          aria-label={question ? t('Edit the research question') : t('Add a research question')}
+          onPress={() => {
+            setDraft(project.research_questions ?? '');
+            setProblem(null);
+            setEditing(true);
+          }}
+        >
+          {question ? t('Edit') : t('Add')}
+        </Button>
+      ) : null}
+    </p>
+  );
+}
+
+/** A method template's name, as the New Project form shows it, rather than its id. */
+function useTemplateName(id: string | undefined): string | undefined {
+  const [names, setNames] = useState<Record<string, string>>({});
+  useEffect(() => {
+    if (!id || id === 'free') return;
+    let live = true;
+    call('template.list')
+      .then((list) => live && setNames(Object.fromEntries(list.map((x) => [x.id, x.name]))))
+      .catch(() => undefined);
+    return () => {
+      live = false;
+    };
+  }, [id]);
+  return id ? (names[id] ?? id) : undefined;
 }
 
 function SavedStamp() {
@@ -130,6 +198,7 @@ function ProjectDetailsMenu() {
 function ProjectInfo({ memoCount, units }: { memoCount: number | null; units: number }) {
   const project = useApp((s) => s.project);
   const coders = useApp((s) => s.coders);
+  const methodName = useTemplateName(project?.method_template);
   return (
     <DialogTrigger>
       <Button className="bk-dash-info" aria-label={t('About {name}: where its file is and how it codes', { name: project?.name ?? t('this project') })}>
@@ -161,7 +230,7 @@ function ProjectInfo({ memoCount, units }: { memoCount: number | null; units: nu
             {project?.method_template && project.method_template !== 'free' ? (
               <div>
                 <dt>{t('Method')}</dt>
-                <dd>{project.method_template}</dd>
+                <dd>{methodName}</dd>
               </div>
             ) : null}
             {project?.sample_id ? (

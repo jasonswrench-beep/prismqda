@@ -83,7 +83,7 @@ test('inside Tauri a rejected command becomes an ApiError too', async () => {
   };
   await assert.rejects(call('source.list'), (e: unknown) => e instanceof ApiError && e.code === 'no_project');
   g.window = { __TAURI_INTERNALS__: { invoke: async () => { throw 'plain text failure'; } } };
-  await assert.rejects(call('source.list'), (e: unknown) => e instanceof ApiError && e.code === 'internal' && e.message === 'plain text failure');
+  await assert.rejects(call('source.list'), (e: unknown) => e instanceof ApiError && e.code === 'internal' && e.message === 'Plain text failure');
 });
 
 test('browser mode never needs the Tauri package', () => {
@@ -92,7 +92,7 @@ test('browser mode never needs the Tauri package', () => {
 });
 
 test('toApiError copes with anything', () => {
-  assert.equal(toApiError(new Error('boom')).message, 'boom');
+  assert.equal(toApiError(new Error('boom')).message, 'Boom', 'a message shown on its own starts with a capital');
   assert.equal(toApiError(null).code, 'internal');
   assert.equal(toApiError({ code: 'x', message: 'y' }).code, 'x');
 });

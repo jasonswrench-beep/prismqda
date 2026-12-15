@@ -174,15 +174,7 @@ fn write_code(out: &mut String, uid: &str, code: &CodeRow, children: &HashMap<Op
         attr(out, "color", &color);
     }
     // The description is the definition and the two rules, in the words the QDC file uses.
-    let mut description = code.definition.trim().to_string();
-    for (label, text) in [("Include when", &code.inclusion_criteria), ("Do not include when", &code.exclusion_criteria)] {
-        if !text.trim().is_empty() {
-            if !description.is_empty() {
-                description.push('\n');
-            }
-            description.push_str(&format!("{label}: {}", text.trim()));
-        }
-    }
+    let description = crate::qdc::describe(code);
     let kids = children.get(&Some(code.id)).map(Vec::as_slice).unwrap_or(&[]);
     let refs = notes.get(&code.id);
     if description.is_empty() && kids.is_empty() && refs.is_none() {
@@ -883,8 +875,11 @@ pub fn export_qdpx_with(project: &Project, options: &QdpxOptions) -> Result<(Vec
     if counts.labelled_variables > 0 {
         l.push(format!("The value labels and missing-value codes of {}.", plural(counts.labelled_variables, "variable", "variables")));
     }
-    if counts.exclusive > 0 || counts.rated_codes > 0 || counts.no_ai > 0 {
-        l.push(format!("Code settings the format has no place for: {}, {}, and {} kept out of AI packets.", plural(counts.exclusive, "code in an exclusive group", "codes in exclusive groups"), plural(counts.rated_codes, "rated code", "rated codes"), plural(counts.no_ai, "code", "codes")));
+    if counts.exclusive > 0 || counts.rated_codes > 0 {
+        l.push(format!("The settings of {} and {}, which the format has no place for, except as lines of the code's description. PrismQDA reads those lines back.", plural(counts.exclusive, "code in an exclusive group", "codes in exclusive groups"), plural(counts.rated_codes, "rated code", "rated codes")));
+    }
+    if counts.no_ai > 0 {
+        l.push(format!("That {} kept out of AI packets.", plural(counts.no_ai, "code is", "codes are")));
     }
     if counts.do_not_share > 0 || counts.do_not_share_codes > 0 {
         l.push(format!("The do-not-share marks on {} and {}. Everything is in the file: see to who may have it.", plural(counts.do_not_share, "document", "documents"), plural(counts.do_not_share_codes, "code", "codes")));

@@ -193,7 +193,17 @@ export function NewProjectForm(props: { onCancel: () => void; heading?: boolean 
       {start === 'template' ? (
         <div className="field bk-template">
           <label htmlFor="np-template">{t('Method template')}</label>
-          <select id="np-template" value={templateId} onChange={(e) => setTemplateId(e.target.value)}>
+          <select
+            id="np-template"
+            value={templateId}
+            onChange={(e) => {
+              setTemplateId(e.target.value);
+              // A method that codes whole units (its rules say so) starts the project that way; the choice can still be changed before Create.
+              const chosen = templates.find((x) => x.id === e.target.value);
+              const wants = chosen?.rules?.coding_mode;
+              if (wants === 'unit' || wants === 'free_span') setMode(wants);
+            }}
+          >
             <option value="">{t('Choose a method…')}</option>
             {templates.map((t) => (
               <option key={t.id} value={t.id}>
@@ -205,6 +215,7 @@ export function NewProjectForm(props: { onCancel: () => void; heading?: boolean 
             <p className="help" data-testid="np-template-summary">
               {template.summary}{' '}
               {t('Starts with {codes} and {phases}. A template holds no participant data.', { codes: tn(template.seed_codes.length, { one: '{count} code', other: '{count} codes' }), phases: tn(template.phases.length, { one: '{count} phase', other: '{count} phases' }) })}
+              {template.rules?.coding_mode === 'unit' ? ` ${t('This method codes whole units, so How will you code? (under Optional study details) is set to Code whole units.')}` : ''}
             </p>
           ) : null}
         </div>
@@ -255,7 +266,7 @@ export function NewProjectForm(props: { onCancel: () => void; heading?: boolean 
                 </span>
               </Radio>
             </RadioGroup>
-            <p className="muted">{t('These details are kept as a memo called Study details, so you can change them later. The research question is kept with the project.')}</p>
+            <p className="muted">{t('These details are kept as a memo called Study details, so you can change them later. The research question is shown on the Dashboard, where it can be edited.')}</p>
           </div>
         ) : null}
       </div>

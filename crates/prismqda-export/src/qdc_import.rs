@@ -2,7 +2,7 @@
 //!
 //! The codebook of another program, or one PrismQDA wrote earlier, comes in as codes: the tree is kept, a code that cannot be applied
 //! becomes a theme, the colour and the description are taken (the description's `Include when:` and `Do not include when:` lines go back
-//! into the two criteria). A code that is already at that place in the codebook, by name, is left as it is and its children are looked
+//! into the two criteria, and the lines about its rating and its group into its properties). A code that is already at that place in the codebook, by name, is left as it is and its children are looked
 //! for under it, so reading the same file twice adds nothing the second time. Nothing in the file is run or fetched.
 //!
 //! A file is read whole or not at all: its size and depth are checked before any code is added, and if a code still cannot be added part-way
@@ -75,21 +75,13 @@ impl Walk<'_> {
                 self.report.already_there += 1;
                 id
             } else {
-                let (definition, include, exclude) = split_description(c.kid("Description").map(|d| d.text.as_str()).unwrap_or(""));
                 let theme = c.attr("isCodable").map(|v| v.trim() == "false").unwrap_or(false);
                 let spec = NewCode {
                     name: name.to_string(),
                     parent_id: parent,
                     theme,
                     color: parse_color(c.attr("color")),
-                    definition,
-                    inclusion_criteria: include,
-                    exclusion_criteria: exclude,
-                    exclusive_group: String::new(),
-                    rated: false,
-                    rating_label: String::new(),
-                    rating_low: String::new(),
-                    rating_high: String::new(),
+                    ..split_description(c.kid("Description").map(|d| d.text.as_str()).unwrap_or(""))
                 };
                 let id = self.project.add_code(&spec)?;
                 self.existing.insert(key, id);

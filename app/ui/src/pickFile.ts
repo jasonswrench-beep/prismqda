@@ -22,9 +22,10 @@ const IMPORT_ENDINGS = [
 ];
 
 /** The kinds of material on the Import Data page that can be imported, each with the file endings it reads. */
-export type ImportKindId = 'documents' | 'reference' | 'web' | 'email' | 'media' | 'image';
+export type ImportKindId = 'documents' | 'reference' | 'web' | 'email' | 'media' | 'image' | 'social';
 const KIND_FILTERS: Record<ImportKindId, { name: string; extensions: string[] }> = {
   documents: { get name() { return t('Documents, spreadsheets, transcripts, and data (including a PrismStatistics project)'); }, extensions: ['txt', 'text', 'md', 'markdown', 'html', 'htm', 'docx', 'odt', 'rtf', 'pdf', 'csv', 'tsv', 'tab', 'xlsx', 'xlsm', 'sav', 'zsav', 'pstat', 'vtt', 'srt', 'json'] },
+  social: { get name() { return t('Comment threads (YouTube or Reddit JSON, or a table with a comment on each row)'); }, extensions: ['json', 'csv', 'tsv', 'xlsx'] },
   reference: { get name() { return t('Reference library (RIS, BibTeX, CSL JSON, or a Reference Manager exchange file)'); }, extensions: ['ris', 'bib', 'bibtex', 'json'] },
   web: { get name() { return t('Saved web pages and news feeds'); }, extensions: ['mht', 'mhtml', 'html', 'htm', 'rss', 'atom', 'xml'] },
   email: { get name() { return t('E-mail messages and mailboxes'); }, extensions: ['eml', 'mbox', 'mbx'] },

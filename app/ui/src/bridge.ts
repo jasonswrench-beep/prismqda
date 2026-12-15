@@ -19,15 +19,21 @@ export class ApiError extends Error implements ApiErrorShape {
   }
 }
 
+/** The engine writes its refusals to go after a colon ("could not open: the file is gone"); shown on their own they start with a capital. */
+export function sentence(message: string): string {
+  const first = message.charAt(0);
+  return first && first !== first.toUpperCase() ? first.toUpperCase() + message.slice(1) : message;
+}
+
 /** Makes any thrown value into an ApiError. */
 export function toApiError(e: unknown): ApiError {
   if (e instanceof ApiError) return e;
   if (e && typeof e === 'object') {
     const o = e as { code?: unknown; message?: unknown };
-    if (typeof o.code === 'string' && typeof o.message === 'string') return new ApiError(o.code, engineText(o.message));
-    if (typeof o.message === 'string') return new ApiError('internal', engineText(o.message));
+    if (typeof o.code === 'string' && typeof o.message === 'string') return new ApiError(o.code, sentence(engineText(o.message)));
+    if (typeof o.message === 'string') return new ApiError('internal', sentence(engineText(o.message)));
   }
-  if (typeof e === 'string' && e) return new ApiError('internal', engineText(e));
+  if (typeof e === 'string' && e) return new ApiError('internal', sentence(engineText(e)));
   return new ApiError('internal', t('Something went wrong that PrismQDA did not expect.'));
 }
 

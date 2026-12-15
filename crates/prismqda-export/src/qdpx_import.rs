@@ -484,18 +484,32 @@ pub(crate) fn parse_color(c: Option<&str>) -> Option<String> {
     }
 }
 
-pub(crate) fn split_description(d: &str) -> (String, String, String) {
-    let (mut definition, mut include, mut exclude) = (Vec::new(), String::new(), String::new());
+pub(crate) fn split_description(d: &str) -> NewCode {
+    let mut definition = Vec::new();
+    let mut code = NewCode::default();
     for line in d.lines() {
         if let Some(v) = line.strip_prefix("Do not include when:") {
-            exclude = v.trim().to_string();
+            code.exclusion_criteria = v.trim().to_string();
         } else if let Some(v) = line.strip_prefix("Include when:") {
-            include = v.trim().to_string();
+            code.inclusion_criteria = v.trim().to_string();
+        } else if let Some(v) = line.strip_prefix("Mutually exclusive group:") {
+            code.exclusive_group = v.trim().to_string();
+        } else if line.trim() == "Rated from 1 to 5" {
+            code.rated = true;
+        } else if let Some(v) = line.strip_prefix("Rated from 1 to 5:") {
+            code.rated = true;
+            code.rating_label = v.trim().to_string();
+        } else if let (true, Some(v)) = (code.rated, line.strip_prefix("A 1 means:")) {
+            // Only after the line that says the code is rated: in any other description these are the definition's own words.
+            code.rating_low = v.trim().to_string();
+        } else if let (true, Some(v)) = (code.rated, line.strip_prefix("A 5 means:")) {
+            code.rating_high = v.trim().to_string();
         } else {
             definition.push(line);
         }
     }
-    (definition.join("\n").trim().to_string(), include, exclude)
+    code.definition = definition.join("\n").trim().to_string();
+    code
 }
 
 fn level_of(kind: &str) -> Level {
@@ -1145,20 +1159,12 @@ pub fn import_qdpx(qdpx: &[u8], project_path: &Path, name: Option<&str>) -> Resu
         for c in node.kids("Code") {
             let name = c.attr("name").unwrap_or("Code").trim();
             let name = if name.is_empty() { "Code" } else { name };
-            let (definition, include, exclude) = split_description(c.kid("Description").map(|d| d.text.as_str()).unwrap_or(""));
             let mut spec = NewCode {
                 name: name.to_string(),
                 parent_id: parent,
                 theme: c.attr("isCodable").map(|v| v.trim() == "false").unwrap_or(false),
                 color: parse_color(c.attr("color")),
-                definition,
-                inclusion_criteria: include,
-                exclusion_criteria: exclude,
-                exclusive_group: String::new(),
-                rated: false,
-                rating_label: String::new(),
-                rating_low: String::new(),
-                rating_high: String::new(),
+                ..split_description(c.kid("Description").map(|d| d.text.as_str()).unwrap_or(""))
             };
             let mut id = None;
             for k in 1..50 {

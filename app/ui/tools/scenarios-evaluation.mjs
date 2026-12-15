@@ -157,7 +157,7 @@ export async function runEvaluation(ctx, api) {
     h.check(names.some((n) => /Hernandez 2021/.test(n)), 'the first source is a document');
     const first = (await rpc('source.list')).find((s) => /Hernandez 2021/.test(s.name));
     const body = (await rpc('source.get', { id: first.id })).text;
-    h.check(body.includes('Quotation, page 12') && body.includes('“Riders waited a mean of 14 minutes.”'), 'its excerpt is in it, with its place');
+    h.check(body.includes('Direct quotation, page 12') && body.includes('“Riders waited a mean of 14 minutes.”'), 'its excerpt is in it, with its place');
     const variables = await rpc('stats.variables');
     for (const key of ['attr:Citation key', 'attr:Library source id', 'attr:Excerpts taken']) h.check(variables.variables.some((v) => v.key === key), `${key} is a variable of the cases`);
   });

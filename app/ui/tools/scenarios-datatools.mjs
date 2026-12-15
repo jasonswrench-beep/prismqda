@@ -223,8 +223,7 @@ export async function runDataTools(ctx, api) {
     await dlg.getByTestId('merge-file-read').click();
     await dlg.getByTestId('merge-columns').waitFor();
     await dlg.getByTestId('merge-key').selectOption('who');
-    await dlg.getByTestId('merge-include-Dt age').click();
-    await dlg.getByTestId('merge-include-Dt mood').click();
+    for (const name of ['Dt age', 'Dt mood']) h.check(await dlg.getByTestId(`merge-include-${name}`).getByRole('checkbox').isChecked(), `${name} is ticked to begin with`);
     await axe('the Merge variables from a file window');
     await dlg.getByTestId('merge-go').click();
     await dlg.getByTestId('merge-result').waitFor();

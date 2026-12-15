@@ -87,8 +87,8 @@ impl Hierarchy {
 }
 
 /// Which cases each document and unit belong to.
-struct CaseMap {
-    names: HashMap<i64, String>,
+pub(crate) struct CaseMap {
+    pub(crate) names: HashMap<i64, String>,
     by_source: HashMap<i64, Vec<i64>>,
     by_unit: HashMap<i64, Vec<i64>>,
     /// For documents that have units in cases: their units' spans, to find the unit a free-span coding sits in.
@@ -98,9 +98,14 @@ struct CaseMap {
 impl CaseMap {
     /// The cases a coding belongs to: through its document, and through its unit when units are in cases.
     fn cases_of(&self, r: &Rec) -> Vec<i64> {
-        let mut out: Vec<i64> = self.by_source.get(&r.source_id).cloned().unwrap_or_default();
-        let unit = r.unit_id.or_else(|| {
-            self.unit_spans.get(&r.source_id).and_then(|spans| spans.iter().find(|(s, e, _)| *s <= r.start && r.start < *e).map(|(_, _, u)| *u))
+        self.cases_at(r.source_id, r.unit_id, r.start)
+    }
+
+    /// The cases of a place in a document: through the document, and through its unit (or the unit that holds position `start`).
+    pub(crate) fn cases_at(&self, source_id: i64, unit_id: Option<i64>, start: i64) -> Vec<i64> {
+        let mut out: Vec<i64> = self.by_source.get(&source_id).cloned().unwrap_or_default();
+        let unit = unit_id.or_else(|| {
+            self.unit_spans.get(&source_id).and_then(|spans| spans.iter().find(|(s, e, _)| *s <= start && start < *e).map(|(_, _, u)| *u))
         });
         if let Some(cs) = unit.and_then(|u| self.by_unit.get(&u)) {
             for c in cs {
@@ -140,7 +145,7 @@ impl Project {
         Ok(Hierarchy { names, ancestors })
     }
 
-    fn case_map(&self) -> Result<CaseMap> {
+    pub(crate) fn case_map(&self) -> Result<CaseMap> {
         let mut names = HashMap::new();
         let mut stmt = self.conn.prepare("SELECT id, name FROM research_case")?;
         for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))? {
@@ -1052,7 +1057,8 @@ pub enum Node {
         #[serde(default)]
         negate: bool,
     },
-    /// The words contain this text (capitals do not matter).
+    /// The words contain this text (capitals do not matter). Text written in the search language (a `*`, a phrase in quotation marks, or
+    /// `AND`, `OR`, `NOT`, `NEAR` in capitals) is read as a search, as in `search.run`.
     Text {
         contains: String,
         #[serde(default)]
@@ -1231,6 +1237,8 @@ struct QueryEnv<'a> {
     by_source: HashMap<i64, Vec<usize>>,
     case_values: HashMap<(String, i64), String>,
     texts: HashMap<i64, Vec<char>>,
+    /// The text conditions that are written in the search language, read once.
+    searches: HashMap<String, crate::search::Query>,
 }
 
 impl QueryEnv<'_> {
@@ -1265,6 +1273,14 @@ impl QueryEnv<'_> {
                         };
                         near && code_ids.iter().any(|c| self.hier.is_within(o.code_id, *c, *include_descendants))
                     })
+                });
+                hit != *negate
+            }
+            Node::Text { contains, negate } if self.searches.contains_key(contains) => {
+                let hit = self.texts.get(&r.source_id).is_some_and(|t| {
+                    let (s, e) = if r.shape.is_some() { (0, t.len()) } else { (r.start as usize, (r.end as usize).min(t.len())) };
+                    let words: String = t[s.min(e)..e].iter().collect();
+                    self.searches[contains].find_in(&words).is_some()
                 });
                 hit != *negate
             }
@@ -1329,6 +1345,18 @@ pub(crate) fn validate_spec(spec: &QuerySpec) -> Result<()> {
     check_rule(&spec.rule, 0)
 }
 
+/// Reads the text conditions of a rule that are written in the search language.
+fn read_searches(node: &Node, out: &mut HashMap<String, crate::search::Query>) -> Result<()> {
+    match node {
+        Node::Group { items, .. } => items.iter().try_for_each(|n| read_searches(n, out)),
+        Node::Text { contains, .. } if crate::search::is_search_language(contains) => {
+            out.insert(contains.clone(), crate::search::Query::parse(contains)?);
+            Ok(())
+        }
+        _ => Ok(()),
+    }
+}
+
 /// A rule that cannot be run says what to fix.
 fn check_rule(node: &Node, depth: usize) -> Result<()> {
     if depth > 6 {
@@ -1344,6 +1372,7 @@ fn check_rule(node: &Node, depth: usize) -> Result<()> {
         }
         Node::Code { code_ids, .. } | Node::AlsoCoded { code_ids, .. } if code_ids.is_empty() => empty("a code"),
         Node::Text { contains, .. } if contains.trim().is_empty() => Err(Error::Invalid("a 'text contains' clause has no text to look for".to_string())),
+        Node::Text { contains, .. } if crate::search::is_search_language(contains) => crate::search::Query::parse(contains).map(|_| ()),
         Node::Source { ids, .. } if ids.is_empty() => empty("a document"),
         Node::Case { ids, .. } if ids.is_empty() => empty("a case"),
         Node::Coder { ids, .. } if ids.is_empty() => empty("a coder"),
@@ -1431,7 +1460,9 @@ impl Project {
                 texts.insert(*source, self.source_text(*source)?.chars().collect());
             }
         }
-        let env = QueryEnv { hier: &hier, cases: &cases, recs: &recs, by_source, case_values, texts };
+        let mut searches = HashMap::new();
+        read_searches(&spec.rule, &mut searches)?;
+        let env = QueryEnv { hier: &hier, cases: &cases, recs: &recs, by_source, case_values, texts, searches };
         let matched: Vec<usize> = (0..recs.len()).filter(|&i| env.matches(&spec.rule, i)).collect();
 
         // Group the matches into results.

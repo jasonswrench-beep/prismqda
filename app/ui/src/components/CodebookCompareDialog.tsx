@@ -36,6 +36,11 @@ export function CodebookCompareDialog() {
         inclusion_criteria: c.inclusion_criteria,
         exclusion_criteria: c.exclusion_criteria,
         status: c.status,
+        exclusive_group: c.exclusive_group,
+        rated: c.rated,
+        rating_label: c.rating_label,
+        rating_low: c.rating_low,
+        rating_high: c.rating_high,
       })),
     [codes],
   );

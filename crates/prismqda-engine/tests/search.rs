@@ -214,3 +214,33 @@ fn bad_suggestions_are_refused_up_front() {
     assert_eq!(p.list_proposals(None, None, 10).unwrap().len(), 0, "a refused batch leaves nothing behind");
     assert!(p.decide_proposals(&[12345], true).is_err());
 }
+
+#[test]
+fn a_hit_says_which_unit_of_the_document_it_is_and_who_speaks() {
+    let dir = TempDir::new().unwrap();
+    let mut p = project(&dir);
+    let text = "Good morning.\n\nThe cost was high.";
+    let batch = ImportBatch {
+        sources: vec![ImportedSource {
+            name: "Talk".into(),
+            source_type: SourceType::Document,
+            folder: String::new(),
+            text: text.into(),
+            runs: vec![],
+            units: vec![
+                ImportedUnit::new(0, 13, UnitKind::SpeakerTurn),
+                ImportedUnit { speaker: Some("P04".into()), ..ImportedUnit::new(15, 33, UnitKind::SpeakerTurn) },
+            ],
+            default_unit_kind: UnitKind::SpeakerTurn,
+            unit_attributes: vec![],
+            original_file_hash: None,
+            settings: serde_json::Value::Null,
+            warnings: vec![],
+        }],
+        ..Default::default()
+    };
+    p.apply_import(&batch).unwrap();
+    let r = p.search("cost", &SearchFilter::default()).unwrap();
+    assert_eq!((r.hits[0].row, r.hits[0].speaker.as_deref()), (Some(2), Some("P04")));
+    assert!(r.hits[0].case_names.is_empty());
+}

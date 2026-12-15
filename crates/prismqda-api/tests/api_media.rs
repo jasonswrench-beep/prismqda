@@ -230,3 +230,59 @@ fn a_clip_cut_by_the_window_is_saved_as_a_wav_file_and_nothing_else_is() {
     let told = ok(&mut a, "export.clip", json!({ "path": dir.path().join("second"), "data": wav_base64(100) }));
     assert_eq!(told["names_not_replaced"], true);
 }
+
+#[test]
+fn recordings_that_were_moved_together_are_found_in_their_new_folder() {
+    let dir = TempDir::new().unwrap();
+    let mut a = project(&dir);
+    let (one, two, three) = (recording(&dir, "one.mp3", 3000), recording(&dir, "two.mp3", 4000), recording(&dir, "three.mp3", 5000));
+    for p in [&one, &two, &three] {
+        ok(&mut a, "import.run", json!({ "path": p }));
+    }
+    // One is moved, into a folder inside the new one; one is replaced by another recording of the same name; one is gone.
+    let new = dir.path().join("moved");
+    fs::create_dir_all(new.join("inner")).unwrap();
+    fs::rename(&one, new.join("inner").join("one.mp3")).unwrap();
+    fs::remove_file(&two).unwrap();
+    fs::write(new.join("two.mp3"), vec![7u8; 4000]).unwrap();
+    fs::remove_file(&three).unwrap();
+
+    let r = ok(&mut a, "media.find_in_folder", json!({ "folder": new }));
+    assert_eq!(r["linked"].as_array().unwrap().len(), 1, "{r}");
+    assert!(r["linked"][0]["path"].as_str().unwrap().contains("inner"));
+    assert_eq!(r["linked"][0]["stands_alone"], true, "it still stands for its recording");
+    assert_eq!((r["different"].clone(), r["not_found"].clone()), (json!(["two.mp3"]), json!(["three.mp3"])));
+    assert_eq!(err(&mut a, "media.find_in_folder", json!({ "folder": "moved" })).code, "invalid", "a full path is needed");
+}
+
+#[test]
+fn a_method_that_starts_without_ai_coding_does() {
+    let dir = TempDir::new().unwrap();
+    let mut a = Api::new("Ada").without_backup_on_open();
+    let made = ok(&mut a, "project.create", json!({ "path": dir.path().join("r.pqda"), "name": "R", "method": "reflexive_ta" }));
+    assert_eq!(made["ai_mode"], "off");
+    let made = ok(&mut a, "project.create", json!({ "path": dir.path().join("c.pqda"), "name": "C", "method": "content_analysis" }));
+    assert_eq!(made["ai_mode"], "packet");
+}
+
+#[test]
+fn a_split_moves_stretches_of_a_recording_with_words() {
+    let dir = TempDir::new().unwrap();
+    let mut a = project(&dir);
+    let wav = recording(&dir, "r.mp3", 3000);
+    let source = ok(&mut a, "import.run", json!({ "path": wav }))["outcome"]["source_ids"][0].as_i64().unwrap();
+    let code = ok(&mut a, "code.add", json!({ "name": "Cut off" }))["id"].as_i64().unwrap();
+    for (start, end) in [(1000, 2000), (3000, 4000)] {
+        ok(&mut a, "region.add", json!({ "source_id": source, "shape": "span", "start_ms": start, "end_ms": end, "code_id": code }));
+    }
+    let of = |a: &mut Api, code: i64| -> Vec<i64> {
+        ok(a, "segments.list", json!({ "code_ids": [code], "exact_codes": true }))["segments"].as_array().unwrap().iter().map(|s| s["coding_id"].as_i64().unwrap()).collect()
+    };
+    let both = of(&mut a, code);
+    assert!(both.len() == 2 && both.iter().all(|id| *id < 0), "{both:?}");
+    let made = ok(&mut a, "code.split", json!({ "from": code, "name": "Frozen out", "coding_ids": [both[1]], "color": "#E69F00" }));
+    assert_eq!(made["color"], "#E69F00");
+    assert_eq!(of(&mut a, made["id"].as_i64().unwrap()), [both[1]]);
+    assert_eq!(of(&mut a, code), [both[0]]);
+    assert_eq!(err(&mut a, "code.split", json!({ "from": code, "name": "X", "coding_ids": [both[1]] })).code, "invalid", "it belongs to the other code now");
+}

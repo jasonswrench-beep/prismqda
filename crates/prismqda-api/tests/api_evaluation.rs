@@ -209,3 +209,44 @@ fn an_exchange_file_of_a_version_that_is_not_read_says_which_version_and_who_mad
     let e = err(&mut a, "import.inspect", json!({ "path": path }));
     assert!(e.message.contains("version 3.0") && e.message.contains("Prism Reference Manager 9.0"), "{}", e.message);
 }
+
+#[test]
+fn a_library_that_is_already_here_is_recognized_and_skipped_updated_or_added_again() {
+    let dir = TempDir::new().unwrap();
+    let mut a = Api::new("Ada").without_backup_on_open();
+    ok(&mut a, "project.create", json!({ "path": dir.path().join("p.pqda"), "name": "Review" }));
+    let file = exchange_file(&dir);
+    assert_eq!(ok(&mut a, "import.inspect", json!({ "path": file }))["known"], json!([]), "nothing is here yet");
+    ok(&mut a, "import.run", json!({ "path": file }));
+    let sources = ok(&mut a, "source.list", json!({}));
+    let first = sources[0]["id"].as_i64().unwrap();
+    let count = |a: &mut Api| (ok(a, "source.list", json!({})).as_array().unwrap().len(), ok(a, "case.list", json!({})).as_array().unwrap().len());
+
+    // A later export of the same library: one source has a new excerpt, and one source is new.
+    let mut later: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    later["sources"].as_array_mut().unwrap().push(json!({ "id": "s-3", "citekey": "lee2024", "csl": { "id": "s-3", "type": "book", "title": "Riding", "author": [{ "family": "Lee", "given": "Jo" }] } }));
+    later["excerpts"].as_array_mut().unwrap().push(json!({ "id": "e-3", "type": "thought", "source_ids": ["s-1"], "exact_text": "", "user_text": "A new thought.", "origin": "user" }));
+    let newer = dir.path().join("later.json");
+    std::fs::write(&newer, later.to_string()).unwrap();
+
+    let look = ok(&mut a, "import.inspect", json!({ "path": newer }));
+    assert_eq!(look["duplicate_of"], Value::Null, "the file is not the same file");
+    assert_eq!(look["known"].as_array().unwrap().len(), 2, "{look}");
+
+    // Left alone: only the new source comes in, with its case.
+    let r = ok(&mut a, "import.run", json!({ "path": newer }));
+    assert_eq!((r["outcome"]["source_ids"].as_array().unwrap().len(), r["known"]["skipped"].as_u64()), (1, Some(2)), "{r}");
+    assert_eq!(count(&mut a), (3, 3));
+    assert!(!ok(&mut a, "source.get", json!({ "id": first }))["text"].as_str().unwrap().contains("A new thought."));
+
+    // Updated: the one that changed has the new excerpt, the others are as they were, and nothing is added.
+    let r = ok(&mut a, "import.run", json!({ "path": newer, "known": "update" }));
+    assert_eq!((r["known"]["updated"].as_array().unwrap().len(), r["known"]["unchanged"].as_u64()), (1, Some(2)), "{r}");
+    assert!(r["known"]["backup"].is_string(), "a copy is saved before a text changes");
+    assert_eq!(count(&mut a), (3, 3));
+    assert!(ok(&mut a, "source.get", json!({ "id": first }))["text"].as_str().unwrap().contains("A new thought."));
+
+    // Added again only when asked for.
+    ok(&mut a, "import.run", json!({ "path": newer, "known": "again" }));
+    assert_eq!(count(&mut a), (6, 6));
+}

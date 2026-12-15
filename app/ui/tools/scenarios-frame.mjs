@@ -101,6 +101,40 @@ export async function runFrame(ctx, api) {
     h.equal(await ribbonTab('Home').getAttribute('aria-selected'), 'true', 'Home is the tab that is chosen again');
   });
 
+  await S('a case made earlier can be renamed, given a document, and deleted, and Undo puts it back', async () => {
+    const made = await rpc('case.add', { name: 'Frame case' });
+    const source = (await rpc('source.list'))[0];
+    await page.reload();
+    await mainTab('Data').waitFor();
+    await mainTab('Data').click();
+    const table = page.getByRole('table', { name: 'Cases in this project' });
+    await table.waitFor();
+    const search = page.getByLabel('Find a case by its name');
+    if (await search.count()) await search.fill('Frame case');
+    await page.getByRole('button', { name: 'Edit the case Frame case' }).click();
+    const dialog = page.getByRole('dialog', { name: 'Edit case' });
+    await dialog.waitFor();
+    await axe('the Edit case window');
+    await dialog.getByRole('textbox', { name: 'Name' }).fill('Frame case 2');
+    await dialog.locator('label').filter({ hasText: source.name }).first().click();
+    await dialog.getByRole('button', { name: 'Save changes' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    const now = (await rpc('case.list')).find((c) => c.id === made.id);
+    h.equal([now.name, now.source_ids], ['Frame case 2', [source.id]], 'the engine has the new name and the document');
+    await page.getByRole('button', { name: 'Edit the case Frame case 2' }).click();
+    await dialog.getByRole('button', { name: 'Delete this case…' }).click();
+    h.check(/documents and their codings stay/.test(await dialog.innerText()), 'it says what goes and what stays before anything is deleted');
+    await dialog.getByRole('button', { name: 'Yes, delete this case' }).click();
+    await dialog.waitFor({ state: 'detached' });
+    h.check(!(await rpc('case.list')).some((c) => c.id === made.id), 'the case is gone');
+    h.check((await rpc('source.list')).some((s) => s.id === source.id), 'its document is not');
+    await rpc('undo');
+    h.equal((await rpc('case.list')).find((c) => c.id === made.id)?.source_ids, [source.id], 'Undo puts the case back with its document');
+    await rpc('case.delete', { id: made.id });
+    await page.reload();
+    await mainTab('Coding').waitFor();
+  });
+
   await S('a command that cannot run now stays visible and says why', async () => {
     await closeDialogs();
     await mainTab('Data').click();
@@ -333,8 +367,8 @@ export async function runFrame(ctx, api) {
     await page.getByRole('heading', { level: 2, name: rowSource }).waitFor();
     const opened = (await rpc('source.list')).find((s) => s.name === rowSource);
     if (opened.units > 1000 || opened.characters > 400000) {
-      const said = await waitStatus(/Opened/);
-      h.check(/Opened/.test(said), `a very large source opens as a grid and says so: ${said}`);
+      const said = await waitStatus(/Row [\d,]+ of [\d,]+/);
+      h.check(/Row [\d,]+ of [\d,]+/.test(said), `a very large source opens as a grid at the coded row and says which: ${said}`);
       // Back to a plain document for the steps that follow.
       await page.getByRole('treegrid', { name: 'Documents' }).getByRole('row', { name: /focus-group/ }).click();
       await surface().waitFor();
@@ -366,8 +400,21 @@ export async function runFrame(ctx, api) {
     h.check(rows > 0, 'the table has rows to search');
     const word = (await table().getByRole('row').nth(1).locator('.bk-col-excerpt').innerText()).replace(/[“”]/g, '').split(/\s+/).find((w) => w.length >= 4) ?? 'the';
     await pane().getByRole('searchbox', { name: 'Search segments' }).fill(word);
-    await page.waitForFunction((n) => document.querySelectorAll('[aria-label="Retrieved Segments"] [role=row]').length - 1 <= n, rows, { timeout: 5000 });
+    await page.waitForFunction((n) => document.querySelectorAll('[aria-label="Retrieved Segments"] [role=row]').length - 1 <= n && document.querySelectorAll('[aria-label="Retrieved Segments"] [role=row]').length > 1, rows, { timeout: 5000 });
     h.check((await countRows()) <= rows && (await countRows()) >= 1, `the search keeps the rows with "${word}"`);
+    // The status bar says what narrows the list, and the export starts from the list.
+    await page.getByRole('button', { name: /^Filters: .*search / }).waitFor();
+    const listed = await countRows();
+    await pane().getByRole('button', { name: 'More segment actions' }).click();
+    await page.getByRole('menuitem', { name: 'Export segments…' }).click();
+    const out = page.getByRole('dialog', { name: 'Export' });
+    await out.waitFor();
+    h.check(await out.getByRole('radio', { name: /listed in Retrieved Segments/ }).isChecked(), 'the export starts from the segments listed');
+    h.check((await out.getByTestId('export-which').innerText()).includes('search'), 'and says what narrows them');
+    h.check(listed >= 1, 'with rows to save');
+    await axe('the Export dialog opened from Retrieved Segments');
+    await out.getByRole('button', { name: 'Cancel' }).click();
+    await out.waitFor({ state: 'detached' });
     await pane().getByRole('searchbox', { name: 'Search segments' }).fill('');
     await page.waitForFunction((n) => document.querySelectorAll('[aria-label="Retrieved Segments"] [role=row]').length - 1 === n, rows, { timeout: 5000 });
     const header = table().getByRole('columnheader', { name: 'Code' });

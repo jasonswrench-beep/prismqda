@@ -341,7 +341,8 @@ impl Project {
         self.ensure_writable()?;
         let stem = file_stem(&self.path);
         let ext = file_ext(&self.path);
-        let ts: String = self.conn.query_row("SELECT strftime('%Y%m%dT%H%M%S', 'now')", [], |r| r.get(0))?;
+        // Local time, so the name matches the clock the person sees (the status bar, the file's date in the folder).
+        let ts: String = self.conn.query_row("SELECT strftime('%Y%m%dT%H%M%S', 'now', 'localtime')", [], |r| r.get(0))?;
         let make = |dir: &Path| -> Result<PathBuf> {
             fs::create_dir_all(dir)?;
             let mut n = 1;
@@ -410,6 +411,29 @@ impl Project {
             packet: self.coder_packet_info()?,
             offline_lock: self.offline_lock()?,
         })
+    }
+
+    /// Changes the research question kept with the project (shown on the Dashboard). Undo puts the old one back.
+    pub fn set_research_questions(&mut self, text: &str) -> Result<()> {
+        self.ensure_writable()?;
+        let text = text.trim();
+        let before: String = self.conn.query_row("SELECT research_questions FROM project WHERE id = 1", [], |r| r.get(0))?;
+        if before == text {
+            return Ok(());
+        }
+        let tx = self.conn.transaction()?;
+        tx.execute("UPDATE project SET research_questions = ?1 WHERE id = 1", [text])?;
+        event::insert(
+            &tx,
+            &self.actor,
+            &self.session,
+            "project.research_questions",
+            None,
+            Some(&serde_json::json!({ "research_questions": before })),
+            Some(&serde_json::json!({ "research_questions": text })),
+        )?;
+        tx.commit()?;
+        Ok(())
     }
 
     /// Sets whether this project can have AI prompt packets built (`packet`) or not (`off`).
@@ -567,8 +591,10 @@ fn prune_backups(dir: &Path, stem: &str, ext: &str, keep: usize) -> Result<()> {
                 .unwrap_or(false)
         })
         .collect();
-    // The names carry a sortable timestamp and a two-digit counter, so name order is time order.
-    files.sort();
+    // Oldest first by when each was written. The names carry local time, which is not always in time order (a clock change, or
+    // backups named in UTC by versions before 1.0.2), so the name only breaks a tie.
+    let written = |p: &PathBuf| fs::metadata(p).and_then(|m| m.modified()).ok();
+    files.sort_by(|a, b| written(a).cmp(&written(b)).then_with(|| a.cmp(b)));
     let excess = files.len().saturating_sub(keep);
     for old in files.into_iter().take(excess) {
         remove_project_files(&old);

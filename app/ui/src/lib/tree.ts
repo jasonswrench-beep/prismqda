@@ -209,3 +209,9 @@ export function planDrop(
   const place = position === 'before' ? at : at + 1;
   return { ok: true, plan: { parent_id: target.parent_id, position: place, where: `${position} ${target.name}` } };
 }
+
+/** How many codings a code and every code under it have: the number the code tree shows. */
+export function usageWithSubCodes(codes: CodeRow[], id: number): number {
+  const under = new Set([id, ...descendantIds(codes, id)]);
+  return codes.reduce((sum, c) => sum + (under.has(c.id) ? c.usage : 0), 0);
+}

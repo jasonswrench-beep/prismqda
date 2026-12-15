@@ -1,7 +1,7 @@
 // The Query Builder: a research question as a rule that can be read back in words before it is run, and results that open at their source.
 
 import { useMemo, useState } from 'react';
-import { Button, Checkbox, Input, Label, TextField } from 'react-aria-components';
+import { Button, Checkbox, Input, Label, Text, TextField } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
 import {
   CLAUSE_TYPES, addTo, clausesOf, codesOfDraft, draftKey, emptyDraft, mapItem, newClause, newGroup, problemWith, readback, toQuerySpec, type Clause, type ClauseType, type Draft, type Group,
@@ -272,6 +272,7 @@ function ClauseView(props: { clause: Clause; number: number; change: (id: number
         <TextField value={c.contains} onChange={(v) => set({ contains: v })} className="field">
           <Label>{t('{label}: the words', { label })}</Label>
           <Input />
+          <Text slot="description">{t('Plain words are looked for as they are typed. meeting*, "a phrase", and AND, OR, or NOT in capitals work as they do in the text search (Ctrl+K). An area of a picture or a stretch of a recording has no words of its own, so the description or transcript of its whole document is looked at.')}</Text>
         </TextField>
       ) : null}
       {c.type === 'source' ? (

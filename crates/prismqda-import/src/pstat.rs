@@ -224,6 +224,12 @@ pub fn read_table(bytes: &[u8], stem: &str) -> Result<Table> {
 
     let n = cases.unwrap_or(0);
     table.rows = (0..n).map(|r| cols.iter().map(|c| c[r].clone()).collect()).collect();
+    // "Scale" does not say whether there is a true zero; a bounded rating (0 to 10) has none, so it is interval.
+    for col in 0..table.columns.len() {
+        if table.columns[col].level == Some(Level::Ratio) && table.number_level(col) == Level::Interval {
+            table.columns[col].level = Some(Level::Interval);
+        }
+    }
 
     if let Some(profile) = project.get("profile").and_then(Value::as_str).filter(|p| !p.is_empty()) {
         warnings.push(ImportWarning::new("pstat_profile", format!("This file follows the profile \"{profile}\". Only its data was read; the part the profile adds is not read.")));

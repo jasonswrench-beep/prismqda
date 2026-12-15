@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent, type PointerEvent as ReactPointerEvent } from 'react';
 import { Button } from 'react-aria-components';
 import { imageUrl, pageWidthFor, pdfPageUrl } from '../bridge';
 import { abbreviations } from '../lib/labels';
@@ -18,7 +18,6 @@ import {
   pointFromScreen,
   polygonPoints,
   resizeShape,
-  SHAPE_LABELS,
   shownSize,
   startBox,
   stepZoom,
@@ -67,8 +66,9 @@ interface Group {
 const POINTER_SLOP = 4;
 const CLOSE_DISTANCE = 12;
 
+/** The shape with its article, for the middle of a sentence ("a rectangle", "an ellipse"). */
 function shapeSentence(shape: AreaShape): string {
-  return `${SHAPE_LABELS[shape.shape].toLowerCase()}`;
+  return shape.shape === 'rectangle' ? t('a rectangle') : shape.shape === 'ellipse' ? t('an ellipse') : t('an outline');
 }
 
 /**
@@ -114,9 +114,6 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
   // Shapes changed with the keys show at once; the engine is told when the keys stop, so one run of presses is one change.
   const [live, setLive] = useState<Record<number, AreaShape>>({});
   const stage = useRef<HTMLDivElement>(null);
-  const canvasEl = useRef<HTMLDivElement>(null);
-  const barEl = useRef<HTMLDivElement>(null);
-  const [barLeft, setBarLeft] = useState<number | null>(null);
   const svg = useRef<SVGSVGElement>(null);
   const commit = useRef<number | null>(null);
   const liveRef = useRef(live);
@@ -392,6 +389,8 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
 
   const beginResize = (e: ReactPointerEvent<SVGElement>, corner: Corner, ids: number[] | 'draft', shape: AreaShape) => {
     if (e.button !== 0 || readOnly) return;
+    // With a drawing tool chosen, a drag draws: only the area just drawn can be resized, not a coded one under the pointer.
+    if (tool !== 'select' && ids !== 'draft') return;
     e.stopPropagation();
     (svg.current as Element).setPointerCapture(e.pointerId);
     setDrag({ kind: 'resize', corner, origin: shape, ids, now: shape });
@@ -427,7 +426,7 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
       const shape = fitShape(boxFrom(d.shape, d.a, pointOf(e)));
       if (isCodable(shape) && Math.hypot((shape.shape !== 'polygon' ? shape.w : 0) * shown.w, (shape.shape !== 'polygon' ? shape.h : 0) * shown.h) > POINTER_SLOP * 2) {
         setDraft(shape);
-        announce(t('Drew a {shape}: {shape2}. Choose a code to apply to it.', { shape: shapeSentence(shape), shape2: describeShape(shape) }));
+        announce(t('Drew {shape}: {shape2}. Choose a code to apply to it.', { shape: shapeSentence(shape), shape2: describeShape(shape, pdf ? 'page' : 'picture') }));
       } else {
         announce(pdf ? t('That is too small to code. Drag over a larger part of the page.') : t('That is too small to code. Drag over a larger part of the picture.'), 'assertive');
       }
@@ -437,7 +436,7 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
         if (shape) {
           setVertices([]);
           setDraft(shape);
-          announce(t('Drew a freehand outline: {shape}. Choose a code to apply to it.', { shape: describeShape(shape) }));
+          announce(t('Drew a freehand outline: {shape}. Choose a code to apply to it.', { shape: describeShape(shape, pdf ? 'page' : 'picture') }));
         } else announce(t('That line does not enclose any of the picture. Draw all the way round the part you mean.'), 'assertive');
       } else {
         const p = pointOf(e);
@@ -560,7 +559,9 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
           announce(
             pdf
               ? t('A rectangle in the middle of the page. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.')
-              : t('A {shape} in the middle of the picture. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.', { shape: shapeSentence(shape) }),
+              : shape.shape === 'ellipse'
+                ? t('An ellipse in the middle of the picture. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.')
+                : t('A rectangle in the middle of the picture. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.'),
           );
         } else if (tool === 'polygon') {
           const p = crosshair ?? [0.5, 0.5];
@@ -693,32 +694,10 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
   const handles = activeToShow && activeToShow.shape !== 'polygon' && !readOnly ? (['nw', 'ne', 'se', 'sw'] as Corner[]) : [];
   const activeIds: number[] | 'draft' | null = draft ? 'draft' : selectedGroup ? selectedGroup.codings.map((c) => c.id) : null;
 
-  // The bar of codes floats under the area being worked on.
-  const bar = useMemo(() => {
-    if (!active || !floatingBar || readOnly || drag) return null;
-    const [x0, , , y1] = boundsOf(toScreenShape(active));
-    const left = Math.max(4, Math.min(x0 * shown.w, Math.max(4, shown.w - 280)));
-    const below = y1 * shown.h + 8;
-    const top = below + 44 > shown.h && shown.h > 120 ? Math.max(4, boundsOf(toScreenShape(active))[1] * shown.h - 48) : below;
-    return { left, top };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active, floatingBar, readOnly, drag, shown.w, shown.h, turns]);
-
-  // The bar is kept inside the part of the window the picture is shown in, whatever the picture's own width.
-  useLayoutEffect(() => {
-    const b = barEl.current;
-    const s = stage.current;
-    const c = canvasEl.current;
-    if (!bar || !b || !s || !c) {
-      setBarLeft(null);
-      return;
-    }
-    const cBox = c.getBoundingClientRect();
-    const sBox = s.getBoundingClientRect();
-    const wanted = cBox.left + bar.left;
-    const clamped = Math.max(sBox.left + 4, Math.min(wanted, sBox.right - b.offsetWidth - 4));
-    setBarLeft(Math.round(clamped - cBox.left));
-  }, [bar, frame.w, shown.w]);
+  // The bar of codes sits under the picture, never over it, so that no part of what is being coded is hidden. Its place is kept while
+  // there is nothing to code, so the page does not jump when an area is drawn.
+  const barPlace = floatingBar && !readOnly;
+  const bar = barPlace && active !== null && !drag;
 
   const polyline = vertices.length > 0 ? [...vertices, ...(hover && !drag ? [hover] : [])] : [];
   const stamp = surface.stamp;
@@ -853,7 +832,7 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
         {failed ? (
           <Notice kind="warning">{pdf ? t('The window could not draw this page. The PDF is kept in the project, and the coded areas are listed below.') : t('The window could not show this picture. Its file is kept in the project, and the coded areas are listed below.')}</Notice>
         ) : (
-          <div ref={canvasEl} className="img-canvas" style={{ width: shown.w, height: shown.h }} data-testid="image-canvas" data-turns={turns} data-zoom={zoom.toFixed(3)}>
+          <div className="img-canvas" style={{ width: shown.w, height: shown.h }} data-testid="image-canvas" data-turns={turns} data-zoom={zoom.toFixed(3)}>
             <img
               className="img-pic"
               key={pdf ? `${data.id}-${page}` : data.id}
@@ -955,14 +934,19 @@ export function ImageView(props: { data: SourceData; image?: SourceImage | null;
                   })
                 : null}
             </svg>
-            {bar ? (
-              <div ref={barEl} className="img-float" style={{ left: barLeft ?? bar.left, top: bar.top }} data-testid="image-float">
-                <FloatingCodeBar />
-              </div>
-            ) : null}
           </div>
         )}
       </div>
+
+      {barPlace ? (
+        <div className="img-float-place">
+          {bar ? (
+            <div className="img-float" data-testid="image-float">
+              <FloatingCodeBar />
+            </div>
+          ) : null}
+        </div>
+      ) : null}
 
       <SelectionLine />
       <section className="img-below" aria-labelledby="img-areas-h">

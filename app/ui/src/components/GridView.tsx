@@ -156,6 +156,24 @@ export function GridView(props: { data: SourceData; thread: boolean }) {
     [rows, total, ensureVisible],
   );
 
+  // Arriving from a search result or a retrieved passage: go to the row that holds it.
+  const arrival = useApp((s) => s.pendingJump);
+  useEffect(() => {
+    if (!arrival || arrival.sourceId !== data.id || total === 0) return;
+    const timer = window.setTimeout(() => {
+      const unit = data.units[Math.max(unitIndexAt(data.units, arrival.start), 0)];
+      const at = rows.findIndex((r) => r.unit.id === unit.id);
+      if (at >= 0) {
+        moveTo(at, false);
+        scroller.current?.focus({ preventScroll: true });
+        announce(t('Row {row} of {total}.', { row: num(at + 1), total: num(total) }));
+      }
+      if (arrival.codingId !== undefined) selectCoding(arrival.codingId);
+      appStore.set({ pendingJump: null });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [arrival, data.id, data.units, rows, total, moveTo]);
+
   const jump = useCallback(
     (direction: 1 | -1) => {
       const from = rows[active]?.unit.start ?? 0;

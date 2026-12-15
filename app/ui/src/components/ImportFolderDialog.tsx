@@ -7,6 +7,7 @@ import { announce } from '../state/announce';
 import { appStore } from '../state/app';
 import type { FolderImportResult } from '../types';
 import { Notice, plural } from './common';
+import { ReadingChoices, readingOptions, type Reading } from './ReadingChoices';
 import { Tick } from './Tick';
 import { t, tn } from '../i18n';
 import { engineText } from '../i18n/engine';
@@ -16,6 +17,7 @@ export function ImportFolderDialog() {
   const [path, setPath] = useState('');
   const [label, setLabel] = useState('');
   const [deep, setDeep] = useState(true);
+  const [reading, setReading] = useState<Reading>({ sourceType: '', unitKind: '', interviewers: '' });
   const [pictureWhen, setPictureWhen] = useState(false);
   const [pictureCamera, setPictureCamera] = useState(false);
   const [picturePlace, setPicturePlace] = useState(false);
@@ -41,6 +43,7 @@ export function ImportFolderDialog() {
         path: target,
         recursive: deep,
         ...(label.trim() ? { folder: label.trim() } : {}),
+        ...readingOptions(reading),
         ...(pictureWhen || pictureCamera || picturePlace ? { picture_variables: { when: pictureWhen, camera: pictureCamera, place: picturePlace } } : {}),
       });
       await refreshSources();
@@ -136,6 +139,11 @@ export function ImportFolderDialog() {
               <polyline points="1 9 7 14 15 4" fill="none" stroke="currentColor" strokeWidth="2.4" />
             </svg>
           </div>{t('Include the folders inside it')}</Checkbox>
+              <fieldset className="bk-picture-facts" data-testid="folder-reading">
+                <legend>{t('How the files are read')}</legend>
+                <p className="help">{t('These choices apply to every file in the folder.')}</p>
+                <ReadingChoices idPrefix="folder" value={reading} onChange={(change) => setReading({ ...reading, ...change })} />
+              </fieldset>
               <fieldset className="bk-picture-facts" data-testid="folder-picture-facts">
                 <legend>{t('Photographs in the folder')}</legend>
                 <p className="help">{t('A photograph carries the facts its camera wrote into it. Tick any to keep them as variables of a case named for each picture. Nothing is kept unless you tick it, and a picture that does not say a thing gets no variable for it.')}</p>

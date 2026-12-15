@@ -51,7 +51,7 @@ export function QdcImportDialog() {
       <Modal className="modal modal-wide">
         <Dialog className="dialog" aria-labelledby="qdc-title">
           <Heading slot="title" id="qdc-title" className="dialog-title">{t('Import a codebook')}</Heading>
-          <p className="muted">{t('Add the codes of a codebook file in the REFI-QDA format (.qdc) to this project. The tree, the colours, and the definitions come with them. A code that is already at that place in the codebook, by name, is left as it is.')}</p>
+          <p className="muted">{t('Add the codes of a codebook file in the REFI-QDA format (.qdc) to this project. The tree, the colours, and the definitions come with them, and the rating scales and groups when PrismQDA made the file. Examples and counterexamples are passages of a document, so a codebook file does not hold them. A code that is already at that place in the codebook, by name, is left as it is.')}</p>
           {error ? <Notice>{error}</Notice> : null}
           {done ? (
             <div data-testid="qdc-report">

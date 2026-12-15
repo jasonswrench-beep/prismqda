@@ -4,7 +4,7 @@ Version 2 · 2026-11-05 · follows [SPECIFICATION.md](SPECIFICATION.md) section 
 
 This is the order to build PrismQDA in, what each stage delivers, and the test that must pass before the next stage starts. It sets no dates. A milestone ends only when its gate passes.
 
-**The *Where it stands* column below was written on 2026-11-05 and has not been kept up.** [TODO.md](../TODO.md) is the current list, and its section *Not built yet from the 1.0 cut* was checked against the code on 2026-11-10.
+**The *Where it stands* column below was written on 2026-11-05 and has not been kept up.** Concept maps and the report builder, listed further on as still to come, are built. [TODO.md](../TODO.md) is the current list, and its section *Not built yet from the 1.0 cut* was checked against the code on 2026-11-10.
 
 ## 1. At a glance
 

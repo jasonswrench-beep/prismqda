@@ -245,6 +245,12 @@ fn describe(t: &Tok) -> &'static str {
     }
 }
 
+/// True when text typed where plain words are looked for is written in the search language: a wildcard `*`, a phrase in quotation marks,
+/// or an operator in capitals. Anything else is plain words there.
+pub(crate) fn is_search_language(q: &str) -> bool {
+    q.contains('*') || q.matches('"').count() >= 2 || q.split_whitespace().any(|w| matches!(w, "AND" | "OR" | "NOT" | "NEAR") || w.starts_with("NEAR/"))
+}
+
 impl Query {
     pub fn parse(q: &str) -> Result<Query> {
         let toks = lex(q)?;
@@ -399,6 +405,11 @@ pub struct SearchHit {
     pub spans: Vec<(i64, i64)>,
     /// The scope's text, shortened around the first match.
     pub snippet: String,
+    /// Which unit of the document it is, counting from 1 as the grid does; `null` when the document has no units.
+    pub row: Option<i64>,
+    pub speaker: Option<String>,
+    /// The cases the unit itself belongs to (the person who wrote an answer, the thread a post is in); not those of the whole document.
+    pub case_names: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -489,10 +500,41 @@ impl Project {
                     scope_end: s1,
                     spans: abs,
                     snippet: snippet(scope_text, spans.first().map(|(a, b)| (a - b0, b - b0))),
+                    row: None,
+                    speaker: None,
+                    case_names: Vec::new(),
                 });
             }
         }
+        self.name_units(&mut out.hits)?;
         Ok(out)
+    }
+
+    /// Says which unit each hit is, who speaks in it, and whose it is, so that the hits of one large document can be told apart.
+    fn name_units(&self, hits: &mut [SearchHit]) -> Result<()> {
+        let mut cases = self.conn.prepare(
+            "SELECT c.name FROM case_member m JOIN research_case c ON c.id = m.case_id WHERE m.unit_id = ?1 ORDER BY c.name",
+        )?;
+        let mut units = self.conn.prepare("SELECT id, speaker FROM unit WHERE source_id = ?1 ORDER BY start_offset, id")?;
+        let mut at: Option<i64> = None;
+        let mut rows: std::collections::HashMap<i64, (i64, Option<String>)> = Default::default();
+        for h in hits {
+            let Some(unit) = h.unit_id else { continue };
+            if at != Some(h.source_id) {
+                rows = units
+                    .query_map([h.source_id], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, Option<String>>(1)?)))?
+                    .enumerate()
+                    .map(|(i, r)| r.map(|(id, speaker)| (id, (i as i64 + 1, speaker))))
+                    .collect::<std::result::Result<_, _>>()?;
+                at = Some(h.source_id);
+            }
+            if let Some((row, speaker)) = rows.get(&unit) {
+                h.row = Some(*row);
+                h.speaker = speaker.clone();
+            }
+            h.case_names = cases.query_map([unit], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        }
+        Ok(())
     }
 
     /// The sources a search or an autocoding run looks in: every source in the order the document list shows them,

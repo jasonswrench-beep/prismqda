@@ -3877,13 +3877,27 @@ audio.bk-media-element {
 .img-handle.corner-sw {
   cursor: nesw-resize;
 }
+.img-float-place {
+  flex: none;
+  min-height: 2.75rem;
+  padding: 0.25rem 1rem;
+}
 .img-float {
-  position: absolute;
-  z-index: 3;
   width: max-content;
+  max-width: 100%;
 }
 .img-float .float-bar-row {
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
+}
+.bk-phases ol {
+  margin: 0;
+  padding-left: 1.4rem;
+}
+.bk-phases li {
+  margin: 0.35rem 0;
+}
+.bk-phases summary {
+  cursor: pointer;
 }
 .img-below {
   flex: none;
@@ -5010,6 +5024,23 @@ svg [tabindex]:focus-visible {
   z-index: 1;
   background: var(--panel-2);
   font-weight: 600;
+  /* A long name (an e-mail address) wraps instead of taking the whole window. */
+  min-width: 6rem;
+  max-width: 18rem;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+/* The heading of the frozen column stays with it, above the other headings. */
+.ve-grid thead th:first-child {
+  inset-inline-start: 0;
+  z-index: 3;
+}
+/* An edge on the frozen column, so that a value cut off as it scrolls under does not read as part of the name. It is a shadow because a
+   border of a collapsed table stays behind when the cell is held in place. */
+.ve-grid thead th:first-child,
+.ve-grid tbody th[scope='row'] {
+  box-shadow: inset -2px 0 0 var(--line-strong), 6px 0 6px -4px rgb(0 0 0 / 0.35);
+  padding-inline-end: 0.9rem;
 }
 .ve-level {
   display: block;

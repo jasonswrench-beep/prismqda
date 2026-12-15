@@ -76,6 +76,7 @@ fn plan(action: &str) -> Option<&'static str> {
         "query.freeze" => "Took back the freeze of the query",
         "query.unfreeze" => "Froze the query again",
         "project.ai_mode" => "Changed the project's AI setting back",
+        "project.research_questions" => "Put back the earlier research question",
         "source.share" => "Restored whether the document may be sent to an AI",
         "media.link" => "Took back the link to the recording",
         "media.unlink" => "Linked the recording to the document again",
@@ -93,6 +94,8 @@ fn plan(action: &str) -> Option<&'static str> {
         "map.add_codes" => "Took the codes off the map",
         "codebook.snapshot" => "Removed the codebook version you saved",
         "case.add" => "Removed the case you added",
+        "case.rename" => "Put back the case's earlier name",
+        "case.delete" => "Put back the case you deleted, with what belonged to it",
         "variable.apply" => "Took back the change to the variable",
         "case.assign" => "Took the source out of the case",
         "case.unassign" => "Put the source back in the case",
@@ -139,7 +142,7 @@ impl Project {
         }
         let Some(what) = plan(&p.action) else {
             return Err(Error::Invalid(format!(
-                "the newest change ({}) is too large to undo automatically; earlier changes cannot be undone past it",
+                "The newest change ({}) is too large to undo automatically, and earlier changes cannot be undone past it. To go back to before it, open a backup copy of the project made before that change.",
                 describe(&p.action)
             )));
         };
@@ -552,6 +555,9 @@ fn reverse(tx: &Transaction, p: &Pending) -> Result<()> {
         "project.ai_mode" => {
             changed(tx.execute("UPDATE project SET ai_mode = ?1 WHERE id = 1", [text(&p.before, "ai_mode")])?)?;
         }
+        "project.research_questions" => {
+            changed(tx.execute("UPDATE project SET research_questions = ?1 WHERE id = 1", [text(&p.before, "research_questions")])?)?;
+        }
         "media.link" | "media.unlink" => {
             // The link is put back as it was: taken away when there was none, or the earlier recording linked again.
             let id = need(target)?;
@@ -686,6 +692,31 @@ fn reverse(tx: &Transaction, p: &Pending) -> Result<()> {
                 ));
             }
             changed(tx.execute("DELETE FROM research_case WHERE id = ?1", [id])?)?;
+        }
+        "case.rename" => {
+            let id = need(target)?;
+            changed(tx.execute("UPDATE research_case SET name = ?1 WHERE id = ?2", params![p.before["name"].as_str(), id])?)?;
+        }
+        "case.delete" => {
+            let id = need(target)?;
+            tx.execute(
+                "INSERT INTO research_case (id, name, notes) VALUES (?1, ?2, ?3)",
+                params![id, p.before["name"].as_str().unwrap_or(""), p.before["notes"].as_str().unwrap_or("")],
+            )?;
+            // A document or a variable that has gone since is passed over.
+            for m in p.before["members"].as_array().into_iter().flatten() {
+                tx.execute(
+                    "INSERT INTO case_member (case_id, source_id, unit_id)
+                     SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM source WHERE id = ?2) OR EXISTS (SELECT 1 FROM unit WHERE id = ?3)",
+                    params![id, m[0].as_i64(), m[1].as_i64()],
+                )?;
+            }
+            for v in p.before["values"].as_array().into_iter().flatten() {
+                tx.execute(
+                    "INSERT INTO attribute_value (attribute_id, target_id, value) SELECT ?1, ?2, ?3 WHERE EXISTS (SELECT 1 FROM attribute WHERE id = ?1)",
+                    params![v[0].as_i64(), id, v[1].as_str()],
+                )?;
+            }
         }
         "variable.apply" => {
             let id = need(target)?;

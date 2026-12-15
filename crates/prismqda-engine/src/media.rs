@@ -22,6 +22,8 @@ const AUDIO: &[&str] = &["mp3", "wav", "m4a", "aac", "flac", "ogg", "oga", "opus
 const VIDEO: &[&str] = &["mp4", "mov", "avi", "mkv", "webm", "m4v"];
 /// The most one request for a part of a recording returns, so a player that asks for the whole file is given it in pieces.
 pub const MAX_CHUNK: u64 = 4 * 1024 * 1024;
+/// How many files and folders are looked at when moved recordings are searched for, so that a whole drive is not read by accident.
+const MAX_FILES_LOOKED_AT: usize = 200_000;
 /// How much of each end of a recording goes into its fingerprint.
 const FINGERPRINT_EDGE: u64 = 1024 * 1024;
 
@@ -74,6 +76,17 @@ pub struct MediaRow {
     pub found: bool,
     /// False when the file at the path is not the size it was when it was linked, so it was probably replaced.
     pub unchanged: bool,
+}
+
+/// What looking through a folder for moved recordings did.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct FoundMedia {
+    /// The recordings that were found and are linked at their new place.
+    pub linked: Vec<MediaRow>,
+    /// Names of recordings for which the folder has a file of that name that is not the same recording.
+    pub different: Vec<String>,
+    /// Names of recordings the folder does not have.
+    pub not_found: Vec<String>,
 }
 
 /// A piece of a recording, for a player that asks for a range of bytes.
@@ -232,6 +245,59 @@ impl Project {
         event::insert(&tx, &self.actor, &self.session, "media.link", Some(("source", source_id)), before.as_ref().map(row_json).as_ref(), Some(&row_json(&row)))?;
         tx.commit()?;
         Ok(row)
+    }
+
+    /// Looks through a folder, and the folders in it, for every recording that is no longer at its place, and links each one that is
+    /// found there. A file counts only when it has the recording's name and is the same recording (its fingerprint).
+    pub fn find_moved_media(&mut self, folder: &str) -> Result<FoundMedia> {
+        self.ensure_writable()?;
+        let root = Path::new(folder.trim());
+        if !root.is_absolute() {
+            return Err(Error::Invalid("type the full path of the folder the recordings are in now, for example C:\\Recordings".to_string()));
+        }
+        refuse_network_path(folder.trim())?;
+        if !root.is_dir() {
+            return Err(Error::Invalid(format!("{} is not a folder", root.display())));
+        }
+        let missing: Vec<MediaRow> = self.list_media()?.into_iter().filter(|m| !m.found).collect();
+        let mut out = FoundMedia::default();
+        if missing.is_empty() {
+            return Ok(out);
+        }
+        // Every file in the folder that has the name of a missing recording. Links to other folders are not followed.
+        let mut places: Vec<(String, std::path::PathBuf)> = Vec::new();
+        let (mut pending, mut seen) = (vec![root.to_path_buf()], 0usize);
+        while let Some(dir) = pending.pop() {
+            let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+            for entry in entries.flatten() {
+                seen += 1;
+                if seen > MAX_FILES_LOOKED_AT {
+                    return Err(Error::Invalid(format!("that folder holds more than {MAX_FILES_LOOKED_AT} files and folders; choose the folder the recordings are in")));
+                }
+                let Ok(kind) = entry.file_type() else { continue };
+                let name = entry.file_name().to_string_lossy().to_lowercase();
+                if kind.is_dir() {
+                    pending.push(entry.path());
+                } else if kind.is_file() && missing.iter().any(|m| m.file_name.to_lowercase() == name) {
+                    places.push((name, entry.path()));
+                }
+            }
+        }
+        places.sort();
+        for m in missing {
+            let name = m.file_name.to_lowercase();
+            let here: Vec<&std::path::PathBuf> = places.iter().filter(|(n, _)| *n == name).map(|(_, p)| p).collect();
+            let same = here.iter().find(|p| recording_fingerprint(&p.to_string_lossy()).is_ok_and(|(f, _)| f == m.fingerprint));
+            match same {
+                Some(p) => {
+                    let path = p.to_string_lossy().to_string();
+                    out.linked.push(self.link_media(m.source_id, &path)?);
+                }
+                None if here.is_empty() => out.not_found.push(m.file_name),
+                None => out.different.push(m.file_name),
+            }
+        }
+        Ok(out)
     }
 
     /// Takes the link to a recording away. The recording itself is not touched.

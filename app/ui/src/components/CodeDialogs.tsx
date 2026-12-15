@@ -5,8 +5,10 @@ import { PALETTE, nextColor } from '../lib/labels';
 import { descendantIds, pathLabel } from '../lib/tree';
 import { applyCode, addCode, mergeCodes, saveSnapshot, setCounterexample, splitCode } from '../state/actions';
 import { appStore, focusCenter, useApp, type PendingReplace } from '../state/app';
+import { announce } from '../state/announce';
 import type { SegmentRow } from '../types';
-import { sliceScalar } from '../offsets';
+import { excerpt } from '../lib/excerpt';
+import { describeShape } from '../lib/regions';
 import { Notice, plural } from './common';
 import { compareText, rich, t, tn } from '../i18n';
 
@@ -179,11 +181,33 @@ export function MergeDialog({ codeId }: { codeId: number }) {
 
 // ---------------------------------------------------------------- split
 
+/** How many passages the split dialog draws at once. */
+const SPLIT_SHOWN = 200;
+
 export function SplitDialog({ codeId }: { codeId: number }) {
   const codes = useApp((s) => s.codes);
-  const data = useApp((s) => s.sourceData);
+  const openId = useApp((s) => s.currentSourceId);
   const code = codes.find((c) => c.id === codeId);
-  const mine = useMemo(() => (data ? data.codings.filter((c) => c.code_id === codeId) : []), [data, codeId]);
+  // Every passage of the code in the project, the open document's first; `null` while they are being read.
+  const [mine, setMine] = useState<SegmentRow[] | null>(null);
+  const [total, setTotal] = useState(0);
+  const [search, setSearch] = useState('');
+  useEffect(() => {
+    let live = true;
+    call('segments.list', { code_ids: [codeId], exact_codes: true, limit: 5000 })
+      .then((r) => {
+        if (!live) return;
+        const here = (s: SegmentRow) => (s.source_id === openId ? 0 : 1);
+        setMine([...r.segments].sort((a, b) => here(a) - here(b)));
+        setTotal(r.total);
+      })
+      .catch((e) => live && (setMine([]), setError(toApiError(e).message)));
+    return () => {
+      live = false;
+    };
+  }, [codeId, openId]);
+  const needle = search.trim().toLowerCase();
+  const found = (mine ?? []).filter((s) => needle === '' || `${s.text} ${s.source_name}`.toLowerCase().includes(needle));
   const [name, setName] = useState('');
   const [definition, setDefinition] = useState('');
   const [chosen, setChosen] = useState<ReadonlySet<number>>(new Set());
@@ -205,7 +229,7 @@ export function SplitDialog({ codeId }: { codeId: number }) {
     if (chosen.size === 0) return setError(t('Choose at least one coding to move to the new code.'));
     setBusy(true);
     try {
-      await splitCode(codeId, name, [...chosen], definition);
+      await splitCode(codeId, name, [...chosen], definition, nextColor(codes));
       close();
     } catch (e) {
       setError(toApiError(e).message);
@@ -216,7 +240,7 @@ export function SplitDialog({ codeId }: { codeId: number }) {
   return (
     <Shell title={t('Split {name}', { name: code.name })} id="split-title">
       {error ? <Notice>{error}</Notice> : null}
-      <p>{rich('Make a new code next to <strong>{name}</strong> and move the codings you choose to it. The codings are listed from the source you have open ({name2}).', { name: code.name, name2: data?.name ?? t('none open'), strong: (inside) => <strong>{inside}</strong> })}</p>
+      <p>{rich('Make a new code next to <strong>{name}</strong> and move the codings you choose to it. The codings of every document are listed.', { name: code.name, strong: (inside) => <strong>{inside}</strong> })}</p>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -234,30 +258,43 @@ export function SplitDialog({ codeId }: { codeId: number }) {
         </TextField>
         <fieldset className="field">
           <legend>{t('Codings to move ({size} chosen)', { size: chosen.size })}</legend>
-          {mine.length === 0 ? (
-            <p className="muted">{t('This source has no codings with {name}. Open a source that has some, then try again.', { name: code.name })}</p>
+          {mine === null ? (
+            <p className="muted" role="status">{t('Loading…')}</p>
+          ) : mine.length === 0 ? (
+            <p className="muted">{t('No passage is coded with {name}, so there is nothing to move.', { name: code.name })}</p>
           ) : (
-            <ul className="check-list">
-              {mine.slice(0, 200).map((c) => {
-                const words = sliceScalar(data!.text, data!.index, c.start, Math.min(c.end, c.start + 120)).replace(/\s+/g, ' ');
+            <>
+            {mine.length > 10 ? (
+              <TextField value={search} onChange={setSearch} className="field">
+                <Label>{t('Show only passages or documents with')}</Label>
+                <Input autoComplete="off" />
+              </TextField>
+            ) : null}
+            {found.length === 0 ? <p className="muted">{t('No passage has these words.')}</p> : null}
+            <ul className="check-list" data-testid="split-list">
+              {found.slice(0, SPLIT_SHOWN).map((c) => {
+                const words = c.region?.shape === 'span' ? describeShape(c.region) : c.kind === 'text' ? `“${excerpt(c.text, 120)}”` : c.text;
                 return (
-                  <li key={c.id}>
-                    <Checkbox isSelected={chosen.has(c.id)} onChange={(on) => toggle(c.id, on)} className="check">
+                  <li key={c.coding_id}>
+                    <Checkbox isSelected={chosen.has(c.coding_id)} onChange={(on) => toggle(c.coding_id, on)} className="check">
                       <div className="box" aria-hidden="true">
                         <svg viewBox="0 0 18 18" width="14" height="14" focusable="false">
                           <polyline points="1 9 7 14 15 4" fill="none" stroke="currentColor" strokeWidth="2.4" />
                         </svg>
                       </div>
-                      '{words}'
+                      <span>{words} <span className="muted">{c.source_name}</span></span>
                     </Checkbox>
                   </li>
                 );
               })}
             </ul>
+            {found.length > SPLIT_SHOWN ? <p className="muted">{t('The first {shown} of {count} are listed. Type some words above to find the others.', { shown: SPLIT_SHOWN, count: found.length })}</p> : null}
+            {total > mine.length ? <p className="muted">{t('Only the first {count} passages of the code can be chosen here.', { count: mine.length })}</p> : null}
+            </>
           )}
         </fieldset>
         <div className="actions">
-          <Button type="submit" className="primary" isDisabled={busy || mine.length === 0}>{t('Split')}</Button>
+          <Button type="submit" className="primary" isDisabled={busy || !mine || mine.length === 0}>{t('Split')}</Button>
           <Button type="button" onPress={close}>{t('Cancel')}</Button>
         </div>
       </form>
@@ -325,6 +362,9 @@ export function ReplaceExclusiveDialog({ pending }: { pending: PendingReplace })
         <Button
           onPress={() => {
             close();
+            // The question that opened this box is not left in the status bar once it is answered.
+            announce('', 'assertive');
+            announce(t('Cancelled. Nothing was coded.'));
             focusCenter();
           }}
         >{t('Cancel')}</Button>

@@ -4,11 +4,14 @@
 
 import type { CodeRow, RegionShape, SegmentsArgs } from '../types';
 import { compareText, num, t, tn } from '../i18n';
+import { readSearch, satisfies } from './searchWords';
 
 export type RetrievalMode = 'all' | 'open';
 
 /** The most segments asked for at once; the pane says when there are more. */
 export const MAX_PASSAGES = 500;
+/** The most asked for while a search is typed: the search is done on the rows here, so it has to have them all. */
+export const MAX_SEARCHED = 20_000;
 
 /** Adds the id if it is not in the list, removes it if it is. */
 export function toggleId(ids: readonly number[], id: number): number[] {
@@ -25,8 +28,9 @@ export function pruneActive(ids: readonly number[], codes: readonly Pick<CodeRow
  * The request for the segments. With no code chosen it asks for every coding, so the table is never empty just because
  * nothing was chosen. A parent code brings its sub-codes with it, as it does everywhere else.
  */
-export function passagesRequest(codeIds: readonly number[], mode: RetrievalMode, openSourceId: number | null): SegmentsArgs {
-  const args: SegmentsArgs = { limit: MAX_PASSAGES, workingSet: true };
+export function passagesRequest(codeIds: readonly number[], mode: RetrievalMode, openSourceId: number | null, caseId: number | null = null, searching = false): SegmentsArgs {
+  const args: SegmentsArgs = { limit: searching ? MAX_SEARCHED : MAX_PASSAGES, workingSet: true };
+  if (caseId !== null) args.case_ids = [caseId];
   if (codeIds.length > 0) args.code_ids = [...codeIds];
   if (mode === 'open') {
     // "The open document" with no document open matches nothing, which the pane explains.
@@ -44,12 +48,13 @@ export function scopeChip(codeCount: number, mode: RetrievalMode): string {
 }
 
 /** What narrows the table, in few words, for the status bar; null when nothing does. */
-export function describeFilters(f: { codeCount: number; mode: RetrievalMode; caseName: string | null; query: string }): string | null {
+export function describeFilters(f: { codeCount: number; mode: RetrievalMode; caseName: string | null; query: string; workingSet?: boolean }): string | null {
   const parts: string[] = [];
-  if (f.codeCount > 0) parts.push(`${f.codeCount} ${f.codeCount === 1 ? 'code' : 'codes'}`);
+  if (f.codeCount > 0) parts.push(tn(f.codeCount, { one: '{count} code', other: '{count} codes' }));
   if (f.mode === 'open') parts.push(t('open document'));
   if (f.caseName) parts.push(t('case {caseName}', { caseName: f.caseName }));
   if (f.query.trim() !== '') parts.push(t('search "{query}"', { query: f.query.trim() }));
+  if (f.workingSet) parts.push(t('working set'));
   return parts.length === 0 ? null : parts.join(', ');
 }
 
@@ -88,14 +93,12 @@ export interface ResultRow {
 export type SortKey = 'source' | 'code' | 'case' | 'excerpt' | 'notes';
 export type SortDirection = 'ascending' | 'descending';
 
-/** Keeps the rows that contain every typed word in the document, code, case, excerpt, or notes (case does not matter). */
+/** Keeps the rows whose document, code, case, excerpt, and notes satisfy the search (see searchWords; capitals do not matter). */
 export function searchRows<T extends ResultRow>(rows: readonly T[], query: string): T[] {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-  if (words.length === 0) return [...rows];
-  return rows.filter((r) => {
-    const hay = `${r.source_name} ${r.code_name} ${r.case_name} ${r.text} ${r.notes}`.toLowerCase();
-    return words.every((w) => hay.includes(w));
-  });
+  const search = readSearch(query);
+  if (search.length === 0) return [...rows];
+  // The columns are kept apart, so that a phrase is not found half in one and half in the next.
+  return rows.filter((r) => satisfies(search, [r.source_name, r.code_name, r.case_name, r.text, r.notes].join(' | ')));
 }
 
 function compareNames(a: string, b: string): number {

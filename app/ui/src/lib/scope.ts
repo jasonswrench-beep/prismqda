@@ -48,19 +48,42 @@ function paragraphIndexAt(paragraphs: readonly Span[], caret: number): number {
   return found;
 }
 
-export function scopeAt(args: { paragraphs: readonly Span[]; units: readonly UnitRow[]; mode: CodingMode; caret: number }): Scope {
-  const { paragraphs, units, mode, caret } = args;
-  if (mode === 'unit' && units.length > 0) {
+/** "Turn 3 of 27 (P04)", "Answer 2 of 9", "Unit 4 of 20": how the status bar and the jumps count the same units. */
+function unitLabel(u: UnitRow, i: number, count: number, caseName?: string): string {
+  // The speaker of a turn, or else the case the unit belongs to (the respondent of a survey answer).
+  const name = u.speaker || caseName;
+  const who = name ? ` (${name})` : '';
+  const n = { i: i + 1, count, who };
+  switch (u.kind) {
+    case 'speaker_turn':
+      return t('Turn {i} of {count}{who}', n);
+    case 'sentence':
+      return t('Sentence {i} of {count}{who}', n);
+    case 'survey_response':
+      return t('Answer {i} of {count}{who}', n);
+    default:
+      return t('Unit {i} of {count}{who}', n);
+  }
+}
+
+/**
+ * The stretch the Codings here panel lists. A source split into units (turns, answers, sentences) is counted by its units in either
+ * way of coding, so the panel and the status bar agree; text outside every unit (the header lines of a transcript, say) falls back to
+ * its paragraph and says it is outside the units. A source with no units is counted by paragraphs.
+ */
+export function scopeAt(args: { paragraphs: readonly Span[]; units: readonly UnitRow[]; mode: CodingMode; caret: number; caseOf?: ReadonlyMap<number, string> }): Scope {
+  const { paragraphs, units, caret } = args;
+  if (units.length > 0) {
     const i = unitIndexForCaret(units, caret);
     if (i >= 0) {
       const u = units[i];
-      const who = u.speaker ? ` (${u.speaker})` : '';
-      return { kind: 'unit', start: u.start, end: u.end, label: t('Unit {i} of {count}{who}', { i: i + 1, count: units.length, who }) };
+      return { kind: 'unit', start: u.start, end: u.end, label: unitLabel(u, i, units.length, args.caseOf?.get(u.id)) };
     }
   }
   const p = paragraphIndexAt(paragraphs, caret);
   if (p < 0) return { kind: 'none', start: 0, end: 0, label: t('Nothing here yet') };
   const para = paragraphs[p];
+  if (units.length > 0) return { kind: 'paragraph', start: para.start, end: para.end, label: t('Outside the units, in lines before or between them') };
   return { kind: 'paragraph', start: para.start, end: para.end, label: t('Paragraph {number} of {count}', { number: p + 1, count: paragraphs.length }) };
 }
 

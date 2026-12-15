@@ -31,6 +31,9 @@ pub struct SegmentFilter {
     /// of a picture (area 7 is -7).
     #[serde(default)]
     pub coding_ids: Option<Vec<i64>>,
+    /// Only codings that belong to one of these cases, through their document or through their unit.
+    #[serde(default)]
+    pub case_ids: Option<Vec<i64>>,
 }
 
 /// One coding, with the text it covers.
@@ -66,6 +69,9 @@ pub struct CodedSegment {
     pub unit_external_id: Option<String>,
     pub speaker: Option<String>,
     pub created_at: String,
+    /// The cases the words belong to, through their document or through their unit, with their names in the same order.
+    pub case_ids: Vec<i64>,
+    pub case_names: Vec<String>,
 }
 
 impl Project {
@@ -115,6 +121,14 @@ impl Project {
         let final_regions: Option<HashSet<i64>> = if wants_final { Some(self.final_region_ids()?.0) } else { None };
         let from_final = |r: &crate::final_layer::FinalRow| -> Raw { (r.id, r.start, r.end, r.code_id, r.coder_id, r.origin.clone(), "final".to_string(), r.rationale.clone(), Some(r.unit_id), r.created_at.clone(), r.rating) };
 
+        let cases = self.case_map()?;
+        let cases_at = |source: i64, unit: Option<i64>, start: i64| -> (Vec<i64>, Vec<String>) {
+            let ids = cases.cases_at(source, unit, start);
+            let names = ids.iter().map(|id| cases.names.get(id).cloned().unwrap_or_default()).collect();
+            (ids, names)
+        };
+        let wanted_case = |ids: &[i64]| filter.case_ids.as_ref().is_none_or(|w| ids.iter().any(|id| w.contains(id)));
+
         let mut out = Vec::new();
         for source in self.list_sources()? {
             if filter.source_ids.as_ref().is_some_and(|ids| !ids.contains(&source.id)) {
@@ -157,6 +171,10 @@ impl Project {
             let mut at: Vec<usize> = text.char_indices().map(|(b, _)| b).collect();
             at.push(text.len());
             for (id, start, end, code_id, coder_id, origin, layer, rationale, unit_id, created_at, rating) in rows {
+                let (case_ids, case_names) = cases_at(source.id, unit_id, start);
+                if !wanted_case(&case_ids) {
+                    continue;
+                }
                 let (s, e) = (start as usize, end as usize);
                 let quote = if e < at.len() && s <= e { text[at[s]..at[e]].to_string() } else { String::new() };
                 let (coder_name, coder_role) = coders.get(&coder_id).cloned().unwrap_or_default();
@@ -185,6 +203,8 @@ impl Project {
                     unit_external_id,
                     speaker,
                     created_at,
+                    case_ids,
+                    case_names,
                 });
             }
         }
@@ -206,6 +226,11 @@ impl Project {
                 .collect();
             regions.sort_by_key(|r| r.source_id);
             for r in regions {
+                // An area has no place among the words, so it belongs to the cases of its document only.
+                let (case_ids, case_names) = cases_at(r.source_id, None, -1);
+                if !wanted_case(&case_ids) {
+                    continue;
+                }
                 let (source_name, folder) = sources.get(&r.source_id).cloned().unwrap_or_default();
                 let (coder_name, coder_role) = coders.get(&r.coder_id).cloned().unwrap_or_default();
                 out.push(CodedSegment {
@@ -230,6 +255,8 @@ impl Project {
                     unit_external_id: None,
                     speaker: None,
                     created_at: r.created_at.clone(),
+                    case_ids,
+                    case_names,
                     page: pdfs.contains(&r.source_id).then_some(r.page),
                     region: Some(r.shape),
                 });

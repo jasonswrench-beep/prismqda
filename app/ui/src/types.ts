@@ -404,6 +404,12 @@ export interface CaseRow {
   units: number;
   /** The documents that belong to the case (listed by newer engines). */
   source_ids?: number[];
+  /** The documents the case reaches, whole or through units of them (1.0.2 engines). */
+  documents?: number;
+  /** Its own units and every unit of the documents that belong to it whole (1.0.2 engines). */
+  units_reached?: number;
+  /** The first document it reaches and the offset of its first unit there, for opening it. */
+  open_at?: [number, number] | null;
 }
 
 export interface CodeRow {
@@ -546,6 +552,8 @@ export interface TemplateRow {
   summary: string;
   seed_codes: { name: string; definition: string }[];
   phases: { id?: string; title?: string; name?: string }[];
+  /** The method's rules; `coding_mode` is `unit` when the method codes whole units, else null. */
+  rules?: { coding_mode?: string | null };
 }
 
 /** What the launcher learns about a file without opening it as a project. */
@@ -721,6 +729,52 @@ export interface SurveyMapping {
   attribute_columns?: AttributeColumn[];
   unit_id_column?: string | null;
   unit_attribute_columns?: AttributeColumn[];
+}
+
+/** How a table of posts or comments, one row each, is read. */
+export interface SocialMapping {
+  id_column: string;
+  text_column: string;
+  parent_column?: string | null;
+  author_column?: string | null;
+  author_role_column?: string | null;
+  timestamp_column?: string | null;
+  /** Each value of this column is one thread, and becomes one document. */
+  container_column?: string | null;
+  likes_column?: string | null;
+}
+
+/** The method a project follows: the phase being worked on, and every phase with its checklist. */
+export interface TemplateState {
+  template: { id: string; name: string; notes: string[]; rules: { require_definition: boolean; require_inclusion_exclusion: boolean; require_anchor: boolean } };
+  current_phase: string | null;
+  phases: { id: string; title: string; goal: string; memo_prompts: string[]; items: { text: string; done: boolean }[]; status: string }[];
+}
+
+/** Something the method asks of a code that the code does not have. */
+export interface CodebookIssue {
+  code_id: number | null;
+  name: string;
+  problem: string;
+}
+
+/** What looking through a folder for moved recordings did. */
+export interface FoundRecordings {
+  linked: MediaRow[];
+  /** A file of the right name that is not the recording that was linked. */
+  different: string[];
+  not_found: string[];
+}
+
+/** What an import does with the sources of a library file that are already in the project. */
+export type KnownSources = 'skip' | 'update' | 'again';
+
+export interface KnownOutcome {
+  skipped: number;
+  unchanged: number;
+  updated: { source_id: number; name: string; codings_moved: number; codings_removed: number }[];
+  failed: { source_id: number; name: string; message: string }[];
+  backup: string | null;
 }
 
 export interface SummarySource {
@@ -1954,6 +2008,7 @@ export interface ImportOptionsArgs {
   unit_kind?: UnitKind;
   interviewers?: string[];
   mapping?: SurveyMapping;
+  social_mapping?: SocialMapping;
   picture_variables?: PictureVariables;
 }
 
@@ -1975,6 +2030,8 @@ export interface InspectBatch {
   media?: InspectMedia;
   /** Present when the file is a picture. */
   picture?: PictureFacts | null;
+  /** The sources of a Reference Manager file that are already documents of the project. */
+  known?: { source_id: number; name: string }[];
 }
 
 export interface InspectTable {
@@ -2000,6 +2057,8 @@ export interface ImportRunResult {
   summary: ImportSummary;
   /** The recording that came in with its captions, when the file was a recording. */
   media?: MediaRow;
+  /** What was done with the sources of a library file that were already here. */
+  known?: KnownOutcome;
 }
 
 /** What taking a revised file as the new version of a document did. */
@@ -2063,9 +2122,14 @@ export interface ExportArgs {
   path: string;
   overwrite?: boolean;
   include_inactive?: boolean;
+  /** The program's release, for the codebook file that names what made it. */
+  app_version?: string;
   code_ids?: number[];
   coder_ids?: number[];
   source_ids?: number[];
+  /** Only these codings, by number. */
+  coding_ids?: number[];
+  layer?: 'coder' | 'final';
 }
 
 export interface ExportResult {
@@ -2244,6 +2308,11 @@ export interface SearchHit {
   scope_end: number;
   spans: [number, number][];
   snippet: string;
+  /** Which unit of the document it is, counting from 1; null when the document has none. */
+  row?: number | null;
+  speaker?: string | null;
+  /** The cases the unit itself belongs to. */
+  case_names?: string[];
 }
 
 export interface SearchResult {
@@ -2483,6 +2552,9 @@ export interface SegmentRow {
   unit_external_id: string | null;
   speaker: string | null;
   created_at: string;
+  /** The cases the words belong to, through their document or their unit, and their names in the same order. */
+  case_ids?: number[];
+  case_names?: string[];
 }
 
 /** A link between two coded passages, with both (decision 162). */
@@ -2510,6 +2582,8 @@ export interface SegmentsArgs {
   exact_codes?: boolean;
   coder_ids?: number[];
   layer?: 'coder' | 'final';
+  /** Only passages of these cases, through their document or their unit. */
+  case_ids?: number[];
 }
 
 export interface SegmentsResult {
@@ -3305,7 +3379,7 @@ export interface Commands {
   'backup.dir': { args: { dir: string | null; check?: boolean }; result: { dir: string | null } };
 
   'import.inspect': { args: ImportOptionsArgs; result: InspectResult };
-  'import.run': { args: ImportOptionsArgs & { force?: boolean }; result: ImportRunResult };
+  'import.run': { args: ImportOptionsArgs & { force?: boolean; known?: KnownSources }; result: ImportRunResult };
   'image.get': { args: { source_id: number }; result: (SourceImage & { source_id: number; created_at: string }) | null };
   'image.list': { args: Record<string, never>; result: (SourceImage & { source_id: number; created_at: string })[] };
   'image.save_copy': { args: { source_id: number; path: string }; result: { path: string } };
@@ -3327,10 +3401,11 @@ export interface Commands {
   'media.get': { args: { source_id: number }; result: MediaRow | null };
   'media.list': { args: Record<string, never>; result: MediaRow[] };
   'media.link': { args: { source_id: number; path: string }; result: MediaRow };
+  'media.find_in_folder': { args: { folder: string }; result: FoundRecordings };
   'media.unlink': { args: { source_id: number }; result: Record<string, never> };
   'import.revise': { args: ImportOptionsArgs & { source_id: number }; result: ReviseResult };
   'import.folder': {
-    args: { path: string; recursive?: boolean; folder?: string; include_tables?: boolean; force?: boolean; picture_variables?: PictureVariables };
+    args: { path: string; recursive?: boolean; folder?: string; source_type?: SourceType; unit_kind?: UnitKind; interviewers?: string[]; include_tables?: boolean; force?: boolean; picture_variables?: PictureVariables };
     result: FolderImportResult;
   };
 
@@ -3340,6 +3415,7 @@ export interface Commands {
   'unit.list': { args: { source_id: number }; result: UnitRow[] };
   'unit.attributes': { args: { source_id: number }; result: AttributeValueRow[] };
   'case.list': { args: Record<string, never>; result: CaseRow[] };
+  'case.unit_members': { args: { source_id: number }; result: { case_id: number; source_id: number; unit_id: number; start: number; end: number }[] };
   'case.variables': { args: Record<string, never>; result: CaseVariable[] };
   'explore.summary': { args: { scope?: ExploreScope }; result: CodeSummaryRow[] };
   'explore.profile': { args: { code_id: number; include_descendants?: boolean; scope?: ExploreScope }; result: CodeProfile };
@@ -3397,13 +3473,17 @@ export interface Commands {
   'code.retire': { args: { id: number }; result: Record<string, never> };
   'code.restore': { args: { id: number }; result: Record<string, never> };
   'code.merge': { args: { from: number; into: number }; result: { codings_moved: number; children_moved: number } };
-  'code.split': { args: { from: number; name: string; coding_ids: number[]; definition?: string }; result: CodeRow };
+  'code.split': { args: { from: number; name: string; coding_ids: number[]; definition?: string; color?: string }; result: CodeRow };
   'codebook.snapshot': { args: { note: string }; result: { version: number } };
   'codebook.versions': { args: Record<string, never>; result: CodebookVersion[] };
   'codebook.version': { args: { version: number }; result: CodebookSnapshot };
 
   'coder.list': { args: Record<string, never>; result: CoderRow[] };
   'template.list': { args: Record<string, never>; result: TemplateRow[] };
+  'template.state': { args: Record<string, never>; result: TemplateState };
+  'template.tick': { args: { phase: string; item: number; done: boolean }; result: TemplateState };
+  'template.move': { args: { phase: string }; result: TemplateState };
+  'template.check': { args: Record<string, never>; result: CodebookIssue[] };
   'file.stat': { args: { path: string }; result: FileStat };
   'text.read': { args: { path: string }; result: TextFile };
   'text.write': { args: { path: string; text: string; replace?: boolean }; result: { path: string; bytes: number } };
@@ -3501,6 +3581,8 @@ export interface Commands {
   'coding.rating': { args: { id: number; rating: number | null }; result: Record<string, never> };
   'coding.history': { args: { id: number }; result: CodingHistoryEvent[] };
   'case.add': { args: { name: string; notes?: string }; result: CaseRow };
+  'case.rename': { args: { id: number; name: string }; result: CaseRow };
+  'case.delete': { args: { id: number }; result: Record<string, never> };
   'case.assign': { args: { case_id: number; source_id: number }; result: Record<string, never> };
   'case.unassign': { args: { case_id: number; source_id: number }; result: Record<string, never> };
 
@@ -3565,6 +3647,7 @@ export interface Commands {
   'ai.run': { args: { id: number }; result: AiRunDetail };
   'ai.disclosure': { args: Record<string, never>; result: { text: string } };
   'ai.set_mode': { args: { mode: 'packet' | 'off' }; result: ProjectInfo };
+  'project.set_research_questions': { args: { text: string }; result: ProjectInfo };
   'source.set_do_not_share': { args: { id: number; do_not_share: boolean }; result: Record<string, never> };
   'segments.list': { args: SegmentsArgs; result: SegmentsResult };
 

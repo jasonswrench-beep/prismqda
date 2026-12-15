@@ -390,6 +390,16 @@
       "file": "components/pointerDrag.ts",
       "text": "Escape",
       "why": "the name of a key, compared with the key that was pressed"
+    },
+    {
+      "file": "components/CodebookPane.tsx",
+      "text": "Enter",
+      "why": "the name of a key, compared with the key that was pressed"
+    },
+    {
+      "file": "components/CodePickerDialog.tsx",
+      "text": "Escape",
+      "why": "the name of a key, compared with the key that was pressed"
     }
   ],
   "dynamic": [

@@ -160,7 +160,7 @@ export async function runTranslations(ctx, api) {
     h.equal(await d.getByTestId('translation-report').count(), 0, 'nothing is offered to add');
     await d.getByLabel('Translation file').fill(path.join(workDir, 'missing.csv'));
     await d.getByRole('button', { name: 'Read this file' }).click();
-    await d.getByText(/cannot read/).waitFor();
+    await d.getByText(/cannot read/i).waitFor();
     h.check(true, 'a file that is not there is told');
     await d.getByLabel('Translation file').fill('es.json');
     await d.getByRole('button', { name: 'Read this file' }).click();

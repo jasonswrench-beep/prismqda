@@ -81,7 +81,7 @@ pub use import::{
     ImportedUnit,
 };
 pub use model::{AppliesTo, CoderRole, CodingMode, Level, MemoKind, MemoScope, Origin, ProposalOrigin, RunKind, SourceType, UnitKind};
-pub use ops::{sha256_hex, NewCode, NewCoder, NewCoding, NewSource};
+pub use ops::{sha256_hex, LibrarySource, NewCode, NewCoder, NewCoding, NewSource};
 pub use project::{check_backup_dir, NewProject, OpenOptions, Project, ProjectInfo, DEFAULT_KEEP_BACKUPS, PROJECT_EXTENSION};
 pub use template::{built_in_templates, find_template, CodebookIssue, ItemState, Phase, PhaseState, Rules, SeedCode, Template, TemplateState};
 pub use undo::UndoOutcome;
@@ -108,7 +108,7 @@ pub use integration::{
 pub use mixed::{QualitizeOutcome, QualitizePlan, QualitizeSpec, QualitizeTakeBack, QualitizeUndo, QualitizeValue};
 pub use search::{Query, Scan, SearchFilter, SearchHit, SearchResults};
 pub use proposal::{BatchSummary, DecisionOutcome, NewProposal, Passage, ProposalBatch, ProposalRow};
-pub use media::{default_recording_description, media_kind, mime_for, recording_fingerprint, MediaChunk, MediaRow, SourceRecording, MAX_CHUNK};
+pub use media::{default_recording_description, FoundMedia, media_kind, mime_for, recording_fingerprint, MediaChunk, MediaRow, SourceRecording, MAX_CHUNK};
 pub use image::{default_description, exif_orientation, image_kind_of_name, picture_details, read_image, sniff, ImageAttachment, ImageData, ImageRow, PictureDetails, IMAGE_MIMES, MAX_IMAGE_BYTES, MAX_IMAGE_SIDE};
 pub use dataprep::{date_part, DatePart, GroupFunction, SampleSize};
 pub use datatable::{long_to_wide, wide_to_long, SplitGroup, SplitPlan, MAX_SPLIT_GROUPS, DataTable, GroupTable, LongToWide, MergeColumn, MergeSpec, MergeVariablesOutcome, SortKey, Summary, WideToLong, MAX_TABLE_ROWS};

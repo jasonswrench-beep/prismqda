@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Autocomplete, Dialog, Header, Heading, Input, ListBox, ListBoxItem, ListBoxSection, Modal, ModalOverlay, SearchField, type Key } from 'react-aria-components';
+import { Autocomplete, Button, Dialog, Header, Heading, Input, ListBox, ListBoxItem, ListBoxSection, Modal, ModalOverlay, SearchField, type Key } from 'react-aria-components';
 import { call, toApiError } from '../bridge';
 import { openAt } from '../state/actions';
 import { appStore, useApp } from '../state/app';
@@ -7,9 +7,19 @@ import { COMMANDS, GROUP_LABELS, commandMatches, runCommand } from '../state/com
 import type { SearchHit } from '../types';
 import { Icon } from './Icon';
 import { plural } from './common';
-import { t, tn } from '../i18n';
+import { describeWorkingSet } from '../lib/workingSet';
+import { currentWorkingSet } from '../state/workingSet';
+import { num, t, tn } from '../i18n';
 
-const MAX_HITS = 20;
+/** How many places are listed at first, and how many more each press of Show more lists. */
+const FIRST_HITS = 20;
+const MORE_HITS = 50;
+
+/** Where a place is: the document, and the row, the case, or the speaker when the document has units. */
+function placeOf(h: SearchHit): string {
+  const unit = h.row ? t('row {row}', { row: num(h.row) }) : '';
+  return [h.source_name, unit, (h.case_names ?? []).join(', '), h.speaker ?? ''].filter(Boolean).join(', ');
+}
 
 /**
  * Ctrl+K: one box that finds a command by its name and finds words in the text of every source. A person who
@@ -20,6 +30,7 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
   const [q, setQ] = useState('');
   const [result, setResult] = useState<{ query: string; hits: SearchHit[]; total: number; truncated: boolean } | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [limit, setLimit] = useState(FIRST_HITS);
   // Close only if this box is still the open dialog: a command it just ran may have opened another one.
   const close = () => appStore.set((s) => (s.dialog?.kind === 'palette' ? { dialog: null } : {}));
   const searchOnly = mode === 'search';
@@ -37,7 +48,7 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
     let cancelled = false;
     const timer = window.setTimeout(async () => {
       try {
-        const r = await call('search.run', { query: typed, limit: MAX_HITS });
+        const r = await call('search.run', { query: typed, limit });
         if (cancelled) return;
         setResult({ query: typed, hits: r.hits, total: r.total, truncated: r.truncated });
         setProblem(null);
@@ -51,7 +62,7 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
       cancelled = true;
       window.clearTimeout(timer);
     };
-  }, [typed]);
+  }, [typed, limit]);
 
   const hits = result && result.query === typed ? result.hits : [];
 
@@ -72,8 +83,14 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
   if (typed.length >= 2) {
     if (problem) summary = problem;
     else if (result && result.query === typed) summary = result.truncated
-        ? t('{places} in the text (the first {max} are listed).', { places: tn(result.total, { one: '{count} place', other: '{count} places' }), max: MAX_HITS })
+        ? t('{places} in the text (the first {max} are listed).', { places: tn(result.total, { one: '{count} place', other: '{count} places' }), max: num(result.hits.length) })
         : t('{places} in the text.', { places: tn(result.total, { one: '{count} place', other: '{count} places' }) });
+    // The text search follows the documents and cases of the working set, so it says when it did not look everywhere.
+    const set = currentWorkingSet();
+    if (!problem && summary !== '' && (set.sourceIds !== null || set.caseIds !== null)) {
+      const parts = describeWorkingSet({ sourceIds: set.sourceIds, caseIds: set.caseIds, codeIds: null }, { sources: state.sources.length, cases: state.cases.length, codes: 0 });
+      summary = `${summary} ${t('Only the working set was searched: {parts}.', { parts: parts.join('; ') })}`;
+    }
   }
 
   return (
@@ -83,7 +100,14 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
           <Heading slot="title" className="visually-hidden">
             {searchOnly ? t('Search the text') : t('Search or run a command')}
           </Heading>
-          <Autocomplete inputValue={q} onInputChange={setQ} filter={() => true}>
+          <Autocomplete
+            inputValue={q}
+            onInputChange={(v) => {
+              setQ(v);
+              setLimit(FIRST_HITS);
+            }}
+            filter={() => true}
+          >
             <SearchField aria-label={searchOnly ? t('Search the text of every source') : t('Search the text, or type a command')} autoFocus className="palette-search">
               <Icon name="cmd-search" size={18} />
               <Input placeholder={searchOnly ? t('Search the text of every source') : t('Search the text, or type a command')} />
@@ -99,8 +123,8 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
                 <ListBoxSection className="palette-section">
                   <Header className="palette-header">{t('In the text')}</Header>
                   {hits.map((h, i) => (
-                    <ListBoxItem key={`hit-${i}`} id={`hit-${i}`} textValue={`${h.source_name}: ${h.snippet}`} className="palette-item palette-hit">
-                      <span className="palette-hit-source">{h.source_name}</span>
+                    <ListBoxItem key={`hit-${i}`} id={`hit-${i}`} textValue={`${placeOf(h)}: ${h.snippet}`} className="palette-item palette-hit">
+                      <span className="palette-hit-source">{placeOf(h)}</span>
                       <span className="palette-hit-snippet">{h.snippet}</span>
                     </ListBoxItem>
                   ))}
@@ -128,6 +152,11 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
           <p className="palette-summary" role="status">
             {summary}
           </p>
+          {hits.length > 0 && result?.truncated ? (
+            <div className="actions palette-more">
+              <Button onPress={() => setLimit((n) => n + MORE_HITS)} data-testid="palette-more">{t('Show {count} more places', { count: num(Math.min(MORE_HITS, result.total - hits.length)) })}</Button>
+            </div>
+          ) : null}
         </Dialog>
       </Modal>
     </ModalOverlay>

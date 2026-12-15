@@ -7,6 +7,7 @@ import { appStore, useApp } from '../state/app';
 import type { LinkRelations, PassageLink, SegmentRow } from '../types';
 import { Icon } from './Icon';
 import { SegmentQuote } from './SegmentQuote';
+import { excerpt } from '../lib/excerpt';
 import { Notice } from './common';
 import { t } from '../i18n';
 
@@ -245,7 +246,7 @@ export function LinkPassageDialog(props: { codingId: number }) {
           <RadioGroup value={chosen === null ? '' : String(chosen)} onChange={(v) => setChosen(Number(v))} aria-label={t('Passages to link to')} className="link-choices" data-testid="link-choices">
             {candidates.map((s) => (
               <Radio key={s.coding_id} value={String(s.coding_id)} className="react-aria-Radio ac-radio link-choice" data-testid="link-choice">
-                <span className="ac-radio-label">{s.kind === 'text' ? `“${s.text.replace(/\s+/g, ' ').slice(0, 140)}”` : s.text}</span>
+                <span className="ac-radio-label">{s.kind === 'text' ? `“${excerpt(s.text, 140)}”` : s.text}</span>
                 <span className="ac-radio-help">{`${s.source_name} · ${s.code_name}`}</span>
               </Radio>
             ))}

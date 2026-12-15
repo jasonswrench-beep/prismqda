@@ -119,3 +119,18 @@ fn units_give_their_speaker_and_their_own_identifier() {
     assert_eq!(with_unit.unit_external_id, None, "no identifier was imported");
     assert!(segs.iter().filter(|s| s.unit_id.is_none()).all(|s| s.speaker.is_none()));
 }
+
+#[test]
+fn each_segment_says_whose_it_is_and_cases_narrow_the_list() {
+    let dir = TempDir::new().unwrap();
+    let mut f = fixture(&dir);
+    let a = code_it(&mut f.p, f.one, 0, 4, f.parent, f.ada);
+    code_it(&mut f.p, f.two, 2, 6, f.child, f.ben);
+    let case = f.p.add_case("P01", "").unwrap().id;
+    f.p.assign_source_to_case(case, f.one).unwrap();
+    let all = f.p.coded_segments(&SegmentFilter::default()).unwrap();
+    assert_eq!(all.iter().map(|s| s.case_names.clone()).collect::<Vec<_>>(), [vec!["P01".to_string()], vec![]]);
+    let only = f.p.coded_segments(&SegmentFilter { case_ids: Some(vec![case]), ..Default::default() }).unwrap();
+    assert_eq!(only.iter().map(|s| (s.coding_id, s.case_ids.clone())).collect::<Vec<_>>(), [(a, vec![case])]);
+    assert!(f.p.coded_segments(&SegmentFilter { case_ids: Some(vec![]), ..Default::default() }).unwrap().is_empty());
+}

@@ -93,7 +93,26 @@ export function CodebookPane() {
         })
     : undefined;
 
+  // A code is applied by a double-click or by Enter on its row, as the help says, and never by one click or tap: the tree's own
+  // action would fire on a single touch, pen, or screen-reader press, and code words the person only meant to choose a code for.
+  const applyFromRow = (target: EventTarget | null): boolean => {
+    const el = target as HTMLElement | null;
+    if (!el || el.closest('button, [slot="chevron"]')) return false;
+    const key = el.closest('[data-key]')?.getAttribute('data-key');
+    const id = key ? Number(key) : NaN;
+    if (Number.isNaN(id)) return false;
+    void applyCode(id);
+    return true;
+  };
+
   const onKeyDownCapture = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'Enter' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && (e.target as HTMLElement).matches('[data-key]')) {
+      if (applyFromRow(e.target)) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      return;
+    }
     const kind = interpretCodebookKey(e.nativeEvent);
     if (!kind) return;
     const row = (e.target as HTMLElement).closest('[data-key]');
@@ -110,7 +129,11 @@ export function CodebookPane() {
     const fav = slotOf(favorites, c.id);
     const status = c.status === 'active' ? '' : c.status === 'retired' ? t('retired') : t('merged into another code');
     const shown = chosen.includes(c.id);
-    const name = [c.name, status, tn(c.usage, { one: '{count} coding', other: '{count} codings' }), fav ? t('favorite {fav}', { fav }) : '', shown ? t('its passages are shown') : ''].filter(Boolean).join(', ');
+    const total = subtreeUsage(node);
+    const own = tn(c.usage, { one: '{count} coding', other: '{count} codings' });
+    // The number shown counts the sub-codes too, so the words say both when they differ.
+    const counted = total === c.usage ? own : t('{codings}, {total} with its sub-codes', { codings: own, total });
+    const name = [c.name, status, counted, fav ? t('favorite {fav}', { fav }) : '', shown ? t('its passages are shown') : ''].filter(Boolean).join(', ');
     return (
       <TreeItem key={c.id} id={c.id} textValue={c.name} aria-label={name} className={`code-item status-${c.status}${node.onlyAsParent ? ' only-parent' : ''}`}>
         <TreeItemContent>
@@ -127,8 +150,8 @@ export function CodebookPane() {
               )}
               <span className="code-dot" aria-hidden="true" style={{ ['--swatch-color' as string]: c.color }} />
               <span className={`code-name${node.children.length > 0 ? ' group' : ''}`}>{c.name}</span>
-              <span className="code-count" aria-hidden="true">
-                ({subtreeUsage(node)})
+              <span className="code-count" aria-hidden="true" title={counted}>
+                ({total})
               </span>
               {shown ? <Icon name="code-activated" size={14} className="shown-mark" /> : null}
               {c.kind === 'theme' ? <span className="tag">{t('theme')}</span> : null}
@@ -258,7 +281,7 @@ export function CodebookPane() {
         </SearchField>
       ) : null}
 
-      <div className="tree-wrap" onKeyDownCapture={onKeyDownCapture}>
+      <div className="tree-wrap" onKeyDownCapture={onKeyDownCapture} onDoubleClick={(e) => applyFromRow(e.target)}>
         {filtered.nodes.length === 0 ? (
           <p className="empty">{codes.length === 0 ? t('No codes yet. Add one with "Add code", or select text and press I to make a code from the words.') : t('No code matches that search.')}</p>
         ) : (
@@ -283,7 +306,6 @@ export function CodebookPane() {
               for (const id of parents) if (!keys.has(id)) next.add(id);
               setCollapsed(next);
             }}
-            onAction={(key) => void applyCode(Number(key))}
           >
             {renderNode}
           </Tree>

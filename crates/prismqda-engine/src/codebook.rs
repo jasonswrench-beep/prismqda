@@ -511,7 +511,8 @@ impl Project {
         Ok(MergeOutcome { codings_moved: moved_ids.len() + moved_regions.len(), children_moved })
     }
 
-    /// Splits a code: makes a new code beside it and moves the chosen codings to it.
+    /// Splits a code: makes a new code beside it and moves the chosen codings to it. A coded area of a picture or stretch of a
+    /// recording is given by its number made negative (area 7 is -7), as it is in a list of passages.
     pub fn split_code(&mut self, from: i64, new: &NewCode, coding_ids: &[i64]) -> Result<i64> {
         self.ensure_writable()?;
         if coding_ids.is_empty() {
@@ -525,7 +526,8 @@ impl Project {
         new.parent_id = source.parent_id;
         // Check every coding belongs to the code first, so a mistake changes nothing.
         for cid in coding_ids {
-            let owner: Option<i64> = self.conn.query_row("SELECT code_id FROM coding WHERE id = ?1", [cid], |r| r.get(0)).optional()?;
+            let table = if *cid < 0 { "region" } else { "coding" };
+            let owner: Option<i64> = self.conn.query_row(&format!("SELECT code_id FROM {table} WHERE id = ?1"), [cid.abs()], |r| r.get(0)).optional()?;
             match owner {
                 None => return Err(Error::NotFound { what: "coding", id: *cid }),
                 Some(o) if o != from => return Err(Error::Invalid(format!("coding {cid} does not use code {from}"))),
@@ -535,7 +537,8 @@ impl Project {
         let new_id = self.add_code(&new)?;
         let tx = self.conn.transaction()?;
         for cid in coding_ids {
-            tx.execute("UPDATE coding SET code_id = ?1 WHERE id = ?2", params![new_id, cid])?;
+            let table = if *cid < 0 { "region" } else { "coding" };
+            tx.execute(&format!("UPDATE {table} SET code_id = ?1 WHERE id = ?2"), params![new_id, cid.abs()])?;
         }
         event::insert(
             &tx,

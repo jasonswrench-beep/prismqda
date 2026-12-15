@@ -527,7 +527,14 @@ pub fn parse_mbox(bytes: &[u8], opts: &ImportOptions) -> Result<ImportBatch> {
         }
         previous_blank = line.iter().all(|b| b.is_ascii_whitespace());
         if let Some(m) = current.as_mut() {
-            m.extend_from_slice(line);
+            // A message line that began "From " was written as ">From " so it would not start a new message (and ">From " as
+            // ">>From ", in the mboxrd way); one ">" is taken off to give the line back as it was written.
+            let quoted = line.iter().take_while(|&&b| b == b'>').count();
+            if quoted > 0 && line[quoted..].starts_with(b"From ") {
+                m.extend_from_slice(&line[1..]);
+            } else {
+                m.extend_from_slice(line);
+            }
         }
     }
     if let Some(m) = current.take() {
@@ -633,6 +640,17 @@ mod tests {
         assert_eq!(display_name("Maria Lopez <maria@example.org>"), "Maria Lopez");
         assert_eq!(display_name("\"Lopez, Maria\" <m@example.org>"), "Lopez, Maria");
         assert_eq!(display_name("<m@example.org>"), "m@example.org");
+    }
+
+    #[test]
+    fn a_quoted_from_line_in_a_mailbox_is_given_back_as_written() {
+        let mbox = b"From a@example.org Tue Nov  3 14:05:00 2026\nFrom: Ana <a@example.org>\nSubject: Week\nDate: Tue, 3 Nov 2026 14:05:00 +0000\n\nHello.\n>From now on we meet on Mondays.\n> From the old thread: keep this.\n\nFrom b@example.org Tue Nov  3 15:00:00 2026\nFrom: Ben <b@example.org>\nSubject: Re: Week\nDate: Tue, 3 Nov 2026 15:00:00 +0000\n\nFine.\n";
+        let batch = parse_mbox(mbox, &ImportOptions::default()).unwrap();
+        let all: String = batch.sources.iter().map(|s| s.text.as_str()).collect::<Vec<_>>().join("\n");
+        assert!(all.contains("\nFrom now on we meet on Mondays."), "{all}");
+        assert!(!all.contains(">From now on"), "{all}");
+        assert!(all.contains("> From the old thread"), "a quoted reply line is left alone: {all}");
+        assert!(all.contains("Fine."), "the second message is still a message of its own");
     }
 
     #[test]

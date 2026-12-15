@@ -1,12 +1,14 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Button, Cell, Checkbox, Column, Menu, MenuItem, MenuTrigger, Popover, Row, SearchField, Input, Label, Separator, Table, TableBody, TableHeader, ToggleButton, type Key, type Selection, type SortDescriptor } from 'react-aria-components';
+import { Button, Cell, Checkbox, Column, Menu, MenuItem, MenuTrigger, Popover, Row, SearchField, Input, Label, Separator, Table, TableBody, TableHeader, Text, ToggleButton, type Key, type Selection, type SortDescriptor } from 'react-aria-components';
 import { call, toApiError } from '../bridge';
 import { highlightColor } from '../lib/labels';
 import { describeShape } from '../lib/regions';
-import { describePassages, passagesRequest, previewText, pruneActive, searchRows, sortRows, type ResultRow, type SortKey } from '../lib/retrieval';
+import { describeFilters, describePassages, passagesRequest, previewText, pruneActive, searchRows, sortRows, type ResultRow, type SortKey } from '../lib/retrieval';
 import { pathLabel } from '../lib/tree';
 import { openAt, resetScope, selectCoding, setActiveCodes, setRetrievalCase, setRetrievalMode, setRetrievalQuery, setRetrievalView } from '../state/actions';
-import { appStore, useApp } from '../state/app';
+import { announce } from '../state/announce';
+import { narrows } from '../lib/workingSet';
+import { appStore, useApp, type ListedPassages } from '../state/app';
 import type { AreaShape, SegmentRow } from '../types';
 import { ClipPlaylist, type PlaylistClip } from './ClipPlaylist';
 import { Icon } from './Icon';
@@ -22,6 +24,24 @@ interface Result {
 
 /** How many rows are drawn at a time. The rest are one press away: drawing hundreds of rows on every coding made coding feel slow. */
 const PAGE = 100;
+
+/** A passage as a row of the table. */
+function rowOf(s: SegmentRow): ResultRow {
+  return {
+    coding_id: s.coding_id,
+    source_id: s.source_id,
+    source_name: s.source_name,
+    code_id: s.code_id,
+    code_name: s.code_name,
+    text: s.text,
+    notes: s.rationale ?? '',
+    case_name: (s.case_names ?? []).join(', '),
+    start: s.start,
+    end: s.end,
+    region: s.region,
+    page: s.page,
+  };
+}
 
 const COLUMN_KEYS: Record<string, SortKey> = { source: 'source', code: 'code', case: 'case', excerpt: 'excerpt', notes: 'notes' };
 
@@ -53,7 +73,7 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
   const [drawn, setDrawn] = useState(PAGE);
 
   const ids = useMemo(() => pruneActive(chosen, codes), [chosen, codes]);
-  const request = useMemo(() => passagesRequest(ids, mode, openId), [ids, mode, openId]);
+  const request = useMemo(() => passagesRequest(ids, mode, openId, caseId, query.trim() !== ''), [ids, mode, openId, caseId, query]);
   const requestKey = JSON.stringify(request);
   const activeCodes = useMemo(() => codes.filter((c) => c.status === 'active').sort((a, b) => compareText(pathLabel(codes, a.id), pathLabel(codes, b.id))), [codes]);
   const caseName = caseId === null ? null : (cases.find((c) => c.id === caseId)?.name ?? null);
@@ -90,12 +110,6 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [requestKey, codes, version, retry]);
 
-  const caseOfSource = useMemo(() => {
-    const m = new Map<number, string[]>();
-    for (const c of cases) for (const sid of c.source_ids ?? []) m.set(sid, [...(m.get(sid) ?? []), c.name]);
-    return m;
-  }, [cases]);
-
   const imageOf = useMemo(() => new Map(sources.filter((s) => s.image).map((s) => [s.id, s.image!])), [sources]);
   const pdfIds = useMemo(() => new Set(sources.filter((s) => s.pdf).map((s) => s.id)), [sources]);
   const recordingOf = useMemo(() => new Map(sources.filter((s) => s.recording).map((s) => [s.id, s.recording!])), [sources]);
@@ -103,32 +117,16 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
   const allRows = useMemo<(ResultRow & { color: string })[]>(() => {
     const byId = new Map(codes.map((c) => [c.id, c]));
     return (result?.segments ?? []).map((s) => ({
-      coding_id: s.coding_id,
-      source_id: s.source_id,
-      source_name: s.source_name,
-      code_id: s.code_id,
-      code_name: s.code_name,
-      text: s.text,
-      notes: s.rationale ?? '',
-      case_name: (caseOfSource.get(s.source_id) ?? []).join(', '),
-      start: s.start,
-      end: s.end,
-      region: s.region,
-      page: s.page,
+      ...rowOf(s),
       color: byId.get(s.code_id)?.color ?? '#808080',
     }));
-  }, [result, codes, caseOfSource]);
+  }, [result, codes]);
 
   const rows = useMemo(() => {
-    let r = allRows;
-    if (caseId !== null) {
-      const members = new Set(cases.find((c) => c.id === caseId)?.source_ids ?? []);
-      r = r.filter((x) => members.has(x.source_id));
-    }
-    r = searchRows(r, query);
+    const r = searchRows(allRows, query);
     const key = sort?.column ? (COLUMN_KEYS[String(sort.column)] ?? null) : null;
     return sortRows(r, key, sort?.direction ?? 'ascending');
-  }, [allRows, caseId, cases, query, sort]);
+  }, [allRows, query, sort]);
 
   // A different question starts again from the first rows.
   useEffect(() => setDrawn(PAGE), [requestKey, caseId, query, sort]);
@@ -164,7 +162,7 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
   const names = ids.map((id) => codes.find((c) => c.id === id)?.name ?? '').filter(Boolean);
   const stale = !result || result.key !== requestKey;
   // The engine lists at most MAX rows. When it cut the list and nothing was narrowed here, say how many there really are.
-  const cut = !!result && result.total > result.segments.length && caseId === null && query.trim() === '';
+  const cut = !!result && result.total > result.segments.length && query.trim() === '';
   const summary = result && !stale ? describePassages({ total: cut ? result.total : rows.length, shown: rows.length, codeNames: names, mode, sourceName: openName }) : '';
   // The segment shown in Segment Details can be hidden by a filter; the table says so and leaves the reader where it is.
   const outside = activeCoding !== null && !stale && !error && !rows.some((r) => r.coding_id === activeCoding);
@@ -174,6 +172,28 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
   const codesLabel = ids.length === 0 ? t('All Codes') : ids.length === 1 ? (codes.find((c) => c.id === ids[0])?.name ?? tn(1, { one: '{count} code', other: '{count} codes' })) : tn(ids.length, { one: '{count} code', other: '{count} codes' });
   const sourcesLabel = mode === 'open' ? t('The open document') : t('All Sources');
   const casesLabel = caseName ?? t('All Cases');
+
+  // The export dialog is given what is listed here and what is checked, so that the file can hold just those.
+  const exportListed = async () => {
+    let shown = rows.map((r) => r.coding_id);
+    if (result && result.total > result.segments.length) {
+      // The list holds only the first of them; the file is to hold them all.
+      try {
+        shown = searchRows((await call('segments.list', { ...request, limit: 1_000_000 })).segments.map(rowOf), query).map((r) => r.coding_id);
+      } catch (e) {
+        announce(toApiError(e).message, 'assertive');
+        return;
+      }
+    }
+    const set = appStore.get().workingSet;
+    const listed: ListedPassages = {
+      shown,
+      checked: checked === 'all' ? visible.map((r) => r.coding_id) : [...checked].map(Number),
+      filters: describeFilters({ codeCount: ids.length, mode, caseName, query, workingSet: narrows(set) }),
+      ...(set.finalLayer === true ? { layer: 'final' as const } : {}),
+    };
+    appStore.set({ dialog: { kind: 'export', what: 'segments', listed } });
+  };
 
   return (
     <section className="bk-results-wrap" aria-labelledby="h-retrieved">
@@ -264,7 +284,8 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
             <SearchField value={query} onChange={setRetrievalQuery} className="bk-segment-search" aria-label={t('Search segments')}>
               <Label className="visually-hidden">{t('Search segments')}</Label>
               <Icon name="cmd-search" size={16} />
-              <Input placeholder={t('Search segments…')} />
+              <Input placeholder={t('Search segments…')} title={t('Words, "a phrase", meeting*, and AND, OR, or NOT in capitals.')} />
+              <Text slot="description" className="visually-hidden">{t('Words, "a phrase", meeting*, and AND, OR, or NOT in capitals.')}</Text>
               <Button aria-label={t('Clear the search')}>×</Button>
             </SearchField>
             <MenuTrigger>
@@ -277,7 +298,7 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
                 aria-label={t('More segment actions')}
                 onAction={(key) => {
                   if (key === 'clear') resetScope();
-                  else if (key === 'export') appStore.set({ dialog: { kind: 'export', what: 'segments' } });
+                  else if (key === 'export') void exportListed();
                   else if (key === 'uncheck') setChecked(new Set());
                 }}
               >
@@ -310,7 +331,7 @@ export function RetrievedPane({ splitter }: { splitter: ReactNode }) {
           <p className="bk-results-state muted" role="status">{t('Loading segments…')}</p>
         ) : rows.length === 0 ? (
           <div className="bk-results-state" data-testid="results-empty">
-            <p>{mode === 'open' && openId === null ? t('No document is open.') : filtered ? t('No segment matches these filters.') : t('Nothing is coded yet. Select words in the reader and apply a code, and the segments appear here.')}</p>
+            <p>{mode === 'open' && openId === null ? t('No document is open.') : filtered ? query.trim() !== '' ? t('No segment matches these filters. A search finds every word typed; put a phrase in quotation marks, use meeting* for any ending, and OR in capitals for either word.') : t('No segment matches these filters.') : t('Nothing is coded yet. Select words in the reader and apply a code, and the segments appear here.')}</p>
             {filtered ? <Button onPress={() => resetScope()}>{t('Clear filters')}</Button> : null}
           </div>
         ) : view === 'gallery' ? (

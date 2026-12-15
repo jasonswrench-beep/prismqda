@@ -94,6 +94,45 @@ impl Table {
         self.columns[col].level.unwrap_or_else(|| self.guess_level(col))
     }
 
+    /// The level of a column that holds only numbers. A column named as a count (posts, answers, age, minutes) is a count, which has a
+    /// true zero (ratio). A bounded whole-number rating (0 to 10, or 1 to 10) has steps that are equal but no true zero (interval); one
+    /// with no more than seven steps from 1 is ordered categories (a Likert item). Anything else is ratio.
+    pub(crate) fn number_level(&self, col: usize) -> Level {
+        let name = self.columns[col].name.to_lowercase();
+        let words: Vec<&str> = name.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+        const COUNTS: [&str; 18] =
+            ["n", "num", "number", "count", "counts", "numbers", "total", "age", "years", "months", "days", "hours", "minutes", "seconds", "posts", "answers", "replies", "words"];
+        const RATINGS: [&str; 8] = ["rating", "score", "sat", "satisfaction", "likert", "agree", "agreement", "scale"];
+        if words.iter().any(|w| COUNTS.contains(w)) {
+            return Level::Ratio;
+        }
+        // A missing code (-99) is not a value of the scale.
+        let missing = &self.columns[col].missing_codes;
+        let values: Vec<f64> = (0..self.rows.len())
+            .filter_map(|r| match self.cell(r, col) {
+                c @ Cell::Number(x) if !missing.contains(&c.text()) => Some(*x),
+                _ => None,
+            })
+            .collect();
+        let distinct = values.iter().map(|x| x.to_bits()).collect::<HashSet<u64>>().len();
+        let whole = values.iter().all(|x| x.fract() == 0.0);
+        let (lo, hi) = values.iter().fold((f64::INFINITY, f64::NEG_INFINITY), |(lo, hi), &x| (lo.min(x), hi.max(x)));
+        let rating_name = words.iter().any(|w| RATINGS.contains(w) || w.ends_with("sat") || w.ends_with("rating"));
+        if whole && lo >= 0.0 && hi <= 10.0 {
+            if lo >= 1.0 && hi <= 7.0 && distinct <= 7 && !rating_name {
+                return Level::Ordinal;
+            }
+            if hi >= 5.0 || rating_name {
+                return Level::Interval;
+            }
+        }
+        if distinct <= 7 && whole && !rating_name {
+            Level::Ordinal
+        } else {
+            Level::Ratio
+        }
+    }
+
     /// Guesses a level from the values. Only a guess: the person confirms it in the import wizard.
     pub fn guess_level(&self, col: usize) -> Level {
         let mut distinct: HashSet<String> = HashSet::new();
@@ -124,7 +163,7 @@ impl Table {
             return Level::Nominal;
         }
         if numbers == non_empty {
-            return if distinct.len() <= 7 { Level::Ordinal } else { Level::Ratio };
+            return self.number_level(col);
         }
         // Sentences are text whatever the count; short repeated values are categories.
         if words >= 5 * non_empty {
@@ -157,8 +196,10 @@ impl Table {
                     words += t.split_whitespace().count();
                     numeric &= matches!(cell, Cell::Number(_));
                     dateish &= matches!(cell, Cell::Date(_));
-                    if samples.len() < max_samples && !samples.contains(&t) {
-                        samples.push(t.chars().take(120).collect());
+                    if samples.len() < max_samples && !distinct.contains(&t) {
+                        // A coded value is shown with its label, so that "1" reads as what it means.
+                        let shown = self.columns[c].value_labels.get(&t).map_or_else(|| t.clone(), |l| format!("{t} = {l}"));
+                        samples.push(shown.chars().take(120).collect());
                     }
                     distinct.insert(t);
                 }
@@ -516,10 +557,30 @@ mod tests {
     }
 
     #[test]
+    fn a_bounded_rating_is_interval_and_a_count_is_ratio() {
+        let col = |name: &str, values: &[f64]| Table {
+            columns: vec![Column::new(name)],
+            rows: values.iter().map(|&x| vec![Cell::Number(x)]).collect(),
+            ..Default::default()
+        };
+        assert_eq!(col("jobsat", &[0.0, 3.0, 7.0, 10.0, 8.0, 6.0, 9.0, 5.0, 2.0]).guess_level(0), Level::Interval, "a 0 to 10 rating");
+        assert_eq!(col("jobsat", &[6.0, 7.0, 8.0]).guess_level(0), Level::Interval, "a rating by its name, even with few values");
+        assert_eq!(col("answers_included", &[2.0, 3.0, 5.0, 4.0]).guess_level(0), Level::Ratio, "a count by its name");
+        assert_eq!(col("q4", &[1.0, 2.0, 5.0, 4.0, 3.0]).guess_level(0), Level::Ordinal, "a 1 to 5 item is ordered categories");
+        assert_eq!(col("country", &[1.0, 2.0, 3.0]).guess_level(0), Level::Ordinal, "country is not a count");
+        let mut coded = col("trust", &[0.0, 3.0, 10.0, 8.0, -99.0]);
+        coded.columns[0].missing_codes = vec!["-99".into()];
+        assert_eq!(coded.guess_level(0), Level::Interval, "a missing code does not hide the rating");
+        coded.columns[0].value_labels.insert("0".into(), "Not at all".into());
+        assert_eq!(coded.preview(2).columns[0].samples, ["0 = Not at all", "3"]);
+        assert_eq!(col("income", &(0..40).map(|i| f64::from(i) * 1000.0).collect::<Vec<_>>()).guess_level(0), Level::Ratio);
+    }
+
+    #[test]
     fn levels_are_guessed_from_the_values() {
         let s = survey();
         assert_eq!(s.guess_level(1), Level::Nominal, "few repeated words are categories");
-        assert_eq!(s.guess_level(2), Level::Ordinal, "few distinct numbers");
+        assert_eq!(s.guess_level(2), Level::Ratio, "a column named as a count (age) has a true zero, however few its values");
         assert_eq!(s.guess_level(3), Level::Text, "sentences are text, however few there are");
         let ratio = Table {
             columns: vec![Column::new("n")],

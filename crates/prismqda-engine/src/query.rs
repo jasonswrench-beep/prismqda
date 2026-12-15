@@ -89,6 +89,14 @@ pub struct CaseRow {
     /// The ids of the sources that are members, smallest first. A source that only appears through one
     /// of its units is not listed here; the unit is counted in `units`.
     pub source_ids: Vec<i64>,
+    /// The documents the case reaches, whole or through units of them, each once: a survey respondent's case reaches the one
+    /// document of answers, an interviewee's case the transcript.
+    pub documents: i64,
+    /// The units the case reaches: its own units, and every unit of the documents that belong to it whole (a transcript's turns).
+    pub units_reached: i64,
+    /// Where the case's material starts, for opening it: the first document it reaches and the offset of its first unit there
+    /// (0 for a whole document). `None` for a case with nothing in it.
+    pub open_at: Option<(i64, i64)>,
 }
 
 /// A unit that belongs to a case (a survey respondent's answers, a comment), with where it is in its source.
@@ -239,9 +247,10 @@ impl Project {
              ORDER BY c.id",
         )?;
         let rows = stmt.query_map([], |r| {
-            Ok(CaseRow { id: r.get(0)?, name: r.get(1)?, notes: r.get(2)?, sources: r.get(3)?, units: r.get(4)?, source_ids: Vec::new() })
+            Ok(CaseRow { id: r.get(0)?, name: r.get(1)?, notes: r.get(2)?, sources: r.get(3)?, units: r.get(4)?, source_ids: Vec::new(), documents: 0, units_reached: 0, open_at: None })
         })?;
         let mut cases: Vec<CaseRow> = rows.collect::<std::result::Result<_, _>>()?;
+        self.fill_reach(&mut cases, None)?;
 
         // The member sources of every case, in one pass.
         let mut by_case: HashMap<i64, Vec<i64>> = HashMap::new();
@@ -279,14 +288,60 @@ impl Project {
                         (SELECT COUNT(*) FROM case_member m WHERE m.case_id = c.id AND m.unit_id IS NOT NULL)
                  FROM research_case c WHERE c.id = ?1",
                 [id],
-                |r| Ok(CaseRow { id: r.get(0)?, name: r.get(1)?, notes: r.get(2)?, sources: r.get(3)?, units: r.get(4)?, source_ids: Vec::new() }),
+                |r| Ok(CaseRow { id: r.get(0)?, name: r.get(1)?, notes: r.get(2)?, sources: r.get(3)?, units: r.get(4)?, source_ids: Vec::new(), documents: 0, units_reached: 0, open_at: None }),
             )
             .optional()?
             .ok_or(Error::NotFound { what: "case", id })?;
         let mut members =
             self.conn.prepare("SELECT DISTINCT source_id FROM case_member WHERE case_id = ?1 AND source_id IS NOT NULL ORDER BY source_id")?;
         case.source_ids = members.query_map([id], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        self.fill_reach(std::slice::from_mut(&mut case), Some(id))?;
         Ok(case)
+    }
+
+    /// Fills `documents`, `units_reached`, and `open_at` of the cases given (all of them, or the one `only` names), in three grouped
+    /// passes over the members rather than a lookup per case.
+    fn fill_reach(&self, cases: &mut [CaseRow], only: Option<i64>) -> Result<()> {
+        let filter = if only.is_some() { "WHERE m.case_id = ?1" } else { "WHERE ?1 IS NULL" };
+        // Each member as the document it is in and where it starts there: a whole document at 0, a unit at its start.
+        let reach = format!(
+            "SELECT m.case_id, COALESCE(m.source_id, u.source_id) AS sid, CASE WHEN m.unit_id IS NULL THEN 0 ELSE u.start_offset END AS at
+             FROM case_member m LEFT JOIN unit u ON u.id = m.unit_id {filter}"
+        );
+        let mut documents: HashMap<i64, i64> = HashMap::new();
+        let mut open_at: HashMap<i64, (i64, i64)> = HashMap::new();
+        {
+            let mut stmt = self.conn.prepare(&format!("SELECT case_id, COUNT(DISTINCT sid) FROM ({reach}) WHERE sid IS NOT NULL GROUP BY case_id"))?;
+            for row in stmt.query_map([only], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))? {
+                let (c, n) = row?;
+                documents.insert(c, n);
+            }
+            let mut stmt = self.conn.prepare(&format!("SELECT case_id, sid, MIN(at) FROM ({reach}) WHERE sid IS NOT NULL GROUP BY case_id, sid ORDER BY case_id, sid"))?;
+            for row in stmt.query_map([only], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, i64>(2)?)))? {
+                let (c, sid, at) = row?;
+                open_at.entry(c).or_insert((sid, at));
+            }
+        }
+        let mut units: HashMap<i64, i64> = HashMap::new();
+        {
+            let mut stmt = self.conn.prepare(&format!(
+                "SELECT case_id, COUNT(DISTINCT uid) FROM (
+                     SELECT m.case_id, m.unit_id AS uid FROM case_member m {filter} AND m.unit_id IS NOT NULL
+                     UNION ALL
+                     SELECT m.case_id, u.id AS uid FROM case_member m JOIN unit u ON u.source_id = m.source_id {filter} AND m.source_id IS NOT NULL
+                 ) GROUP BY case_id"
+            ))?;
+            for row in stmt.query_map([only], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))? {
+                let (c, n) = row?;
+                units.insert(c, n);
+            }
+        }
+        for case in cases.iter_mut() {
+            case.documents = documents.get(&case.id).copied().unwrap_or(0);
+            case.units_reached = units.get(&case.id).copied().unwrap_or(0);
+            case.open_at = open_at.get(&case.id).copied();
+        }
+        Ok(())
     }
 
     /// Units by the identifier they had in the imported file (the `external_id` attribute), so codings

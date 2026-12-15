@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 5877,
+  "count": 5996,
   "messages": [
     {
       "id": " and {n} more",
@@ -126,7 +126,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:625"
+        "prismqda-engine/src/codebook.rs:628"
       ]
     },
     {
@@ -136,7 +136,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1362"
+        "prismqda-engine/src/explore.rs:1391"
       ]
     },
     {
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2234"
+        "prismqda-api/src/lib.rs:2303"
       ]
     },
     {
@@ -574,7 +574,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2281"
+        "prismqda-api/src/lib.rs:2350"
       ]
     },
     {
@@ -839,6 +839,16 @@
       ]
     },
     {
+      "id": "({done} of {count} done)",
+      "blanks": [
+        "done",
+        "count"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
+      ]
+    },
+    {
       "id": "({left_out} left out of coding)",
       "blanks": [
         "left_out"
@@ -869,6 +879,16 @@
       "id": "(capital letters matter)",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "(current phase, {done} of {count} done)",
+      "blanks": [
+        "done",
+        "count"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -1233,7 +1253,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1684"
+        "prismqda-api/src/lib.rs:1756"
       ]
     },
     {
@@ -1244,7 +1264,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1687"
+        "prismqda-api/src/lib.rs:1759"
       ]
     },
     {
@@ -1478,6 +1498,16 @@
       ]
     },
     {
+      "id": "{codings}, {total} with its sub-codes",
+      "blanks": [
+        "codings",
+        "total"
+      ],
+      "files": [
+        "components/CodebookPane.tsx"
+      ]
+    },
+    {
       "id": "{col} within each {row}",
       "blanks": [
         "col",
@@ -1494,7 +1524,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:484"
+        "prismqda-import/src/table.rs:525"
       ]
     },
     {
@@ -2013,7 +2043,8 @@
         "components/team/Coach.tsx",
         "lib/agreement.ts",
         "lib/ai.ts",
-        "lib/eventWording.ts"
+        "lib/eventWording.ts",
+        "lib/retrieval.ts"
       ]
     },
     {
@@ -2246,6 +2277,16 @@
       ]
     },
     {
+      "id": "{count} codings were removed because their words are gone (History lists them).",
+      "forms": {
+        "one": "{count} coding was removed because its words are gone (History lists it).",
+        "other": "{count} codings were removed because their words are gone (History lists them)."
+      },
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "{count} codings, for the coder to review",
       "forms": {
         "one": "{count} coding, for the coder to review",
@@ -2343,6 +2384,7 @@
       "files": [
         "components/CodebookEditor.tsx",
         "components/Dashboard.tsx",
+        "components/DataView.tsx",
         "components/DocumentsPane.tsx",
         "components/ProjectDialogs.tsx",
         "components/ThemesView.tsx",
@@ -2388,6 +2430,19 @@
       },
       "files": [
         "lib/merge.ts"
+      ]
+    },
+    {
+      "id": "{count} documents were updated from {file}.",
+      "forms": {
+        "one": "{count} document was updated from {file}.",
+        "other": "{count} documents were updated from {file}."
+      },
+      "blanks": [
+        "file"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -2914,7 +2969,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/email.rs:587"
+        "prismqda-import/src/email.rs:594"
       ]
     },
     {
@@ -2935,6 +2990,16 @@
       },
       "files": [
         "components/CommandPalette.tsx"
+      ]
+    },
+    {
+      "id": "{count} recordings were found and linked.",
+      "forms": {
+        "one": "{count} recording was found and linked.",
+        "other": "{count} recordings were found and linked."
+      },
+      "files": [
+        "components/MediaPlayer.tsx"
       ]
     },
     {
@@ -3091,9 +3156,41 @@
         "other": "{count} sources"
       },
       "files": [
-        "components/DataView.tsx",
         "components/HomeView.tsx",
         "components/ImportFolderDialog.tsx",
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "{count} sources had nothing new.",
+      "forms": {
+        "one": "{count} source had nothing new.",
+        "other": "{count} sources had nothing new."
+      },
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "{count} sources of {file} were already in the project and were left as they are.",
+      "forms": {
+        "one": "{count} source of {file} was already in the project and was left as it is.",
+        "other": "{count} sources of {file} were already in the project and were left as they are."
+      },
+      "blanks": [
+        "file"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "{count} sources of this file are already in the project",
+      "forms": {
+        "one": "{count} source of this file is already in the project",
+        "other": "{count} sources of this file are already in the project"
+      },
+      "files": [
         "components/ImportPage.tsx"
       ]
     },
@@ -3202,6 +3299,16 @@
       },
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "{count} things are missing from the codebook.",
+      "forms": {
+        "one": "{count} thing is missing from the codebook.",
+        "other": "{count} things are missing from the codebook."
+      },
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -3492,7 +3599,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:511"
+        "prismqda-engine/src/project.rs:535"
       ]
     },
     {
@@ -3502,7 +3609,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:508"
+        "prismqda-engine/src/project.rs:532"
       ]
     },
     {
@@ -4479,7 +4586,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/exchange.rs:305"
+        "prismqda-import/src/exchange.rs:339"
       ]
     },
     {
@@ -5250,6 +5357,16 @@
       ]
     },
     {
+      "id": "{name} was not updated: {reason}",
+      "blanks": [
+        "name",
+        "reason"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "{name} was removed from the recent list. Its file was not touched.",
       "blanks": [
         "name"
@@ -5476,7 +5593,17 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/exchange.rs:272"
+        "prismqda-import/src/exchange.rs:306"
+      ]
+    },
+    {
+      "id": "{names}, and {count} more",
+      "blanks": [
+        "names",
+        "count"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -5660,7 +5787,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1308"
+        "prismqda-api/src/lib.rs:1363"
       ]
     },
     {
@@ -5708,6 +5835,15 @@
       ],
       "files": [
         "lib/classroom.ts"
+      ]
+    },
+    {
+      "id": "{phase} is the current phase.",
+      "blanks": [
+        "phase"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -5825,7 +5961,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/pstat.rs:235"
+        "prismqda-import/src/pstat.rs:241"
       ]
     },
     {
@@ -5895,7 +6031,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2569"
+        "prismqda-api/src/lib.rs:2686",
+        "prismqda-engine/src/media.rs:260"
       ]
     },
     {
@@ -6020,7 +6157,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/email.rs:554"
+        "prismqda-import/src/email.rs:561"
       ]
     },
     {
@@ -6030,7 +6167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:377"
+        "prismqda-import/src/table.rs:418"
       ]
     },
     {
@@ -6200,7 +6337,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2685"
+        "prismqda-api/src/lib.rs:2809"
       ]
     },
     {
@@ -6670,7 +6807,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:113"
+        "prismqda-engine/src/undo.rs:116"
       ]
     },
     {
@@ -6778,7 +6915,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/exchange.rs:299"
+        "prismqda-import/src/exchange.rs:333"
       ]
     },
     {
@@ -7048,7 +7185,7 @@
       ]
     },
     {
-      "id": "<strong>Picture:</strong> the file is kept inside the project exactly as it is, so the project can be copied or sent without it. Once it is in, write a description of it (the words a screen reader speaks), then draw rectangles, ellipses, or outlines over parts of it and give them codes. PrismQDA keeps PNG, JPEG, GIF, WebP, and BMP; save a TIFF or HEIC picture as a PNG or JPEG first.",
+      "id": "<strong>Picture:</strong> the file is kept inside the project exactly as it is, so the project can be copied or sent without the original file. Once it is in, write a description of it (the words a screen reader speaks), then draw rectangles, ellipses, or outlines over parts of it and give them codes. PrismQDA keeps PNG, JPEG, GIF, WebP, and BMP; save a TIFF or HEIC picture as a PNG or JPEG first.",
       "marks": [
         "strong"
       ],
@@ -7187,7 +7324,7 @@
       "id": "1 row had no text in this column and was skipped",
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:375"
+        "prismqda-import/src/table.rs:416"
       ]
     },
     {
@@ -7248,14 +7385,14 @@
       "id": "a 'coded between' clause needs a first or a last day",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1358"
+        "prismqda-engine/src/explore.rs:1387"
       ]
     },
     {
       "id": "a 'text contains' clause has no text to look for",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1346"
+        "prismqda-engine/src/explore.rs:1374"
       ]
     },
     {
@@ -7341,15 +7478,6 @@
       ]
     },
     {
-      "id": "A {shape} in the middle of the picture. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.",
-      "blanks": [
-        "shape"
-      ],
-      "files": [
-        "components/ImageView.tsx"
-      ]
-    },
-    {
       "id": "A {size} {sign} relation: {share} of the variation in the ranks or values is shared (r squared = {r2}). A relation is not a cause.",
       "blanks": [
         "size",
@@ -7373,6 +7501,15 @@
       "files": [
         "components/CodebookEditor.tsx",
         "lib/codebookDiff.ts"
+      ]
+    },
+    {
+      "id": "A backup copy of the project was saved first ({file}).",
+      "blanks": [
+        "file"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -7494,7 +7631,8 @@
       "id": "a case needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/cases.rs:36"
+        "prismqda-engine/src/cases.rs:36",
+        "prismqda-engine/src/cases.rs:62"
       ]
     },
     {
@@ -7513,21 +7651,21 @@
       "id": "A cell counts pairs of codings, one of each code, whose words or picture areas overlap and that were made by the same coder. The diagonal counts the codings of the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:801"
+        "prismqda-engine/src/explore.rs:806"
       ]
     },
     {
       "id": "A cell counts pairs of codings, one of each code, whose words or picture areas overlap, whoever made them. The diagonal counts the codings of the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:802"
+        "prismqda-engine/src/explore.rs:807"
       ]
     },
     {
       "id": "A cell counts the cases that have a coding of both codes. The diagonal counts the cases that have the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:804"
+        "prismqda-engine/src/explore.rs:809"
       ]
     },
     {
@@ -7540,7 +7678,7 @@
       "id": "A cell counts the documents that have a coding of both codes, wherever in the document. The diagonal counts the documents that have the code.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:803"
+        "prismqda-engine/src/explore.rs:808"
       ]
     },
     {
@@ -7553,6 +7691,12 @@
       "id": "A chatbot’s questions (optional)",
       "files": [
         "components/team/Coach.tsx"
+      ]
+    },
+    {
+      "id": "A checklist to keep your own place in the method. Nothing is switched on or off by it, and you can go back to any phase.",
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -7578,7 +7722,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1375"
+        "prismqda-engine/src/explore.rs:1404"
       ]
     },
     {
@@ -7588,7 +7732,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1337"
+        "prismqda-engine/src/explore.rs:1365"
       ]
     },
     {
@@ -7618,7 +7762,7 @@
       "id": "A code also counts the codings of its sub-codes.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:806"
+        "prismqda-engine/src/explore.rs:811"
       ]
     },
     {
@@ -7680,7 +7824,7 @@
       "id": "A code counts only its own codings.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:806"
+        "prismqda-engine/src/explore.rs:811"
       ]
     },
     {
@@ -7715,7 +7859,7 @@
       "id": "a code set needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:782"
+        "prismqda-engine/src/codebook.rs:785"
       ]
     },
     {
@@ -7755,7 +7899,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:210"
+        "prismqda-engine/src/ops.rs:222"
       ]
     },
     {
@@ -7785,14 +7929,14 @@
       "id": "A column counts only the codings of its own code, not those of its sub-codes.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:585"
+        "prismqda-engine/src/explore.rs:590"
       ]
     },
     {
       "id": "A column counts the codings of its code and of every sub-code. A parent's count looks at the codings themselves, so evidence two sub-codes share is counted once.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:583"
+        "prismqda-engine/src/explore.rs:588"
       ]
     },
     {
@@ -7943,7 +8087,7 @@
       "id": "A document that belongs to several cases is counted in each of them.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:589"
+        "prismqda-engine/src/explore.rs:594"
       ]
     },
     {
@@ -8131,6 +8275,13 @@
       ]
     },
     {
+      "id": "a memo is about this case; delete the memo first",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/cases.rs:94"
+      ]
+    },
+    {
       "id": "a method decision",
       "files": [
         "lib/eventWording.ts"
@@ -8147,14 +8298,14 @@
       "id": "a model coder needs a model name so reports can name it",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:200"
+        "prismqda-engine/src/ops.rs:212"
       ]
     },
     {
       "id": "a name for the project history is one to sixty characters, on one line",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1220"
+        "prismqda-api/src/lib.rs:1271"
       ]
     },
     {
@@ -8331,6 +8482,17 @@
       ]
     },
     {
+      "id": "a passage of {source} coded {code}: {passage}",
+      "blanks": [
+        "source",
+        "code",
+        "passage"
+      ],
+      "files": [
+        "components/MemosPanel.tsx"
+      ]
+    },
+    {
       "id": "a passphrase can be at most {MAX_PASSPHRASE_CHARS} characters",
       "blanks": [
         "MAX_PASSPHRASE_CHARS"
@@ -8430,7 +8592,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2541"
+        "prismqda-api/src/lib.rs:2658"
       ]
     },
     {
@@ -8569,7 +8731,7 @@
       "id": "a query's groups are nested too deeply",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1335"
+        "prismqda-engine/src/explore.rs:1363"
       ]
     },
     {
@@ -8633,7 +8795,7 @@
       "id": "a rating clause needs a lowest or a highest rating",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1351"
+        "prismqda-engine/src/explore.rs:1380"
       ]
     },
     {
@@ -8643,7 +8805,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:609",
+        "prismqda-engine/src/codebook.rs:612",
         "prismqda-engine/src/regions.rs:590"
       ]
     },
@@ -8667,7 +8829,19 @@
       ]
     },
     {
+      "id": "a rectangle",
+      "files": [
+        "components/ImageView.tsx"
+      ]
+    },
+    {
       "id": "A rectangle in the middle of the page. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.",
+      "files": [
+        "components/ImageView.tsx"
+      ]
+    },
+    {
+      "id": "A rectangle in the middle of the picture. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.",
       "files": [
         "components/ImageView.tsx"
       ]
@@ -8843,14 +9017,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2534"
+        "prismqda-api/src/lib.rs:2651"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2612"
+        "prismqda-api/src/lib.rs:2729"
       ]
     },
     {
@@ -8907,7 +9081,7 @@
       "id": "a table is saved as CSV or Excel",
       "engine": true,
       "files": [
-        "prismqda-export/src/lib.rs:494"
+        "prismqda-export/src/lib.rs:523"
       ]
     },
     {
@@ -9119,7 +9293,7 @@
       "id": "A whole project cannot be exported while the list of names to replace is applied to exports: the text of each document goes into the file whole, and replacing a name changes its length and so the place of every coding. Turn the switch off for this export, or apply the list to the project itself first (Privacy > Pseudonymize and redact).",
       "engine": true,
       "files": [
-        "prismqda-export/src/qdpx.rs:235"
+        "prismqda-export/src/qdpx.rs:227"
       ]
     },
     {
@@ -9427,6 +9601,7 @@
     {
       "id": "Add",
       "files": [
+        "components/Dashboard.tsx",
         "components/PrivacyView.tsx",
         "components/Ribbon.tsx",
         "state/commands.ts"
@@ -9529,6 +9704,12 @@
       "id": "Add a predictor",
       "files": [
         "components/StatisticsView.tsx"
+      ]
+    },
+    {
+      "id": "Add a research question",
+      "files": [
+        "components/Dashboard.tsx"
       ]
     },
     {
@@ -9764,7 +9945,7 @@
       ]
     },
     {
-      "id": "Add the codes of a codebook file in the REFI-QDA format (.qdc) to this project. The tree, the colours, and the definitions come with them. A code that is already at that place in the codebook, by name, is left as it is.",
+      "id": "Add the codes of a codebook file in the REFI-QDA format (.qdc) to this project. The tree, the colours, and the definitions come with them, and the rating scales and groups when PrismQDA made the file. Examples and counterexamples are passages of a document, so a codebook file does not hold them. A code that is already at that place in the codebook, by name, is left as it is.",
       "files": [
         "components/QdcImportDialog.tsx"
       ]
@@ -9809,6 +9990,12 @@
       "id": "Add the words in a key file",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Add them again as second copies",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -10051,7 +10238,7 @@
       "id": "adding a unit",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:240"
+        "prismqda-engine/src/undo.rs:243"
       ]
     },
     {
@@ -10521,6 +10708,15 @@
       ]
     },
     {
+      "id": "Already here: {names}.",
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "Already in the project",
       "files": [
         "components/ImportFolderDialog.tsx"
@@ -10648,6 +10844,18 @@
       ]
     },
     {
+      "id": "an ellipse",
+      "files": [
+        "components/ImageView.tsx"
+      ]
+    },
+    {
+      "id": "An ellipse in the middle of the picture. The arrow keys move it, Alt and the arrow keys change its size, and Shift makes the steps larger. Then choose a code.",
+      "files": [
+        "components/ImageView.tsx"
+      ]
+    },
+    {
       "id": "an entry needs to say what was done",
       "engine": true,
       "files": [
@@ -10685,6 +10893,12 @@
       ],
       "files": [
         "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "an outline",
+      "files": [
+        "components/ImageView.tsx"
       ]
     },
     {
@@ -10760,7 +10974,7 @@
       "id": "anchor examples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1655"
+        "prismqda-api/src/lib.rs:1727"
       ]
     },
     {
@@ -10838,6 +11052,17 @@
       "id": "another document",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Answer {i} of {count}{who}",
+      "blanks": [
+        "i",
+        "count",
+        "who"
+      ],
+      "files": [
+        "lib/scope.ts"
       ]
     },
     {
@@ -11166,7 +11391,7 @@
       "id": "Assignments count codings. Excerpts count distinct stretches of text or areas of a picture, so two coders or two codes on the same words or the same area count once. Documents and cases count how many have at least one coding.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:581"
+        "prismqda-engine/src/explore.rs:586"
       ]
     },
     {
@@ -12061,6 +12286,12 @@
       ]
     },
     {
+      "id": "C:\\Recordings",
+      "files": [
+        "components/MediaPlayer.tsx"
+      ]
+    },
+    {
       "id": "C:\\Recordings\\interview-1.mp3",
       "files": [
         "components/MediaPlayer.tsx"
@@ -12149,6 +12380,7 @@
       "files": [
         "components/CaseDialog.tsx",
         "components/CodeDialogs.tsx",
+        "components/Dashboard.tsx",
         "components/DataTools.tsx",
         "components/EncryptionPanel.tsx",
         "components/ExportDialog.tsx",
@@ -12184,6 +12416,12 @@
       "id": "Cancelled the outline.",
       "files": [
         "components/ImageView.tsx"
+      ]
+    },
+    {
+      "id": "Cancelled. Nothing was coded.",
+      "files": [
+        "components/CodeDialogs.tsx"
       ]
     },
     {
@@ -12236,7 +12474,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2370"
+        "prismqda-api/src/lib.rs:2439"
       ]
     },
     {
@@ -12247,10 +12485,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1967",
-        "prismqda-api/src/lib.rs:1971",
-        "prismqda-api/src/lib.rs:1978",
-        "prismqda-api/src/lib.rs:1982"
+        "prismqda-api/src/lib.rs:2036",
+        "prismqda-api/src/lib.rs:2040",
+        "prismqda-api/src/lib.rs:2047",
+        "prismqda-api/src/lib.rs:2051"
       ]
     },
     {
@@ -12261,7 +12499,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2576"
+        "prismqda-api/src/lib.rs:2693"
       ]
     },
     {
@@ -12283,7 +12521,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2709"
+        "prismqda-api/src/lib.rs:2833"
       ]
     },
     {
@@ -12294,7 +12532,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2706"
+        "prismqda-api/src/lib.rs:2830"
       ]
     },
     {
@@ -12650,6 +12888,7 @@
     {
       "id": "Change",
       "files": [
+        "components/DataView.tsx",
         "components/PrivacyView.tsx",
         "components/VariablesView.tsx",
         "components/explore/ConceptMap.tsx",
@@ -12873,6 +13112,12 @@
       ]
     },
     {
+      "id": "Changed the research question",
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
       "id": "Changed the saved query",
       "files": [
         "lib/eventWording.ts"
@@ -13045,6 +13290,12 @@
       ]
     },
     {
+      "id": "Check the codebook against the method",
+      "files": [
+        "components/MethodPhases.tsx"
+      ]
+    },
+    {
       "id": "Check the rule",
       "files": [
         "components/StatisticsView.tsx"
@@ -13098,6 +13349,15 @@
         "components/ThemeAi.tsx",
         "components/UpdatesCard.tsx",
         "components/ai/Packet.tsx"
+      ]
+    },
+    {
+      "id": "Checklist of {phase}",
+      "blanks": [
+        "phase"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -13270,6 +13530,12 @@
       ]
     },
     {
+      "id": "Choose a folder…",
+      "files": [
+        "components/MediaPlayer.tsx"
+      ]
+    },
+    {
       "id": "Choose a key file",
       "files": [
         "pickFile.ts"
@@ -13438,7 +13704,7 @@
       "id": "choose at least one coding to move to the new code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:518"
+        "prismqda-engine/src/codebook.rs:519"
       ]
     },
     {
@@ -13488,7 +13754,7 @@
       "id": "choose at least one section for the report",
       "engine": true,
       "files": [
-        "prismqda-export/src/report.rs:719"
+        "prismqda-export/src/report.rs:720"
       ]
     },
     {
@@ -13583,6 +13849,12 @@
       "id": "Choose at least two columns to stand on end.",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Choose by code and coder",
+      "files": [
+        "components/ExportDialog.tsx"
       ]
     },
     {
@@ -13700,6 +13972,12 @@
       "id": "Choose the codes whose words are shown.",
       "files": [
         "components/JointDisplays.tsx"
+      ]
+    },
+    {
+      "id": "Choose the column that holds the words of each post or comment.",
+      "files": [
+        "lib/socialMapping.ts"
       ]
     },
     {
@@ -13886,7 +14164,7 @@
     {
       "id": "Choose Transcript to split a document into speaker turns.",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
@@ -14096,6 +14374,12 @@
       ]
     },
     {
+      "id": "Cleared the research question",
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
       "id": "Click or move into the text to see its codings.",
       "files": [
         "components/CodingsHere.tsx"
@@ -14281,7 +14565,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:516",
+        "prismqda-engine/src/ops.rs:552",
         "prismqda-engine/src/regions.rs:464"
       ]
     },
@@ -14326,7 +14610,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:570",
+        "prismqda-engine/src/codebook.rs:573",
         "prismqda-engine/src/regions.rs:517"
       ]
     },
@@ -15040,7 +15324,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:531"
+        "prismqda-engine/src/codebook.rs:533"
       ]
     },
     {
@@ -15052,7 +15336,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:399"
+        "prismqda-engine/src/ops.rs:435"
       ]
     },
     {
@@ -15214,7 +15498,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/table.rs:392"
+        "prismqda-import/src/table.rs:433"
       ]
     },
     {
@@ -15289,6 +15573,18 @@
       "id": "comment",
       "files": [
         "components/common.tsx"
+      ]
+    },
+    {
+      "id": "Comment threads (YouTube or Reddit JSON, or a table with a comment on each row)",
+      "files": [
+        "pickFile.ts"
+      ]
+    },
+    {
+      "id": "Comments / Social media",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -15840,7 +16136,7 @@
       "id": "counterexamples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1663"
+        "prismqda-api/src/lib.rs:1735"
       ]
     },
     {
@@ -16361,12 +16657,27 @@
       ]
     },
     {
+      "id": "Delete the case {name}? Its values for the variables of cases go with it. Its documents and their codings stay. Undo puts the case back.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/CaseDialog.tsx"
+      ]
+    },
+    {
       "id": "Delete the variable {name}?",
       "blanks": [
         "name"
       ],
       "files": [
         "components/VariableDialogs.tsx"
+      ]
+    },
+    {
+      "id": "Delete this case…",
+      "files": [
+        "components/CaseDialog.tsx"
       ]
     },
     {
@@ -16420,6 +16731,24 @@
       "id": "Deleted a variable",
       "files": [
         "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Deleted the case {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Deleted the case {name}. Its documents are still here.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/CaseDialog.tsx"
       ]
     },
     {
@@ -16810,6 +17139,7 @@
       "id": "Documents",
       "files": [
         "components/Dashboard.tsx",
+        "components/DataView.tsx",
         "components/DocumentsPane.tsx",
         "components/ExportDialog.tsx",
         "components/ImportPage.tsx",
@@ -17134,7 +17464,7 @@
       ]
     },
     {
-      "id": "Drew a {shape}: {shape2}. Choose a code to apply to it.",
+      "id": "Drew {shape}: {shape2}. Choose a code to apply to it.",
       "blanks": [
         "shape",
         "shape2"
@@ -17272,6 +17602,12 @@
       ]
     },
     {
+      "id": "Each document takes the text of this file, with its new excerpts, and every coding follows the words that survive. A coding whose words are gone is removed, and History lists it. A backup copy of the project is saved first. The variables of their cases are not changed.",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "Each document, its kind, and how much it holds.",
       "files": [
         "components/ExportDialog.tsx"
@@ -17318,6 +17654,12 @@
       ],
       "files": [
         "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "Each gets a second document and a second case, with none of the coding of the first.",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -17445,7 +17787,7 @@
       "id": "Each row is a month in which codings were made, by the date of each coding in UTC. A month with no coding is a row of zeros.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:592"
+        "prismqda-engine/src/explore.rs:597"
       ]
     },
     {
@@ -17455,13 +17797,19 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:591"
+        "prismqda-engine/src/explore.rs:596"
       ]
     },
     {
       "id": "Each row is one case. Codings are never rows, so one person is not counted many times.",
       "files": [
         "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "Each row of this spreadsheet is",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -17548,7 +17896,23 @@
       "id": "Edit",
       "files": [
         "components/CodebookEditor.tsx",
+        "components/Dashboard.tsx",
         "components/MixedDesign.tsx"
+      ]
+    },
+    {
+      "id": "Edit case",
+      "files": [
+        "components/CaseDialog.tsx"
+      ]
+    },
+    {
+      "id": "Edit the case {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/DataView.tsx"
       ]
     },
     {
@@ -17568,12 +17932,24 @@
       ]
     },
     {
+      "id": "Edit the research question",
+      "files": [
+        "components/Dashboard.tsx"
+      ]
+    },
+    {
       "id": "Edit the topic {topic}",
       "blanks": [
         "topic"
       ],
       "files": [
         "components/MixedDesign.tsx"
+      ]
+    },
+    {
+      "id": "Edit…",
+      "files": [
+        "components/DataView.tsx"
       ]
     },
     {
@@ -17620,7 +17996,7 @@
       "id": "editing a source's text",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:235"
+        "prismqda-engine/src/undo.rs:238"
       ]
     },
     {
@@ -18051,6 +18427,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/statistics.rs:1408"
+      ]
+    },
+    {
+      "id": "Every recording of this project that is not at its place is looked for there, and in the folders inside it, by its name and what it holds.",
+      "files": [
+        "components/MediaPlayer.tsx"
       ]
     },
     {
@@ -18704,6 +19086,12 @@
       ]
     },
     {
+      "id": "Find a case by its name",
+      "files": [
+        "components/DataView.tsx"
+      ]
+    },
+    {
       "id": "Find a code",
       "files": [
         "components/CodebookEditor.tsx",
@@ -18771,6 +19159,12 @@
       "id": "Find passages by a rule (words, speakers, or headings) and suggest a code for them, to review before anything is applied",
       "files": [
         "state/commands.ts"
+      ]
+    },
+    {
+      "id": "Find the moved recordings",
+      "files": [
+        "components/MediaPlayer.tsx"
       ]
     },
     {
@@ -19607,6 +20001,12 @@
       ]
     },
     {
+      "id": "Go to the Data editor",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "Go to the Data editor: the variables of cases and their values, and new variables made by formulas and recodings",
       "files": [
         "state/commands.ts"
@@ -20211,6 +20611,12 @@
       ]
     },
     {
+      "id": "How the files are read",
+      "files": [
+        "components/ImportFolderDialog.tsx"
+      ]
+    },
+    {
       "id": "How the two were brought together",
       "files": [
         "components/MixedDesign.tsx"
@@ -20220,6 +20626,12 @@
       "id": "How they are related",
       "files": [
         "components/PassageLinks.tsx"
+      ]
+    },
+    {
+      "id": "How this file is read",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -20292,6 +20704,18 @@
       "id": "ID of each answer",
       "files": [
         "lib/importMapping.ts"
+      ]
+    },
+    {
+      "id": "ID of the one it replies to",
+      "files": [
+        "lib/socialMapping.ts"
+      ]
+    },
+    {
+      "id": "ID of the post or comment",
+      "files": [
+        "lib/socialMapping.ts"
       ]
     },
     {
@@ -20561,14 +20985,14 @@
       "id": "importing a source",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:234"
+        "prismqda-engine/src/undo.rs:237"
       ]
     },
     {
       "id": "importing cases",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:239"
+        "prismqda-engine/src/undo.rs:242"
       ]
     },
     {
@@ -20949,7 +21373,7 @@
     {
       "id": "Interviewer names in a transcript",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
@@ -21080,7 +21504,7 @@
       "id": "it was made by a newer version of PrismQDA",
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:461"
+        "prismqda-engine/src/project.rs:485"
       ]
     },
     {
@@ -21251,7 +21675,7 @@
       "id": "keep between 1 and 50 backups",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1205"
+        "prismqda-api/src/lib.rs:1256"
       ]
     },
     {
@@ -21419,7 +21843,7 @@
     {
       "id": "Kind of material",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
@@ -21615,7 +22039,8 @@
     {
       "id": "Leave out",
       "files": [
-        "lib/importMapping.ts"
+        "lib/importMapping.ts",
+        "lib/socialMapping.ts"
       ]
     },
     {
@@ -21653,6 +22078,12 @@
       "id": "Leave the standard deviation empty to use the sample's own mean and standard deviation. The p-value is then too large, and the Shapiro-Wilk test is the better test of normality.",
       "files": [
         "components/StatOptionsMore.tsx"
+      ]
+    },
+    {
+      "id": "Leave them as they are and bring in only what is new",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -21895,6 +22326,12 @@
       ]
     },
     {
+      "id": "Likes or votes",
+      "files": [
+        "lib/socialMapping.ts"
+      ]
+    },
+    {
       "id": "Lime",
       "files": [
         "lib/labels.ts"
@@ -22006,7 +22443,7 @@
       "id": "Linked the recording to the document again",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:81"
+        "prismqda-engine/src/undo.rs:82"
       ]
     },
     {
@@ -22022,7 +22459,7 @@
       "id": "linking a revised file to a document",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:236"
+        "prismqda-engine/src/undo.rs:239"
       ]
     },
     {
@@ -22377,6 +22814,7 @@
     {
       "id": "Looking…",
       "files": [
+        "components/MediaPlayer.tsx",
         "components/PrivacyView.tsx",
         "components/TextAnalyticsView.tsx",
         "components/team/Coach.tsx",
@@ -22678,10 +23116,9 @@
       ]
     },
     {
-      "id": "Make a new code next to <strong>{name}</strong> and move the codings you choose to it. The codings are listed from the source you have open ({name2}).",
+      "id": "Make a new code next to <strong>{name}</strong> and move the codings you choose to it. The codings of every document are listed.",
       "blanks": [
-        "name",
-        "name2"
+        "name"
       ],
       "marks": [
         "strong"
@@ -22810,10 +23247,16 @@
       ]
     },
     {
+      "id": "Make this the current phase",
+      "files": [
+        "components/MethodPhases.tsx"
+      ]
+    },
+    {
       "id": "making suggestions",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:241"
+        "prismqda-engine/src/undo.rs:244"
       ]
     },
     {
@@ -23162,6 +23605,18 @@
       ]
     },
     {
+      "id": "meaning of a 1",
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "meaning of a 5",
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
       "id": "Means and standard deviations of {y} for each combination of {a} and {b}",
       "blanks": [
         "y",
@@ -23408,7 +23863,7 @@
       "id": "merging codes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:237"
+        "prismqda-engine/src/undo.rs:240"
       ]
     },
     {
@@ -23932,7 +24387,7 @@
       "id": "Moved every node back to where it was",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:92"
+        "prismqda-engine/src/undo.rs:93"
       ]
     },
     {
@@ -23987,7 +24442,7 @@
       "id": "Moved the node back",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:86"
+        "prismqda-engine/src/undo.rs:87"
       ]
     },
     {
@@ -24302,6 +24757,12 @@
       ]
     },
     {
+      "id": "New excerpts of these sources do not come in. Choose Update to bring them in.",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "New map",
       "files": [
         "components/explore/ConceptMap.tsx"
@@ -24561,7 +25022,7 @@
         "prismqda-engine/src/crosstab.rs:117",
         "prismqda-engine/src/datatable.rs:287",
         "prismqda-engine/src/datatable.rs:503",
-        "prismqda-engine/src/explore.rs:441",
+        "prismqda-engine/src/explore.rs:446",
         "prismqda-engine/src/explore/joint.rs:46",
         "prismqda-engine/src/statistics.rs:210",
         "prismqda-engine/src/variables.rs:230",
@@ -24891,6 +25352,12 @@
       ]
     },
     {
+      "id": "No moved recording was found there.",
+      "files": [
+        "components/MediaPlayer.tsx"
+      ]
+    },
+    {
       "id": "No one is coding",
       "files": [
         "components/TitleBar.tsx"
@@ -24937,6 +25404,21 @@
       ]
     },
     {
+      "id": "No passage has these words.",
+      "files": [
+        "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "No passage is coded with {name}, so there is nothing to move.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/CodeDialogs.tsx"
+      ]
+    },
+    {
       "id": "No passage is linked to another yet.",
       "files": [
         "components/PassageLinks.tsx"
@@ -24958,7 +25440,7 @@
       "id": "no project is open; create or open one first",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1093"
+        "prismqda-api/src/lib.rs:1134"
       ]
     },
     {
@@ -24968,7 +25450,7 @@
       ]
     },
     {
-      "id": "No research question was recorded when this project was made. Study details can be written as a memo.",
+      "id": "No research question has been recorded for this project yet.",
       "files": [
         "components/Dashboard.tsx"
       ]
@@ -25005,6 +25487,12 @@
     },
     {
       "id": "No segment matches these filters.",
+      "files": [
+        "components/RetrievedPane.tsx"
+      ]
+    },
+    {
+      "id": "No segment matches these filters. A search finds every word typed; put a phrase in quotation marks, use meeting* for any ending, and OR in capitals for either word.",
       "files": [
         "components/RetrievedPane.tsx"
       ]
@@ -25224,12 +25712,6 @@
       ]
     },
     {
-      "id": "none open",
-      "files": [
-        "components/CodeDialogs.tsx"
-      ]
-    },
-    {
       "id": "None passed the check, so nothing was sent to the review queue.",
       "files": [
         "lib/ai.ts"
@@ -25319,6 +25801,15 @@
       "id": "Not in a group",
       "files": [
         "components/CodebookEditor.tsx"
+      ]
+    },
+    {
+      "id": "Not in that folder: {names}.",
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "components/MediaPlayer.tsx"
       ]
     },
     {
@@ -25435,6 +25926,15 @@
       ]
     },
     {
+      "id": "Not the same recording, so not linked: {names}.",
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "components/MediaPlayer.tsx"
+      ]
+    },
+    {
       "id": "note",
       "files": [
         "lib/conceptMap.ts"
@@ -25513,7 +26013,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:519"
+        "prismqda-engine/src/project.rs:543"
       ]
     },
     {
@@ -25688,6 +26188,12 @@
       "id": "Nothing matches. Try other words.",
       "files": [
         "components/CommandPalette.tsx"
+      ]
+    },
+    {
+      "id": "Nothing narrows the list.",
+      "files": [
+        "components/ExportDialog.tsx"
       ]
     },
     {
@@ -26053,6 +26559,18 @@
       ]
     },
     {
+      "id": "One person’s answers",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "One post or comment",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "One row for each code, along the document from its first word to its last.",
       "files": [
         "components/explore/Portrait.tsx"
@@ -26189,7 +26707,7 @@
       "id": "only an active code can be split",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:522"
+        "prismqda-engine/src/codebook.rs:523"
       ]
     },
     {
@@ -26266,6 +26784,15 @@
       ]
     },
     {
+      "id": "Only the first {count} passages of the code can be chosen here.",
+      "blanks": [
+        "count"
+      ],
+      "files": [
+        "components/CodeDialogs.tsx"
+      ]
+    },
+    {
       "id": "Only the first 5,000 coded passages are drawn; narrow the working set to see the rest.",
       "files": [
         "components/explore/Portrait.tsx"
@@ -26310,6 +26837,15 @@
       ],
       "files": [
         "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
+      "id": "Only the working set was searched: {parts}.",
+      "blanks": [
+        "parts"
+      ],
+      "files": [
+        "components/CommandPalette.tsx"
       ]
     },
     {
@@ -26548,6 +27084,7 @@
       "id": "Open at source",
       "files": [
         "components/CodebookEditor.tsx",
+        "components/MemosPanel.tsx",
         "components/autocode/Queue.tsx",
         "components/autocode/Setup.tsx",
         "components/explore/Query.tsx",
@@ -26730,6 +27267,15 @@
       ]
     },
     {
+      "id": "Open the material of {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/DataView.tsx"
+      ]
+    },
+    {
       "id": "Open the memos about this coding",
       "files": [
         "components/DetailPanel.tsx"
@@ -26757,6 +27303,15 @@
       ],
       "files": [
         "components/PassageLinks.tsx"
+      ]
+    },
+    {
+      "id": "Open the passage the memo {title} is about",
+      "blanks": [
+        "title"
+      ],
+      "files": [
+        "components/MemosPanel.tsx"
       ]
     },
     {
@@ -26949,6 +27504,12 @@
       ]
     },
     {
+      "id": "Or the folder all the recordings were moved to",
+      "files": [
+        "components/MediaPlayer.tsx"
+      ]
+    },
+    {
       "id": "Orange",
       "files": [
         "lib/labels.ts"
@@ -27065,6 +27626,12 @@
       "id": "Outside any coding.",
       "files": [
         "components/DocumentView.tsx"
+      ]
+    },
+    {
+      "id": "Outside the units, in lines before or between them",
+      "files": [
+        "lib/scope.ts"
       ]
     },
     {
@@ -27702,6 +28269,15 @@
       ]
     },
     {
+      "id": "Phases of {method}",
+      "blanks": [
+        "method"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
+      ]
+    },
+    {
       "id": "Phone number",
       "files": [
         "lib/deid.ts"
@@ -27803,6 +28379,12 @@
       "id": "Plain table that any spreadsheet or statistics program opens.",
       "files": [
         "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "Plain words are looked for as they are typed. meeting*, \"a phrase\", and AND, OR, or NOT in capitals work as they do in the text search (Ctrl+K). An area of a picture or a stretch of a recording has no words of its own, so the description or transcript of its whole document is looked at.",
+      "files": [
+        "components/explore/Query.tsx"
       ]
     },
     {
@@ -28168,14 +28750,14 @@
       "id": "PrismQDA plays a recording only from a drive with a letter, such as C: or a network folder that has been given a letter such as Z:, and not from a network address that starts with two slashes; give the folder a drive letter in Windows and link the recording again",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:114"
+        "prismqda-engine/src/media.rs:127"
       ]
     },
     {
       "id": "PrismQDA plays MP3, WAV, M4A, AAC, FLAC, OGG, and WMA audio and MP4, MOV, AVI, MKV, WebM, and M4V video",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:210"
+        "prismqda-engine/src/media.rs:223"
       ]
     },
     {
@@ -28417,6 +28999,20 @@
       ]
     },
     {
+      "id": "Put back the case you deleted, with what belonged to it",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/undo.rs:98"
+      ]
+    },
+    {
+      "id": "Put back the case's earlier name",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/undo.rs:97"
+      ]
+    },
+    {
       "id": "Put back the coded area you removed",
       "engine": true,
       "files": [
@@ -28431,6 +29027,13 @@
       ]
     },
     {
+      "id": "Put back the earlier research question",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/undo.rs:79"
+      ]
+    },
+    {
       "id": "Put back the link you deleted",
       "engine": true,
       "files": [
@@ -28441,7 +29044,7 @@
       "id": "Put back the map you deleted, with everything on it",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:84"
+        "prismqda-engine/src/undo.rs:85"
       ]
     },
     {
@@ -28504,14 +29107,14 @@
       "id": "Put the link back",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:91"
+        "prismqda-engine/src/undo.rs:92"
       ]
     },
     {
       "id": "Put the node back on the map, with its links",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:88"
+        "prismqda-engine/src/undo.rs:89"
       ]
     },
     {
@@ -28530,7 +29133,7 @@
       "id": "Put the source back in the case",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:98"
+        "prismqda-engine/src/undo.rs:101"
       ]
     },
     {
@@ -28634,13 +29237,19 @@
       "id": "query.update: to change what the query asks, give the draft and the spec together",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1485"
+        "prismqda-api/src/lib.rs:1546"
       ]
     },
     {
       "id": "Questions about your own coding",
       "files": [
         "components/team/Coach.tsx"
+      ]
+    },
+    {
+      "id": "Questions to write memos about:",
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -29530,7 +30139,7 @@
       "id": "Removed the case you added",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:95"
+        "prismqda-engine/src/undo.rs:96"
       ]
     },
     {
@@ -29544,7 +30153,7 @@
       "id": "Removed the codebook version you saved",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:94"
+        "prismqda-engine/src/undo.rs:95"
       ]
     },
     {
@@ -29600,7 +30209,7 @@
       "id": "Removed the link",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:89"
+        "prismqda-engine/src/undo.rs:90"
       ]
     },
     {
@@ -29629,7 +30238,7 @@
       "id": "Removed the map you made",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:82"
+        "prismqda-engine/src/undo.rs:83"
       ]
     },
     {
@@ -29687,6 +30296,16 @@
       "id": "Rename the query",
       "files": [
         "components/explore/SavedQueries.tsx"
+      ]
+    },
+    {
+      "id": "Renamed the case {name} to {name2}",
+      "blanks": [
+        "name",
+        "name2"
+      ],
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -29915,7 +30534,7 @@
       "id": "replacing names for good",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:242"
+        "prismqda-engine/src/undo.rs:245"
       ]
     },
     {
@@ -30028,6 +30647,7 @@
     {
       "id": "Research question",
       "files": [
+        "components/Dashboard.tsx",
         "components/NewProjectForm.tsx"
       ]
     },
@@ -30163,14 +30783,14 @@
       "id": "Restored the link's earlier words",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:90"
+        "prismqda-engine/src/undo.rs:91"
       ]
     },
     {
       "id": "Restored the map's earlier name and notes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:83"
+        "prismqda-engine/src/undo.rs:84"
       ]
     },
     {
@@ -30184,7 +30804,7 @@
       "id": "Restored the note's earlier words",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:87"
+        "prismqda-engine/src/undo.rs:88"
       ]
     },
     {
@@ -30205,7 +30825,7 @@
       "id": "Restored whether the document may be sent to an AI",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:79"
+        "prismqda-engine/src/undo.rs:80"
       ]
     },
     {
@@ -30317,7 +30937,7 @@
       ]
     },
     {
-      "id": "Retrieved Segments, Explore (summaries, matrices, relations, queries, cross-tabulations), the Themes page, Text Analytics, Statistics, the AI Assistant, and the sample for agreement follow it; a set of cases narrows the pages that read documents to the documents those cases hold. The Data table, the Team page, the Codebook Editor, exports, and reports do not. A page that shows results from before you changed the set (a query, a word count, a prompt packet) keeps them until you run it again, and says so. Choosing the final layer makes Retrieved Segments and Explore use the decisions made in Team > Disagreements and the codes the coders agreed on, instead of every coder's own codings.",
+      "id": "Retrieved Segments, the text search (Ctrl+K), Explore (summaries, matrices, relations, queries, cross-tabulations), the Themes page, Text Analytics, Statistics, the AI Assistant, and the sample for agreement follow it; a set of cases narrows the pages that read documents to the documents those cases hold. The Data table, the Team page, the Codebook Editor, exports, and reports do not. A page that shows results from before you changed the set (a query, a word count, a prompt packet) keeps them until you run it again, and says so. Choosing the final layer makes Retrieved Segments and Explore use the decisions made in Team > Disagreements and the codes the coders agreed on, instead of every coder's own codings.",
       "files": [
         "lib/workingSet.ts"
       ]
@@ -30417,6 +31037,12 @@
       ]
     },
     {
+      "id": "Role of who wrote it",
+      "files": [
+        "lib/socialMapping.ts"
+      ]
+    },
+    {
       "id": "Root mean squared error",
       "files": [
         "lib/statistics2.ts"
@@ -30426,6 +31052,25 @@
       "id": "Row {active} of {total}",
       "blanks": [
         "active",
+        "total"
+      ],
+      "files": [
+        "components/GridView.tsx"
+      ]
+    },
+    {
+      "id": "row {row}",
+      "blanks": [
+        "row"
+      ],
+      "files": [
+        "components/CommandPalette.tsx"
+      ]
+    },
+    {
+      "id": "Row {row} of {total}.",
+      "blanks": [
+        "row",
         "total"
       ],
       "files": [
@@ -30703,6 +31348,7 @@
     {
       "id": "Save",
       "files": [
+        "components/Dashboard.tsx",
         "components/VariableDialogs.tsx",
         "components/explore/ConceptMap.tsx",
         "components/explore/SavedQueries.tsx",
@@ -30798,6 +31444,7 @@
     {
       "id": "Save changes",
       "files": [
+        "components/CaseDialog.tsx",
         "components/CodebookEditor.tsx",
         "components/autocode/Queue.tsx"
       ]
@@ -31118,6 +31765,15 @@
       ]
     },
     {
+      "id": "Saved the case {trimmed}.",
+      "blanks": [
+        "trimmed"
+      ],
+      "files": [
+        "components/CaseDialog.tsx"
+      ]
+    },
+    {
       "id": "Saved the change to the list.",
       "files": [
         "components/PrivacyView.tsx"
@@ -31218,6 +31874,12 @@
       "id": "Saved the query under a name",
       "files": [
         "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Saved the research question.",
+      "files": [
+        "state/actions.ts"
       ]
     },
     {
@@ -31392,21 +32054,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1985"
+        "prismqda-api/src/lib.rs:2054"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1953"
+        "prismqda-api/src/lib.rs:2022"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2671"
+        "prismqda-api/src/lib.rs:2792"
       ]
     },
     {
@@ -31484,7 +32146,6 @@
     {
       "id": "scale",
       "files": [
-        "lib/eventWording.ts",
         "lib/statistics.ts"
       ]
     },
@@ -31968,6 +32629,17 @@
       ]
     },
     {
+      "id": "Sentence {i} of {count}{who}",
+      "blanks": [
+        "i",
+        "count",
+        "who"
+      ],
+      "files": [
+        "lib/scope.ts"
+      ]
+    },
+    {
       "id": "Sentiment",
       "files": [
         "components/TextAnalyticsView.tsx",
@@ -31977,7 +32649,7 @@
     {
       "id": "Separate names with commas. Their turns are left out of coding.",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
@@ -32187,6 +32859,15 @@
       ]
     },
     {
+      "id": "Show {count} more places",
+      "blanks": [
+        "count"
+      ],
+      "files": [
+        "components/CommandPalette.tsx"
+      ]
+    },
+    {
       "id": "Show {PAGE} more",
       "blanks": [
         "PAGE"
@@ -32246,6 +32927,12 @@
       ],
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "Show only passages or documents with",
+      "files": [
+        "components/CodeDialogs.tsx"
       ]
     },
     {
@@ -32786,8 +33473,7 @@
     {
       "id": "Sources",
       "files": [
-        "App.tsx",
-        "components/DataView.tsx"
+        "App.tsx"
       ]
     },
     {
@@ -32877,7 +33563,7 @@
     {
       "id": "Split into units by",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
@@ -32928,7 +33614,7 @@
       "id": "splitting a code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:238"
+        "prismqda-engine/src/undo.rs:241"
       ]
     },
     {
@@ -33763,6 +34449,16 @@
       ]
     },
     {
+      "id": "that folder holds more than {MAX_FILES_LOOKED_AT} files and folders; choose the folder the recordings are in",
+      "blanks": [
+        "MAX_FILES_LOOKED_AT"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/media.rs:275"
+      ]
+    },
+    {
       "id": "That folder was not found. {keep}",
       "blanks": [
         "keep"
@@ -33791,7 +34487,7 @@
       "id": "that is not a recording: it is a folder or an empty file",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:214"
+        "prismqda-engine/src/media.rs:227"
       ]
     },
     {
@@ -33907,6 +34603,26 @@
       ]
     },
     {
+      "id": "The {count} rows checked in Retrieved Segments",
+      "forms": {
+        "one": "The {count} row checked in Retrieved Segments",
+        "other": "The {count} rows checked in Retrieved Segments"
+      },
+      "files": [
+        "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "The {count} segments listed in Retrieved Segments",
+      "forms": {
+        "one": "The {count} segment listed in Retrieved Segments",
+        "other": "The {count} segments listed in Retrieved Segments"
+      },
+      "files": [
+        "components/ExportDialog.tsx"
+      ]
+    },
+    {
       "id": "the {groups} groups of cases that share a value of {name}, drawn with replacement and kept together",
       "blanks": [
         "groups",
@@ -33972,14 +34688,14 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:419"
+        "prismqda-engine/src/project.rs:443"
       ]
     },
     {
       "id": "The analyses and results saved in this file by PrismStatistics were not read; only the data was.",
       "engine": true,
       "files": [
-        "prismqda-import/src/pstat.rs:232"
+        "prismqda-import/src/pstat.rs:238"
       ]
     },
     {
@@ -34101,7 +34817,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:546"
+        "prismqda-engine/src/project.rs:570"
       ]
     },
     {
@@ -34193,7 +34909,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2479"
+        "prismqda-api/src/lib.rs:2552"
       ]
     },
     {
@@ -34218,6 +34934,16 @@
       "id": "The caret will say which codes it is in.",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "The case also holds {count} units of documents on their own (survey answers, posts). Those stay as they are.",
+      "forms": {
+        "one": "The case also holds {count} unit of a document on its own (a survey answer, a post). That stays as it is.",
+        "other": "The case also holds {count} units of documents on their own (survey answers, posts). Those stay as they are."
+      },
+      "files": [
+        "components/CaseDialog.tsx"
       ]
     },
     {
@@ -34259,10 +34985,16 @@
       ]
     },
     {
+      "id": "The case that holds these facts is named for the picture. If the picture belongs to a person or site, name that case below under Case as well: the picture joins it, and the camera’s facts stay on the case of the picture.",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "the case you added already has sources, memos, or attribute values in it, so it cannot be removed by undo",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:684"
+        "prismqda-engine/src/undo.rs:690"
       ]
     },
     {
@@ -34395,14 +35127,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2295"
+        "prismqda-api/src/lib.rs:2364"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2293"
+        "prismqda-api/src/lib.rs:2362"
       ]
     },
     {
@@ -34538,7 +35270,7 @@
       "id": "the code you added is already in use (it has codings or sub-codes), so it cannot be removed by undo",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:376"
+        "prismqda-engine/src/undo.rs:379"
       ]
     },
     {
@@ -34546,6 +35278,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/codebook.rs:215"
+      ]
+    },
+    {
+      "id": "The codebook has what the method asks for.",
+      "files": [
+        "components/MethodPhases.tsx"
       ]
     },
     {
@@ -34656,7 +35394,7 @@
       "id": "the coding numbers must be in ascending order, each once",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1386"
+        "prismqda-engine/src/explore.rs:1415"
       ]
     },
     {
@@ -35114,7 +35852,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2277"
+        "prismqda-api/src/lib.rs:2346"
       ]
     },
     {
@@ -35376,6 +36114,16 @@
       ]
     },
     {
+      "id": "The first {shown} of {count} are listed. Type some words above to find the others.",
+      "blanks": [
+        "shown",
+        "count"
+      ],
+      "files": [
+        "components/CodeDialogs.tsx"
+      ]
+    },
+    {
       "id": "The first cases and the values they would get",
       "files": [
         "components/VariableDialogs.tsx"
@@ -35385,14 +36133,14 @@
       "id": "the first date is after the last date",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1378"
+        "prismqda-engine/src/explore.rs:1407"
       ]
     },
     {
       "id": "the first day is after the last day",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1365"
+        "prismqda-engine/src/explore.rs:1394"
       ]
     },
     {
@@ -35438,7 +36186,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2689",
+        "prismqda-api/src/lib.rs:2813",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -35468,7 +36216,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2654"
+        "prismqda-api/src/lib.rs:2772"
       ]
     },
     {
@@ -35745,7 +36493,7 @@
       "id": "the limits must both be dates written year-month-day (2024-03-14) or both be numbers",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1381"
+        "prismqda-engine/src/explore.rs:1410"
       ]
     },
     {
@@ -35881,6 +36629,15 @@
       ]
     },
     {
+      "id": "The list is narrowed by: {filters}.",
+      "blanks": [
+        "filters"
+      ],
+      "files": [
+        "components/ExportDialog.tsx"
+      ]
+    },
+    {
       "id": "The list is no longer applied to what you export.",
       "files": [
         "components/PrivacyView.tsx"
@@ -35897,7 +36654,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:1946"
+        "prismqda-api/src/lib.rs:2015"
       ]
     },
     {
@@ -35960,7 +36717,7 @@
       "id": "the lowest number is above the highest",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1379"
+        "prismqda-engine/src/explore.rs:1408"
       ]
     },
     {
@@ -36287,13 +37044,13 @@
       ]
     },
     {
-      "id": "the newest change ({describe}) is too large to undo automatically; earlier changes cannot be undone past it",
+      "id": "The newest change ({describe}) is too large to undo automatically, and earlier changes cannot be undone past it. To go back to before it, open a backup copy of the project made before that change.",
       "blanks": [
         "describe"
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:141"
+        "prismqda-engine/src/undo.rs:144"
       ]
     },
     {
@@ -36944,7 +37701,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1306"
+        "prismqda-api/src/lib.rs:1361"
       ]
     },
     {
@@ -36954,7 +37711,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1304"
+        "prismqda-api/src/lib.rs:1359"
       ]
     },
     {
@@ -36987,14 +37744,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2271"
+        "prismqda-api/src/lib.rs:2340"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2269"
+        "prismqda-api/src/lib.rs:2338"
       ]
     },
     {
@@ -37217,8 +37974,8 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2656",
-        "prismqda-export/src/lib.rs:502"
+        "prismqda-api/src/lib.rs:2774",
+        "prismqda-export/src/lib.rs:531"
       ]
     },
     {
@@ -37235,7 +37992,7 @@
       "id": "the query has no conditions yet",
       "engine": true,
       "files": [
-        "prismqda-engine/src/explore.rs:1341"
+        "prismqda-engine/src/explore.rs:1369"
       ]
     },
     {
@@ -37319,8 +38076,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:255",
-        "prismqda-engine/src/media.rs:257"
+        "prismqda-engine/src/media.rs:321",
+        "prismqda-engine/src/media.rs:323"
       ]
     },
     {
@@ -37356,8 +38113,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:121",
-        "prismqda-engine/src/media.rs:211"
+        "prismqda-engine/src/media.rs:134",
+        "prismqda-engine/src/media.rs:224"
       ]
     },
     {
@@ -37374,7 +38131,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:260"
+        "prismqda-engine/src/media.rs:326"
       ]
     },
     {
@@ -37405,7 +38162,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2500"
+        "prismqda-api/src/lib.rs:2573"
       ]
     },
     {
@@ -37673,7 +38430,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2245"
+        "prismqda-api/src/lib.rs:2314"
       ]
     },
     {
@@ -37690,7 +38447,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:257"
+        "prismqda-engine/src/search.rs:263"
       ]
     },
     {
@@ -37935,7 +38692,7 @@
       "id": "the source has no text",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:244"
+        "prismqda-engine/src/ops.rs:256"
       ]
     },
     {
@@ -37962,7 +38719,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:498"
+        "prismqda-engine/src/ops.rs:534"
       ]
     },
     {
@@ -37976,7 +38733,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:548"
+        "prismqda-engine/src/ops.rs:584"
       ]
     },
     {
@@ -38344,7 +39101,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/edit.rs:320",
-        "prismqda-engine/src/ops.rs:239"
+        "prismqda-engine/src/ops.rs:251"
       ]
     },
     {
@@ -38464,7 +39221,7 @@
     {
       "id": "The usual choice for this kind of material",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
@@ -39024,7 +39781,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/cases.rs:47"
+        "prismqda-engine/src/cases.rs:47",
+        "prismqda-engine/src/cases.rs:78"
       ]
     },
     {
@@ -39063,7 +39821,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:338"
+        "prismqda-engine/src/ops.rs:374"
       ]
     },
     {
@@ -39181,7 +39939,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2349"
+        "prismqda-api/src/lib.rs:2418"
       ]
     },
     {
@@ -39366,6 +40124,12 @@
       ]
     },
     {
+      "id": "These choices apply to every file in the folder.",
+      "files": [
+        "components/ImportFolderDialog.tsx"
+      ]
+    },
+    {
       "id": "These choices apply to the files you add from now on.",
       "files": [
         "components/ImportPage.tsx"
@@ -39384,7 +40148,7 @@
       ]
     },
     {
-      "id": "These details are kept as a memo called Study details, so you can change them later. The research question is kept with the project.",
+      "id": "These details are kept as a memo called Study details, so you can change them later. The research question is shown on the Dashboard, where it can be edited.",
       "files": [
         "components/NewProjectForm.tsx"
       ]
@@ -39627,8 +40391,8 @@
       "id": "this document has no recording linked",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:241",
-        "prismqda-engine/src/media.rs:252"
+        "prismqda-engine/src/media.rs:307",
+        "prismqda-engine/src/media.rs:318"
       ]
     },
     {
@@ -39656,7 +40420,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2546"
+        "prismqda-api/src/lib.rs:2663"
       ]
     },
     {
@@ -39698,21 +40462,21 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-import/src/pstat.rs:229"
+        "prismqda-import/src/pstat.rs:235"
       ]
     },
     {
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1980"
+        "prismqda-api/src/lib.rs:2049"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1969"
+        "prismqda-api/src/lib.rs:2038"
       ]
     },
     {
@@ -39722,7 +40486,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2538"
+        "prismqda-api/src/lib.rs:2655"
       ]
     },
     {
@@ -39732,7 +40496,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2510"
+        "prismqda-api/src/lib.rs:2583"
       ]
     },
     {
@@ -39795,7 +40559,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2552"
+        "prismqda-api/src/lib.rs:2669"
       ]
     },
     {
@@ -39885,7 +40649,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:472"
+        "prismqda-engine/src/project.rs:496"
       ]
     },
     {
@@ -39905,6 +40669,12 @@
       "engine": true,
       "files": [
         "prismqda-import/src/email.rs:448"
+      ]
+    },
+    {
+      "id": "This method codes whole units, so How will you code? (under Optional study details) is set to Code whole units.",
+      "files": [
+        "components/NewProjectForm.tsx"
       ]
     },
     {
@@ -39989,7 +40759,7 @@
       "id": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:679"
+        "prismqda-engine/src/codebook.rs:682"
       ]
     },
     {
@@ -40100,7 +40870,7 @@
       "id": "this project codes whole units, so every coding needs a unit",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:527"
+        "prismqda-engine/src/ops.rs:563"
       ]
     },
     {
@@ -40142,7 +40912,7 @@
       "id": "This project has no cases, so there is no case table to send. A case is a person, a site or a family: add cases when you import a spreadsheet, or on the Data page.",
       "engine": true,
       "files": [
-        "prismqda-engine/src/case_table.rs:81"
+        "prismqda-engine/src/case_table.rs:83"
       ]
     },
     {
@@ -40341,7 +41111,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2492"
+        "prismqda-api/src/lib.rs:2565"
       ]
     },
     {
@@ -40412,16 +41182,7 @@
       "id": "This source has no abstract and no excerpt, so there is little text to code. Its details are kept as variables of its case.",
       "engine": true,
       "files": [
-        "prismqda-import/src/exchange.rs:214"
-      ]
-    },
-    {
-      "id": "This source has no codings with {name}. Open a source that has some, then try again.",
-      "blanks": [
-        "name"
-      ],
-      "files": [
-        "components/CodeDialogs.tsx"
+        "prismqda-import/src/exchange.rs:248"
       ]
     },
     {
@@ -40451,6 +41212,21 @@
       "blanks": [
         "rows"
       ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "This spreadsheet has {rows}. Pick the column with the words of each post or comment. With an ID and the ID it replies to, the replies are put under what they answer; with a thread column, each thread becomes one document. PrismQDA made a first guess from the names of the columns.",
+      "blanks": [
+        "rows"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "This spreadsheet seems to hold facts about cases and no words to code, so it does not make documents. To add its columns as variables of cases that are already in the project, use Merge from a file in the Data editor.",
       "files": [
         "components/ImportPage.tsx"
       ]
@@ -40528,6 +41304,12 @@
       ]
     },
     {
+      "id": "Thread (one document for each)",
+      "files": [
+        "lib/socialMapping.ts"
+      ]
+    },
+    {
       "id": "Thread view",
       "files": [
         "components/Reader.tsx"
@@ -40576,6 +41358,15 @@
       ]
     },
     {
+      "id": "Ticked: {item}.",
+      "blanks": [
+        "item"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
+      ]
+    },
+    {
       "id": "Times used",
       "files": [
         "components/TextAnalyticsView.tsx"
@@ -40600,6 +41391,12 @@
       "id": "Title of the report",
       "files": [
         "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "To keep the replies, also choose the column that holds the ID of each post or comment.",
+      "files": [
+        "lib/socialMapping.ts"
       ]
     },
     {
@@ -40734,7 +41531,7 @@
       "id": "Took back the change to the variable",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:96"
+        "prismqda-engine/src/undo.rs:99"
       ]
     },
     {
@@ -40762,7 +41559,7 @@
       "id": "Took back the link to the recording",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:80"
+        "prismqda-engine/src/undo.rs:81"
       ]
     },
     {
@@ -40776,7 +41573,7 @@
       "id": "Took the codes off the map",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:93"
+        "prismqda-engine/src/undo.rs:94"
       ]
     },
     {
@@ -40798,14 +41595,14 @@
       "id": "Took the node off the map",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:85"
+        "prismqda-engine/src/undo.rs:86"
       ]
     },
     {
       "id": "Took the source out of the case",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:97"
+        "prismqda-engine/src/undo.rs:100"
       ]
     },
     {
@@ -40977,6 +41774,17 @@
       ]
     },
     {
+      "id": "Turn {i} of {count}{who}",
+      "blanks": [
+        "i",
+        "count",
+        "who"
+      ],
+      "files": [
+        "lib/scope.ts"
+      ]
+    },
+    {
       "id": "Turn encryption off",
       "files": [
         "components/EncryptionPanel.tsx"
@@ -41127,7 +41935,7 @@
       "id": "type something to search for",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:252"
+        "prismqda-engine/src/search.rs:258"
       ]
     },
     {
@@ -41194,14 +42002,14 @@
       "id": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1319"
+        "prismqda-api/src/lib.rs:1374"
       ]
     },
     {
       "id": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1287"
+        "prismqda-api/src/lib.rs:1342"
       ]
     },
     {
@@ -41231,6 +42039,19 @@
       ]
     },
     {
+      "id": "type the full path of the folder the recordings are in now, for example C:\\Recordings",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/media.rs:256"
+      ]
+    },
+    {
+      "id": "Type the full path of the folder the recordings are in now, for example C:\\Recordings",
+      "files": [
+        "components/MediaPlayer.tsx"
+      ]
+    },
+    {
       "id": "Type the full path of the folder, or use Browse.",
       "files": [
         "components/ImportFolderDialog.tsx"
@@ -41252,7 +42073,7 @@
       "id": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1301"
+        "prismqda-api/src/lib.rs:1356"
       ]
     },
     {
@@ -41266,7 +42087,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/media.rs:147",
-        "prismqda-engine/src/media.rs:206"
+        "prismqda-engine/src/media.rs:219"
       ]
     },
     {
@@ -41594,7 +42415,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:542"
+        "prismqda-engine/src/ops.rs:578"
       ]
     },
     {
@@ -41604,7 +42425,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ops.rs:545"
+        "prismqda-engine/src/ops.rs:581"
       ]
     },
     {
@@ -41677,6 +42498,15 @@
       ]
     },
     {
+      "id": "Unticked: {item}.",
+      "blanks": [
+        "item"
+      ],
+      "files": [
+        "components/MethodPhases.tsx"
+      ]
+    },
+    {
       "id": "untitled",
       "files": [
         "components/StatNotebookParts.tsx"
@@ -41743,6 +42573,12 @@
       ],
       "files": [
         "components/explore/SavedQueries.tsx"
+      ]
+    },
+    {
+      "id": "Update them from this file, keeping their codings",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -41965,6 +42801,17 @@
       ],
       "files": [
         "lib/textAnalytics.ts"
+      ]
+    },
+    {
+      "id": "Used in {codings} of its own, {total} with its sub-codes (the number in the code tree). Version {version}.",
+      "blanks": [
+        "codings",
+        "total",
+        "version"
+      ],
+      "files": [
+        "components/CodebookEditor.tsx"
       ]
     },
     {
@@ -42202,15 +43049,6 @@
       ]
     },
     {
-      "id": "Version {version}, a beta. A free, offline Windows tool for qualitative and mixed-methods analysis.",
-      "blanks": [
-        "version"
-      ],
-      "files": [
-        "components/SettingsView.tsx"
-      ]
-    },
-    {
       "id": "Version {version}: {note} ({when})",
       "blanks": [
         "version",
@@ -42219,6 +43057,15 @@
       ],
       "files": [
         "components/CodebookCompareDialog.tsx"
+      ]
+    },
+    {
+      "id": "Version {version}. A free, offline tool for qualitative and mixed-methods analysis, for Windows and Mac.",
+      "blanks": [
+        "version"
+      ],
+      "files": [
+        "components/SettingsView.tsx"
       ]
     },
     {
@@ -42745,6 +43592,12 @@
       ]
     },
     {
+      "id": "What to do with them",
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "What to export",
       "files": [
         "components/ExportDialog.tsx"
@@ -42794,6 +43647,12 @@
       ],
       "files": [
         "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "When it was written",
+      "files": [
+        "lib/socialMapping.ts"
       ]
     },
     {
@@ -43046,6 +43905,12 @@
       ]
     },
     {
+      "id": "Which passages",
+      "files": [
+        "components/ExportDialog.tsx"
+      ]
+    },
+    {
       "id": "Which strand has priority",
       "files": [
         "components/MixedDesign.tsx"
@@ -43103,6 +43968,12 @@
       "id": "White text on black with a yellow accent and strong outlines.",
       "files": [
         "lib/settings.ts"
+      ]
+    },
+    {
+      "id": "Who wrote it",
+      "files": [
+        "lib/socialMapping.ts"
       ]
     },
     {
@@ -43334,6 +44205,12 @@
       ]
     },
     {
+      "id": "Words of the post or comment",
+      "files": [
+        "lib/socialMapping.ts"
+      ]
+    },
+    {
       "id": "Words of your own",
       "files": [
         "components/explore/ConceptMap.tsx"
@@ -43380,15 +44257,27 @@
       ]
     },
     {
+      "id": "Words, \"a phrase\", meeting*, and AND, OR, or NOT in capitals.",
+      "files": [
+        "components/RetrievedPane.tsx"
+      ]
+    },
+    {
       "id": "Work it out from the file",
       "files": [
-        "components/ImportPage.tsx"
+        "components/ReadingChoices.tsx"
       ]
     },
     {
       "id": "Work with the whole project again: stop narrowing the pages to a working set",
       "files": [
         "state/commands.ts"
+      ]
+    },
+    {
+      "id": "working set",
+      "files": [
+        "lib/retrieval.ts"
       ]
     },
     {
@@ -43620,6 +44509,12 @@
       ]
     },
     {
+      "id": "Yes, delete this case",
+      "files": [
+        "components/CaseDialog.tsx"
+      ]
+    },
+    {
       "id": "Yes, delete this memo",
       "files": [
         "components/MemosPanel.tsx"
@@ -43733,7 +44628,7 @@
       "id": "your instructor has turned AI prompt packets off for this assignment, so they cannot be turned on here",
       "engine": true,
       "files": [
-        "prismqda-engine/src/project.rs:423"
+        "prismqda-engine/src/project.rs:447"
       ]
     },
     {
@@ -43809,6 +44704,12 @@
       "id": "Your reason",
       "files": [
         "components/team/RegionDisagreements.tsx"
+      ]
+    },
+    {
+      "id": "YouTube or Reddit JSON; a table of comments",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {

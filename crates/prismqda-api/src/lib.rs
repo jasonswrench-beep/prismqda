@@ -421,6 +421,22 @@ struct ImportRequest {
     /// Pictures: which of the photograph's own facts (when, camera, place) to keep as variables of a case made for it.
     #[serde(default)]
     picture_variables: prismqda_import::PictureVariables,
+    /// A Reference Manager exchange file: what to do with the sources that are already in the project. Absent means leave them alone,
+    /// or add them again when `force` is set.
+    #[serde(default)]
+    known: Option<KnownSources>,
+}
+
+/// What an import does with a library source that is already in the project.
+#[derive(Deserialize, Clone, Copy, PartialEq, Eq)]
+#[serde(rename_all = "snake_case")]
+enum KnownSources {
+    /// Leave the document that is there as it is.
+    Skip,
+    /// Give the document that is there the file's text; its codings follow the words that survive.
+    Update,
+    /// Add a second document and case.
+    Again,
 }
 
 /// A coded area of a picture to add: the shape is given by its kind (`shape`: rectangle, ellipse, or polygon) and its numbers.
@@ -517,6 +533,11 @@ struct AiAnswer {
 }
 
 #[derive(Deserialize)]
+struct ResearchQuestions {
+    text: String,
+}
+
+#[derive(Deserialize)]
 struct AiMode {
     /// `packet` or `off`.
     mode: String,
@@ -557,6 +578,9 @@ struct CodeSplit {
     coding_ids: Vec<i64>,
     #[serde(default)]
     definition: String,
+    /// The colour of the new code (`#RRGGBB`); grey when it is not given.
+    #[serde(default)]
+    color: Option<String>,
 }
 
 #[derive(Deserialize)]
@@ -623,6 +647,12 @@ struct CaseAdd {
     name: String,
     #[serde(default)]
     notes: String,
+}
+
+#[derive(Deserialize)]
+struct CaseRename {
+    id: i64,
+    name: String,
 }
 
 #[derive(Deserialize)]
@@ -994,7 +1024,7 @@ struct QdpxImportArgs {
     path: String,
     /// Where the new project goes.
     project_path: String,
-    /// A name for the project; the file's own name is used when this is left out.
+    /// A name for the project; the name of the new project's file is used when this is left out.
     #[serde(default)]
     name: Option<String>,
 }
@@ -1007,6 +1037,9 @@ struct ExportArgs {
     /// Codebook only: include merged and retired codes.
     #[serde(default)]
     include_inactive: bool,
+    /// Codebook only: the program's release, written into a `qdc` file as what made it.
+    #[serde(default)]
+    app_version: Option<String>,
     /// Replace a file that is already there. Off by default, so a typed path never overwrites by accident.
     #[serde(default)]
     overwrite: bool,
@@ -1021,6 +1054,14 @@ struct SegmentsArgs {
     limit: usize,
     #[serde(flatten)]
     filter: SegmentFilter,
+}
+
+/// The release a window says it is, when it is a plain version, else this library's own.
+fn checked_release(said: Option<&str>) -> String {
+    said.map(str::trim)
+        .filter(|v| !v.is_empty() && v.len() <= 40 && v.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '+' | '-')))
+        .unwrap_or(env!("CARGO_PKG_VERSION"))
+        .to_string()
 }
 
 fn default_segment_limit() -> usize {
@@ -1140,7 +1181,12 @@ impl Api {
                 new.research_questions = a.research_questions.unwrap_or_default();
                 let mut opts = self.open_options(false);
                 opts.passphrase = a.passphrase;
-                self.project = Some(Project::create(PathBuf::from(a.path), &new, &opts)?);
+                let mut project = Project::create(PathBuf::from(a.path), &new, &opts)?;
+                // A method whose notes say that AI coding starts switched off starts that way; Settings turns it on.
+                if prismqda_engine::find_template(&new.method_template).is_some_and(|t| t.rules.ai_coding == "off") {
+                    project.set_ai_mode("off")?;
+                }
+                self.project = Some(project);
                 self.info_json()
             }
             "project.open" => {
@@ -1177,6 +1223,11 @@ impl Api {
             "project.close" => {
                 self.project = None;
                 Ok(json!({}))
+            }
+            "project.set_research_questions" => {
+                let a: ResearchQuestions = parse(cmd, args)?;
+                self.project()?.set_research_questions(&a.text)?;
+                self.info_json()
             }
             "project.info" => self.info_json(),
             "project.backup" => {
@@ -1266,6 +1317,10 @@ impl Api {
             "media.link" => {
                 let a: MediaLink = parse(cmd, args)?;
                 to_json(&self.project()?.link_media(a.source_id, &a.path)?)
+            }
+            "media.find_in_folder" => {
+                let folder = args.get("folder").and_then(Value::as_str).unwrap_or("").to_string();
+                to_json(&self.project()?.find_moved_media(&folder)?)
             }
             "media.unlink" => {
                 let a: SourceId = parse(cmd, args)?;
@@ -1359,6 +1414,12 @@ impl Api {
                 to_json(&self.project()?.unit_attribute_values(a.source_id)?)
             }
             "case.list" => to_json(&self.project()?.list_cases()?),
+            "case.unit_members" => {
+                // Which case each unit of one document belongs to (a survey answer's respondent), for the reader to name it.
+                let a: SourceId = parse(cmd, args)?;
+                let all = self.project()?.case_unit_members()?;
+                to_json(&all.into_iter().filter(|m| m.source_id == a.source_id).collect::<Vec<_>>())
+            }
             "case.variables" => to_json(&self.project()?.case_variables()?),
 
             // ---- exploring the coding ----
@@ -1526,6 +1587,16 @@ impl Api {
                 to_json(&p.get_case(a.case_id)?)
             }
 
+            "case.rename" => {
+                let a: CaseRename = parse(cmd, args)?;
+                to_json(&self.project()?.rename_case(a.id, &a.name)?)
+            }
+            "case.delete" => {
+                let a: Id = parse(cmd, args)?;
+                self.project()?.delete_case(a.id)?;
+                Ok(json!({}))
+            }
+
             // ---- codes ----
             "code.list" => to_json(&self.project()?.list_codes()?),
             "code.add" => {
@@ -1574,6 +1645,7 @@ impl Api {
                 let a: CodeSplit = parse(cmd, args)?;
                 let mut new = NewCode::new(a.name);
                 new.definition = a.definition;
+                new.color = a.color;
                 let id = self.project()?.split_code(a.from, &new, &a.coding_ids)?;
                 to_json(&self.project()?.get_code(id)?)
             }
@@ -1848,7 +1920,9 @@ impl Api {
                 let a: ExportArgs = parse(cmd, args)?;
                 let format = export_format(&a.format, true)?;
                 let _scrub = self.scrub_scope()?;
-                let bytes = prismqda_export::export_codebook(self.project()?, format, &prismqda_export::CodebookOptions { include_inactive: a.include_inactive })?;
+                let release = checked_release(a.app_version.as_deref());
+                let options = prismqda_export::CodebookOptions { include_inactive: a.include_inactive, app_version: Some(release) };
+                let bytes = prismqda_export::export_codebook(self.project()?, format, &options)?;
                 write_export(&a.path, format, a.overwrite, &bytes)
             }
             // ---- a whole project in the REFI-QDA exchange format (decision 159) ----
@@ -1866,12 +1940,7 @@ impl Api {
                 let a: PstatExportArgs = parse(cmd, args)?;
                 // The list of names to replace is applied to the names and texts written, as it is to the other exports.
                 let _scrub = self.scrub_scope()?;
-                let release = a
-                    .app_version
-                    .as_deref()
-                    .map(str::trim)
-                    .filter(|v| !v.is_empty() && v.len() <= 40 && v.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '+' | '-')))
-                    .unwrap_or(env!("CARGO_PKG_VERSION"));
+                let release = checked_release(a.app_version.as_deref());
                 let options = prismqda_export::PstatOptions {
                     leave_out_names: a.leave_out_names,
                     include_descendants: a.include_descendants,
@@ -1990,7 +2059,7 @@ impl Api {
                     target.set_file_name(name);
                 }
                 check_target(&target, false)?;
-                let name = a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).or_else(|| source.file_stem().map(|s| s.to_string_lossy().to_string()));
+                let name = a.name.as_deref().map(str::trim).filter(|n| !n.is_empty()).map(str::to_string).or_else(|| target.file_stem().map(|s| s.to_string_lossy().to_string()));
                 let report = match prismqda_export::import_qdpx(&bytes, &target, name.as_deref()) {
                     Ok(r) => r,
                     Err(e) => {
@@ -2448,7 +2517,11 @@ impl Api {
                     let d = prismqda_engine::picture_details(&bytes);
                     json!({ "taken": d.taken, "camera": d.camera, "place": d.has_place() })
                 };
-                Ok(json!({ "kind": "batch", "duplicate_of": duplicate, "summary": summarize(&batch), "picture": picture }))
+                let known: Vec<Value> = match &self.project {
+                    Some(p) => known_library_sources(p, &batch)?.into_iter().map(|(i, id)| json!({ "source_id": id, "name": batch.sources[i].name })).collect(),
+                    None => Vec::new(),
+                };
+                Ok(json!({ "kind": "batch", "duplicate_of": duplicate, "summary": summarize(&batch), "picture": picture, "known": known }))
             }
             Opened::Table(table) => {
                 let suggested = SurveyMapping::from_guess(&table);
@@ -2505,7 +2578,7 @@ impl Api {
     fn import_run_file(&mut self, req: ImportRequest) -> ApiResult {
         let (name, bytes) = Self::read_file(&req)?;
         let opts = Self::import_options(&req, &bytes);
-        if !req.force {
+        if !req.force && req.known.is_none() {
             if let Some(existing) = self.project()?.find_source_by_hash(opts.file_hash.as_deref().unwrap_or(""))? {
                 return Err(ApiError::new(
                     "duplicate",
@@ -2517,9 +2590,53 @@ impl Api {
             Opened::Batch(b) => b,
             Opened::Table(table) => Self::batch_for_table(&table, &req, &opts)?.0,
         };
+        let known = known_library_sources(self.project()?, &batch)?;
+        let choice = req.known.unwrap_or(if req.force { KnownSources::Again } else { KnownSources::Skip });
+        if !known.is_empty() && choice != KnownSources::Again {
+            return self.import_beside_known(batch, &known, choice);
+        }
         let summary = summarize(&batch);
         let outcome = self.project()?.apply_import(&batch)?;
         Ok(json!({ "outcome": outcome, "summary": summary }))
+    }
+
+    /// Imports the sources of a library that are new, and leaves alone or updates the ones that are already documents here.
+    /// `known` pairs each of those with its document.
+    fn import_beside_known(&mut self, batch: ImportBatch, known: &[(usize, i64)], choice: KnownSources) -> ApiResult {
+        let project = self.project()?;
+        let (mut updated, mut unchanged, mut failed) = (Vec::new(), 0usize, Vec::new());
+        let mut backup = Value::Null;
+        if choice == KnownSources::Update {
+            let mut changed: Vec<(usize, i64)> = Vec::new();
+            for &(i, id) in known {
+                if project.source_detail(id)?.text == batch.sources[i].text {
+                    unchanged += 1;
+                } else {
+                    changed.push((i, id));
+                }
+            }
+            if !changed.is_empty() {
+                // Undo cannot take a new text back, so a copy of the project is saved first.
+                backup = json!(project.backup_now_noted()?.0.display().to_string());
+            }
+            for (i, id) in changed {
+                match project.revise_source(id, &batch.sources[i]) {
+                    Ok(o) => updated.push(json!({ "source_id": id, "name": batch.sources[i].name, "codings_moved": o.codings_moved, "codings_removed": o.codings_removed })),
+                    Err(e) => failed.push(json!({ "source_id": id, "name": batch.sources[i].name, "message": e.to_string() })),
+                }
+            }
+        }
+        let fresh = without_sources(batch, &known.iter().map(|k| k.0).collect::<Vec<_>>());
+        let summary = summarize(&fresh);
+        let outcome = if fresh.sources.is_empty() { prismqda_engine::ImportOutcome::default() } else { project.apply_import(&fresh)? };
+        Ok(json!({
+            "outcome": outcome,
+            "summary": summary,
+            "known": {
+                "skipped": if choice == KnownSources::Skip { known.len() } else { 0 },
+                "unchanged": unchanged, "updated": updated, "failed": failed, "backup": backup,
+            },
+        }))
     }
 
     /// Takes a file as the new version of a document already in the project: the document keeps its codings, memos, case, and
@@ -2626,6 +2743,7 @@ impl Api {
                 social_mapping: None,
                 force: req.force,
                 picture_variables: req.picture_variables,
+                known: None,
             };
             match self.import_run(one) {
                 Ok(done) => {
@@ -2663,6 +2781,9 @@ fn write_export(path: &str, format: prismqda_export::Format, overwrite: bool, by
     write_export_as(path, format.extension(), overwrite, bytes)
 }
 
+/// The endings the exports use.
+const EXPORT_ENDINGS: [&str; 7] = ["xlsx", "docx", "csv", "qdc", "qdpx", "pstat", "md"];
+
 /// Where an export goes: the name asked for, with the ending the kind of file needs added when it is missing. A file already there
 /// is never replaced unless `overwrite` says so, and the folder has to exist.
 fn export_target(path: &str, wanted: &str, overwrite: bool) -> Result<PathBuf, ApiError> {
@@ -2671,7 +2792,10 @@ fn export_target(path: &str, wanted: &str, overwrite: bool) -> Result<PathBuf, A
         return Err(ApiError::new("invalid", "say where to save the file"));
     }
     if target.extension().and_then(|e| e.to_str()).is_none_or(|e| !e.eq_ignore_ascii_case(wanted)) {
-        let mut name = target.file_name().map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
+        // The ending of another kind of export ("codebook.csv" saved as Word) is replaced; any other dot is part of the name.
+        let other = target.extension().and_then(|e| e.to_str()).is_some_and(|e| EXPORT_ENDINGS.iter().any(|k| k.eq_ignore_ascii_case(e)));
+        let named = if other { target.file_stem() } else { target.file_name() };
+        let mut name = named.map(|n| n.to_string_lossy().to_string()).unwrap_or_default();
         name.push('.');
         name.push_str(wanted);
         target.set_file_name(name);
@@ -2709,6 +2833,65 @@ fn write_file(target: &std::path::Path, bytes: &[u8]) -> ApiResult {
         return Err(ApiError::new("io", format!("cannot save {}: {e}", target.display())));
     }
     Ok(json!({ "path": target.display().to_string(), "bytes": bytes.len() }))
+}
+
+/// Which sources of a Reference Manager exchange file are already documents of this project: the place of each in the batch, and its
+/// document. A source is the same one when its id in the library is the same; otherwise its DOI, or its citation key together with the
+/// name of its document (two libraries can give one key to different works). The document of excerpts with no source is known by them.
+fn known_library_sources(project: &Project, batch: &ImportBatch) -> Result<Vec<(usize, i64)>, ApiError> {
+    if !batch.sources.iter().any(|s| s.settings["format"] == prismqda_import::exchange::FORMAT) {
+        return Ok(Vec::new());
+    }
+    let mut here = project.library_sources()?;
+    let mut out = Vec::new();
+    for (i, s) in batch.sources.iter().enumerate() {
+        let text = |key: &str| s.settings[key].as_str().unwrap_or("").trim().to_string();
+        let (id, doi, citekey) = (text("library_source_id"), text("doi"), text("citekey"));
+        let place = if id.is_empty() {
+            let excerpts: Vec<&str> = s.settings["excerpts"].as_array().into_iter().flatten().filter_map(|e| e["id"].as_str()).collect();
+            here.iter().position(|h| h.library_source_id.is_empty() && h.excerpt_ids.iter().any(|e| excerpts.contains(&e.as_str())))
+        } else {
+            here.iter()
+                .position(|h| h.library_source_id == id)
+                .or_else(|| (!doi.is_empty()).then(|| here.iter().position(|h| h.doi.eq_ignore_ascii_case(&doi))).flatten())
+                .or_else(|| (!citekey.is_empty()).then(|| here.iter().position(|h| h.citekey == citekey && h.name == s.name)).flatten())
+        };
+        if let Some(p) = place {
+            out.push((i, here.remove(p).id));
+        }
+    }
+    Ok(out)
+}
+
+/// The batch without some of its sources, and without the cases that held only those.
+fn without_sources(mut batch: ImportBatch, gone: &[usize]) -> ImportBatch {
+    let mut place: Vec<Option<usize>> = Vec::with_capacity(batch.sources.len());
+    let mut next = 0;
+    for i in 0..batch.sources.len() {
+        place.push(if gone.contains(&i) {
+            None
+        } else {
+            next += 1;
+            Some(next - 1)
+        });
+    }
+    let mut i = 0;
+    batch.sources.retain(|_| {
+        i += 1;
+        place[i - 1].is_some()
+    });
+    batch.cases.retain_mut(|c| {
+        let had = !c.members.is_empty();
+        c.members.retain_mut(|m| match place.get(m.source).copied().flatten() {
+            Some(p) => {
+                m.source = p;
+                true
+            }
+            None => false,
+        });
+        !had || !c.members.is_empty()
+    });
+    batch
 }
 
 fn summarize(batch: &ImportBatch) -> Value {

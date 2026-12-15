@@ -50,7 +50,7 @@ fn a_project_goes_out_as_qdpx_and_comes_in_as_a_new_project_with_a_report() {
 
     let mut b = Api::new("Ada").without_backup_on_open();
     ok(&mut b, "project.open", json!({ "path": back["project_path"] }));
-    assert_eq!(ok(&mut b, "project.info", json!({}))["name"], "study", "the file's name names the project when none is given");
+    assert_eq!(ok(&mut b, "project.info", json!({}))["name"], "copy", "the new project is named after its own file when no name is given");
     let codes = ok(&mut b, "code.list", json!({}));
     assert!(codes.to_string().contains("Friendly"));
     let sources = ok(&mut b, "source.list", json!({}));

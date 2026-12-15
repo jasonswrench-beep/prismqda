@@ -70,6 +70,8 @@ Open **Import Data** (the Import tab, or Add Documents). Choose files, check wha
 
 Things to know:
 
+- **The text of a document cannot be changed in place**, because every coding is tied to a place in it. (The description of a picture or a recording can: you write it.) To bring in a corrected transcript, import the corrected file and choose *A newer version of a document you already have?*: the codings follow the words that are still there.
+
 - **Duplicates.** A file you already imported is said to be a duplicate, and you decide whether to import it again.
 - **Destination folder and case.** You can file new documents in a folder and give them a case as they come in.
 - **Replacing a document's text.** If a document is revised outside the program, import the new version as its replacement: the text changes and every coding follows the words that survive. A backup is saved first, because this cannot be undone with Undo.
@@ -163,7 +165,7 @@ Open the **Codebook Editor** from the Codes area or the View tab.
 ## Memos and cases
 
 - A **memo** is writing that travels with what it is about: the project, a document, a code, a coding, or an area of a picture. Kinds: analytic, reflexive, method decision, and to do. Memos are on the **Memos** page, in Segment Details, and in the Memos area.
-- A **case** is whatever you want to compare across: a participant, an organization, a school. A case holds documents; its **variables** (age group, site, date) come from an imported spreadsheet or from the facts of a photograph, and Explore can group by them.
+- A **case** is whatever you want to compare across: a participant, an organization, a school. A case holds documents; its **variables** (age group, site, date) come from an imported spreadsheet or from the facts of a photograph, and Explore can group by them. To rename a case, change which documents belong to it, or delete it, press **Edit…** beside it under *Cases* on the **Data** page. Deleting a case leaves its documents and their codings, and Undo puts it back.
 
 ### Links between passages
 
@@ -171,15 +173,16 @@ A link says how one coded passage relates to another: it *contradicts* it, *expl
 
 ## Finding and listing passages
 
-- **Search** (Ctrl+K) finds words in your documents and also finds commands, codes, and documents by name.
-- **Retrieved Segments** lists every coding in scope. Choose the **codes**, the **documents**, and the **case** to look at, type in the search box to narrow the list, press a row to jump to its words, and sort by any column. Check rows to act on several. The **Gallery** button shows the areas of pictures as tiles under their codes instead.
+- **Search** (Ctrl+K) finds words in your documents and also finds commands by name. Each result names the document and, where the document has units, the row and the case or speaker; **Show more places** lists more than the first 20. Choosing a result in a very large document goes to its row in the grid. If a working set narrows the documents or cases, only those are searched, and the box says so.
+- **Writing a search.** `meeting*` finds any ending, `"a phrase"` finds the words together, and AND, OR, and NOT in capitals combine them, in Ctrl+K, in the search box of Retrieved Segments, and in a *Text contains* condition of a query. Plain words differ: Ctrl+K finds whole words, and the other two also find them inside longer words. NEAR, parentheses, and /patterns/ work in Ctrl+K; a *Text contains* condition takes them too when it also has a `*`, a phrase, or a word in capitals such as AND. In a query, an area of a picture or a stretch of a recording has no words of its own, so the description or transcript of its whole document is looked at.
+- **Retrieved Segments** lists every coding in scope. Choose the **codes** and the **case** to look at, and whether to look in all documents or only the open one (to look in some of them, choose a **working set**). Type in the search box to narrow the list, press a row to jump to its words, and sort by any column. **Export segments** in the menu of the pane saves just the rows you checked, or everything the list holds; the file names the case of each passage. The status bar says what narrows the list. The **Gallery** button shows the areas of pictures as tiles under their codes instead.
 - **Export segments** in the same menu takes the passages out as Excel, Word, or CSV (see "Reports and exports").
 
 ## Working with a part of the project: the working set
 
 When a study has many documents, cases, and codes, you can choose the ones to work with once and have the pages follow. Open **View > Filters > Working Set** (or Ctrl+K and type *working set*). For each of **Documents**, **Cases**, and **Codes** either leave *Every ...* ticked, or untick it and tick the ones you want (there is a box to find by name; ticking a code ticks its sub-codes, and each can be unticked again). Press **Apply**. A bar under the ribbon then says what is narrowed ("Working with a part of the project: 3 of 12 documents; 1 of 4 cases"), on every page, with **Change** and **Show everything** beside it.
 
-- **What follows it:** Retrieved Segments, Explore (the code summary and profile, the matrix, the relations, queries, cross-tabulations), the Themes page, Text Analytics, Statistics (the cases of every analysis, and so of a page kept in the notebook, which records them), the AI Assistant, and the sample for agreement. Each is asked only about what you chose; where a page already has its own choice (the documents you picked in Text Analytics, say) it uses what is in both. A set of **cases** narrows the pages that read documents (Retrieved Segments, Text Analytics, the AI Assistant, the sample) to the documents those cases hold. Where a page would otherwise read an empty list of codes as every code (Text Analytics words, a prompt packet, Code Relations), a working set that leaves no code to ask about is refused in words and nothing is sent.
+- **What follows it:** Retrieved Segments, the text search (Ctrl+K), Explore (the code summary and profile, the matrix, the relations, queries, cross-tabulations), the Themes page, Text Analytics, Statistics (the cases of every analysis, and so of a page kept in the notebook, which records them), the AI Assistant, and the sample for agreement. Each is asked only about what you chose; where a page already has its own choice (the documents you picked in Text Analytics, say) it uses what is in both. A set of **cases** narrows the pages that read documents (Retrieved Segments, Text Analytics, the AI Assistant, the sample) to the documents those cases hold. Where a page would otherwise read an empty list of codes as every code (Text Analytics words, a prompt packet, Code Relations), a working set that leaves no code to ask about is refused in words and nothing is sent.
 - **What does not:** the Data table, the documents list, the Codebook Editor, the Team page (agreement, disagreements, merge, packets), reports, and the exports (the coded passages can be exported from the final layer by ticking it in the export dialog); nor the examples of a code in the detail panel and the passages behind a number in Explore, which always show every passage. The whole project is still there, and still what those use.
 - **What is not changed:** a page that shows results made before you changed the set (a query, a word count, a prompt packet) keeps them until you run it again, and says so on the page; a page kept in the Statistics notebook keeps the cases it was run on, and says how many; pages that reload by themselves do so at once.
 - Nothing is hidden or removed from the project, and the set is forgotten when you close the project.
@@ -198,7 +201,7 @@ The **Explore** page holds the tools for questions. Each result is a table you c
 
 - **Query**: find passages by a rule (a code, codes that occur together, a case or variable, a date range, words in the passage) and list the excerpts.
 - **Code Matrix**: codes across the columns, and documents, cases, the values of a variable, or months down the side, counting codings, excerpts, documents, or cases, as numbers or percentages.
-- **Code Relations**: how often codes occur together or one comes before another.
+- **Code Relations**: how often codes occur together, on the same words, in the same document, or in the same case. It does not count which code comes first.
 - **Code Summary**: a profile of each code.
 - **Crosstabs**: cases by two variables.
 - **Visualizations**: bar charts of the counts.
@@ -390,7 +393,7 @@ Tick *Call the students “Student 1”, “Student 2” and so on* to show the 
 
 **Feedback for each student.** Under the review, *Make a feedback file for each student* writes a Word file for every student in a folder of its own (by default *Feedback* in the class folder; it is made when it is not there, and a file that is already there is not replaced). A student's file says how their coding compares with yours (the same codes, some of them, other codes only, left uncoded, coded where you did not, and the codes they found, missed, and added), and then lists the passages where their codes were not yours, with the words of each and the two sets of codes, in four groups: the passages they left uncoded, those they coded with other codes, those where some of their codes match, and those you did not code. A passage they coded exactly as you did is counted and not listed. A file holds that student's name and nobody else's, and no figure of the class; the files are made by name even when the review above is set to call the students by number, because a student reads their own. The first sentence of each file says what a passage is, and what the review left out (pictures, PDF areas, and recordings are not compared) is said at the end.
 
-A passage here is a unit of the text as it was imported (a paragraph, a turn, or a sentence), and a student has given it a code when a coding of theirs with that code lies in it; a passage they did not code counts as left uncoded, which is an answer in an exercise. Pictures, PDF areas and recordings are not compared, and the review says how many it left out. What is not built yet: coach mode for students, a file for the whole assignment with the settings locked, an answer key kept apart from the project, a heat map of codes against students, feedback for each student as a Word file, and a side-by-side view of several students’ coding.
+A passage here is a unit of the text as it was imported (a paragraph, a turn, or a sentence), and a student has given it a code when a coding of theirs with that code lies in it; a passage they did not code counts as left uncoded, which is an answer in an exercise. Pictures, PDF areas and recordings are not compared, and the review says how many it left out.
 
 ### The coach
 
@@ -500,7 +503,7 @@ PrismQDA is built to be used with the keyboard alone and with a screen reader.
 
 ## What is not built yet
 
-- Mixed Methods is built as the book describes it (moving between codes and variables, six joint displays, the design templates, the triangulation matrix, and the integration log). Statistics has descriptions, t tests, one-way analysis of variance, chi-square and Fisher's tests, correlations, and the rank-based tests; its notebook, kept in the project, has no way yet to export a page of notes. In Text Analytics, the forms of a word, topics, and sentiment are for English only.
+- Mixed Methods is built as the book describes it (moving between codes and variables, six joint displays, the design templates, the triangulation matrix, and the integration log). Statistics is described under [Statistics](#statistics); a page of notes in its notebook cannot be exported on its own yet. In Text Analytics, the forms of a word, topics, and sentiment are for English only.
 - For recordings: a waveform that can be zoomed, saving a clip in the recording's own format (clips are WAV files), and a chart of codes over time for one recording. On a PDF page an area is a rectangle; coding the words where they sit on the page layout is not built.
 - For pseudonymizing: a check for details that together identify a person, and rules written as patterns. For encrypted projects: a recovery key, a hardware key, remembering the passphrase, and encrypting single documents.
 - In Team: a tie-breaker role with a sign-in.

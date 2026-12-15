@@ -797,7 +797,7 @@ function About() {
   return (
     <>
       <Group id="h-set-about" title={t('PrismQDA')}>
-        <p data-testid="about-version">{t('Version {version}, a beta. A free, offline Windows tool for qualitative and mixed-methods analysis.', { version: version ?? '…' })}</p>
+        <p data-testid="about-version">{t('Version {version}. A free, offline tool for qualitative and mixed-methods analysis, for Windows and Mac.', { version: version ?? '…' })}</p>
         <p className="muted">{t('Licensed under the Apache License 2.0. The interface uses the Inter typeface under the SIL Open Font License; both notices are installed beside the program.')}</p>
       </Group>
       <Group id="h-set-stored" title={t('Where settings are kept')}>

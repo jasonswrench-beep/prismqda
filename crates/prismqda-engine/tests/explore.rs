@@ -329,6 +329,13 @@ fn text_documents_cases_variables_coders_and_ratings_can_all_be_asked_about() {
     let mut w = world();
     let text = json!({ "type": "text", "contains": "DELAYS" });
     assert_eq!(w.p.run_query(&query(text, "excerpts")).unwrap().total, 1, "capitals do not matter; only the one stretch holds the word");
+    // Written in the search language it is read as a search; a whole word is then a whole word.
+    let mut total = |t: &str| w.p.run_query(&query(json!({ "type": "text", "contains": t }), "excerpts")).map(|r| r.total);
+    assert_eq!(total("delay*").unwrap(), 1);
+    assert_eq!(total("\"delays\"").unwrap(), 1);
+    assert_eq!(total("\"delay\"").unwrap(), 0);
+    assert_eq!(total("delays NOT delays").unwrap(), 0);
+    assert!(total("delays AND").is_err(), "a search that is not finished is refused");
     let visitors = json!({ "type": "case_variable", "name": "Group", "value": "Visitors" });
     let r = w.p.run_query(&query(visitors, "assignments")).unwrap();
     assert_eq!(r.items.iter().map(|i| i.source_name.as_str()).collect::<Vec<_>>(), ["jordan", "jordan"]);

@@ -9,7 +9,7 @@ import { Notice } from './common';
 import { QdpxReportView } from './QdpxReport';
 import { NamesNotice } from './NamesNotice';
 import { Tick } from './Tick';
-import { num, rich, t } from '../i18n';
+import { num, rich, t, tn } from '../i18n';
 
 type What = 'codebook' | 'segments' | 'report' | 'project' | 'casetable';
 
@@ -62,7 +62,10 @@ export function ExportDialog() {
   const coders = useApp((s) => s.coders);
   const asked = useApp((s) => (s.dialog?.kind === 'export' ? s.dialog.what : undefined));
   const presetSections = useApp((s) => (s.dialog?.kind === 'export' ? s.dialog.sections : undefined));
+  const listed = useApp((s) => (s.dialog?.kind === 'export' ? s.dialog.listed : undefined));
   const [what, setWhat] = useState<What>(asked ?? 'codebook');
+  // Opened from Retrieved Segments, the dialog starts from what the person had there: the checked rows, else the filtered list.
+  const [which, setWhich] = useState<'choose' | 'shown' | 'checked'>(listed && listed.checked.length > 0 ? 'checked' : listed && listed.filters !== null && listed.shown.length > 0 ? 'shown' : 'choose');
   const [format, setFormat] = useState<ExportFormat>('xlsx');
   const [path, setPath] = useState('');
   const [codeId, setCodeId] = useState('');
@@ -127,11 +130,12 @@ export function ExportDialog() {
         announce(t('Saved {path}.', { path: made.path }));
         return;
       }
+      const release = what === 'codebook' && chosenFormat === 'qdc' ? await programRelease() : undefined;
       const r =
         what === 'project'
           ? await call('export.qdpx', { path: target, overwrite: fromDialog, ...(withRecordings ? { include_recordings: true } : {}) })
           : what === 'codebook'
-          ? await call('export.codebook', { ...common, include_inactive: inactive })
+          ? await call('export.codebook', { ...common, include_inactive: inactive, ...(release ? { app_version: release } : {}) })
           : what === 'report'
             ? await call('export.report', {
                 path: target,
@@ -140,7 +144,9 @@ export function ExportDialog() {
                 // Kept in the order the report has them, whatever order the boxes were ticked in.
                 sections: REPORT_SECTIONS.filter((s) => sections.includes(s.id)).map((s) => s.id),
               })
-            : await call('export.segments', {
+            : listed && which !== 'choose'
+              ? await call('export.segments', { ...common, coding_ids: which === 'checked' ? listed.checked : listed.shown, ...(listed.layer ? { layer: listed.layer } : {}) })
+              : await call('export.segments', {
                 ...common,
                 ...(codeId ? { code_ids: [Number(codeId)] } : {}),
                 ...(coderId && !finalLayer ? { coder_ids: [Number(coderId)] } : {}),
@@ -253,6 +259,23 @@ export function ExportDialog() {
               </>
             ) : (
               <>
+                {listed ? (
+                  <RadioGroup value={which} onChange={(v) => setWhich(v as 'choose' | 'shown' | 'checked')} className="field" data-testid="export-which">
+                    <Label>{t('Which passages')}</Label>
+                    {listed.checked.length > 0 ? (
+                      <Radio value="checked"><span className="radio-title">{tn(listed.checked.length, { one: 'The {count} row checked in Retrieved Segments', other: 'The {count} rows checked in Retrieved Segments' })}</span></Radio>
+                    ) : null}
+                    {listed.shown.length > 0 ? (
+                      <Radio value="shown">
+                        <span className="radio-title">{tn(listed.shown.length, { one: 'The {count} segment listed in Retrieved Segments', other: 'The {count} segments listed in Retrieved Segments' })}</span>
+                        <span className="radio-help">{listed.filters === null ? t('Nothing narrows the list.') : t('The list is narrowed by: {filters}.', { filters: listed.filters })}</span>
+                      </Radio>
+                    ) : null}
+                    <Radio value="choose"><span className="radio-title">{t('Choose by code and coder')}</span></Radio>
+                  </RadioGroup>
+                ) : null}
+                {listed && which !== 'choose' ? null : (
+                <>
                 <div className="field">
                   <label htmlFor="exp-code">{t('Only this code')}</label>
                   <select id="exp-code" value={codeId} onChange={(e) => setCodeId(e.target.value)}>
@@ -280,6 +303,8 @@ export function ExportDialog() {
                 <Tick isSelected={finalLayer} onChange={setFinalLayer} testId="export-final-layer">
                   <span className="radio-title">{t('Use the final layer')}</span> <span className="radio-help">{t('What was decided in Team > Disagreements, and what the coders agreed on, instead of every coder’s own codings. Units, areas, and stretches the coders still disagree on, and nobody has decided, are left out.')}</span>
                 </Tick>
+                </>
+                )}
               </>
             )}
 

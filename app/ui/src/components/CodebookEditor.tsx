@@ -3,7 +3,7 @@ import { Button, Checkbox, Collection, Input, Label, Menu, MenuItem, MenuTrigger
 import { call, toApiError } from '../bridge';
 import { describeEvent, formatWhen, type WordingLookups } from '../lib/eventWording';
 import { PALETTE, abbreviations, colorName } from '../lib/labels';
-import { buildCodeTree, filterCodeTree, pathLabel, planMove, type CodeNode, type MoveKind } from '../lib/tree';
+import { buildCodeTree, filterCodeTree, pathLabel, planMove, usageWithSubCodes, type CodeNode, type MoveKind } from '../lib/tree';
 import { editCode, goTo, moveCode, openAt, quoteFromOpenSource, restoreCode, retireCode, selectCode, setAnchor, setCodeColor, setCounterexample } from '../state/actions';
 import { announce } from '../state/announce';
 import { appStore, useApp } from '../state/app';
@@ -26,6 +26,7 @@ export function CodebookEditor() {
   const selectedId = useApp((s) => s.selectedCodeId);
   const readOnly = useApp((s) => s.project?.read_only ?? false);
   const anchors = useApp((s) => s.anchors);
+  const dataVersion = useApp((s) => s.dataVersion);
   const [tab, setTab] = useState<TabId>('details');
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<ReadonlySet<number>>(new Set());
@@ -42,20 +43,20 @@ export function CodebookEditor() {
     if (selected === null && codes.length > 0) selectCode((codes.find((c) => c.status === 'active') ?? codes[0]).id, { openDetails: false });
   }, [selected, codes]);
 
-  // How many examples the chosen code has, for the tab's name.
+  // How many examples the chosen code has, for the tab's name: the examples that show it and the counterexamples, as the tab lists both.
   useEffect(() => {
     if (!selected) {
       setExampleCount(null);
       return;
     }
     let live = true;
-    call('segments.list', { code_ids: [selected.id], limit: 5000 })
-      .then((r) => live && setExampleCount(r.segments.filter((s) => s.code_id === selected.id && anchors.has(s.coding_id)).length))
+    Promise.all([call('segments.list', { code_ids: [selected.id], limit: 5000 }), call('code.counterexamples', { id: selected.id })])
+      .then(([r, counter]) => live && setExampleCount(r.segments.filter((s) => s.code_id === selected.id && anchors.has(s.coding_id)).length + counter.length))
       .catch(() => live && setExampleCount(null));
     return () => {
       live = false;
     };
-  }, [selected?.id, anchors]);
+  }, [selected?.id, anchors, dataVersion]);
 
   const parents = useMemo(() => {
     const ids = new Set<number>();
@@ -294,6 +295,7 @@ function DetailsTab({ code }: { code: CodeRow }) {
     setRatingHigh(code.rating_high);
   }, [code.exclusive_group, code.rated, code.ai_suggestible, code.rating_label, code.rating_low, code.rating_high]);
   const merged = code.status === 'merged';
+  const withSubCodes = useMemo(() => usageWithSubCodes(codes, code.id), [codes, code.id]);
   const locked = readOnly || merged;
   const dirty =
     name !== code.name ||
@@ -475,7 +477,11 @@ function DetailsTab({ code }: { code: CodeRow }) {
         <p className="muted">{t('Active means the code can be applied to new text; turning it off retires it, and its codings stay. AI suggestions come with the AI part of the program.')}</p>
       </fieldset>
 
-      <p className="muted">{t('Used in {codings}. Version {version}.', { codings: tn(code.usage, { one: '{count} coding', other: '{count} codings' }), version: code.version })}</p>
+      <p className="muted" data-testid="code-used">
+        {withSubCodes === code.usage
+          ? t('Used in {codings}. Version {version}.', { codings: tn(code.usage, { one: '{count} coding', other: '{count} codings' }), version: code.version })
+          : t('Used in {codings} of its own, {total} with its sub-codes (the number in the code tree). Version {version}.', { codings: tn(code.usage, { one: '{count} coding', other: '{count} codings' }), total: withSubCodes, version: code.version })}
+      </p>
       {locked ? null : (
         <div className="actions">
           <Button type="submit" className="primary" isDisabled={!dirty}>{t('Save changes')}</Button>
@@ -688,7 +694,13 @@ function HistoryTab({ code }: { code: CodeRow }) {
     call('events.list', { limit: 5000 })
       .then((all) => {
         if (!live) return;
-        const mine = all.filter((e) => e.target_type === 'code' && e.target_id === code.id);
+        const mine = all.filter(
+          (e) =>
+            (e.target_type === 'code' && e.target_id === code.id) ||
+            // A merge is recorded on the code that went, and a split on the code that was divided; both are part of the other code's history too.
+            (e.action === 'code.merge' && e.after?.merged_into === code.id) ||
+            (e.action === 'code.split' && e.after?.new_code_id === code.id),
+        );
         setEvents(mine.map((e) => ({ ts: e.ts, text: describeEvent(e, lookups).text })).reverse());
       })
       .catch(() => live && setEvents([]));

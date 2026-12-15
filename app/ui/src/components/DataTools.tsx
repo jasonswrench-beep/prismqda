@@ -451,7 +451,9 @@ export function MergeDialog(props: { data: CaseData; onClose: () => void }) {
   useEffect(() => {
     if (!file.read) return;
     const next: Record<string, MergeRow> = {};
-    for (const c of file.read.columns) next[c.name] = { include: false, name: c.name, level: c.level };
+    // A column that would fill a variable the project has already waits to be chosen; the others are brought in unless they are unticked.
+    const have = new Set(data.variables.map((v) => v.name.toLowerCase()));
+    for (const c of file.read.columns) next[c.name] = { include: !have.has(c.name.trim().toLowerCase()), name: c.name, level: c.level };
     setRows(next);
     setKey(file.read.columns[0]?.name ?? '');
     setResult(null);

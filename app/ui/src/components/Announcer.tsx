@@ -1,6 +1,7 @@
 import { Button } from 'react-aria-components';
 import { formatWhen } from '../lib/eventWording';
-import { scopeChip } from '../lib/retrieval';
+import { describeFilters } from '../lib/retrieval';
+import { narrows } from '../lib/workingSet';
 import { saveProject, showPassages } from '../state/actions';
 import { useAnnouncements } from '../state/announce';
 import { useApp } from '../state/app';
@@ -21,7 +22,8 @@ export function Announcer() {
     <footer className="statusbar bk-status" aria-label={t('Status')}>
       {inWorkspace ? <StatusLeft /> : null}
       <div className="bk-status-message">
-        <div role="status" aria-live="polite" aria-atomic="true" className="status-polite" data-testid="status">
+        {/* A long message is cut to the width of the window; the tooltip shows it whole (a backup's file name, say). */}
+        <div role="status" aria-live="polite" aria-atomic="true" className="status-polite" data-testid="status" title={polite || undefined}>
           {polite}
         </div>
         <div role="alert" aria-live="assertive" aria-atomic="true" className="status-assertive" data-testid="alert">
@@ -37,13 +39,17 @@ export function Announcer() {
 function StatusLeft() {
   const chosen = useApp((s) => s.activeCodeIds.length);
   const mode = useApp((s) => s.retrievalMode);
-  const filtered = chosen > 0 || mode !== 'all';
+  const caseId = useApp((s) => s.retrievalCase);
+  const caseName = useApp((s) => (caseId === null ? null : (s.cases.find((c) => c.id === caseId)?.name ?? null)));
+  const query = useApp((s) => s.retrievalQuery);
+  const workingSet = useApp((s) => narrows(s.workingSet));
+  const filters = describeFilters({ codeCount: chosen, mode, caseName, query, workingSet });
   return (
     <ul className="status-facts bk-status-left" aria-label={t('Scope and jobs')}>
       <li>
-        <Button className="bk-status-button" onPress={() => showPassages()} aria-label={filtered ? t('Filters: {filters}. Press to go to the filters', { filters: scopeChip(chosen, mode) }) : t('Filters: None. Press to go to the filters')}>
+        <Button className="bk-status-button" onPress={() => showPassages()} aria-label={filters !== null ? t('Filters: {filters}. Press to go to the filters', { filters }) : t('Filters: None. Press to go to the filters')}>
           <Icon name="ui-filter" size={15} />
-          <span>{filtered ? rich('Filters: <strong>{filters}</strong>', { filters: scopeChip(chosen, mode), strong: (inside) => <strong>{inside}</strong> }) : rich('Filters: <strong>None</strong>', { strong: (inside) => <strong>{inside}</strong> })}
+          <span>{filters !== null ? rich('Filters: <strong>{filters}</strong>', { filters, strong: (inside) => <strong>{inside}</strong> }) : rich('Filters: <strong>None</strong>', { strong: (inside) => <strong>{inside}</strong> })}
           </span>
         </Button>
       </li>

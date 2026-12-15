@@ -67,17 +67,51 @@ struct Excerpt<'a> {
     end: i64,
 }
 
+/// The name the Reference Manager shows for each kind of note (its `KIND_LABEL`), so that an excerpt reads here as it did there.
+fn kind_name(kind: &str) -> String {
+    match kind {
+        "" => "Excerpt".to_string(),
+        "quotation" => "Direct quotation".to_string(),
+        "paraphrase" => "Paraphrase".to_string(),
+        "summary" => "Summary".to_string(),
+        "comment" => "My interpretation".to_string(),
+        "question" => "Research question".to_string(),
+        "task" => "Task".to_string(),
+        "evidence" => "Evidence statement".to_string(),
+        "thought" => "Thought".to_string(),
+        "note" => "Note".to_string(),
+        other => first_upper(other),
+    }
+}
+
+/// Quoted words ready to go inside double quotation marks: the marks already in them become single marks, as APA and most styles
+/// want for a quotation inside a quotation. Curly double marks keep their side; straight ones open and close in turn.
+fn inner_quotes_single(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let mut open = true;
+    for c in s.chars() {
+        match c {
+            '\u{201c}' => out.push('\u{2018}'),
+            '\u{201d}' => out.push('\u{2019}'),
+            '"' => {
+                out.push(if open { '\u{2018}' } else { '\u{2019}' });
+                open = !open;
+            }
+            _ => out.push(c),
+        }
+    }
+    out
+}
+
 /// The first line of an excerpt: what it is, where in the source, and anything the reader should weigh before relying on it.
 fn heading_line(e: &Value, also_from: &[String]) -> String {
-    let kind = text_of(e, "type");
-    let mut line = if kind.is_empty() { "Excerpt".to_string() } else { first_upper(&kind) };
+    let mut line = kind_name(&text_of(e, "type"));
+    // The place is shown only when it has a value: the Reference Manager writes the label ("page") even for a note with no place.
     let locator = e.get("locator");
-    let place = [locator.map(|l| text_of(l, "label")).unwrap_or_default(), locator.map(|l| text_of(l, "value")).unwrap_or_default()]
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
-    if !place.is_empty() {
+    let value = locator.map(|l| text_of(l, "value")).unwrap_or_default();
+    if !value.is_empty() {
+        let label = locator.map(|l| text_of(l, "label")).unwrap_or_default();
+        let place = if label.is_empty() { value } else { format!("{label} {value}") };
         line.push_str(&format!(", {place}"));
     }
     let mut cautions: Vec<String> = Vec::new();
@@ -113,7 +147,7 @@ fn write_excerpt(b: &mut TextBuilder, e: &Value, also_from: &[String]) -> Option
     b.push(&heading_line(e, also_from));
     if !exact.is_empty() {
         b.line_break();
-        b.push(&format!("\u{201c}{exact}\u{201d}"));
+        b.push(&format!("\u{201c}{}\u{201d}", inner_quotes_single(&exact)));
     }
     if !own.is_empty() {
         b.line_break();
@@ -228,7 +262,7 @@ pub fn parse_exchange(value: &Value, opts: &ImportOptions) -> Result<ImportBatch
             default_unit_kind: kind,
             unit_attributes: Vec::new(),
             original_file_hash: opts.file_hash.clone(),
-            settings: json!({ "format": FORMAT, "library_source_id": library_id, "citekey": citekey, "excerpts": excerpt_facts }),
+            settings: json!({ "format": FORMAT, "library_source_id": library_id, "citekey": citekey, "doi": r.doi, "excerpts": excerpt_facts }),
             warnings,
         });
 
@@ -353,7 +387,7 @@ mod tests {
         assert!(first.name.starts_with("Hernandez & Li 2021"), "{}", first.name);
         assert!(first.text.contains("Bus reliability and daily stress"));
         assert!(first.text.contains("Excerpts"));
-        assert!(first.text.contains("Quotation, page 12\n\u{201c}Riders waited a mean of 14 minutes.\u{201d}\nNote: Compare with our data."), "{}", first.text);
+        assert!(first.text.contains("Direct quotation, page 12\n\u{201c}Riders waited a mean of 14 minutes.\u{201d}\nNote: Compare with our data."), "{}", first.text);
         // The excerpt with two sources is written once, in the first, and says where else it came from.
         assert!(first.text.contains("Paraphrase (place in the source not confirmed; written by an AI tool; also from Okafor 2019 \u{2013} Waiting)\nNote: Both link delay to stress."), "{}", first.text);
         let second = &batch.sources[1];
@@ -382,13 +416,36 @@ mod tests {
         // The place is real: the document's text at those offsets (in code points) is the excerpt.
         let chars: Vec<char> = batch.sources[0].text.chars().collect();
         let at: String = chars[ex[0]["start"].as_i64().unwrap() as usize..ex[0]["end"].as_i64().unwrap() as usize].iter().collect();
-        assert!(at.starts_with("Quotation, page 12") && at.ends_with("Compare with our data."), "{at}");
+        assert!(at.starts_with("Direct quotation, page 12") && at.ends_with("Compare with our data."), "{at}");
         let case = &batch.cases[0];
         assert!(case.attrs.contains(&("Library source id".to_string(), "s-1".to_string())));
         assert!(case.attrs.contains(&("Citation key".to_string(), "hernandez2021".to_string())));
         assert!(case.attrs.contains(&("Excerpts taken".to_string(), "2".to_string())));
         assert!(case.attrs.contains(&("Year".to_string(), "2021".to_string())));
         assert!(batch.cases[1].attrs.contains(&("Excerpts taken".to_string(), "0".to_string())), "a source whose only excerpt had no words says 0");
+    }
+
+    #[test]
+    fn a_heading_uses_the_reference_managers_names_and_shows_a_place_only_when_there_is_one() {
+        let e = json!({ "type": "comment", "locator": { "label": "page", "value": "" } });
+        assert_eq!(heading_line(&e, &[]), "My interpretation", "no dangling \"page\" and RM's name for a comment");
+        let q = json!({ "type": "question", "locator": { "label": "", "value": "4" } });
+        assert_eq!(heading_line(&q, &[]), "Research question, 4");
+        let p = json!({ "type": "summary", "locator": { "label": "section", "value": "2.1" } });
+        assert_eq!(heading_line(&p, &[]), "Summary, section 2.1");
+    }
+
+    #[test]
+    fn quotation_marks_inside_a_quotation_become_single_marks() {
+        assert_eq!(
+            inner_quotes_single("the simple phrase \u{201c}How was your weekend?\u{201d} had become"),
+            "the simple phrase \u{2018}How was your weekend?\u{2019} had become"
+        );
+        assert_eq!(inner_quotes_single("a \"plain\" mark and it's kept"), "a \u{2018}plain\u{2019} mark and it's kept");
+        let mut f = file();
+        f["excerpts"][0]["exact_text"] = json!("He said \u{201c}wait\u{201d} twice.");
+        let batch = parse_exchange(&f, &ImportOptions::default()).unwrap();
+        assert!(batch.sources[0].text.contains("\u{201c}He said \u{2018}wait\u{2019} twice.\u{201d}"), "{}", batch.sources[0].text);
     }
 
     #[test]

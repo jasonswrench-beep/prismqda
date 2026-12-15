@@ -159,6 +159,7 @@ export async function runMore(ctx, api) {
     await dialog.waitFor({ state: 'hidden' });
     const split = await byName('Cost: household');
     h.equal(split.usage, 1, 'the new code has the chosen coding');
+    h.check(split.color.toLowerCase() !== '#808080', `and a color of the palette: ${split.color}`);
     h.equal(split.parent_id, (await byName('Cost')).parent_id, 'it sits beside the original');
   });
 
@@ -268,6 +269,14 @@ export async function runMore(ctx, api) {
     await panel.getByRole('button', { name: 'Add memo' }).click();
     await waitStatus(/Added the memo Check this quote/);
     h.check((await rpc('memo.list')).some((m) => m.scope === 'coding' && m.kind === 'todo'), 'a coding memo with the to-do kind');
+    // In the list of every memo it names its document, code and words, and leads to them.
+    await about.selectOption({ label: 'Every memo in the project' });
+    const listed = panel.locator('li.memo-item[data-memo-title="Check this quote"]');
+    await listed.getByTestId('memo-open').waitFor();
+    h.check(/about a passage of .+ coded .+: “.+”/.test(await listed.locator('.memo-meta').innerText()), `the memo names its passage: ${await listed.locator('.memo-meta').innerText()}`);
+    await listed.getByTestId('memo-open').click();
+    await page.getByTestId('coding-detail').waitFor();
+    h.check(/Check this quote/.test(await page.getByTestId('coding-detail').textContent()), 'and opens it in its document');
     await mainTab('Coding').click();
     // Back in Segment Details, the memo about this coding is listed.
     await page.locator('.stripe[data-coding]').first().click();

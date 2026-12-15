@@ -170,10 +170,8 @@ export async function runBar(ctx, api) {
     h.check(true, 'Other code put the focus in the apply box');
     await bar().waitFor({ state: 'detached' });
     h.check(true, 'and the bar was put away, since the apply box is now where the work is');
-    // The first Escape closes the list of matches, the next closes the box.
-    for (let i = 0; i < 3 && (await page.getByRole('dialog').count()) > 0; i++) {
-      await page.keyboard.press('Escape');
-      await sleep(150);
-    }
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'detached' });
+    h.check(true, 'one Escape cancels, as the box says');
   });
 }

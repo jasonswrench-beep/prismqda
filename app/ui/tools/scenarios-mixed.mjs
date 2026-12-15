@@ -551,7 +551,7 @@ export async function runMixed(ctx, api) {
     h.check((await text(page.getByTestId('md-tri-empty'))).includes('There are no topics yet.'), 'it starts empty');
     await page.getByTestId('md-tri-add').click();
     await page.getByTestId('md-tri-save').click();
-    await page.getByText(/a topic needs a name/).waitFor();
+    await page.getByText(/a topic needs a name/i).waitFor();
     h.check(true, 'a topic with no name is refused in words');
     await page.locator('#md-tri-topic').fill('Welcome');
     await page.locator('#md-tri-code').selectOption({ label: 'Mx Welcome' });

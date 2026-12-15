@@ -295,6 +295,19 @@ export async function runEditor(ctx, api) {
     h.equal((await rpc('coding.list', { source_id: source.id })).filter((c) => c.code_id === outside.id).length, 1, 'a code outside the group can share the words');
   });
 
+  await S('History of a code lists the code that was merged into it', async () => {
+    await rpc('code.add', { name: 'Fares' });
+    await rpc('code.add', { name: 'Ticket price' });
+    await rpc('code.merge', { from: (await byName('Ticket price')).id, into: (await byName('Fares')).id });
+    await page.reload();
+    await mainTab('Coding').waitFor();
+    await openEditor('Fares');
+    await tab('History').click();
+    await page.waitForFunction(() => /Merged the code/.test(document.querySelector('[data-testid=code-events]')?.textContent ?? ''));
+    h.check(/Merged the code Ticket price into Fares/.test(await page.getByTestId('code-events').innerText()), 'the merge is in the history of the code that took the codings');
+    await leaveEditor();
+  });
+
   await S('Weighted / Rated is turned on with a described scale, Segment Details follows it, and turning it off says what it would clear', async () => {
     await page.reload();
     await mainTab('Coding').waitFor();
@@ -308,6 +321,14 @@ export async function runEditor(ctx, api) {
     await waitStatus(/Saved the code Tone cold/);
     const cold = await byName('Tone cold');
     h.equal([cold.rated, cold.rating_label, cold.rating_low, cold.rating_high], [true, 'Warmth', 'Cool', 'Glowing'], 'the engine has the scale');
+    // A version saved now is the codebook today, rating scale included.
+    await rpc('codebook.snapshot', { note: 'with a rating scale' });
+    await page.getByRole('button', { name: 'Compare' }).click();
+    const compare = page.getByRole('dialog', { name: 'Compare codebook versions' });
+    await page.waitForFunction(() => /No differences/.test(document.querySelector('[data-testid=compare-summary]')?.textContent ?? ''));
+    h.check(true, 'a version with a rated code has no differences from the codebook it was made of');
+    await compare.getByRole('button', { name: 'Close' }).click();
+    await compare.waitFor({ state: 'hidden' });
     // Open the coding in Segment Details by clicking its stripe in the document, and rate it.
     const source = await toneSource();
     const toneCoding = async () => (await rpc('coding.list', { source_id: source.id })).find((c) => c.code_id === cold.id);

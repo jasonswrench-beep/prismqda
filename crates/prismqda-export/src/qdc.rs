@@ -1,9 +1,34 @@
 //! The codebook in the REFI-QDA codebook exchange format (`.qdc`), so it can move to other qualitative
 //! analysis tools. One `Code` element per code, nested like the tree, each with a stable identifier.
 
-use prismqda_engine::sha256_hex;
+use prismqda_engine::{sha256_hex, CodeRow};
 
 use crate::xml::escape;
+
+/// What a code's `Description` holds in an exchange file: the definition, the two rules, and the code's properties, a line each. The
+/// format has no place of its own for these, and `qdpx_import::split_description` reads the same lines back.
+pub(crate) fn describe(code: &CodeRow) -> String {
+    let mut lines = vec![code.definition.trim().to_string()];
+    let mut add = |label: &str, text: &str| {
+        if !text.trim().is_empty() {
+            lines.push(format!("{label}: {}", text.trim()));
+        }
+    };
+    add("Include when", &code.inclusion_criteria);
+    add("Do not include when", &code.exclusion_criteria);
+    add("Mutually exclusive group", &code.exclusive_group);
+    if code.rated {
+        let label = code.rating_label.trim();
+        lines.push(if label.is_empty() { "Rated from 1 to 5".to_string() } else { format!("Rated from 1 to 5: {label}") });
+        for (end, text) in [("A 1 means", &code.rating_low), ("A 5 means", &code.rating_high)] {
+            if !text.trim().is_empty() {
+                lines.push(format!("{end}: {}", text.trim()));
+            }
+        }
+    }
+    lines.retain(|l| !l.is_empty());
+    lines.join("\n")
+}
 
 /// One code, ready to write.
 #[derive(Debug, Clone)]

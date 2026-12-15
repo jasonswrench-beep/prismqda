@@ -75,6 +75,12 @@ export function CodePickerDialog() {
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Escape cancels at once, as the help says: without this the first press only closed the list of matches.
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      return close();
+    }
     // Enter with no highlighted choice applies the first match.
     if (e.key === 'Enter' && !e.currentTarget.getAttribute('aria-activedescendant') && options.length > 0 && q.trim() !== '') {
       e.preventDefault();

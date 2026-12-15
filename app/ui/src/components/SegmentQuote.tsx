@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react';
+import { excerpt } from '../lib/excerpt';
 import { describeShape } from '../lib/regions';
 import { useApp } from '../state/app';
 import type { RegionShape } from '../types';
@@ -34,7 +35,7 @@ export function SegmentQuote(props: { text: string; sourceId: number; region?: R
   const words = props.text.trim();
   return (
     <blockquote className="bk-quote" style={style}>
-      {`“${props.max ? words.slice(0, props.max) : words}”`}
+      {`“${props.max ? excerpt(words, props.max) : words}”`}
     </blockquote>
   );
 }

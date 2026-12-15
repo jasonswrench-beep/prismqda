@@ -130,7 +130,7 @@ fn a_case_is_added_assigned_listed_and_unassigned() {
     let mut s = study(&dir);
     let case = ok(&mut s.api, "case.add", json!({ "name": "Urban Residents", "notes": "Lives in a city" }));
     let id = case["id"].as_i64().unwrap();
-    assert_eq!(case, json!({ "id": id, "name": "Urban Residents", "notes": "Lives in a city", "sources": 0, "units": 0, "source_ids": [] }));
+    assert_eq!(case, json!({ "id": id, "name": "Urban Residents", "notes": "Lives in a city", "sources": 0, "units": 0, "source_ids": [], "documents": 0, "units_reached": 0, "open_at": null }));
 
     let after = ok(&mut s.api, "case.assign", json!({ "case_id": id, "source_id": s.source }));
     assert_eq!(after["source_ids"], json!([s.source]));

@@ -110,6 +110,8 @@ fn today() -> String {
 pub struct CodebookOptions {
     /// Include merged and retired codes (default: only active ones).
     pub include_inactive: bool,
+    /// The program's release, which this crate does not know, for the codebook file that names what made it.
+    pub app_version: Option<String>,
 }
 
 struct CodebookLine {
@@ -117,6 +119,7 @@ struct CodebookLine {
     path: String,
     depth: usize,
     examples: Vec<CodedSegment>,
+    counterexamples: Vec<CodedSegment>,
 }
 
 /// The codes in tree order, each with its path and anchor examples.
@@ -139,7 +142,8 @@ fn codebook_lines(project: &Project, options: &CodebookOptions) -> Result<Vec<Co
         for c in children.get(&parent).map(Vec::as_slice).unwrap_or(&[]) {
             let path = if prefix.is_empty() { c.name.clone() } else { format!("{prefix} > {}", c.name) };
             let examples = project.anchor_examples(c.id)?;
-            out.push(CodebookLine { code: (*c).clone(), path: path.clone(), depth, examples });
+            let counterexamples = project.counterexample_segments(c.id)?;
+            out.push(CodebookLine { code: (*c).clone(), path: path.clone(), depth, examples, counterexamples });
             walk(project, children, Some(c.id), &path, depth + 1, out)?;
         }
         Ok(())
@@ -150,6 +154,20 @@ fn codebook_lines(project: &Project, options: &CodebookOptions) -> Result<Vec<Co
 
 fn example_text(e: &CodedSegment) -> String {
     format!("\u{201C}{}\u{201D} ({})", e.text.trim(), e.source_name)
+}
+
+/// What a rated code's numbers measure, in a sentence.
+fn rating_scale(code: &CodeRow) -> String {
+    let mut parts = Vec::new();
+    if !code.rating_label.trim().is_empty() {
+        parts.push(code.rating_label.trim().to_string());
+    }
+    for (end, text) in [("1 means", &code.rating_low), ("5 means", &code.rating_high)] {
+        if !text.trim().is_empty() {
+            parts.push(format!("{end} {}", text.trim()));
+        }
+    }
+    if parts.is_empty() { "the scale is not described".to_string() } else { parts.join("; ") }
 }
 
 /// The codes as blocks: each a heading (`first_level` for a top code, a level deeper for each step down, to the third), what it is,
@@ -173,8 +191,17 @@ fn codebook_blocks(lines: &[CodebookLine], first_level: u8) -> Vec<Block> {
                 blocks.push(Block::Paragraph(vec![Run::bold(format!("{label}: ")), Run::plain(text.trim())]));
             }
         }
+        if !l.code.exclusive_group.trim().is_empty() {
+            blocks.push(Block::Paragraph(vec![Run::bold("Mutually exclusive group: ".to_string()), Run::plain(l.code.exclusive_group.trim())]));
+        }
+        if l.code.rated {
+            blocks.push(Block::Paragraph(vec![Run::bold("Rated from 1 to 5: ".to_string()), Run::plain(rating_scale(&l.code))]));
+        }
         for e in &l.examples {
             blocks.push(Block::Quote { text: e.text.trim().to_string(), source: Some(format!("Example from {}", e.source_name)) });
+        }
+        for e in &l.counterexamples {
+            blocks.push(Block::Quote { text: e.text.trim().to_string(), source: Some(format!("Counterexample from {}, coded {}", e.source_name, e.code_name)) });
         }
     }
     blocks
@@ -192,23 +219,16 @@ pub fn export_codebook(project: &Project, format: Format, options: &CodebookOpti
             let codes: Vec<QdcCode> = lines
                 .iter()
                 .map(|l| {
-                    let mut description = l.code.definition.trim().to_string();
-                    for (label, text) in [("Include when", &l.code.inclusion_criteria), ("Do not include when", &l.code.exclusion_criteria)] {
-                        if !text.trim().is_empty() {
-                            if !description.is_empty() {
-                                description.push('\n');
-                            }
-                            description.push_str(&format!("{label}: {}", text.trim()));
-                        }
-                    }
+                    let description = qdc::describe(&l.code);
                     QdcCode { id: l.code.id, name: l.code.name.clone(), parent_id: l.code.parent_id, color: l.code.color.clone(), description, codable: l.code.kind != "theme" }
                 })
                 .collect();
-            Ok(write_qdc(&codes, &info.project_uid, &format!("PrismQDA {}", env!("CARGO_PKG_VERSION"))).into_bytes())
+            Ok(write_qdc(&codes, &info.project_uid, &format!("PrismQDA {}", options.app_version.as_deref().unwrap_or(env!("CARGO_PKG_VERSION")))).into_bytes())
         }
         Format::Csv | Format::Xlsx => {
             let header: Vec<String> =
-                ["Code", "Name", "Parent", "Type", "Status", "Definition", "Include when", "Do not include when", "Examples", "Times used", "Color", "Version"].map(String::from).to_vec();
+                ["Code", "Name", "Parent", "Type", "Status", "Definition", "Include when", "Do not include when", "Examples", "Times used", "Color", "Version",
+                 "Mutually exclusive group", "Rated 1 to 5", "Rating measures", "A 1 means", "A 5 means", "Counterexamples"].map(String::from).to_vec();
             let names: HashMap<i64, &str> = lines.iter().map(|l| (l.code.id, l.code.name.as_str())).collect();
             let text_rows: Vec<Vec<String>> = lines
                 .iter()
@@ -226,6 +246,12 @@ pub fn export_codebook(project: &Project, format: Format, options: &CodebookOpti
                         l.code.usage.to_string(),
                         l.code.color.clone(),
                         l.code.version.to_string(),
+                        l.code.exclusive_group.clone(),
+                        if l.code.rated { "Yes" } else { "No" }.to_string(),
+                        if l.code.rated { l.code.rating_label.clone() } else { String::new() },
+                        if l.code.rated { l.code.rating_low.clone() } else { String::new() },
+                        if l.code.rated { l.code.rating_high.clone() } else { String::new() },
+                        l.counterexamples.iter().map(|e| format!("{} (coded {})", example_text(e), e.code_name)).collect::<Vec<_>>().join("\n"),
                     ]
                 })
                 .collect();
@@ -242,7 +268,7 @@ pub fn export_codebook(project: &Project, format: Format, options: &CodebookOpti
                     cells
                 })
                 .collect();
-            write_xlsx(&[Sheet { name: "Codebook".into(), header, rows, widths: vec![32.0, 22.0, 18.0, 8.0, 9.0, 50.0, 34.0, 34.0, 50.0, 10.0, 10.0, 8.0], pictures: Vec::new() }])
+            write_xlsx(&[Sheet { name: "Codebook".into(), header, rows, widths: vec![32.0, 22.0, 18.0, 8.0, 9.0, 50.0, 34.0, 34.0, 50.0, 10.0, 10.0, 8.0, 18.0, 11.0, 20.0, 26.0, 26.0, 50.0], pictures: Vec::new() }])
         }
         Format::Docx => {
             let mut blocks = vec![Block::Heading(1, format!("Codebook: {}", info.name))];
@@ -416,7 +442,7 @@ fn area_place(s: &CodedSegment) -> String {
 /// The coded segments as blocks, grouped by code in the order of the codebook, each code a heading of `level`; an area of a picture is
 /// shown cropped out of its picture when the file can hold it.
 fn segment_blocks(project: &Project, segments: &[CodedSegment], pictures: &Pictures, level: u8) -> Result<Vec<Block>, ExportError> {
-    let lines = codebook_lines(project, &CodebookOptions { include_inactive: true })?;
+    let lines = codebook_lines(project, &CodebookOptions { include_inactive: true, ..CodebookOptions::default() })?;
     let mut by_code: HashMap<i64, Vec<&CodedSegment>> = HashMap::new();
     for s in segments {
         by_code.entry(s.code_id).or_default().push(s);
@@ -446,6 +472,9 @@ fn segment_blocks(project: &Project, segments: &[CodedSegment], pictures: &Pictu
             };
             if let Some(speaker) = &s.speaker {
                 where_from = format!("{where_from}, speaker {speaker}");
+            }
+            if !s.case_names.is_empty() {
+                where_from = format!("{where_from}, case {}", s.case_names.join("; "));
             }
             blocks.push(Block::Quote { text: s.text.trim().to_string(), source: Some(where_from) });
         }
@@ -517,6 +546,7 @@ pub fn export_segments(project: &Project, format: Format, filter: &SegmentFilter
                 header.push("Recording from (seconds)".to_string());
                 header.push("Recording to (seconds)".to_string());
             }
+            header.push("Case".to_string());
             let text_row = |s: &CodedSegment| -> Vec<String> {
                 let mut row = vec![
                     s.source_name.clone(),
@@ -545,6 +575,7 @@ pub fn export_segments(project: &Project, format: Format, filter: &SegmentFilter
                     row.push(from);
                     row.push(to);
                 }
+                row.push(s.case_names.join("; "));
                 row
             };
             if format == Format::Csv {
@@ -561,8 +592,9 @@ pub fn export_segments(project: &Project, format: Format, filter: &SegmentFilter
                     }
                     if let Some((from, to)) = clip_seconds(s) {
                         let n = cells.len();
-                        cells[n - 2] = Cell::Number(from);
-                        cells[n - 1] = Cell::Number(to);
+                        // The two times are followed by the case.
+                        cells[n - 3] = Cell::Number(from);
+                        cells[n - 2] = Cell::Number(to);
                     }
                     cells
                 })
@@ -573,6 +605,7 @@ pub fn export_segments(project: &Project, format: Format, filter: &SegmentFilter
             if has_clips {
                 widths.extend([14.0, 14.0]);
             }
+            widths.push(20.0);
             let mut sheet_pictures: Vec<SheetPicture> = Vec::new();
             for (row, s) in segments.iter().enumerate() {
                 if let Some(a) = pictures.area(s, EXCEL_MAX) {

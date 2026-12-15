@@ -8,7 +8,7 @@ import { call, mediaUrl, toApiError } from '../bridge';
 import { formatClock, FRAME_RATES, stepFrames, timecode, timeForOffset, timedUnits, turnLabel, unitAt } from '../lib/media';
 import { markClip } from '../state/actions';
 import { sliceScalar } from '../offsets';
-import { browseManyFiles, cleanTypedPath, nativeDialogsAvailable } from '../pickFile';
+import { browseManyFiles, browsePath, cleanTypedPath, nativeDialogsAvailable } from '../pickFile';
 import { bumpData } from '../state/actions';
 import { announce } from '../state/announce';
 import { appStore, useApp, type SourceData } from '../state/app';
@@ -16,7 +16,7 @@ import type { MediaRow } from '../types';
 import { ClipTools, isTypingTarget } from './ClipTools';
 import { Notice } from './common';
 import { Waveform } from './Waveform';
-import { t } from '../i18n';
+import { t, tn } from '../i18n';
 
 const MAX_TURNS_LISTED = 1000;
 
@@ -108,6 +108,37 @@ export function MediaPlayer(props: { data: SourceData; isTranscript: boolean }) 
   const choose = async () => {
     const files = await browseManyFiles('media');
     if (files[0]) setPath(files[0]);
+  };
+
+  /** The player could not read the recording: ask again whether it is still at its place, so a moved one is said at once. */
+  const lost = () => {
+    void call('media.get', { source_id: data.id })
+      .then((m) => m && !m.found && setMedia(m))
+      .catch(() => undefined);
+  };
+
+  /** Looks for every moved recording of the project in one folder. */
+  const findInFolder = async (folder: string) => {
+    const typed = cleanTypedPath(folder);
+    if (typed === '') {
+      setError(t('Type the full path of the folder the recordings are in now, for example C:\\Recordings'));
+      return;
+    }
+    try {
+      const r = await call('media.find_in_folder', { folder: typed });
+      const said = [
+        r.linked.length > 0 ? tn(r.linked.length, { one: '{count} recording was found and linked.', other: '{count} recordings were found and linked.' }) : t('No moved recording was found there.'),
+        r.different.length > 0 ? t('Not the same recording, so not linked: {names}.', { names: r.different.join(', ') }) : '',
+        r.not_found.length > 0 ? t('Not in that folder: {names}.', { names: r.not_found.join(', ') }) : '',
+      ].filter(Boolean).join(' ');
+      setError(r.different.length + r.not_found.length > 0 || r.linked.length === 0 ? said : null);
+      if (r.linked.length > 0) bumpData();
+      announce(said);
+    } catch (err) {
+      const m = toApiError(err).message;
+      setError(m);
+      announce(m, 'assertive');
+    }
   };
 
   const unlink = async () => {
@@ -219,6 +250,7 @@ export function MediaPlayer(props: { data: SourceData; isTranscript: boolean }) 
             <span data-testid="media-missing">{t('The recording {file_name} is not at {path} any more. Link it again from its new place.', { file_name: media.file_name, path: media.path })}</span>
           </Notice>
           <LinkForm path={path} setPath={setPath} onLink={link} onChoose={choose} disabled={readOnly} />
+          <FindForm onFind={findInFolder} disabled={readOnly} />
           <div className="actions">{unlinkButton}</div>
         </>
       ) : (
@@ -229,9 +261,9 @@ export function MediaPlayer(props: { data: SourceData; isTranscript: boolean }) 
             </Notice>
           ) : null}
           {media.kind === 'video' ? (
-            <video ref={player as RefObject<HTMLVideoElement>} className="bk-media-element" controls preload="metadata" src={url} aria-label={label} data-testid="media-element" onTimeUpdate={moved} onSeeked={moved} onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} />
+            <video onError={lost} ref={player as RefObject<HTMLVideoElement>} className="bk-media-element" controls preload="metadata" src={url} aria-label={label} data-testid="media-element" onTimeUpdate={moved} onSeeked={moved} onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} />
           ) : (
-            <audio ref={player as RefObject<HTMLAudioElement>} className="bk-media-element" controls preload="metadata" src={url} aria-label={label} data-testid="media-element" onTimeUpdate={moved} onSeeked={moved} onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} />
+            <audio onError={lost} ref={player as RefObject<HTMLAudioElement>} className="bk-media-element" controls preload="metadata" src={url} aria-label={label} data-testid="media-element" onTimeUpdate={moved} onSeeked={moved} onLoadedMetadata={(e) => setLength(e.currentTarget.duration)} />
           )}
           {media.kind === 'video' ? (
             <div className="bk-media-frames" role="group" aria-label={t('Frame by frame')} data-testid="media-frames">
@@ -313,6 +345,41 @@ export function MediaPlayer(props: { data: SourceData; isTranscript: boolean }) 
       )}
       {error ? <Notice>{error}</Notice> : null}
     </section>
+  );
+}
+
+/** For recordings that were moved together: one folder to look in for all of them. */
+function FindForm(props: { onFind: (folder: string) => Promise<void>; disabled: boolean }) {
+  const [folder, setFolder] = useState('');
+  const [busy, setBusy] = useState(false);
+  return (
+    <form
+      className="bk-media-link"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setBusy(true);
+        void props.onFind(folder).finally(() => setBusy(false));
+      }}
+    >
+      <div className="field">
+        <label htmlFor="media-folder">{t('Or the folder all the recordings were moved to')}</label>
+        <input id="media-folder" type="text" value={folder} onChange={(e) => setFolder(e.target.value)} autoComplete="off" spellCheck={false} placeholder={t('C:\\Recordings')} />
+        <span className="help">{t('Every recording of this project that is not at its place is looked for there, and in the folders inside it, by its name and what it holds.')}</span>
+      </div>
+      <div className="actions">
+        <Button type="submit" isDisabled={props.disabled || busy} data-testid="media-find">{busy ? t('Looking…') : t('Find the moved recordings')}</Button>
+        {nativeDialogsAvailable ? (
+          <Button
+            isDisabled={props.disabled || busy}
+            onPress={async () => {
+              const picked = await browsePath('import-folder');
+              if (picked) setFolder(picked);
+            }}
+          >{t('Choose a folder…')}</Button>
+        ) : null}
+      </div>
+    </form>
   );
 }
 

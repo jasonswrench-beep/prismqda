@@ -191,6 +191,18 @@ pub fn sha256_hex(bytes: &[u8]) -> String {
     Sha256::digest(bytes).iter().map(|b| format!("{b:02x}")).collect()
 }
 
+/// A document that came from a Reference Manager library, and what identifies it there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LibrarySource {
+    pub id: i64,
+    pub name: String,
+    /// Its id in the library; empty for the document of excerpts with no source.
+    pub library_source_id: String,
+    pub citekey: String,
+    pub doi: String,
+    pub excerpt_ids: Vec<String>,
+}
+
 impl Project {
     /// Adds a coder (a person or a model).
     pub fn add_coder(&mut self, coder: &NewCoder) -> Result<i64> {
@@ -282,6 +294,30 @@ impl Project {
             .conn
             .query_row("SELECT id FROM source WHERE original_file_hash = ?1 ORDER BY id LIMIT 1", [hash], |r| r.get(0))
             .optional()?)
+    }
+
+    /// The documents that came from a Reference Manager exchange file, with what identifies each in the library, so that a later
+    /// export of the same library is recognized instead of being added a second time.
+    pub fn library_sources(&self) -> Result<Vec<LibrarySource>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, name, import_settings_json FROM source WHERE json_extract(import_settings_json, '$.format') = 'prism-family-exchange' ORDER BY id",
+        )?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?, r.get::<_, String>(2)?)))?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (id, name, settings) = row?;
+            let settings: serde_json::Value = serde_json::from_str(&settings)?;
+            let text = |key: &str| settings[key].as_str().unwrap_or("").to_string();
+            out.push(LibrarySource {
+                id,
+                name,
+                library_source_id: text("library_source_id"),
+                citekey: text("citekey"),
+                doi: text("doi"),
+                excerpt_ids: settings["excerpts"].as_array().into_iter().flatten().filter_map(|e| e["id"].as_str()).filter(|s| !s.is_empty()).map(str::to_string).collect(),
+            });
+        }
+        Ok(out)
     }
 
     /// Adds an analysis unit covering `start..end` of a source.

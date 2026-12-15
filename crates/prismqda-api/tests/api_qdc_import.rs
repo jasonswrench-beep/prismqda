@@ -119,3 +119,26 @@ fn a_codebook_from_another_program_with_a_byte_order_mark_and_odd_input_is_read_
     assert_eq!(find(&codes, "Odd & even")["color"], "#808080", "a colour that is not one is left out");
     assert_eq!(find(&codes, "Inside")["parent_id"], find(&codes, "Code")["id"]);
 }
+
+#[test]
+fn a_codebook_file_keeps_the_rating_scale_and_the_group_and_names_the_release() {
+    let dir = TempDir::new().unwrap();
+    let mut a = new_project(&dir, "a.pqda");
+    ok(&mut a, "code.add", json!({ "name": "Overload", "definition": "Too many meetings.\nA 1 means: these words are the definition's own." }));
+    let id = find(&ok(&mut a, "code.list", json!({})), "Overload")["id"].as_i64().unwrap();
+    ok(&mut a, "code.update", json!({ "id": id, "rated": true, "rating_label": "Strength", "rating_low": "in passing", "rating_high": "central", "exclusive_group": "Load" }));
+    ok(&mut a, "code.add", json!({ "name": "Plain", "definition": "A 5 means: nothing here." }));
+    let out = ok(&mut a, "export.codebook", json!({ "format": "qdc", "path": dir.path().join("book").display().to_string(), "app_version": "1.0.1" }));
+    let qdc = out["path"].as_str().unwrap().to_string();
+    assert!(std::fs::read_to_string(&qdc).unwrap().contains("origin=\"PrismQDA 1.0.1\""));
+
+    let mut b = new_project(&dir, "b.pqda");
+    ok(&mut b, "import.qdc", json!({ "path": qdc }));
+    let codes = ok(&mut b, "code.list", json!({}));
+    let c = find(&codes, "Overload");
+    assert_eq!((c["rated"].as_bool(), c["rating_label"].as_str(), c["rating_low"].as_str(), c["rating_high"].as_str()), (Some(true), Some("Strength"), Some("in passing"), Some("central")), "{c}");
+    assert_eq!(c["exclusive_group"], "Load");
+    assert_eq!(c["definition"], "Too many meetings.\nA 1 means: these words are the definition's own.");
+    let plain = find(&codes, "Plain");
+    assert_eq!((plain["rated"].as_bool(), plain["definition"].as_str()), (Some(false), Some("A 5 means: nothing here.")));
+}

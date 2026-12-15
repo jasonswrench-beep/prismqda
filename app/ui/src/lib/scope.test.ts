@@ -39,10 +39,13 @@ test('the scope is the unit at the caret in a unit project', () => {
   ];
   const s = scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'unit', caret: 3 });
   assert.equal(s.kind, 'unit');
-  assert.equal(s.label, 'Unit 1 of 2 (Interviewer)');
-  assert.equal(scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'unit', caret: 30 }).label, 'Unit 2 of 2');
+  assert.equal(s.label, 'Turn 1 of 2 (Interviewer)');
+  assert.equal(scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'unit', caret: 30 }).label, 'Turn 2 of 2');
   const outside = scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'unit', caret: 50 });
   assert.equal(outside.kind, 'paragraph', 'outside every unit it falls back to the paragraph');
+  assert.equal(outside.label, 'Outside the units, in lines before or between them');
+  // A free-span project counts a transcript by its turns too, so the panel agrees with the status bar.
+  assert.equal(scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'free_span', caret: 30 }).label, 'Turn 2 of 2');
 });
 
 test('codings in a span and at a caret', () => {
@@ -52,4 +55,14 @@ test('codings in a span and at a caret', () => {
   assert.deepEqual(codingsAtCaret(cs, 6, 100).map((c) => c.id), [2, 1], 'the smallest coding comes first');
   assert.deepEqual(codingsAtCaret(cs, 10, 100).map((c) => c.id), []);
   assert.deepEqual(codingsAtCaret(cs, 30, 30).map((c) => c.id), [3], 'at the very end of the text');
+});
+
+test('a survey answer is named by the case it belongs to', () => {
+  const units: UnitRow[] = [
+    { id: 7, source_id: 1, kind: 'survey_response', start: 0, end: 21, speaker: null, parent_id: null, excluded: false },
+    { id: 8, source_id: 1, kind: 'survey_response', start: 22, end: 38, speaker: null, parent_id: null, excluded: false },
+  ];
+  const caseOf = new Map([[8, 'R017']]);
+  assert.equal(scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'unit', caret: 30, caseOf }).label, 'Answer 2 of 2 (R017)');
+  assert.equal(scopeAt({ paragraphs: paragraphsOf(text, index), units, mode: 'unit', caret: 3, caseOf }).label, 'Answer 1 of 2', 'an answer with no case names none');
 });
