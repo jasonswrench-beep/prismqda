@@ -32,7 +32,7 @@
 # -Updates: makes the finished setup file something the program's Check for updates button will accept (docs\UPDATES.md). After the setup has
 # been built and checked, it is signed with the update key (the key tools\make-update-key.ps1 made; point TAURI_SIGNING_PRIVATE_KEY_PATH at its
 # file, and TAURI_SIGNING_PRIVATE_KEY_PASSWORD at its password if it has one), and `latest.json` is written beside it: the version, the notes
-# (-NotesFile, a text file), the day, the signature, and where the setup file will be (-DownloadBaseUrl, by default the release `v<version>` of the
+# (-NotesFile, a text file; by default docs\release-notes\<version>.txt), the day, the signature, and where the setup file will be (-DownloadBaseUrl, by default the release `v<version>` of the
 # project's repository). The build stops if the key is not there, or if the public key built into the program (PUBKEY in
 # app\src-tauri\src\updates.rs) is empty or is not the public half of that key: such a setup could never update anything (the check is
 # tools\check-update-keys.ps1, which also warns when no backup key, BACKUP_PUBKEY, is built in, and refuses a normal release signed with the backup key).
@@ -154,7 +154,12 @@ if ($Updates) {
     $config = Get-Content (Join-Path $app 'src-tauri\tauri.conf.json') -Raw | ConvertFrom-Json
     $version = $config.version
     $base = if ($DownloadBaseUrl) { $DownloadBaseUrl.TrimEnd('/') } else { "https://github.com/jasonswrench-beep/prismqda/releases/download/v$version" }
-    $notes = if ($NotesFile) { (Get-Content $NotesFile -Raw).Trim() } else { "See the release notes for version $version." }
+    # Without -NotesFile, the notes of this version in the tagged commit are used, so what the button shows is what was released.
+    if (-not $NotesFile) {
+        $kept = Join-Path $root "docs\release-notes\$version.txt"
+        if (Test-Path $kept) { $NotesFile = $kept }
+    }
+    $notes = if ($NotesFile) { (Get-Content $NotesFile -Raw -Encoding UTF8).Trim() } else { "See the release notes for version $version." }
     $manifest = [ordered]@{
         version   = $version
         notes     = $notes

@@ -93,7 +93,7 @@ could be signed that people's programs would accept. The **backup key** is the w
 0. Raise the version (`app/src-tauri/tauri.conf.json`, `Cargo.toml` and `Cargo.lock`), commit everything, and tag the commit
    (`git tag -a v<version> -m "PrismQDA <version>"`). The build script refuses to run on anything else (`tools/check-release-commit.ps1`, `CLAUDE.md` rule 3).
 1. Build with the key: set `TAURI_SIGNING_PRIVATE_KEY_PATH` to the `.key` file and `TAURI_SIGNING_PRIVATE_KEY_PASSWORD` to its password, then
-   `powershell -ExecutionPolicy Bypass -File app\BUILD-INSTALLER.ps1 -Sign -Updates -NotesFile <the notes, as text>`. The script stops if the key is
+   `powershell -ExecutionPolicy Bypass -File app\BUILD-INSTALLER.ps1 -Sign -Updates`. The notes are `docs/release-notes/<version>.txt` unless `-NotesFile` names another file. The script stops if the key is
    missing or if `PUBKEY` is empty or is not the public half of the key (it also warns while no backup key is built in, and refuses the backup key for a normal release). It signs the finished setup file with the update key and writes `latest.json`
    (the version, the notes, the day, the signature, and the address of the setup file: `https://github.com/jasonswrench-beep/prismqda/releases/download/v<version>/<setup file>`).
 2. Publish the release `v<version>` with the setup file, its `.sha256.txt`, and the portable zip.

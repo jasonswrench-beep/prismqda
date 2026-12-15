@@ -1,0 +1,34 @@
+PrismQDA 1.1.0 fixes what turned up while the program was used for a whole qualitative study, and adds what was missing.
+
+Two things to check in your own work
+
+- Look for names and identifiers could say that nothing was found while a document had been passed over, because a kept agreement run held it. It now lists every document it did not look in, and why. If your project has kept agreement runs, look again.
+- The report wrote "PrismQDA 0.1.0" in the methods section. It now names the release you use. Correct it if you copied it.
+
+Numbers that can differ from 1.0.1
+
+- Text Analytics counts only the passages that can be coded, so an interviewer's turns that are left out of coding no longer count. Untick that to count them.
+- When words are counted inside a code, the documents counted are the ones that have such a passage.
+- A code and its own sub-code are no longer counted as a pair in Code Relations.
+- A student's feedback file rounds a half of a percent up, as the class review does.
+
+New
+
+- Compare Cases puts the passages of two or three cases side by side.
+- Codings made elsewhere come in from a spreadsheet, and an AI model can be added as a coder (Team page). Nothing is sent to a model.
+- Text Analytics takes your own words to leave out, and says in how many passages and cases a word is used.
+- Auto Code can look only where a variable has one value, and does not suggest again what you rejected unless you ask.
+- Variables made from codes can be limited to some cases. The others have no value, and not No or 0.
+- The concept map can be saved as a picture, and its names are easier to read.
+- A whole folder can be imported as transcripts, and tables of comments or of case variables can be imported on the Import page.
+
+Fixed
+
+- Statistics names every category that ties, describes a skewed number by its median and quartiles, and says how many cases nobody has coded.
+- Importing the same Reference Manager file twice no longer doubles the sources and cases.
+- One click on a code selects it, and does not apply it to the selected words.
+- The codebook exports carry the whole codebook.
+- The case table for PrismStatistics says how many documents each case holds.
+- Many labels, counts and messages were corrected, and the user guide was brought up to date.
+
+Your projects open as before: the project format has not changed.

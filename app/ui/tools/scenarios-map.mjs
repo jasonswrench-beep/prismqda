@@ -25,6 +25,8 @@ export async function runMap(ctx, api) {
 
   await S('the Concept Map starts empty, a map is made with a name, and a code, a case, and a note are put on it', async () => {
     await openMap();
+    // The page says that it is loading the maps first: wait for that to pass, and let the check below say so if it does not.
+    await page.getByTestId('map-none').getByText(/Make a map to begin/).waitFor({ timeout: 5000 }).catch(() => {});
     h.check(/Make a map to begin/.test(await page.getByTestId('map-none').innerText()), 'with no map it says how to begin');
     await axe('Explore, the Concept Map before a map is made');
     await page.getByTestId('new-map').click();

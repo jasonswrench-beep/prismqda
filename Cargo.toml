@@ -15,7 +15,7 @@ members = [
 libsqlite3-sys = { path = "vendor/libsqlite3-sys" }
 
 [workspace.package]
-version = "1.0.1"
+version = "1.1.0"
 edition = "2021"
 rust-version = "1.92"
 license = "Apache-2.0"

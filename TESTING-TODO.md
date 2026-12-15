@@ -2,6 +2,14 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## 1.1.0: the fixes the qualitative book asked for (2026-12-15)
+
+- [ ] **Update from 1.0.1 with the button.** Settings > Updates > Check for updates: are the notes readable in the window, does it install, and does the program come back as 1.1.0 with your projects as they were?
+- [ ] **The Miller file (PQ-05).** Import the Reference Manager exchange file with Miller et al. 2021 and look at the *Published in:* line in the reader: does it have its label?
+- [ ] **Bring in real codings from a spreadsheet** (Team > Coders): codings a model or a colleague made, with the unit IDs of the text. Are the columns guessed rightly, and is the report of what did not match enough to find the rows?
+- [ ] **Compare Cases on a real project.** Two long interviews with all codes in use: is the table still readable?
+- [ ] **The Mac version of 1.1.0** starts and opens a project (the list for 1.0.1 below still stands).
+
 ## 1.0.1: the Mac version (2026-12-05)
 
 - [ ] **Install the signed .dmg on a Mac with Apple silicon.** It should open with no warning from Gatekeeper. Agree to the licence, drag PrismQDA into Applications, and start it.

@@ -9,9 +9,9 @@ authors.workspace = true
 publish = false
 
 [dependencies]
-prismqda-engine = { version = "1.0.1", path = "../prismqda-engine" }
-prismqda-pdfview = { version = "1.0.1", path = "../prismqda-pdfview" }
-prismqda-import = { version = "1.0.1", path = "../prismqda-import" }
+prismqda-engine = { version = "1.1.0", path = "../prismqda-engine" }
+prismqda-pdfview = { version = "1.1.0", path = "../prismqda-pdfview" }
+prismqda-import = { version = "1.1.0", path = "../prismqda-import" }
 quick-xml = "0.41.0"
 unicode-normalization = "0.1.26"
 serde = { version = "1.0.229", features = ["derive"] }

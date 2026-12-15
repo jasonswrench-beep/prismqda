@@ -114,6 +114,8 @@ export async function runMixed(ctx, api) {
   await S('how many excerpts carry a code counts distinct excerpts, and a name that is taken is not taken over', async () => {
     await choose(/How many excerpts carry a code/);
     await page.locator('#mixed-code').selectOption({ label: 'Mx Welcome' });
+    // The name is filled in just after the code is chosen: wait for it, and let the check below say so if it never comes.
+    await page.waitForFunction(() => document.querySelector('#mixed-name')?.value !== '', null, { timeout: 5000 }).catch(() => {});
     h.equal(await page.locator('#mixed-name').inputValue(), 'Mx Welcome excerpts', 'the name follows the measure');
     await page.getByTestId('mixed-make').click();
     await page.getByText(/^Made the variable Mx Welcome excerpts\./).waitFor();
