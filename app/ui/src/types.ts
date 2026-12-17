@@ -2533,6 +2533,13 @@ export interface AiRejected {
 }
 
 export interface AiAnswerOutcome {
+  /** The run the answer was kept in, and the run of its packet (the same for a packet's first answer). */
+  run_id: number;
+  packet_id: number;
+  /** How many answers the packet now has. */
+  answers: number;
+  /** Another model whose answer to this packet is word for word the same, or null. */
+  same_as: string | null;
   read: number;
   suggested: number;
   rejected: AiRejected[];
@@ -2558,8 +2565,127 @@ export interface AiRunRow {
   prompt_hash: string;
   /** The review queue batch the run's suggestions went to, or null when none did. */
   batch: string | null;
-  /** What the packet asked for: suggested codings of passages, or candidate themes from the codebook (decision 168). */
-  task?: 'code_with_codebook' | 'suggest_themes';
+  /** What the packet asked for: suggested codings of passages, candidate themes from the codebook (decision 168), or a second look at codings (decision 210). */
+  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings';
+  /** For a further answer to a packet that already had one: the run of the packet. */
+  answer_of?: number | null;
+}
+
+/** One model's answer, of several to the same packet (decision 209). */
+export interface ComparedAnswer {
+  run_id: number;
+  /** The model as the person named it; a name given twice is numbered. */
+  label: string;
+  created_at: string;
+  read: number;
+  checker_rejected: number;
+  suggested: number;
+  /** Of the rows decided: suggested and kept, suggested and turned down, kept but not suggested by this answer. */
+  kept: number;
+  turned_down: number;
+  missed: number;
+}
+
+export interface ComparedPair {
+  a: number;
+  b: number;
+  both: number;
+  only_a: number;
+  only_b: number;
+}
+
+export interface ComparedVoice {
+  run_id: number;
+  /** The words it quoted; empty when it meant the whole passage. */
+  quote: string;
+  reason: string;
+  proposal_id: number | null;
+  waiting: boolean;
+}
+
+/** One code on one passage, with every answer that suggested it. */
+export interface ComparedRow {
+  passage: string;
+  text: string;
+  code_id: number;
+  code_name: string;
+  status: 'pending' | 'accepted' | 'rejected' | 'coded' | 'withdrawn';
+  voices: ComparedVoice[];
+  /** The document, and where the passage starts and ends in it. */
+  place: [number, number, number] | null;
+  source_name: string;
+}
+
+export interface AiComparison {
+  packet_id: number;
+  passages: number;
+  codes: number;
+  answers: ComparedAnswer[];
+  pairs: ComparedPair[];
+  rows: ComparedRow[];
+  /** How many more answers the packet can take. */
+  room: number;
+}
+
+/** Which codings a review packet holds (decision 210). */
+export interface ReviewArgs {
+  source_ids?: number[];
+  case_id?: number;
+  code_ids?: number[];
+  limit?: number;
+  skip?: number;
+  coder_id?: number;
+}
+
+export interface ReviewPacket {
+  run_id: number;
+  prompt: string;
+  codings: number;
+  characters: number;
+  codes: { id: number; name: string }[];
+  left_out: { documents_not_shared: number; codings_not_shared: number; too_long: number; pictures: number; codes: string[] };
+  more_after: number;
+  next_skip: number;
+}
+
+export interface ReviewOutcome {
+  run_id: number;
+  packet_id: number;
+  read: number;
+  matches: number;
+  mismatches: number;
+  questionable: number;
+  rejected: AiRejected[];
+  not_judged: number;
+  answers: number;
+  same_as: string | null;
+}
+
+export type Judgment = 'match' | 'mismatch' | 'questionable';
+
+/** One coding a model was asked about, as it is now. */
+export interface ReviewItem {
+  item: string;
+  coding_id: number;
+  code_id: number;
+  code_name: string;
+  now_code: string | null;
+  state: 'open' | 'kept' | 'changed' | 'removed';
+  source_id: number;
+  source_name: string;
+  start: number;
+  end: number;
+  text: string;
+  voices: { run_id: number; judgment: Judgment; reason: string }[];
+}
+
+export interface CodingReview {
+  packet_id: number;
+  coder_id: number;
+  coder_name: string;
+  answers: { run_id: number; label: string; matches: number; mismatches: number; questionable: number; not_judged: number; checker_rejected: number }[];
+  items: ReviewItem[];
+  room: number;
 }
 
 export interface AiRunDetail extends AiRunRow {
@@ -3712,7 +3838,13 @@ export interface Commands {
   'proposal.decide': { args: { ids?: number[]; batch?: string; accept: boolean }; result: DecisionOutcome };
   'proposal.adjust': { args: { id: number; start: number; end: number; code_id: number }; result: ProposalRow };
   'ai.packet': { args: PacketArgs; result: AiPacket };
-  'ai.answer': { args: { run_id: number; model: string; answer: string }; result: AiAnswerOutcome };
+  'ai.answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: AiAnswerOutcome };
+  'ai.compare': { args: { run_id: number }; result: AiComparison };
+  'ai.compare_decide': { args: { run_id: number; passage: string; code_id: number; accept: number | null }; result: DecisionOutcome };
+  'ai.review_packet': { args: ReviewArgs; result: ReviewPacket };
+  'ai.review_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: ReviewOutcome };
+  'ai.review': { args: { run_id: number }; result: CodingReview };
+  'ai.review_keep': { args: { run_id: number; item: string; keep: boolean }; result: CodingReview };
   'ai.runs': { args: Record<string, never>; result: AiRunRow[] };
   'ai.run': { args: { id: number }; result: AiRunDetail };
   'ai.disclosure': { args: Record<string, never>; result: { text: string } };

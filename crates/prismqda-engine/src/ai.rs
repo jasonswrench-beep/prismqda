@@ -14,7 +14,7 @@ use rusqlite::{params, OptionalExtension};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
-use crate::deid::{map_back, Edit};
+use crate::deid::{map_back, Edit, Scrubber};
 use crate::event;
 use crate::ops::sha256_hex;
 use crate::project::Project;
@@ -33,6 +33,9 @@ const MAX_REASON_CHARS: usize = 300;
 fn yes() -> bool {
     true
 }
+
+/// The most answers one packet takes: the same question put to up to five models (or to one model more than once).
+pub const MAX_ANSWERS: usize = 5;
 
 /// What to put in a packet.
 #[derive(Debug, Clone, Deserialize)]
@@ -122,6 +125,25 @@ pub struct AnswerOutcome {
     pub already_waiting: usize,
     /// The review queue batch, when anything was suggested.
     pub batch: Option<String>,
+    /// The run this answer was kept in: the packet's own, or a new one when the packet already had an answer.
+    pub run_id: i64,
+    /// The packet, which is the run that holds its first answer.
+    pub packet_id: i64,
+    /// How many answers the packet now has.
+    pub answers: usize,
+    /// Another model whose answer to this packet is word for word the same, which may be the same text pasted twice.
+    pub same_as: Option<String>,
+}
+
+/// One suggestion that passed the check, as the run keeps it, so that the answers of several models to one packet can be compared.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub(crate) struct KeptSuggestion {
+    pub passage: String,
+    pub code_id: i64,
+    pub quote: String,
+    pub reason: String,
+    /// Where it waits (or waited) in the review queue; none when the coder already had that coding.
+    pub proposal_id: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -143,8 +165,11 @@ pub struct AiRunRow {
     pub prompt_hash: String,
     /// The review queue batch the run's suggestions went to, when any did.
     pub batch: Option<String>,
-    /// What the packet asked for: `code_with_codebook` (suggested codings of passages) or `suggest_themes` (candidate themes from the codebook).
+    /// What the packet asked for: `code_with_codebook` (suggested codings of passages), `suggest_themes` (candidate themes from the codebook),
+    /// or `review_codings` (a second look at codings the person made).
     pub task: String,
+    /// For a further answer to a packet that already had one: the run of the packet. The same text went to another model.
+    pub answer_of: Option<i64>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -164,7 +189,7 @@ struct Candidate {
     text: String,
 }
 
-fn cut(text: &str, max: usize) -> String {
+pub(crate) fn cut(text: &str, max: usize) -> String {
     let t = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if t.chars().count() <= max {
         t
@@ -181,6 +206,31 @@ fn sentence(text: &str) -> String {
     } else {
         format!("{t}.")
     }
+}
+
+/// The codes as a packet tells them (name and what each means, with listed names replaced), and the names of those that may not be sent.
+pub(crate) fn describe_codes(wanted: &[&crate::codebook::CodeRow], scrubber: Option<&Scrubber>) -> (Vec<PacketCode>, Vec<(String, String)>, Vec<String>) {
+    let scrub = |s: &str| scrubber.map_or_else(|| s.to_string(), |x| x.scrub(s).into_owned());
+    let (mut codes, mut described, mut left_out) = (Vec::new(), Vec::new(), Vec::new());
+    for c in wanted {
+        if c.do_not_share || !c.ai_suggestible {
+            left_out.push(c.name.clone());
+            continue;
+        }
+        let mut parts = Vec::new();
+        if !c.definition.trim().is_empty() {
+            parts.push(sentence(&cut(&c.definition, MAX_DEFINITION_CHARS)));
+        }
+        if !c.inclusion_criteria.trim().is_empty() {
+            parts.push(sentence(&format!("Use it when: {}", cut(&c.inclusion_criteria, MAX_DEFINITION_CHARS))));
+        }
+        if !c.exclusion_criteria.trim().is_empty() {
+            parts.push(sentence(&format!("Do not use it when: {}", cut(&c.exclusion_criteria, MAX_DEFINITION_CHARS))));
+        }
+        codes.push(PacketCode { id: c.id, name: c.name.clone() });
+        described.push((scrub(&c.name), scrub(&parts.join(" "))));
+    }
+    (codes, described, left_out)
 }
 
 /// The text of a packet. Everything a model is told is here, so what a person reads is what is sent.
@@ -260,7 +310,7 @@ fn find_quote(passage: &str, quote: &str) -> Option<(usize, usize)> {
 }
 
 /// Takes the list out of an answer that may be wrapped in a code fence or in words.
-fn answer_items(answer: &str) -> Result<Vec<Value>> {
+pub(crate) fn answer_items(answer: &str) -> Result<Vec<Value>> {
     let trimmed = answer.trim();
     if trimmed.is_empty() {
         return Err(Error::Invalid("paste the answer first".to_string()));
@@ -293,7 +343,7 @@ fn answer_items(answer: &str) -> Result<Vec<Value>> {
 }
 
 impl Project {
-    fn ai_mode_is_on(&self) -> Result<bool> {
+    pub(crate) fn ai_mode_is_on(&self) -> Result<bool> {
         let mode: String = self.conn.query_row("SELECT ai_mode FROM project WHERE id = 1", [], |r| r.get(0))?;
         Ok(mode != "off")
     }
@@ -398,35 +448,14 @@ impl Project {
             }
             picked
         };
-        let mut left = PacketLeftOut::default();
-        let mut codes: Vec<PacketCode> = Vec::new();
-        let mut described: Vec<(String, String)> = Vec::new();
-        for c in wanted {
-            if c.do_not_share || !c.ai_suggestible {
-                left.codes.push(c.name.clone());
-                continue;
-            }
-            let mut parts = Vec::new();
-            if !c.definition.trim().is_empty() {
-                parts.push(sentence(&cut(&c.definition, MAX_DEFINITION_CHARS)));
-            }
-            if !c.inclusion_criteria.trim().is_empty() {
-                parts.push(sentence(&format!("Use it when: {}", cut(&c.inclusion_criteria, MAX_DEFINITION_CHARS))));
-            }
-            if !c.exclusion_criteria.trim().is_empty() {
-                parts.push(sentence(&format!("Do not use it when: {}", cut(&c.exclusion_criteria, MAX_DEFINITION_CHARS))));
-            }
-            codes.push(PacketCode { id: c.id, name: c.name.clone() });
-            let description = parts.join(" ");
-            described.push((c.name.clone(), scrubber.as_ref().map_or(description.clone(), |s| s.scrub(&description).into_owned())));
-        }
+        let (codes, described, codes_left_out) = describe_codes(&wanted, scrubber.as_ref());
         if codes.is_empty() {
             return Err(Error::Invalid("there is no code that can be sent: every code chosen is marked do not share or not suggestible".to_string()));
         }
 
         let exact = self.codes_whole_units()?;
         let (candidates, mut candidate_left) = self.packet_candidates(&filter, coder_id, spec.only_uncoded, exact)?;
-        candidate_left.codes = left.codes;
+        candidate_left.codes = codes_left_out;
         let total = candidates.len();
         if spec.skip >= total && total > 0 {
             return Err(Error::Invalid(format!("there are only {total} passages to send, so there is nothing after the first {}", spec.skip)));
@@ -490,10 +519,70 @@ impl Project {
 
     /// Checks the answer pasted back for a packet and sends what passes to the review queue as AI suggestions.
     pub fn answer_packet(&mut self, run_id: i64, model: &str, answer: &str) -> Result<AnswerOutcome> {
+        self.take_answer(run_id, model, answer, false)
+    }
+
+    /// Takes a further answer to a packet that already has one: the same text, taken to another model (or to the same one again). It is
+    /// kept as a run of its own that names the packet, so every answer keeps its own record and its own suggestions.
+    pub fn answer_packet_again(&mut self, run_id: i64, model: &str, answer: &str) -> Result<AnswerOutcome> {
+        self.take_answer(run_id, model, answer, true)
+    }
+
+    /// The run of the packet that `run_id` answers: itself, unless it is a further answer.
+    pub(crate) fn packet_root(&self, run_id: i64) -> Result<i64> {
+        let of: Option<Option<i64>> = self.conn.query_row("SELECT json_extract(settings_json, '$.answer_of') FROM ai_run WHERE id = ?1", [run_id], |r| r.get(0)).optional()?;
+        Ok(of.ok_or(Error::NotFound { what: "AI run", id: run_id })?.unwrap_or(run_id))
+    }
+
+    /// Every answered run of a packet, the first answer first.
+    pub(crate) fn packet_answers(&self, root: i64) -> Result<Vec<i64>> {
+        let mut stmt = self.conn.prepare("SELECT id FROM ai_run WHERE raw_output <> '' AND (id = ?1 OR json_extract(settings_json, '$.answer_of') = ?1) ORDER BY id")?;
+        let rows = stmt.query_map([root], |r| r.get(0))?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+
+    /// Another model whose answer to the packet is the same text, if there is one.
+    pub(crate) fn same_answer(&self, root: i64, answer: &str) -> Result<Option<String>> {
+        for id in self.packet_answers(root)? {
+            let (model, raw): (String, String) = self.conn.query_row("SELECT model, raw_output FROM ai_run WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))?;
+            if raw.trim() == answer.trim() {
+                return Ok(Some(model));
+            }
+        }
+        Ok(None)
+    }
+
+    /// Where an answer is kept. The packet's own run takes the first; each further one gets a run that repeats the packet and names it.
+    pub(crate) fn run_for_answer(&self, root: i64, first: bool, model: &str, answer: &str) -> Result<i64> {
+        if first {
+            return Ok(root);
+        }
+        self.conn.execute(
+            "INSERT INTO ai_run (route, model, settings_json, prompt, prompt_hash, units_sent_json, raw_output, created_at)
+             SELECT route, ?2, json_set(settings_json, '$.answer_of', id), prompt, prompt_hash, units_sent_json, ?3, strftime('%Y-%m-%dT%H:%M:%fZ', 'now') FROM ai_run WHERE id = ?1",
+            params![root, model, answer],
+        )?;
+        Ok(self.conn.last_insert_rowid())
+    }
+
+    /// Refuses an answer the packet cannot take: a second one when only a first was meant, or one past the most a packet holds.
+    pub(crate) fn check_room(&self, root: i64, another: bool) -> Result<usize> {
+        let had = self.packet_answers(root)?.len();
+        if had > 0 && !another {
+            return Err(Error::Invalid("this packet already has an answer; build a new packet to ask again".to_string()));
+        }
+        if had >= MAX_ANSWERS {
+            return Err(Error::Invalid(format!("this packet already has {MAX_ANSWERS} answers, which is the most one packet takes")));
+        }
+        Ok(had)
+    }
+
+    fn take_answer(&mut self, run_id: i64, model: &str, answer: &str, another: bool) -> Result<AnswerOutcome> {
         self.ensure_writable()?;
-        let (route, raw, settings_json, units_json): (String, String, String, String) = self
+        let run_id = if another { self.packet_root(run_id)? } else { run_id };
+        let (route, settings_json, units_json): (String, String, String) = self
             .conn
-            .query_row("SELECT route, raw_output, settings_json, units_sent_json FROM ai_run WHERE id = ?1", [run_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)))
+            .query_row("SELECT route, settings_json, units_sent_json FROM ai_run WHERE id = ?1", [run_id], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))
             .optional()?
             .ok_or(Error::NotFound { what: "AI run", id: run_id })?;
         if route != "packet" {
@@ -502,9 +591,10 @@ impl Project {
         if serde_json::from_str::<Value>(&settings_json).is_ok_and(|s| s["task"] == "suggest_themes") {
             return Err(Error::Invalid("this packet asked for themes; paste its answer on the Themes page".to_string()));
         }
-        if !raw.is_empty() {
-            return Err(Error::Invalid("this packet already has an answer; build a new packet to ask again".to_string()));
+        if serde_json::from_str::<Value>(&settings_json).is_ok_and(|s| s["task"] == "review_codings") {
+            return Err(Error::Invalid("this packet asked for a second look at your codings; paste its answer on the Check my coding tab".to_string()));
         }
+        let had = self.check_room(self.packet_root(run_id)?, another)?;
         let model = model.trim();
         if model.is_empty() {
             return Err(Error::Invalid("say which model gave the answer (for example the chatbot's name and version); it is kept with the run".to_string()));
@@ -515,11 +605,16 @@ impl Project {
         let settings: Value = serde_json::from_str(&settings_json)?;
         let coder_id = settings["coder_id"].as_i64().ok_or_else(|| Error::Invalid("this packet has no coder".to_string()))?;
         let code_ids: Vec<i64> = settings["code_ids"].as_array().map(|a| a.iter().filter_map(Value::as_i64).collect()).unwrap_or_default();
+        // While names were replaced the model saw the codes under their replaced names, so a code is known by both spellings.
+        let scrubber = if settings["names_replaced"] == true { self.list_scrubber().ok() } else { None };
         let mut codes: HashMap<String, (i64, String)> = HashMap::new();
         for id in &code_ids {
             if let Ok(c) = self.get_code(*id) {
                 if c.status == "active" {
                     codes.insert(c.name.trim().to_lowercase(), (c.id, c.name.clone()));
+                    if let Some(s) = &scrubber {
+                        codes.entry(s.scrub(c.name.trim()).trim().to_lowercase()).or_insert((c.id, c.name.clone()));
+                    }
                 }
             }
         }
@@ -547,6 +642,8 @@ impl Project {
 
         let mut rejected: Vec<Rejected> = Vec::new();
         let mut proposals: Vec<NewProposal> = Vec::new();
+        // Beside each proposal: the passage it names, the words it quotes, and its reason.
+        let mut told: Vec<(String, String, String)> = Vec::new();
         let mut seen: HashSet<(i64, i64, i64, i64)> = HashSet::new();
         let mut texts: HashMap<i64, String> = HashMap::new();
         for (i, item) in items.iter().enumerate() {
@@ -609,6 +706,7 @@ impl Project {
                 continue;
             }
             let reason = cut(item["reason"].as_str().unwrap_or(""), MAX_REASON_CHARS);
+            told.push((label.clone(), quote.to_string(), reason.clone()));
             proposals.push(NewProposal {
                 source_id,
                 start: s,
@@ -620,8 +718,12 @@ impl Project {
             });
         }
 
-        let dropped = self.drop_known(proposals)?;
+        let root = run_id;
+        let same_as = self.same_answer(root, answer)?;
+        let run_id = self.run_for_answer(root, had == 0, &model, answer)?;
+        let dropped = self.drop_known(proposals.clone())?;
         let batch = if dropped.kept.is_empty() { None } else { Some(self.create_ai_proposals(run_id, &format!("AI: {model}"), &dropped.kept)?.batch) };
+        let kept = self.link_suggestions(&proposals, told, &dropped.kept, batch.as_deref())?;
         let outcome = AnswerOutcome {
             read: items.len(),
             suggested: dropped.kept.len(),
@@ -629,9 +731,13 @@ impl Project {
             already_coded: dropped.already_coded,
             already_waiting: dropped.already_waiting,
             batch: batch.clone(),
+            run_id,
+            packet_id: root,
+            answers: had + 1,
+            same_as,
         };
         let result = json!({
-            "read": outcome.read, "suggested": outcome.suggested, "rejected": rejected,
+            "read": outcome.read, "suggested": outcome.suggested, "rejected": rejected, "suggestions": kept,
             "already_coded": outcome.already_coded, "already_waiting": outcome.already_waiting, "batch": batch,
         });
         let tx = self.conn.transaction()?;
@@ -650,6 +756,35 @@ impl Project {
         )?;
         tx.commit()?;
         Ok(outcome)
+    }
+
+    /// Ties each suggestion that passed the check to its place in the review queue: the proposal it became, or the same one already waiting.
+    fn link_suggestions(&self, proposals: &[NewProposal], told: Vec<(String, String, String)>, kept: &[NewProposal], batch: Option<&str>) -> Result<Vec<KeptSuggestion>> {
+        let mut made: Vec<i64> = Vec::new();
+        if let Some(batch) = batch {
+            let mut stmt = self.conn.prepare("SELECT id FROM proposal WHERE batch = ?1 ORDER BY id")?;
+            made = stmt.query_map([batch], |r| r.get(0))?.collect::<std::result::Result<_, _>>()?;
+        }
+        let mut out = Vec::with_capacity(proposals.len());
+        // What was kept is in the order of the answer, so one walk over both lists pairs them.
+        let mut next = 0;
+        for (p, (passage, quote, reason)) in proposals.iter().zip(told) {
+            let proposal_id = if kept.get(next) == Some(p) {
+                next += 1;
+                made.get(next - 1).copied()
+            } else {
+                self.conn
+                    .query_row(
+                        "SELECT id FROM proposal WHERE status = 'pending' AND json_extract(payload_json, '$.source_id') = ?1 AND json_extract(payload_json, '$.start') = ?2
+                           AND json_extract(payload_json, '$.end') = ?3 AND json_extract(payload_json, '$.code_id') = ?4 AND json_extract(payload_json, '$.coder_id') = ?5 ORDER BY id LIMIT 1",
+                        params![p.source_id, p.start, p.end, p.code_id, p.coder_id],
+                        |r| r.get(0),
+                    )
+                    .optional()?
+            };
+            out.push(KeptSuggestion { passage, code_id: p.code_id, quote, reason, proposal_id });
+        }
+        Ok(out)
     }
 
     /// Every AI run, newest first, with what became of its suggestions.
@@ -684,6 +819,7 @@ impl Project {
                 accepted: r.get::<_, i64>(10)? as usize + theme_count(&parsed, "accepted"),
                 rejected: r.get::<_, i64>(11)? as usize + theme_count(&parsed, "rejected"),
                 task: settings["task"].as_str().unwrap_or("code_with_codebook").to_string(),
+                answer_of: settings["answer_of"].as_i64(),
             })
         })?;
         Ok(rows.collect::<std::result::Result<_, _>>()?)
@@ -706,11 +842,20 @@ impl Project {
         if runs.is_empty() {
             return Ok("No AI was used in this project.".to_string());
         }
-        let answered: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task != "suggest_themes").collect();
+        let answered: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "code_with_codebook").collect();
         let theme_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.task == "suggest_themes").collect();
-        let mut models: Vec<String> = answered.iter().map(|r| r.model.clone()).collect();
-        models.sort();
-        models.dedup();
+        let review_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "review_codings").collect();
+        // A further answer is the same packet taken to another model, so it is counted as an answer and not as a packet.
+        let packets = runs.iter().filter(|r| r.answer_of.is_none()).count();
+        let compared = answered.iter().filter_map(|r| r.answer_of).collect::<HashSet<i64>>().len();
+        let replied = answered.iter().filter(|r| r.answer_of.is_none()).count();
+        let names_of = |runs: &[&AiRunRow]| {
+            let mut models: Vec<String> = runs.iter().map(|r| r.model.clone()).collect();
+            models.sort();
+            models.dedup();
+            models.join(", ")
+        };
+        let models = names_of(&answered);
         let sum = |f: fn(&AiRunRow) -> usize| answered.iter().map(|r| f(r)).sum::<usize>();
         let first = runs.last().map_or("", |r| r.created_at.get(..10).unwrap_or(""));
         let last = runs.first().map_or("", |r| r.created_at.get(..10).unwrap_or(""));
@@ -718,18 +863,27 @@ impl Project {
         Ok(format!(
             "AI was used in this project only through prompt packets: PrismQDA built each packet of passages and codes, and the researcher took it to a model of their own choice and pasted the answer back; the program sent nothing itself. {} packet{} {} built {when}; {} {} answered{}. \
              The answers held {} suggested codings, of which {} passed a check that every passage and code was in the packet and every quoted word was in its passage. The researcher accepted {} and rejected {}; {} still wait. \
-             A coding made from an accepted suggestion keeps the origin \"AI suggestion accepted\" in the project, and each run keeps the exact packet, the model's answer, and the researcher's decisions.{}{}",
-            runs.len(),
-            if runs.len() == 1 { "" } else { "s" },
-            if runs.len() == 1 { "was" } else { "were" },
-            answered.len(),
-            if answered.len() == 1 { "was" } else { "were" },
-            if models.is_empty() { String::new() } else { format!(" (by {})", models.join(", ")) },
+             A coding made from an accepted suggestion keeps the origin \"AI suggestion accepted\" in the project, and each run keeps the exact packet, the model's answer, and the researcher's decisions.{}{}{}{}",
+            packets,
+            if packets == 1 { "" } else { "s" },
+            if packets == 1 { "was" } else { "were" },
+            replied,
+            if replied == 1 { "was" } else { "were" },
+            if models.is_empty() { String::new() } else { format!(" (by {models})") },
             sum(|r| r.read),
             sum(|r| r.suggested),
             sum(|r| r.accepted),
             sum(|r| r.rejected),
             sum(|r| r.pending),
+            if compared == 0 {
+                String::new()
+            } else {
+                format!(
+                    " {compared} of the packets {} taken to more than one model, {} answers in all, and the suggestions were compared passage by passage. When the researcher accepted a suggestion in one model's wording, the other models' wording of it counts here as rejected.",
+                    if compared == 1 { "was" } else { "were" },
+                    answered.len() - replied + compared,
+                )
+            },
             if self.packets_with_names_replaced()? > 0 {
                 format!(" In {} of the packets, the names and other identifiers on the researcher's list were replaced with labels before the packet was taken to the model.", self.packets_with_names_replaced()?)
             } else {
@@ -745,12 +899,22 @@ impl Project {
                     theme_runs.iter().map(|r| r.rejected).sum::<usize>()
                 )
             },
+            if review_runs.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    " Packets were also used for a second look at codings the researcher had already made: {} (from {}) judged {} codings as a match, a mismatch, or questionable against the codebook. These judgments changed nothing by themselves; any change to a coding was made by the researcher.",
+                    if review_runs.len() == 1 { "1 answer".to_string() } else { format!("{} answers", review_runs.len()) },
+                    names_of(&review_runs),
+                    review_runs.iter().map(|r| r.suggested).sum::<usize>(),
+                )
+            },
         ))
     }
 
     /// How many packets were built while the list of names was applied.
     fn packets_with_names_replaced(&self) -> Result<i64> {
-        Ok(self.conn.query_row("SELECT COUNT(*) FROM ai_run WHERE route = 'packet' AND json_extract(settings_json, '$.names_replaced') = 1", [], |r| r.get(0))?)
+        Ok(self.conn.query_row("SELECT COUNT(*) FROM ai_run WHERE route = 'packet' AND json_extract(settings_json, '$.names_replaced') = 1 AND json_extract(settings_json, '$.answer_of') IS NULL", [], |r| r.get(0))?)
     }
 }
 

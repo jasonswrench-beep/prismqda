@@ -4,8 +4,10 @@ import { call, toApiError } from '../bridge';
 import { goTo, setAi, setAiMode } from '../state/actions';
 import { useApp, type AiTab } from '../state/app';
 import type { AiRunRow } from '../types';
+import { AiCompare } from './ai/Compare';
 import { AiLog } from './ai/Log';
 import { AiPacketTab } from './ai/Packet';
+import { AiReview } from './ai/Review';
 import { Notice } from './common';
 import { num, t, tn } from '../i18n';
 
@@ -51,11 +53,19 @@ export function AiView() {
       <Tabs selectedKey={tab} onSelectionChange={(k) => setAi({ tab: k as AiTab })} className="bk-editor-tabs">
         <TabList aria-label={t('AI Assistant')} className="bk-editor-tablist">
           <Tab id="packet" className="bk-tab" data-testid="ai-tab-packet">{t('Prompt packet')}</Tab>
+          <Tab id="compare" className="bk-tab" data-testid="ai-tab-compare">{t('Compare answers')}</Tab>
+          <Tab id="review" className="bk-tab" data-testid="ai-tab-review">{t('Check my coding')}</Tab>
           <Tab id="log" className="bk-tab" data-testid="ai-tab-log">{runs && runs.length > 0 ? t('AI use log ({count})', { count: num(runs.length) }) : t('AI use log')}
           </Tab>
         </TabList>
         <TabPanel id="packet" className="bk-editor-panel">
           <AiPacketTab mode={mode} />
+        </TabPanel>
+        <TabPanel id="compare" className="bk-editor-panel">
+          <AiCompare runs={runs} />
+        </TabPanel>
+        <TabPanel id="review" className="bk-editor-panel">
+          <AiReview mode={mode} runs={runs} />
         </TabPanel>
         <TabPanel id="log" className="bk-editor-panel">
           <AiLog runs={runs} />

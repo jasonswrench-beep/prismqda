@@ -1,6 +1,7 @@
 // The AI Assistant by prompt packet: building a packet from chosen documents and codes, reading its exact text, pasting an answer back,
 // what the check refuses, the suggestions waiting in the review queue as AI suggestions (and one undo for a decision), the AI use log
-// with its methods sentence, a document and a code kept out, and AI switched off. Nothing here talks to a model: the "answer" is typed.
+// with its methods sentence, a document and a code kept out, AI switched off, two models' answers to one packet side by side, and a second
+// look at codings already made. Nothing here talks to a model: the "answer" is typed.
 // The documents and codes are the check's own, so nothing depends on what earlier steps left in the project.
 
 import fs from 'node:fs';
@@ -28,7 +29,7 @@ export async function runAi(ctx, api) {
       await page.getByRole('button', { name: 'AI Assistant', exact: true }).click();
       await page.getByRole('heading', { level: 2, name: 'AI Assistant' }).waitFor();
     }
-    await tabs().getByRole('tab', { name: half === 'log' ? /^AI use log/ : 'Prompt packet' }).click();
+    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding' }[half] ?? 'Prompt packet' }).click();
   }
 
   /** Waits (a few seconds at most) for something the engine or the page must come to say. */
@@ -60,7 +61,7 @@ export async function runAi(ctx, api) {
     await page.reload();
     await open('packet');
     const names = (await tabs().getByRole('tab').allTextContents()).map((t) => t.trim());
-    h.equal(names, ['Prompt packet', 'AI use log'], 'the two halves; nothing has been built yet');
+    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'AI use log'], 'the four parts; nothing has been built yet');
     const main = await page.getByRole('main').innerText();
     h.check(/does not connect to any AI service/.test(main), 'it says that PrismQDA does not connect to an AI service');
     h.check(/Nothing is coded until you accept it/.test(main), 'and that nothing is coded until a suggestion is accepted');
@@ -251,6 +252,91 @@ export async function runAi(ctx, api) {
     await until(async () => (await rpc('project.info')).ai_mode === 'packet', 'the setting to reach the engine');
     h.equal((await rpc('project.info')).ai_mode, 'packet', 'allowing packets again turns it back on');
     h.equal(await page.getByTestId('ai-build').isDisabled(), false, 'and the packet can be built');
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
+
+  await S('two models answer one packet, and each coding is decided once without saying how many models agree', async () => {
+    await open('packet');
+    await page.getByLabel('How many passages').fill('40');
+    await page.getByTestId('ai-build').click();
+    await page.getByTestId('ai-packet-facts').getByText(/^The packet has 3 passages/).waitFor();
+    const answer = async (model, items) => {
+      await page.getByLabel('Which model gave this answer').fill(model);
+      await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify(items));
+      await page.getByTestId('ai-send').click();
+      await page.getByTestId('ai-outcome').waitFor();
+    };
+    await answer('Model A', [{ passage: 'P1', code: 'AI cost', quote: 'Fares are too high', reason: 'Fares.' }, { passage: 'P3', code: 'AI cost', quote: 'new buses', reason: 'Buses cost money.' }]);
+    await page.getByTestId('ai-another').click();
+    await page.getByTestId('ai-another-note').waitFor();
+    await until(async () => (await page.evaluate(() => document.activeElement?.id)) === 'ai-model', 'the focus to go to the model name');
+    await axe('the AI Assistant, adding another answer');
+    await answer('Model B', [{ passage: 'P1', code: 'AI cost', quote: 'high for me', reason: 'Too dear for this rider.' }]);
+    h.check(/This packet now has 2 answers\./.test(await page.getByTestId('ai-outcome').innerText()), 'it says the packet has two answers');
+    await page.getByTestId('ai-compare-open').click();
+    const rows = page.getByTestId('ai-compare-row');
+    await rows.first().waitFor();
+    h.equal(await rows.count(), 2, 'one row for each code on each passage, whatever words were quoted');
+    const first = await rows.first().innerText();
+    h.check(!/Model A|Model B|models/.test(first), `a row that waits does not say which models suggested it: ${first.replace(/\s+/g, ' ')}`);
+    h.equal(await rows.first().getByTestId('ai-wording').count(), 2, 'the two wordings are there to choose between');
+    h.equal(await page.getByTestId('ai-compare-pairs').count(), 0, 'and agreement is not shown');
+    await page.screenshot({ path: `${ctx.shots}/ai-compare.png`, fullPage: true });
+    await axe('Compare answers, waiting');
+    await page.locator('label').filter({ has: page.getByTestId('ai-show-agreement') }).or(page.getByTestId('ai-show-agreement')).first().click();
+    await page.getByTestId('ai-compare-pairs').waitFor();
+    h.check(/Suggested by 2 of 2 models/.test(await rows.first().innerText()), 'the switch shows how many models suggested each');
+    h.check(/50% of 2/.test(await page.getByTestId('ai-compare-pairs').innerText()), 'and how the two compare');
+    await axe('Compare answers, with agreement shown');
+    await page.getByTestId('ai-show-agreement').click();
+    await rows.first().getByTestId('ai-compare-accept').nth(1).click();
+    await page.getByTestId('ai-compare-result').waitFor();
+    const source = await sourceNamed('ai-riders');
+    const made = await rpc('coding.list', { source_id: source.id });
+    h.equal(made.map((c) => RIDERS.slice(c.start, c.end)), ['high for me'], 'the wording that was chosen is coded, and only that one');
+    await until(async () => (await rows.count()) === 1, 'the decided row to leave the list');
+    await until(async () => page.evaluate(() => !!document.activeElement?.closest('[data-compare-row]')), 'the focus to go to the next row');
+    await page.getByTestId('ai-compare-undo').click();
+    await until(async () => (await rows.count()) === 2, 'the row to wait again');
+    h.equal((await rpc('coding.list', { source_id: source.id })).length, 0, 'one undo takes the whole decision back');
+  });
+
+  await S('a model gives a second look at codings already made, and only the person changes them', async () => {
+    const source = await sourceNamed('ai-riders');
+    const cost = await codeNamed('AI cost');
+    const place = (words) => ({ source_id: source.id, start: RIDERS.indexOf(words), end: RIDERS.indexOf(words) + words.length, code_id: cost.id });
+    await rpc('coding.apply', place('too high'));
+    await rpc('coding.apply', place('The stop is far'));
+    await open('review');
+    await radio('Documents I choose').click();
+    await pick(/^Documents to send:/, 'Documents to send', 'ai-riders');
+    await page.getByTestId('ai-review-build').click();
+    await page.getByTestId('ai-review-packet-text').waitFor();
+    const text = await page.getByTestId('ai-review-packet-text').inputValue();
+    h.check(text.includes('[C1] Code: AI cost\n  Coded words: too high\n  The passage they are in: Fares are too high for me.'), 'the packet holds the coding, its code and the passage round it');
+    await page.getByLabel('Which model gave this answer').fill('Model A');
+    await page.getByLabel(/^The model.s answer$/).fill('[{"item":"C1","judgment":"match","reason":"Price."},{"item":"C2","judgment":"mismatch","reason":"Distance, not money."}]');
+    await page.getByTestId('ai-review-send').click();
+    const rows = page.getByTestId('ai-review-row');
+    await rows.first().waitFor();
+    h.equal(await rows.count(), 1, 'the coding a model doubted is listed, and the match is not');
+    h.check(/Model A: Mismatch\./.test(await rows.first().innerText()), 'with the judgment and who gave it');
+    h.equal((await rpc('coding.list', { source_id: source.id })).length, 2, 'and no coding was changed');
+    await page.screenshot({ path: `${ctx.shots}/ai-review.png`, fullPage: true });
+    await axe('Check my coding, with judgments');
+    await rows.first().getByTestId('ai-review-keep').click();
+    await page.getByTestId('ai-review-none').waitFor();
+    await until(async () => (await page.evaluate(() => document.activeElement?.id)) === 'h-ai-review-results', 'the focus to go to the heading when no row is left');
+    await page.getByLabel('Show', { exact: true }).selectOption('all');
+    h.equal(await rows.count(), 2, 'every coding can be listed');
+    h.check(/You kept it/.test(await rows.first().innerText()), 'the one that was kept says so');
+    await rows.first().getByTestId('ai-review-remove').click();
+    await until(async () => /Removed/.test(await rows.first().getByTestId('ai-review-state').innerText().catch(() => '')), 'the removal to show');
+    h.equal((await rpc('coding.list', { source_id: source.id })).map((c) => RIDERS.slice(c.start, c.end)), ['too high'], 'removing takes away that coding and no other');
+    await open('log');
+    await page.getByTestId('ai-run').first().waitFor();
+    h.check(/2 of 2 codings judged/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the second look in a line of its own');
+    await rpc('coding.remove', { id: (await rpc('coding.list', { source_id: source.id }))[0].id });
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
 }

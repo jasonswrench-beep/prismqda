@@ -10,6 +10,8 @@
 //! the entity tables exist in the schema and gain operations milestone by milestone.
 
 mod ai;
+mod ai_compare;
+mod ai_review;
 mod autocode;
 mod calendar;
 mod case_table;
@@ -114,7 +116,9 @@ pub use dataprep::{date_part, DatePart, GroupFunction, SampleSize};
 pub use datatable::{long_to_wide, wide_to_long, SplitGroup, SplitPlan, MAX_SPLIT_GROUPS, DataTable, GroupTable, LongToWide, MergeColumn, MergeSpec, MergeVariablesOutcome, SortKey, Summary, WideToLong, MAX_TABLE_ROWS};
 pub use pdf::{PageSizeRow, PdfAttachment, PdfData, PdfRow, SourcePdf, MAX_PDF_BYTES, MAX_PDF_PAGES};
 pub use regions::{clock, clock_pair, overlaps, NewRegion, RegionRow, Shape, MAX_POINTS, MAX_SPAN_END_MS, MIN_POINTS, MIN_SIDE, MIN_SPAN_MS};
-pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketLeftOut, PacketSpec, Rejected, MAX_PASSAGES};
+pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketLeftOut, PacketSpec, Rejected, MAX_ANSWERS, MAX_PASSAGES};
+pub use ai_compare::{AiComparison, ComparedAnswer, ComparedPair, ComparedRow, ComparedVoice};
+pub use ai_review::{CodingReview, ReviewAnswer, ReviewItem, ReviewLeftOut, ReviewOutcome, ReviewPacket, ReviewSpec, ReviewVoice};
 pub use autocode::{speaker_key, FoundSpan, HeadingLevel, KnownDropped, Section, SpeakerGroup, SpeakerTurn};
 pub use final_layer::FinalSummary;
 pub use region_final::{RegionCase, RegionCounts, RegionDecision, RegionMember};

@@ -158,6 +158,70 @@ fn row_from(r: &rusqlite::Row) -> rusqlite::Result<ProposalRow> {
     })
 }
 
+/// Decides one suggestion inside an open transaction. `decision` ties together what was decided in one call.
+fn decide_one(tx: &rusqlite::Transaction, actor: &str, session: &str, id: i64, accept: bool, decision: &str, out: &mut DecisionOutcome) -> Result<()> {
+    let row = tx
+        .query_row(&format!("SELECT {COLUMNS} FROM proposal WHERE id = ?1"), [id], row_from)
+        .optional()?
+        .ok_or(Error::NotFound { what: "suggestion", id })?;
+    if row.status != "pending" {
+        out.failed.push((id, format!("it was already {}", row.status)));
+        return Ok(());
+    }
+    let mut coding_id = None;
+    if accept {
+        let covered: Option<i64> = tx
+            .query_row(
+                "SELECT id FROM coding WHERE source_id = ?1 AND code_id = ?2 AND coder_id = ?3 AND layer = 'coder' AND start_offset <= ?4 AND end_offset >= ?5 LIMIT 1",
+                params![row.source_id, row.code_id, row.coder_id, row.start, row.end],
+                |r| r.get(0),
+            )
+            .optional()?;
+        if covered.is_some() {
+            out.failed.push((id, "these words already have this code from the same coder".to_string()));
+            return Ok(());
+        }
+        let mut coding = NewCoding::new(row.source_id, row.start, row.end, row.code_id, row.coder_id);
+        coding.unit_id = row.unit_id;
+        coding.rationale = row.rationale.clone();
+        coding.origin = if row.origin == "ai" { Origin::AiSuggestionAccepted } else { Origin::Human };
+        coding.via_proposal = Some(id);
+        coding.ai_run_id = row.ai_run_id;
+        // A failed acceptance must not poison the batch, so try it inside a savepoint.
+        tx.execute_batch("SAVEPOINT accept_one")?;
+        match apply_coding_in(tx, actor, session, &coding) {
+            Ok(cid) => {
+                tx.execute_batch("RELEASE accept_one")?;
+                coding_id = Some(cid);
+            }
+            Err(e) => {
+                tx.execute_batch("ROLLBACK TO accept_one; RELEASE accept_one")?;
+                out.failed.push((id, e.to_string()));
+                return Ok(());
+            }
+        }
+    }
+    tx.execute(
+        "UPDATE proposal SET status = ?1, decided_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), decided_by = ?2 WHERE id = ?3",
+        params![if accept { "accepted" } else { "rejected" }, actor, id],
+    )?;
+    event::insert(
+        tx,
+        actor,
+        session,
+        if accept { "proposal.accept" } else { "proposal.reject" },
+        Some(("proposal", id)),
+        None,
+        Some(&json!({ "batch": row.batch, "origin": row.origin, "coding_id": coding_id, "decision": decision })),
+    )?;
+    if accept {
+        out.accepted += 1;
+    } else {
+        out.rejected += 1;
+    }
+    Ok(())
+}
+
 const COLUMNS: &str = "id, origin, batch, status, payload_json, created_at, decided_at, decided_by, ai_run_id";
 
 impl Project {
@@ -365,67 +429,26 @@ impl Project {
         let decision: String = tx.query_row("SELECT lower(hex(randomblob(6)))", [], |r| r.get(0))?;
         let mut out = DecisionOutcome::default();
         for id in ids {
-            let row = tx
-                .query_row(&format!("SELECT {COLUMNS} FROM proposal WHERE id = ?1"), [id], row_from)
-                .optional()?
-                .ok_or(Error::NotFound { what: "suggestion", id: *id })?;
-            if row.status != "pending" {
-                out.failed.push((*id, format!("it was already {}", row.status)));
-                continue;
-            }
-            let mut coding_id = None;
-            if accept {
-                let covered: Option<i64> = tx
-                    .query_row(
-                        "SELECT id FROM coding WHERE source_id = ?1 AND code_id = ?2 AND coder_id = ?3 AND layer = 'coder' AND start_offset <= ?4 AND end_offset >= ?5 LIMIT 1",
-                        params![row.source_id, row.code_id, row.coder_id, row.start, row.end],
-                        |r| r.get(0),
-                    )
-                    .optional()?;
-                if covered.is_some() {
-                    out.failed.push((*id, "these words already have this code from the same coder".to_string()));
-                    continue;
-                }
-                let mut coding = NewCoding::new(row.source_id, row.start, row.end, row.code_id, row.coder_id);
-                coding.unit_id = row.unit_id;
-                coding.rationale = row.rationale.clone();
-                coding.origin = if row.origin == "ai" { Origin::AiSuggestionAccepted } else { Origin::Human };
-                coding.via_proposal = Some(*id);
-                coding.ai_run_id = row.ai_run_id;
-                // A failed acceptance must not poison the batch, so try it inside a savepoint.
-                tx.execute_batch("SAVEPOINT accept_one")?;
-                match apply_coding_in(&tx, &self.actor, &self.session, &coding) {
-                    Ok(cid) => {
-                        tx.execute_batch("RELEASE accept_one")?;
-                        coding_id = Some(cid);
-                    }
-                    Err(e) => {
-                        tx.execute_batch("ROLLBACK TO accept_one; RELEASE accept_one")?;
-                        out.failed.push((*id, e.to_string()));
-                        continue;
-                    }
-                }
-            }
-            tx.execute(
-                "UPDATE proposal SET status = ?1, decided_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), decided_by = ?2 WHERE id = ?3",
-                params![if accept { "accepted" } else { "rejected" }, self.actor, id],
-            )?;
-            event::insert(
-                &tx,
-                &self.actor,
-                &self.session,
-                if accept { "proposal.accept" } else { "proposal.reject" },
-                Some(("proposal", *id)),
-                None,
-                Some(&json!({ "batch": row.batch, "origin": row.origin, "coding_id": coding_id, "decision": decision })),
-            )?;
-            if accept {
-                out.accepted += 1;
-            } else {
-                out.rejected += 1;
-            }
+            decide_one(&tx, &self.actor, &self.session, *id, accept, &decision, &mut out)?;
         }
         tx.commit()?;
+        Ok(out)
+    }
+
+    /// Accepts one suggestion and rejects others in its favour, as one decision that one undo takes back. When the one to accept cannot
+    /// be, nothing at all is decided and the outcome says why.
+    pub(crate) fn decide_in_favour(&mut self, accept: i64, reject: &[i64]) -> Result<DecisionOutcome> {
+        self.ensure_writable()?;
+        let tx = self.conn.transaction()?;
+        let decision: String = tx.query_row("SELECT lower(hex(randomblob(6)))", [], |r| r.get(0))?;
+        let mut out = DecisionOutcome::default();
+        decide_one(&tx, &self.actor, &self.session, accept, true, &decision, &mut out)?;
+        if out.failed.is_empty() {
+            for id in reject {
+                decide_one(&tx, &self.actor, &self.session, *id, false, &decision, &mut out)?;
+            }
+            tx.commit()?;
+        }
         Ok(out)
     }
 

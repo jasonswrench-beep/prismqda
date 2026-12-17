@@ -49,6 +49,7 @@ test('codes are asked for exactly when the person asked for none, so a parent do
   assert.deepEqual(applyWorkingSet('segments.list', follow, codes([5, 6])), { code_ids: [5, 6], exact_codes: true });
   assert.deepEqual(applyWorkingSet('segments.list', { code_ids: [5, 9], ...follow }, codes([5, 6])), { code_ids: [5] }, 'what the person chose, cut to the set');
   assert.deepEqual(applyWorkingSet('ai.packet', { limit: 1 }, codes([7])), { limit: 1, code_ids: [7] });
+  assert.deepEqual(applyWorkingSet('ai.review_packet', { limit: 1 }, codes([7])), { limit: 1, code_ids: [7] }, 'a second look at codings follows the set too');
 });
 
 test('where the engine reads an empty list of codes as every code, an empty answer is refused and not sent', () => {

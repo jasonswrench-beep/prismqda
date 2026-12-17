@@ -3572,6 +3572,36 @@ button.primary[data-pressed] {
   flex-direction: column;
   gap: 0.4rem;
 }
+.ai-table-scroll {
+  overflow-x: auto;
+  margin-bottom: 0.8rem;
+}
+.ai-table {
+  border-collapse: collapse;
+}
+.ai-table caption {
+  text-align: start;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.ai-table th,
+.ai-table td {
+  padding: 0.35rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  text-align: start;
+}
+.ai-table td {
+  font-variant-numeric: tabular-nums;
+}
+.ai-wording + .ai-wording {
+  margin-top: 0.6rem;
+  padding-top: 0.6rem;
+  border-top: 1px dashed var(--line-strong);
+}
+.ai-reasons {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 1.2rem;
+}
 .ac-status.ai {
   border-color: var(--accent);
 }

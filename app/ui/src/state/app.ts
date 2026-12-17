@@ -11,8 +11,8 @@ import { EVERYTHING, type WorkingSet } from '../lib/workingSet';
 import type { Selection, TargetResult, TargetSpan } from '../lib/targets';
 import { emptyDraft, type CrosstabPercent, type Draft, type PercentMode } from '../lib/explore';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
-import { emptyAiSetup, type AiSetup } from '../lib/ai';
-import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ThemePacket, ThemeRun, UnitRow } from '../types';
+import { emptyAiSetup, emptyReviewSetup, type AiSetup, type ReviewSetup } from '../lib/ai';
+import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
 import { createStore, useStore } from './store';
 import { t } from '../i18n';
 
@@ -22,8 +22,8 @@ export type Workspace = 'home' | 'data' | 'import' | 'code' | 'codebook' | 'them
 /** The two halves of the Auto Code page: setting a run up, and reviewing what it suggested. */
 export type AutoCodeTab = 'setup' | 'queue';
 
-/** The halves of the AI page: building a packet and pasting the answer back, and the log of every run. */
-export type AiTab = 'packet' | 'log';
+/** The parts of the AI page: a packet and its answer, several models' answers side by side, a second look at codings, and the log of every run. */
+export type AiTab = 'packet' | 'compare' | 'review' | 'log';
 
 /** The packet being worked on: the form, the last packet built, and the answer being pasted for it. */
 export interface AiState {
@@ -37,12 +37,38 @@ export interface AiState {
   answer: string;
   /** What became of the last answer pasted, for the packet that stays on screen. */
   outcome: AiAnswerOutcome | null;
+  /** True while a further model's answer to the same packet is being pasted. */
+  another: boolean;
+  /** The packet whose answers are compared; none means the newest that has several. */
+  comparePacket: number | null;
+  /** Whether a coding shows which models suggested it before it is decided. Off unless the person turns it on. */
+  showAgreement: boolean;
+  /** True when the form an answer is pasted into is to take the focus as it opens. */
+  focusAnswer: boolean;
+  /** The second look at codings already made. */
+  review: AiReviewState;
   /** The run the log shows in full. */
   openRun: number | null;
 }
 
+export interface AiReviewState {
+  setup: ReviewSetup;
+  packet: ReviewPacket | null;
+  packetSet: WorkingSet | null;
+  model: string;
+  answer: string;
+  outcome: ReviewOutcome | null;
+  another: boolean;
+  /** The review whose judgments are on screen; none means the newest. */
+  open: number | null;
+}
+
 export function emptyAiState(): AiState {
-  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, openRun: null };
+  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), openRun: null };
+}
+
+export function emptyAiReview(): AiReviewState {
+  return { setup: emptyReviewSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, open: null };
 }
 
 /**

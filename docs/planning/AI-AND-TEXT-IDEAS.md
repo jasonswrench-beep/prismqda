@@ -1,0 +1,89 @@
+# Five ideas for coding with a model's help, and for finding text, 2026-12-16
+
+What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Two are built; three are designed here and not started.
+
+The rules that hold for all five:
+
+- PrismQDA connects to no AI service (decisions 91, 166, 203). A model is reached only by a packet of text the person carries, and only what passes the check comes back.
+- A model proposes and a person decides. Nothing is coded, recoded, split or renamed on a model's word or because several models agree.
+- What is marked do not share stays out, the list of names to replace is applied, and AI switched off or the offline lock stops every packet.
+- Every packet and answer is kept word for word and counted in the statement for a methods section.
+
+| | Idea | Needs a model | Project format | Stands |
+| --- | --- | --- | --- | --- |
+| 1 | Several models' answers to one packet | Yes, by packet | No change | **Built** (decision 209) |
+| 2 | A second look at codings already made | Yes, by packet | No change | **Built** (decision 210) |
+| 3 | A check of the codebook | Yes, by packet | No change | Designed |
+| 4 | Find more like this | No | No change | Designed; the one to build next |
+| 5 | Phrases, and a dictionary of one's own | No | A new table | Designed; a project of its own |
+
+## 1. Several models' answers to one packet (built)
+
+The same packet is taken to up to five models. Each answer is checked on its own and is a run of its own. *Compare answers* shows one row for each code on each passage, with the words each model quoted, and the person decides the row once.
+
+How many models suggested a coding is hidden until the person has decided it. Models learned from much the same text and make the same mistakes, so their agreement is weak evidence, and a person who sees "3 of 3" tends to stop reading. A switch shows it for those who want it. No kappa is given between models: the Reliability page is the place for agreement between coders.
+
+## 2. A second look at codings already made (built)
+
+A packet holds codings with their codes, the passage round each, and what the codebook says. The model calls each a match, a mismatch, or questionable. *Check my coding* lists the doubted ones first; the person keeps, recodes or removes each.
+
+## 3. A check of the codebook
+
+**For:** finding codes whose definitions overlap, are too thin to apply, or do not say when *not* to use them, before a second coder finds out the hard way.
+
+**The packet** holds the codes only (name, definition, when to use, when not to), never passages, so it can be used where the documents may not leave the computer. A tick adds up to three short coded examples for each code, under the same rules as any passage.
+
+**The answer** is a list of findings: `{codes: [names], problem: overlap | thin | no_limits | unclear, why, suggestion}`. The check refuses a code not in the packet, an overlap that does not name two codes, and any other problem word.
+
+**On screen:** a list on the Codebook page, each finding beside the codes it names, with *Open the code* and *Set aside*. A suggested wording is shown next to the present one and is never put in by itself; the person types or copies what they want, so the codebook's history says who wrote it.
+
+**Build on:** `describe_codes`, the several-answers code, and the pattern of `theme_ai.rs` for decisions kept with the run. Coach mode (decision 199) already finds codes with no definition without a model; this page should show those first, so that a model is asked only what rules cannot answer.
+
+**Splitting a code that has grown too broad** belongs here as a second step: the packet holds one code's codings, the answer sorts them into two to five proposed sub-codes, and each move is a row the person accepts. It needs the same table of rows as *Compare answers*.
+
+## 4. Find more like this
+
+**For:** "I have coded twelve passages *Cost*. Where else does this come up?" Done on the computer, with no model and nothing sent.
+
+**How:** each passage is told by its words, as stems, weighted by how few passages use each (the weighting the topics of decision 202 already use). The passages coded with a code make one profile; uncoded passages are ranked by how close they are to it (cosine). Passages the person rejected for that code count against the profile.
+
+**On screen:** a way to start from a code (*Find more like these*) and from a coded passage, a ranked list, and for each passage the words that brought it up, so the reason can be checked by eye. *Suggest* sends the ticked ones to the review queue as an Auto Code run, which already remembers what was rejected (decision 208).
+
+**Be plain about:** it finds the same *words*, not the same meaning; a passage that says the same in other words is missed, and the page must say so. No score is shown as a percent or a probability, only the order and the words. Below about five coded passages the profile is too thin, and the page should say that too.
+
+**Test before shipping:** hide a third of a code's passages in the sample projects and report how many come back in the first 20, against picking at random. If it is not clearly better, do not ship it.
+
+**Size:** one engine module on top of `text_models.rs` and `stem.rs`, one command, one panel. No change to the project format. English gets stems; other languages get whole words.
+
+## 5. Phrases, and a dictionary of one's own
+
+**For:** counting ideas rather than single words: *cost of living* as one thing, and a category such as *Money* that gathers *fare, price, can't afford*.
+
+Three parts, each useful alone:
+
+1. **Phrases.** Runs of two to five words that come up in at least a chosen number of passages, with those that only ever appear inside a longer one left out. A tab of Text Analytics; no change to the project format.
+2. **Dictionary.** Categories holding words, phrases and `word*` patterns, and words that rule a match out. Kept with the project, so a new table, a step in the format version, export and import as CSV, and a place in the codebook report.
+3. **Use.** Counts of categories by document and case; *suggest codings* from a category through Auto Code; categories as variables in the case table.
+
+**Decide before starting:** whether a category can be tied to a code (it makes auto coding simple and blurs what a person coded with what a word list matched), and how a dictionary is shared between projects. The format change has to be read and refused properly by version 1.1, which is why this is a project of its own.
+
+## Also worth doing, not designed yet
+
+Added 2026-12-17, after the feature list was gone through a second time. In the order they would be built, after idea 4. None is started, and each needs its own design first. The rules at the top hold for all of them.
+
+| | Idea | Needs a model | What it would be |
+| --- | --- | --- | --- |
+| 6 | Summaries of coded passages or search results | Yes, by packet | A summary of one code's passages or of a search, or a comparison of groups by a variable. Every quotation is checked word for word against the documents and opens at its place; one that is not found is refused. |
+| 7 | Related words in search | No | Words the project's own documents use in similar places, offered beside a search and added only when ticked. Can share the passage weighting of idea 4. |
+| 8 | Pasting a block of cells into the Data editor | No | Cells copied from a spreadsheet, shown before they are saved, refused where the variable cannot hold them, and one step to undo. |
+| 9 | Codebooks suggested by several models | Yes, by packet | Each model proposes codes from the same passages, and the person chooses which to keep. Builds on idea 1. |
+| 10 | Whole-document coding | Yes, by packet | A model reads a full interview before it suggests codes. To settle first: a long document may not fit in one packet. |
+| 11 | Smaller items | No | Readability figures; a saved list of phrases to ignore (with idea 5); import of existing vocabularies (SKOS and Turtle files, also with idea 5). |
+
+**Transcription** is not on this list. PrismQDA does not turn speech into text (decision 99); opening the `.prismtx` files of Prism Transcribe, already in `TODO.md`, meets the need.
+
+## What was looked at and left out
+
+- Connections to AI services, with keys, model settings, time and running costs, local model servers, and questions asked of a model inside the program: decisions 91 and 166 stand.
+- Scores from a model, whether for how sure it is of its own answers or for the confidence, bias or emotion of a text: they read as measurements and are not.
+- Accepting by majority vote (the list's *Autofill*): models often make the same mistakes.

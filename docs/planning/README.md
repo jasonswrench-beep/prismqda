@@ -5,6 +5,7 @@ The comparison made when five zip files arrived on 2026-11-05: what the package 
 | File | What it is |
 | --- | --- |
 | [GAP-ANALYSIS.md](GAP-ANALYSIS.md) | The package against the repository as it stood: scope changes, built against the five milestones, the interface, the artwork, the section crosswalk, and the decisions taken |
+| [AI-AND-TEXT-IDEAS.md](AI-AND-TEXT-IDEAS.md) | Added 2026-12-16, not part of the package: five ideas for coding with a model's help and for finding text, two built and three designed, with a list of further ideas not designed yet |
 
 Not copied into the repository, on purpose:
 

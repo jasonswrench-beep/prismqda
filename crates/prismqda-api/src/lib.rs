@@ -530,6 +530,31 @@ struct AiAnswer {
     model: String,
     /// The text the model gave, pasted as it came.
     answer: String,
+    /// True to add a further answer to a packet that already has one.
+    #[serde(default)]
+    another: bool,
+}
+
+#[derive(Deserialize)]
+struct AiRunArg {
+    run_id: i64,
+}
+
+#[derive(Deserialize)]
+struct AiCompareDecide {
+    run_id: i64,
+    passage: String,
+    code_id: i64,
+    /// The answer (by its run) whose wording is accepted; none turns the row down.
+    #[serde(default)]
+    accept: Option<i64>,
+}
+
+#[derive(Deserialize)]
+struct AiReviewKeep {
+    run_id: i64,
+    item: String,
+    keep: bool,
 }
 
 #[derive(Deserialize)]
@@ -1858,7 +1883,40 @@ impl Api {
             }
             "ai.answer" => {
                 let a: AiAnswer = parse(cmd, args)?;
-                to_json(&self.project()?.answer_packet(a.run_id, &a.model, &a.answer)?)
+                let project = self.project()?;
+                if a.another {
+                    to_json(&project.answer_packet_again(a.run_id, &a.model, &a.answer)?)
+                } else {
+                    to_json(&project.answer_packet(a.run_id, &a.model, &a.answer)?)
+                }
+            }
+            "ai.compare" => {
+                let a: AiRunArg = parse(cmd, args)?;
+                to_json(&self.project()?.ai_comparison(a.run_id)?)
+            }
+            "ai.compare_decide" => {
+                let a: AiCompareDecide = parse(cmd, args)?;
+                to_json(&self.project()?.decide_compared(a.run_id, &a.passage, a.code_id, a.accept)?)
+            }
+            "ai.review_packet" => {
+                let spec: prismqda_engine::ReviewSpec = parse(cmd, args)?;
+                let coder = match spec.coder_id {
+                    Some(c) => c,
+                    None => self.me()?,
+                };
+                to_json(&self.project()?.build_review_packet(&spec, coder)?)
+            }
+            "ai.review_answer" => {
+                let a: AiAnswer = parse(cmd, args)?;
+                to_json(&self.project()?.answer_review_packet(a.run_id, &a.model, &a.answer, a.another)?)
+            }
+            "ai.review" => {
+                let a: AiRunArg = parse(cmd, args)?;
+                to_json(&self.project()?.coding_review(a.run_id)?)
+            }
+            "ai.review_keep" => {
+                let a: AiReviewKeep = parse(cmd, args)?;
+                to_json(&self.project()?.keep_reviewed(a.run_id, &a.item, a.keep)?)
             }
             "ai.runs" => to_json(&self.project()?.ai_runs()?),
             "ai.run" => {

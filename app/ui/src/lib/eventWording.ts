@@ -323,10 +323,12 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
     case 'ai.packet': {
       const n = asNumber(after.passages) ?? 0;
       const codes = asNumber(after.codes) ?? 0;
+      if (str(after.task) === 'review_codings') return done(tn(n, { one: 'Built an AI prompt packet that asks for a second look at {count} coding', other: 'Built an AI prompt packet that asks for a second look at {count} codings' }), t('nothing was sent anywhere'));
       return done(t('Built an AI prompt packet of {passages} and {codes}', { passages: tn(n, { one: '{count} passage', other: '{count} passages' }), codes: tn(codes, { one: '{count} code', other: '{count} codes' }) }), t('nothing was sent anywhere'));
     }
     case 'ai.answer': {
       const model = str(after.model);
+      if (str(after.task) === 'review_codings' && str(after.decision) !== '') return done(str(after.decision) === 'kept' ? t('Looked again at a coding a model had judged, and kept it') : t('Marked a coding a model had judged as one to look at again'));
       const suggested = asNumber(after.suggested) ?? 0;
       const rejected = asNumber(after.rejected) ?? 0;
       return done(model ? t('Pasted an answer from {model} to an AI prompt packet', { model }) : t('Pasted an answer to an AI prompt packet'), t('{suggested} passed the check, {refused} refused', { suggested: num(suggested), refused: num(rejected) }));

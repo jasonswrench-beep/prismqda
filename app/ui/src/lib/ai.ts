@@ -1,17 +1,23 @@
 // AI through prompt packets: turning the form into a request, and saying in words what a packet holds, what was left out of it,
 // and what became of an answer. Plain functions, so they can be tested without a screen.
 
-import type { AiAnswerOutcome, AiPacket, AiRunRow, PacketArgs } from '../types';
+import type { AiAnswerOutcome, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket } from '../types';
 import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
 export const MAX_LIMIT = 200;
+/** The most answers one packet takes. */
+export const MAX_ANSWERS = 5;
 
-/** Everything on the packet form. It is kept while the person moves between pages. */
-export interface AiSetup {
+/** Which documents a packet is made from. */
+export interface AiScope {
   scope: 'all' | 'documents' | 'case';
   sourceIds: number[];
   caseId: number | null;
+}
+
+/** Everything on the packet form. It is kept while the person moves between pages. */
+export interface AiSetup extends AiScope {
   /** The codes to ask about; none chosen means every code that may be sent. */
   codeIds: number[];
   onlyUncoded: boolean;
@@ -30,14 +36,8 @@ const count = (n: number, one: string, many = `${one}s`): string => `${num(n)} $
 /** The request the form stands for, or the one thing still missing, in words. */
 export function packetArgs(s: AiSetup): { args: PacketArgs } | { problem: string } {
   const args: PacketArgs = { only_uncoded: s.onlyUncoded };
-  if (s.scope === 'documents') {
-    if (s.sourceIds.length === 0) return { problem: t('Choose at least one document, or use every document.') };
-    args.source_ids = s.sourceIds;
-  }
-  if (s.scope === 'case') {
-    if (s.caseId === null) return { problem: t('Choose a case, or use every document.') };
-    args.case_id = s.caseId;
-  }
+  const missing = addScope(args, s);
+  if (missing) return { problem: missing };
   const typed = s.limit.trim();
   const n = typed === '' ? DEFAULT_LIMIT : Number(typed);
   if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) return { problem: t('Say how many passages to send, a whole number from 1 to {MAX_LIMIT}.', { MAX_LIMIT }) };
@@ -45,6 +45,19 @@ export function packetArgs(s: AiSetup): { args: PacketArgs } | { problem: string
   if (s.codeIds.length > 0) args.code_ids = s.codeIds;
   if (s.skip > 0) args.skip = s.skip;
   return { args };
+}
+
+/** Puts the chosen documents in a request, or says what is still missing. */
+function addScope(args: PacketArgs | ReviewArgs, s: AiScope): string | null {
+  if (s.scope === 'documents') {
+    if (s.sourceIds.length === 0) return t('Choose at least one document, or use every document.');
+    args.source_ids = s.sourceIds;
+  }
+  if (s.scope === 'case') {
+    if (s.caseId === null) return t('Choose a case, or use every document.');
+    args.case_id = s.caseId;
+  }
+  return null;
 }
 
 /** What a packet holds and what was kept out of it, one fact to a sentence. */
@@ -76,11 +89,25 @@ export function outcomeSentences(o: AiAnswerOutcome): string[] {
   if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} was refused by the check.', other: '{count} were refused by the check.' }, { count: tn(o.rejected.length, { one: '{count} suggestion', other: '{count} suggestions' }) }));
   if (o.already_coded > 0) out.push(tn(o.already_coded, { one: '{count} repeated coding you already did and was left out.', other: '{count} repeated coding you already did and were left out.' }, { count: tn(o.already_coded, { one: '{count} suggestion', other: '{count} suggestions' }) }));
   if (o.already_waiting > 0) out.push(tn(o.already_waiting, { one: '{count} was already waiting in the review queue and was left out.', other: '{count} were already waiting in the review queue and were left out.' }, { count: tn(o.already_waiting, { one: '{count} suggestion', other: '{count} suggestions' }) }));
+  out.push(...answerSentences(o));
+  return out;
+}
+
+/** What to know about an answer beside the others to the same packet. */
+function answerSentences(o: { answers: number; same_as: string | null }): string[] {
+  const out: string[] = [];
+  if (o.answers > 1) out.push(t('This packet now has {answers} answers.', { answers: num(o.answers) }));
+  if (o.same_as !== null) out.push(t('This answer is word for word the same as the one from {model}. Check that you did not paste the same text twice.', { model: o.same_as }));
   return out;
 }
 
 /** One line for a run in the log. */
 export function runLine(r: AiRunRow): string {
+  if (r.task === 'review_codings') {
+    if (!r.answered) return t('{codings} sent for a second look; no answer pasted yet', { codings: tn(r.passages, { one: '{count} coding', other: '{count} codings' }) });
+    const said = t('{judged} of {codings} judged', { judged: num(r.suggested), codings: tn(r.passages, { one: '{count} coding', other: '{count} codings' }) });
+    return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
+  }
   if (!r.answered) return t('{count} and {count2} sent; no answer pasted yet', { count: tn(r.passages, { one: '{count} passage', other: '{count} passages' }), count2: tn(r.codes, { one: '{count} code', other: '{count} codes' }) });
   const parts = [t('{suggestions} sent to the review queue', { suggestions: tn(r.suggested, { one: '{count} suggestion', other: '{count} suggestions' }) })];
   if (r.checker_rejected > 0) parts.push(t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) }));
@@ -97,6 +124,151 @@ export function suggestionLine(r: { number: number; passage?: string | number | 
 }
 
 /** A short name for a run: the model, or what it still lacks. */
-export function runName(r: Pick<AiRunRow, 'id' | 'model' | 'answered'>): string {
-  return r.answered ? t('Packet {id}, answered by {model}', { id: r.id, model: r.model }) : t('Packet {id}, not answered yet', { id: r.id });
+export function runName(r: Pick<AiRunRow, 'id' | 'model' | 'answered' | 'answer_of'>): string {
+  const id = r.answer_of ?? r.id;
+  return r.answered ? t('Packet {id}, answered by {model}', { id, model: r.model }) : t('Packet {id}, not answered yet', { id });
+}
+
+// ---------------------------------------------------------------- several answers to one packet (decision 209)
+
+/** Whether a run asked for suggested codings, whose answers can be compared. */
+export function isPacketWithCodings(r: AiRunRow): boolean {
+  return r.task === undefined || r.task === 'code_with_codebook';
+}
+
+/** The packet to compare: the one chosen while it is there, else the newest with several answers, else the newest with one. Runs come newest first. */
+export function pickComparison(runs: readonly AiRunRow[], chosen: number | null): number | null {
+  const packets = runs.filter((r) => isPacketWithCodings(r) && r.answered && r.answer_of == null);
+  if (chosen !== null && packets.some((r) => r.id === chosen)) return chosen;
+  return (packets.find((p) => runs.some((r) => r.answer_of === p.id)) ?? packets[0])?.id ?? null;
+}
+
+export type CompareFilter = 'pending' | 'all' | 'every' | 'some';
+
+export function compareFilter(row: ComparedRow, filter: CompareFilter, answers: number): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'pending') return row.status === 'pending';
+  const said = new Set(row.voices.map((v) => v.run_id)).size;
+  return filter === 'every' ? said === answers : said < answers;
+}
+
+/** The different words in which a coding was suggested, each with everyone who used them and the run to accept them from (null when there is nothing to accept). */
+export interface Wording {
+  key: string;
+  quote: string;
+  voices: ComparedVoice[];
+  accept: number | null;
+}
+
+export function wordings(row: ComparedRow): Wording[] {
+  const out: Wording[] = [];
+  for (const v of row.voices) {
+    // Once a row is being decided only what still waits can be chosen; answers that share a suggestion share its words.
+    const key = v.proposal_id !== null ? `p${v.proposal_id}` : `q${v.quote}`;
+    const same = out.find((w) => w.key === key);
+    if (same) same.voices.push(v);
+    else out.push({ key, quote: v.quote, voices: [v], accept: v.waiting ? v.run_id : null });
+  }
+  return out;
+}
+
+/** A passage divided at the words quoted from it. The whole passage is meant when nothing was quoted, and when the words are not found as they are. */
+export function splitAt(text: string, quote: string): { before: string; words: string; after: string } {
+  const q = quote.replace(/\s+/g, ' ').trim();
+  const at = q === '' ? -1 : text.indexOf(q);
+  if (at < 0) return { before: '', words: q !== '' && text === '' ? q : text, after: '' };
+  return { before: text.slice(0, at), words: q, after: text.slice(at + q.length) };
+}
+
+/** What two models both suggested, as a share of what either did. */
+export function shareOf(p: ComparedPair): string {
+  const either = p.both + p.only_a + p.only_b;
+  return either === 0 ? t('nothing to compare') : t('{percent}% of {either}', { percent: num(Math.round((100 * p.both) / either)), either: num(either) });
+}
+
+export function rowStatus(status: ComparedRow['status']): string {
+  if (status === 'accepted') return t('Accepted');
+  if (status === 'rejected') return t('Rejected');
+  if (status === 'coded') return t('You had already coded this');
+  if (status === 'withdrawn') return t('No longer in the review queue');
+  return t('Waiting');
+}
+
+// ---------------------------------------------------------------- a second look at codings (decision 210)
+
+export interface ReviewSetup extends AiScope {
+  codeIds: number[];
+  limit: string;
+  skip: number;
+}
+
+export function emptyReviewSetup(): ReviewSetup {
+  return { scope: 'all', sourceIds: [], caseId: null, codeIds: [], limit: String(DEFAULT_LIMIT), skip: 0 };
+}
+
+export function reviewArgs(s: ReviewSetup): { args: ReviewArgs } | { problem: string } {
+  const args: ReviewArgs = {};
+  const missing = addScope(args, s);
+  if (missing) return { problem: missing };
+  const typed = s.limit.trim();
+  const n = typed === '' ? DEFAULT_LIMIT : Number(typed);
+  if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) return { problem: t('Say how many codings to send, a whole number from 1 to {MAX_LIMIT}.', { MAX_LIMIT }) };
+  args.limit = n;
+  if (s.codeIds.length > 0) args.code_ids = s.codeIds;
+  if (s.skip > 0) args.skip = s.skip;
+  return { args };
+}
+
+const codingsOf = (n: number): string => tn(n, { one: '{count} coding', other: '{count} codings' });
+
+/** What a review packet holds and what was kept out of it. */
+export function reviewSentences(p: ReviewPacket): string[] {
+  const characters = tn(p.characters, { one: '{count} character', other: '{count} characters' });
+  const out = [
+    p.codes.length === 0
+      ? t('The packet has {count}, {count2} in all.', { count: codingsOf(p.codings), count2: characters })
+      : t('The packet has {count} with {count2} ({list}), {count3} in all.', { count: codingsOf(p.codings), count2: tn(p.codes.length, { one: '{count} code', other: '{count} codes' }), list: p.codes.map((c) => c.name).join(', '), count3: characters }),
+  ];
+  const l = p.left_out;
+  if (l.documents_not_shared > 0) out.push(tn(l.documents_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: tn(l.documents_not_shared, { one: '{count} document', other: '{count} documents' }) }));
+  if (l.codings_not_shared > 0) out.push(tn(l.codings_not_shared, { one: '{count} on words marked do not share was left out.', other: '{count} on words marked do not share were left out.' }, { count: codingsOf(l.codings_not_shared) }));
+  if (l.too_long > 0) out.push(tn(l.too_long, { one: '{count} of a very long passage was left out.', other: '{count} of very long passages were left out.' }, { count: codingsOf(l.too_long) }));
+  if (l.pictures > 0) out.push(tn(l.pictures, { one: '{count} was left out, because a packet carries words only.', other: '{count} were left out, because a packet carries words only.' }, { count: tn(l.pictures, { one: '{count} picture', other: '{count} pictures' }) }));
+  if (l.codes.length > 0) out.push(tn(l.codes.length, { one: '{count} may not be sent and was left out: {list}.', other: '{count} may not be sent and were left out: {list}.' }, { count: tn(l.codes.length, { one: '{count} code', other: '{count} codes' }), list: l.codes.join(', ') }));
+  if (p.more_after > 0) out.push(t('{count} could go in another packet.', { count: tn(p.more_after, { one: '{count} more coding', other: '{count} more codings' }) }));
+  return out;
+}
+
+/** What became of an answer that judged codings. */
+export function reviewOutcomeSentences(o: ReviewOutcome): string[] {
+  const out = [t('The model called {matches} a match, {mismatches} a mismatch, and {questionable} questionable. No coding was changed.', { matches: num(o.matches), mismatches: num(o.mismatches), questionable: num(o.questionable) })];
+  if (o.not_judged > 0) out.push(tn(o.not_judged, { one: '{count} was not judged.', other: '{count} were not judged.' }, { count: codingsOf(o.not_judged) }));
+  if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} was refused by the check.', other: '{count} were refused by the check.' }, { count: tn(o.rejected.length, { one: '{count} judgment', other: '{count} judgments' }) }));
+  out.push(...answerSentences(o));
+  return out;
+}
+
+export function judgmentName(j: Judgment): string {
+  return j === 'match' ? t('Match') : j === 'mismatch' ? t('Mismatch') : t('Questionable');
+}
+
+/** The order in which codings are looked at: called a mismatch by any model first, then questionable, then not judged, then a match. */
+export function judgmentRank(i: ReviewItem): number {
+  if (i.voices.some((v) => v.judgment === 'mismatch')) return 0;
+  if (i.voices.some((v) => v.judgment === 'questionable')) return 1;
+  return i.voices.length === 0 ? 2 : 3;
+}
+
+export type ReviewFilter = 'doubtful' | 'done' | 'all';
+
+export function reviewFilter(i: ReviewItem, filter: ReviewFilter): boolean {
+  if (filter === 'all') return true;
+  return filter === 'done' ? i.state !== 'open' : i.state === 'open' && judgmentRank(i) < 2;
+}
+
+export function itemState(i: ReviewItem): string {
+  if (i.state === 'kept') return t('You kept it');
+  if (i.state === 'changed') return t('Now coded {code}', { code: i.now_code ?? '' });
+  if (i.state === 'removed') return t('Removed');
+  return t('Waiting');
 }

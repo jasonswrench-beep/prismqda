@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 697,
+  "count": 707,
   "messages": [
     {
       "template": "'{both}' is in both the positive and the negative words you gave",
@@ -41,7 +41,7 @@
     {
       "template": "'{format}' is not a format for the notebook: use docx, xlsx, or html",
       "files": [
-        "prismqda-api/src/lib.rs:2308"
+        "prismqda-api/src/lib.rs:2366"
       ]
     },
     {
@@ -284,7 +284,7 @@
     {
       "template": "'{other}' is not a format for a picture: use png or svg",
       "files": [
-        "prismqda-api/src/lib.rs:2355"
+        "prismqda-api/src/lib.rs:2413"
       ]
     },
     {
@@ -419,13 +419,13 @@
     {
       "template": "{cmd}: the rating must be a whole number from 1 to 5, or null, not {n}",
       "files": [
-        "prismqda-api/src/lib.rs:1759"
+        "prismqda-api/src/lib.rs:1784"
       ]
     },
     {
       "template": "{cmd}: the rating must be a whole number from 1 to 5, or null, not {other}",
       "files": [
-        "prismqda-api/src/lib.rs:1762"
+        "prismqda-api/src/lib.rs:1787"
       ]
     },
     {
@@ -642,7 +642,7 @@
     {
       "template": "{path} is not a PDF",
       "files": [
-        "prismqda-api/src/lib.rs:1366"
+        "prismqda-api/src/lib.rs:1391"
       ]
     },
     {
@@ -684,7 +684,7 @@
     {
       "template": "{root} is not a folder",
       "files": [
-        "prismqda-api/src/lib.rs:2691",
+        "prismqda-api/src/lib.rs:2749",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -709,7 +709,7 @@
     {
       "template": "{target} already exists, so nothing was saved; choose another name",
       "files": [
-        "prismqda-api/src/lib.rs:2814"
+        "prismqda-api/src/lib.rs:2872"
       ]
     },
     {
@@ -1041,7 +1041,7 @@
     {
       "template": "a name for the project history is one to sixty characters, on one line",
       "files": [
-        "prismqda-api/src/lib.rs:1274"
+        "prismqda-api/src/lib.rs:1299"
       ]
     },
     {
@@ -1131,7 +1131,7 @@
     {
       "template": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "files": [
-        "prismqda-api/src/lib.rs:2663"
+        "prismqda-api/src/lib.rs:2721"
       ]
     },
     {
@@ -1264,13 +1264,13 @@
     {
       "template": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "files": [
-        "prismqda-api/src/lib.rs:2656"
+        "prismqda-api/src/lib.rs:2714"
       ]
     },
     {
       "template": "a spreadsheet or data file needs its columns set up; import it on its own",
       "files": [
-        "prismqda-api/src/lib.rs:2734"
+        "prismqda-api/src/lib.rs:2792"
       ]
     },
     {
@@ -1372,13 +1372,14 @@
     {
       "template": "adding a unit",
       "files": [
-        "prismqda-engine/src/undo.rs:243"
+        "prismqda-engine/src/undo.rs:255"
       ]
     },
     {
       "template": "AI is off in this project, so no packet can be built; it can be turned back on in Settings",
       "files": [
-        "prismqda-engine/src/ai.rs:379",
+        "prismqda-engine/src/ai.rs:429",
+        "prismqda-engine/src/ai_review.rs:266",
         "prismqda-engine/src/theme_ai.rs:141"
       ]
     },
@@ -1427,7 +1428,7 @@
     {
       "template": "anchor examples are not available for coded areas of pictures yet",
       "files": [
-        "prismqda-api/src/lib.rs:1730"
+        "prismqda-api/src/lib.rs:1755"
       ]
     },
     {
@@ -1526,22 +1527,22 @@
     {
       "template": "cannot read {path}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2444"
+        "prismqda-api/src/lib.rs:2502"
       ]
     },
     {
       "template": "cannot read {source}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2040",
-        "prismqda-api/src/lib.rs:2044",
-        "prismqda-api/src/lib.rs:2051",
-        "prismqda-api/src/lib.rs:2055"
+        "prismqda-api/src/lib.rs:2098",
+        "prismqda-api/src/lib.rs:2102",
+        "prismqda-api/src/lib.rs:2109",
+        "prismqda-api/src/lib.rs:2113"
       ]
     },
     {
       "template": "cannot read the folder {dir}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2698"
+        "prismqda-api/src/lib.rs:2756"
       ]
     },
     {
@@ -1553,13 +1554,13 @@
     {
       "template": "cannot save {target}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2838"
+        "prismqda-api/src/lib.rs:2896"
       ]
     },
     {
       "template": "cannot write {target}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2835"
+        "prismqda-api/src/lib.rs:2893"
       ]
     },
     {
@@ -1613,7 +1614,7 @@
     {
       "template": "choose an active code",
       "files": [
-        "prismqda-engine/src/proposal.rs:315"
+        "prismqda-engine/src/proposal.rs:379"
       ]
     },
     {
@@ -1674,7 +1675,7 @@
     {
       "template": "choose at least one section for the report",
       "files": [
-        "prismqda-export/src/report.rs:725"
+        "prismqda-export/src/report.rs:726"
       ]
     },
     {
@@ -1786,7 +1787,7 @@
     {
       "template": "counterexamples are not available for coded areas of pictures yet",
       "files": [
-        "prismqda-api/src/lib.rs:1738"
+        "prismqda-api/src/lib.rs:1763"
       ]
     },
     {
@@ -1852,7 +1853,7 @@
     {
       "template": "editing a source's text",
       "files": [
-        "prismqda-engine/src/undo.rs:238"
+        "prismqda-engine/src/undo.rs:250"
       ]
     },
     {
@@ -1963,13 +1964,13 @@
     {
       "template": "importing a source",
       "files": [
-        "prismqda-engine/src/undo.rs:237"
+        "prismqda-engine/src/undo.rs:249"
       ]
     },
     {
       "template": "importing cases",
       "files": [
-        "prismqda-engine/src/undo.rs:242"
+        "prismqda-engine/src/undo.rs:254"
       ]
     },
     {
@@ -1987,7 +1988,7 @@
     {
       "template": "keep between 1 and 50 backups",
       "files": [
-        "prismqda-api/src/lib.rs:1259"
+        "prismqda-api/src/lib.rs:1284"
       ]
     },
     {
@@ -2011,7 +2012,7 @@
     {
       "template": "linking a revised file to a document",
       "files": [
-        "prismqda-engine/src/undo.rs:239"
+        "prismqda-engine/src/undo.rs:251"
       ]
     },
     {
@@ -2035,7 +2036,7 @@
     {
       "template": "making suggestions",
       "files": [
-        "prismqda-engine/src/undo.rs:244"
+        "prismqda-engine/src/undo.rs:256"
       ]
     },
     {
@@ -2047,7 +2048,7 @@
     {
       "template": "merging codes",
       "files": [
-        "prismqda-engine/src/undo.rs:240"
+        "prismqda-engine/src/undo.rs:252"
       ]
     },
     {
@@ -2090,6 +2091,12 @@
       "template": "Much of the text on page {number} could not be turned into readable characters (the PDF's fonts do not say which letters they hold). Check this page against the original before coding it.",
       "files": [
         "prismqda-import/src/pdf.rs:766"
+      ]
+    },
+    {
+      "template": "no answer to this packet suggested that code for passage {passage}",
+      "files": [
+        "prismqda-engine/src/ai_compare.rs:254"
       ]
     },
     {
@@ -2159,7 +2166,7 @@
     {
       "template": "no project is open; create or open one first",
       "files": [
-        "prismqda-api/src/lib.rs:1137"
+        "prismqda-api/src/lib.rs:1162"
       ]
     },
     {
@@ -2213,7 +2220,7 @@
     {
       "template": "only a prompt packet takes an answer pasted back",
       "files": [
-        "prismqda-engine/src/ai.rs:500"
+        "prismqda-engine/src/ai.rs:589"
       ]
     },
     {
@@ -2226,6 +2233,12 @@
       "template": "only an active code can be split",
       "files": [
         "prismqda-engine/src/codebook.rs:527"
+      ]
+    },
+    {
+      "template": "only the answers to a packet that asked for codings can be compared here",
+      "files": [
+        "prismqda-engine/src/ai_compare.rs:142"
       ]
     },
     {
@@ -2243,7 +2256,7 @@
     {
       "template": "paste the answer first",
       "files": [
-        "prismqda-engine/src/ai.rs:266",
+        "prismqda-engine/src/ai.rs:316",
         "prismqda-engine/src/theme_ai.rs:114"
       ]
     },
@@ -2358,7 +2371,7 @@
     {
       "template": "query.update: to change what the query asks, give the draft and the spec together",
       "files": [
-        "prismqda-api/src/lib.rs:1549"
+        "prismqda-api/src/lib.rs:1574"
       ]
     },
     {
@@ -2424,7 +2437,7 @@
     {
       "template": "replacing names for good",
       "files": [
-        "prismqda-engine/src/undo.rs:245"
+        "prismqda-engine/src/undo.rs:257"
       ]
     },
     {
@@ -2550,19 +2563,19 @@
     {
       "template": "say where the new project should go",
       "files": [
-        "prismqda-api/src/lib.rs:2058"
+        "prismqda-api/src/lib.rs:2116"
       ]
     },
     {
       "template": "say where the packet should go",
       "files": [
-        "prismqda-api/src/lib.rs:2026"
+        "prismqda-api/src/lib.rs:2084"
       ]
     },
     {
       "template": "say where to save the file",
       "files": [
-        "prismqda-api/src/lib.rs:2797"
+        "prismqda-api/src/lib.rs:2855"
       ]
     },
     {
@@ -2604,7 +2617,8 @@
     {
       "template": "say which model gave the answer (for example the chatbot's name and version); it is kept with the run",
       "files": [
-        "prismqda-engine/src/ai.rs:510",
+        "prismqda-engine/src/ai.rs:600",
+        "prismqda-engine/src/ai_review.rs:368",
         "prismqda-engine/src/theme_ai.rs:198"
       ]
     },
@@ -2629,7 +2643,7 @@
     {
       "template": "splitting a code",
       "files": [
-        "prismqda-engine/src/undo.rs:241"
+        "prismqda-engine/src/undo.rs:253"
       ]
     },
     {
@@ -2641,19 +2655,25 @@
     {
       "template": "suggestion {i}: code {code_id} is not an active code",
       "files": [
-        "prismqda-engine/src/proposal.rs:198"
+        "prismqda-engine/src/proposal.rs:262"
       ]
     },
     {
       "template": "suggestion {i}: the span {start}..{end} does not fit source {source_id}",
       "files": [
-        "prismqda-engine/src/proposal.rs:194"
+        "prismqda-engine/src/proposal.rs:258"
       ]
     },
     {
       "template": "that {kind} is already on this map",
       "files": [
         "prismqda-engine/src/concept_map.rs:282"
+      ]
+    },
+    {
+      "template": "that answer has no wording of this suggestion that still waits",
+      "files": [
+        "prismqda-engine/src/ai_compare.rs:270"
       ]
     },
     {
@@ -2738,7 +2758,7 @@
     {
       "template": "the answer has no list in it: the packet asked for a JSON list such as [{\"passage\"}]",
       "files": [
-        "prismqda-engine/src/ai.rs:291"
+        "prismqda-engine/src/ai.rs:341"
       ]
     },
     {
@@ -2804,13 +2824,13 @@
     {
       "template": "the captions made no document",
       "files": [
-        "prismqda-api/src/lib.rs:2557"
+        "prismqda-api/src/lib.rs:2615"
       ]
     },
     {
       "template": "the case you added already has sources, memos, or attribute values in it, so it cannot be removed by undo",
       "files": [
-        "prismqda-engine/src/undo.rs:690"
+        "prismqda-engine/src/undo.rs:702"
       ]
     },
     {
@@ -2822,13 +2842,13 @@
     {
       "template": "the clip is not a WAV file",
       "files": [
-        "prismqda-api/src/lib.rs:2369"
+        "prismqda-api/src/lib.rs:2427"
       ]
     },
     {
       "template": "the clip is not valid base 64",
       "files": [
-        "prismqda-api/src/lib.rs:2367"
+        "prismqda-api/src/lib.rs:2425"
       ]
     },
     {
@@ -2840,7 +2860,7 @@
     {
       "template": "the code {name} is {status}, so it cannot be in a packet",
       "files": [
-        "prismqda-engine/src/ai.rs:395"
+        "prismqda-engine/src/ai.rs:445"
       ]
     },
     {
@@ -2852,7 +2872,7 @@
     {
       "template": "the code you added is already in use (it has codings or sub-codes), so it cannot be removed by undo",
       "files": [
-        "prismqda-engine/src/undo.rs:379"
+        "prismqda-engine/src/undo.rs:391"
       ]
     },
     {
@@ -2918,7 +2938,7 @@
     {
       "template": "the drawing is not an SVG",
       "files": [
-        "prismqda-api/src/lib.rs:2351"
+        "prismqda-api/src/lib.rs:2409"
       ]
     },
     {
@@ -3008,14 +3028,14 @@
     {
       "template": "the folder {dir} does not exist",
       "files": [
-        "prismqda-api/src/lib.rs:2818",
+        "prismqda-api/src/lib.rs:2876",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
     {
       "template": "the format '{name}' should be xlsx, docx, csv{value}",
       "files": [
-        "prismqda-api/src/lib.rs:2777"
+        "prismqda-api/src/lib.rs:2835"
       ]
     },
     {
@@ -3076,7 +3096,7 @@
     {
       "template": "the list in the answer cannot be read as JSON; ask the model to reply with only the list",
       "files": [
-        "prismqda-engine/src/ai.rs:289",
+        "prismqda-engine/src/ai.rs:339",
         "prismqda-engine/src/theme_ai.rs:129"
       ]
     },
@@ -3105,7 +3125,7 @@
       "template": "the list of names to replace is applied to exports, and a packet holds the documents whole; turn that switch off, or replace the names in the project itself first",
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2019"
+        "prismqda-api/src/lib.rs:2077"
       ]
     },
     {
@@ -3261,13 +3281,13 @@
     {
       "template": "the PDF {path} cannot be read: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:1364"
+        "prismqda-api/src/lib.rs:1389"
       ]
     },
     {
       "template": "the PDF {path} cannot be read: it is missing, empty, or a folder",
       "files": [
-        "prismqda-api/src/lib.rs:1362"
+        "prismqda-api/src/lib.rs:1387"
       ]
     },
     {
@@ -3285,13 +3305,13 @@
     {
       "template": "the picture is not a PNG",
       "files": [
-        "prismqda-api/src/lib.rs:2345"
+        "prismqda-api/src/lib.rs:2403"
       ]
     },
     {
       "template": "the picture is not valid base 64",
       "files": [
-        "prismqda-api/src/lib.rs:2343"
+        "prismqda-api/src/lib.rs:2401"
       ]
     },
     {
@@ -3328,7 +3348,7 @@
     {
       "template": "the QDC format holds a codebook, not coded segments",
       "files": [
-        "prismqda-api/src/lib.rs:2779",
+        "prismqda-api/src/lib.rs:2837",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -3373,7 +3393,7 @@
     {
       "template": "the recording made no document",
       "files": [
-        "prismqda-api/src/lib.rs:2578"
+        "prismqda-api/src/lib.rs:2636"
       ]
     },
     {
@@ -3428,7 +3448,7 @@
     {
       "template": "the script does not say where its data is",
       "files": [
-        "prismqda-api/src/lib.rs:2319"
+        "prismqda-api/src/lib.rs:2377"
       ]
     },
     {
@@ -3507,7 +3527,7 @@
     {
       "template": "the suggestion was already {status}, so it cannot be changed",
       "files": [
-        "prismqda-engine/src/proposal.rs:307"
+        "prismqda-engine/src/proposal.rs:371"
       ]
     },
     {
@@ -3562,13 +3582,13 @@
     {
       "template": "the words {start}..{end} do not fit the document",
       "files": [
-        "prismqda-engine/src/proposal.rs:311"
+        "prismqda-engine/src/proposal.rs:375"
       ]
     },
     {
       "template": "the words must stay inside the unit this suggestion belongs to",
       "files": [
-        "prismqda-engine/src/proposal.rs:323"
+        "prismqda-engine/src/proposal.rs:387"
       ]
     },
     {
@@ -3608,9 +3628,15 @@
       ]
     },
     {
+      "template": "there are only {total} codings to send, so there is nothing after the first {skip}",
+      "files": [
+        "prismqda-engine/src/ai_review.rs:288"
+      ]
+    },
+    {
       "template": "there are only {total} passages to send, so there is nothing after the first {skip}",
       "files": [
-        "prismqda-engine/src/ai.rs:432"
+        "prismqda-engine/src/ai.rs:461"
       ]
     },
     {
@@ -3695,19 +3721,32 @@
     {
       "template": "there is no code that can be sent: every code chosen is marked do not share or not suggestible",
       "files": [
-        "prismqda-engine/src/ai.rs:424"
+        "prismqda-engine/src/ai.rs:453",
+        "prismqda-engine/src/ai_review.rs:279"
+      ]
+    },
+    {
+      "template": "there is no coding to send: none was found with these choices, or they are marked do not share or too long",
+      "files": [
+        "prismqda-engine/src/ai_review.rs:285"
       ]
     },
     {
       "template": "there is no command named '{other}'",
       "files": [
-        "prismqda-api/src/lib.rs:2423"
+        "prismqda-api/src/lib.rs:2481"
       ]
     },
     {
       "template": "there is no document to change",
       "files": [
         "prismqda-engine/src/deid.rs:1034"
+      ]
+    },
+    {
+      "template": "there is no item {item} in the packet",
+      "files": [
+        "prismqda-engine/src/ai_review.rs:513"
       ]
     },
     {
@@ -3719,7 +3758,7 @@
     {
       "template": "there is no passage to send: every passage is already coded, marked do not share, or too long",
       "files": [
-        "prismqda-engine/src/ai.rs:436"
+        "prismqda-engine/src/ai.rs:465"
       ]
     },
     {
@@ -3767,7 +3806,7 @@
     {
       "template": "there is nothing to suggest",
       "files": [
-        "prismqda-engine/src/proposal.rs:185"
+        "prismqda-engine/src/proposal.rs:249"
       ]
     },
     {
@@ -3841,7 +3880,7 @@
     {
       "template": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "files": [
-        "prismqda-api/src/lib.rs:2668"
+        "prismqda-api/src/lib.rs:2726"
       ]
     },
     {
@@ -3859,25 +3898,31 @@
     {
       "template": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "files": [
-        "prismqda-api/src/lib.rs:2053"
+        "prismqda-api/src/lib.rs:2111"
       ]
     },
     {
       "template": "this file is over 64 MB, far more than a codebook holds",
       "files": [
-        "prismqda-api/src/lib.rs:2042"
+        "prismqda-api/src/lib.rs:2100"
       ]
     },
     {
       "template": "this file makes {count} documents, so it cannot be the new version of one document",
       "files": [
-        "prismqda-api/src/lib.rs:2660"
+        "prismqda-api/src/lib.rs:2718"
       ]
     },
     {
       "template": "this file was already imported as source {existing}; import it again only if that is what you mean",
       "files": [
-        "prismqda-api/src/lib.rs:2588"
+        "prismqda-api/src/lib.rs:2646"
+      ]
+    },
+    {
+      "template": "this is not a packet that asked for a second look at codings",
+      "files": [
+        "prismqda-engine/src/ai_review.rs:354"
       ]
     },
     {
@@ -3890,7 +3935,7 @@
     {
       "template": "this is the file the document came from, so there is nothing new to carry over",
       "files": [
-        "prismqda-api/src/lib.rs:2674"
+        "prismqda-api/src/lib.rs:2732"
       ]
     },
     {
@@ -3919,22 +3964,40 @@
       ]
     },
     {
+      "template": "this packet already has {MAX_ANSWERS} answers, which is the most one packet takes",
+      "files": [
+        "prismqda-engine/src/ai.rs:575"
+      ]
+    },
+    {
       "template": "this packet already has an answer; build a new packet to ask again",
       "files": [
-        "prismqda-engine/src/ai.rs:506",
+        "prismqda-engine/src/ai.rs:572",
         "prismqda-engine/src/theme_ai.rs:194"
+      ]
+    },
+    {
+      "template": "this packet asked for a second look at your codings; paste its answer on the Check my coding tab",
+      "files": [
+        "prismqda-engine/src/ai.rs:595"
       ]
     },
     {
       "template": "this packet asked for themes; paste its answer on the Themes page",
       "files": [
-        "prismqda-engine/src/ai.rs:503"
+        "prismqda-engine/src/ai.rs:592"
+      ]
+    },
+    {
+      "template": "this packet has no answer yet",
+      "files": [
+        "prismqda-engine/src/ai_review.rs:515"
       ]
     },
     {
       "template": "this packet has no coder",
       "files": [
-        "prismqda-engine/src/ai.rs:516"
+        "prismqda-engine/src/ai.rs:606"
       ]
     },
     {
@@ -4036,7 +4099,7 @@
     {
       "template": "this recording was already imported as source {existing}; import it again only if that is what you mean",
       "files": [
-        "prismqda-api/src/lib.rs:2570"
+        "prismqda-api/src/lib.rs:2628"
       ]
     },
     {
@@ -4066,6 +4129,7 @@
     {
       "template": "this suggestion has already been decided",
       "files": [
+        "prismqda-engine/src/ai_compare.rs:260",
         "prismqda-engine/src/theme_ai.rs:317"
       ]
     },
@@ -4150,13 +4214,13 @@
     {
       "template": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "files": [
-        "prismqda-api/src/lib.rs:1377"
+        "prismqda-api/src/lib.rs:1402"
       ]
     },
     {
       "template": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "files": [
-        "prismqda-api/src/lib.rs:1345"
+        "prismqda-api/src/lib.rs:1370"
       ]
     },
     {
@@ -4180,7 +4244,7 @@
     {
       "template": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "files": [
-        "prismqda-api/src/lib.rs:1359"
+        "prismqda-api/src/lib.rs:1384"
       ]
     },
     {

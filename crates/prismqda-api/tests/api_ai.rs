@@ -142,3 +142,37 @@ fn a_project_that_codes_whole_units_gets_whole_unit_suggestions_that_can_be_acce
     let decided = ok(&mut a, "proposal.decide", json!({ "ids": [id], "accept": true }));
     assert_eq!((decided["accepted"].as_i64(), decided["failed"].as_array().map(Vec::len)), (Some(1), Some(0)), "{decided}");
 }
+
+#[test]
+fn several_answers_are_compared_and_decided_by_row() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, source, cost, _) = setup(&dir);
+    let run = ok(&mut a, "ai.packet", json!({}))["run_id"].as_i64().unwrap();
+    let first = r#"[{"passage": "P1", "code": "Cost", "quote": "too high"}]"#;
+    let second = r#"[{"passage": "P1", "code": "Cost", "quote": "Fares"}]"#;
+    ok(&mut a, "ai.answer", json!({ "run_id": run, "model": "One", "answer": first }));
+    assert!(err(&mut a, "ai.answer", json!({ "run_id": run, "model": "Two", "answer": second })).message.contains("already has an answer"));
+    let two = ok(&mut a, "ai.answer", json!({ "run_id": run, "model": "Two", "answer": second, "another": true }));
+    assert_eq!((two["packet_id"].as_i64(), two["answers"].as_i64()), (Some(run), Some(2)));
+    let c = ok(&mut a, "ai.compare", json!({ "run_id": run }));
+    assert_eq!(c["rows"].as_array().unwrap().len(), 1, "two wordings of one coding are one row");
+    let out = ok(&mut a, "ai.compare_decide", json!({ "run_id": run, "passage": "P1", "code_id": cost, "accept": two["run_id"] }));
+    assert_eq!((out["accepted"].as_i64(), out["rejected"].as_i64()), (Some(1), Some(1)));
+    assert_eq!(ok(&mut a, "coding.list", json!({ "source_id": source })).as_array().unwrap().len(), 1);
+}
+
+#[test]
+fn a_second_look_is_asked_for_and_kept_without_changing_a_coding() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, source, cost, _) = setup(&dir);
+    ok(&mut a, "coding.apply", json!({ "source_id": source, "start": 0, "end": 5, "code_id": cost }));
+    let before = ok(&mut a, "coding.list", json!({ "source_id": source }));
+    let packet = ok(&mut a, "ai.review_packet", json!({}));
+    assert_eq!(packet["codings"], 1, "the codings of the person using the project");
+    let run = packet["run_id"].as_i64().unwrap();
+    let out = ok(&mut a, "ai.review_answer", json!({ "run_id": run, "model": "One", "answer": r#"[{"item": "C1", "judgment": "questionable", "reason": "thin"}]"# }));
+    assert_eq!(out["questionable"], 1);
+    assert_eq!(ok(&mut a, "ai.review", json!({ "run_id": run }))["items"][0]["state"], "open");
+    assert_eq!(ok(&mut a, "ai.review_keep", json!({ "run_id": run, "item": "C1", "keep": true }))["items"][0]["state"], "kept");
+    assert_eq!(ok(&mut a, "coding.list", json!({ "source_id": source })), before);
+}

@@ -43,7 +43,7 @@ export async function runScenarios(ctx) {
   let shotNumber = 0;
   // PRISMQDA_ONLY=images (or language, team, settings, and the other groups listed below) runs the welcome and new-project steps and then only that scenario, to save time while it is worked on.
   const onlyName = process.env.PRISMQDA_ONLY ?? '';
-  const only = onlyName === 'images' || onlyName === 'language' || onlyName === 'team' || onlyName === 'merge' || onlyName === 'themes' || onlyName === 'text' || onlyName === 'stats' || onlyName === 'dataeditor' || onlyName === 'mixed' || onlyName === 'pdf' || onlyName === 'clips' || onlyName === 'class' || onlyName === 'privacy' || onlyName === 'encryption' || onlyName === 'map' || onlyName === 'datatools' || onlyName === 'shots' || onlyName === 'shots2' || onlyName === 'settings' || onlyName === 'scope' || onlyName === 'evaluation';
+  const only = onlyName === 'ai' || onlyName === 'images' || onlyName === 'language' || onlyName === 'team' || onlyName === 'merge' || onlyName === 'themes' || onlyName === 'text' || onlyName === 'stats' || onlyName === 'dataeditor' || onlyName === 'mixed' || onlyName === 'pdf' || onlyName === 'clips' || onlyName === 'class' || onlyName === 'privacy' || onlyName === 'encryption' || onlyName === 'map' || onlyName === 'datatools' || onlyName === 'shots' || onlyName === 'shots2' || onlyName === 'settings' || onlyName === 'scope' || onlyName === 'evaluation';
   let inOnly = false;
   let stepsSeen = 0;
   async function S(name, fn) {
@@ -501,7 +501,10 @@ export async function runScenarios(ctx) {
   const api = { setAllowAbort: (v) => { allowAbort = v; }, page, mainTab, openActivity, codeAction, codeToggle, closeProjectViaMenu, goToImport, editorHeading, openDefinition, closeDefinition, openCodingOptions, openCodingsHere, S, axe, status, alertBox, waitStatus, surface, surfaceText, phraseBox, selectByMouse, caretFromStart, graphemesBefore, codeRow, addCodeThroughDialog, sleep, problems, axeTotals, knownDisabled, context };
   if (only) {
     inOnly = true;
-    if (onlyName === 'language') {
+    if (onlyName === 'ai') {
+      const { runAi } = await import('./scenarios-ai.mjs');
+      await runAi(ctx, api);
+    } else if (onlyName === 'language') {
       const { runLanguage } = await import('./scenarios-language.mjs');
       await runLanguage(ctx, api);
     } else if (onlyName === 'team') {

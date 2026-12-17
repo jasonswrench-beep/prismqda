@@ -349,8 +349,8 @@ fn ethics_section(project: &Project) -> Result<Vec<Block>, ExportError> {
         blocks.push(Block::paragraph("No prompt packet was ever built for an AI service from this project."));
     } else {
         blocks.push(Block::paragraph(format!(
-            "{} built. A packet is text; PrismQDA does not send it. Each row says when it was built, how many passages it held, and whether an answer was pasted back, with the name of the model the person said they used.",
-            plural(f.ai_runs.len(), "prompt packet was", "prompt packets were")
+            "{} built. A packet is text; PrismQDA does not send it. Each row says when it was built, how many passages it held, and whether an answer was pasted back, with the name of the model the person said they used. A packet taken to more than one model has a row for each answer.",
+            plural(f.ai_runs.iter().filter(|r| r.answer_of.is_none()).count(), "prompt packet was", "prompt packets were")
         )));
         let rows: Vec<Vec<String>> = f
             .ai_runs
@@ -360,7 +360,7 @@ fn ethics_section(project: &Project) -> Result<Vec<Block>, ExportError> {
                     day(&r.created_at).to_string(),
                     plural(r.passages, "passage", "passages"),
                     if r.model.trim().is_empty() { "not named".to_string() } else { r.model.clone() },
-                    if r.answered { format!("answered; {} suggested, {} accepted, {} rejected", r.suggested, r.accepted, r.rejected) } else { "not answered".to_string() },
+                    if r.answered && r.task == "review_codings" { format!("answered; {} codings judged against the codebook", r.suggested) } else if r.answered { format!("answered; {} suggested, {} accepted, {} rejected", r.suggested, r.accepted, r.rejected) } else { "not answered".to_string() },
                 ]
             })
             .collect();
@@ -571,6 +571,7 @@ fn timeline_section(project: &Project) -> Result<Vec<Block>, ExportError> {
                 plural(after["documents_added"].as_u64().unwrap_or(0) as usize, "document", "documents"),
                 plural(after["codings_added"].as_u64().unwrap_or(0) as usize, "coding", "codings")
             ),
+            "ai.packet" if after["task"] == "review_codings" => format!("Built a prompt packet for a second look at {}.", plural(after["passages"].as_u64().unwrap_or(0) as usize, "coding", "codings")),
             "ai.packet" => format!("Built a prompt packet of {}.", plural(after["passages"].as_u64().unwrap_or(0) as usize, "passage", "passages")),
             "codebook.snapshot" => "Saved a version of the codebook.".to_string(),
             "project.ai_mode" => "Changed whether AI may be used.".to_string(),

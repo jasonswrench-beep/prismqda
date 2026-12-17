@@ -2,6 +2,13 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## Not released yet: two models side by side, and a second look at codings (2026-12-16, decisions 209 and 210)
+
+- [ ] **One packet, two real chatbots.** Build a packet from a real document, take it to two chatbots, and add both answers (*Add another model's answer*). Does each reply pass the check as it comes, and is *Compare answers* readable with a few dozen rows?
+- [ ] **Deciding without seeing the vote.** Work through some rows with the switch off, then turn it on. Is it clear why it is off, and do the words *accept with these words* say what will be coded?
+- [ ] **Check my coding with a real chatbot,** on codings you know, a few of them wrong on purpose. Does it find those, and how many good codings does it doubt?
+- [ ] **A screen reader** on both new tabs: the tables, the wordings to choose between, and where the focus goes after a decision.
+
 ## 1.1.0: the fixes the qualitative book asked for (2026-12-15)
 
 - [ ] **Update from 1.0.1 with the button.** Settings > Updates > Check for updates: are the notes readable in the window, does it install, and does the program come back as 1.1.0 with your projects as they were?

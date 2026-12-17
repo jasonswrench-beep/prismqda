@@ -4,9 +4,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { Button } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
-import { runLine, runName, suggestionLine } from '../../lib/ai';
+import { isPacketWithCodings, runLine, runName, suggestionLine } from '../../lib/ai';
 import { formatWhen } from '../../lib/eventWording';
-import { goAutoCode, goAi, setAi } from '../../state/actions';
+import { addAnswer, goAutoCode, goAi, setAi, setAiReview } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { useApp } from '../../state/app';
 import type { AiRunDetail, AiRunRow } from '../../types';
@@ -66,18 +66,6 @@ export function AiLog(props: { runs: AiRunRow[] | null }) {
     requestAnimationFrame(() => headingRef.current?.focus());
   };
 
-  /** A packet that was built but never answered can have its answer pasted from the packet tab. */
-  const continueWith = (d: AiRunDetail) => {
-    setAi({
-      tab: 'packet',
-      packet: { run_id: d.id, prompt: d.prompt, passages: d.passages, characters: Array.from(d.prompt).length, codes: [], left_out: { documents_not_shared: 0, passages_not_shared: 0, already_coded: 0, too_long: 0, pictures: 0, codes: [] }, more_after: 0, next_skip: 0 },
-      model: '',
-      answer: '',
-      outcome: null,
-    });
-    announce(t('This packet is open on the Prompt packet tab, ready for its answer.'));
-  };
-
   return (
     <div className="ai-log" data-testid="ai-log">
       {error ? <Notice>{error}</Notice> : null}
@@ -123,8 +111,14 @@ export function AiLog(props: { runs: AiRunRow[] | null }) {
                   {detail.batch ? (
                     <Button onPress={() => goAutoCode('queue', detail.batch)} data-testid="ai-run-queue">{t('Open its suggestions in the review queue')}</Button>
                   ) : null}
+                  {detail.answered && isPacketWithCodings(detail) ? (
+                    <Button onPress={() => { setAi({ comparePacket: detail.answer_of ?? detail.id }); goAi('compare'); }} data-testid="ai-run-compare">{t('See the answers to this packet side by side')}</Button>
+                  ) : null}
+                  {detail.answered && detail.task === 'review_codings' ? (
+                    <Button onPress={() => { setAiReview({ open: detail.answer_of ?? detail.id }); goAi('review'); }} data-testid="ai-run-review">{t('See what was said of each coding')}</Button>
+                  ) : null}
                   {!detail.answered ? (
-                    <Button className="primary" onPress={() => continueWith(detail)} data-testid="ai-run-continue">{t('Paste an answer for this packet')}</Button>
+                    <Button className="primary" onPress={() => void addAnswer(detail.id, false)} data-testid="ai-run-continue">{t('Paste an answer for this packet')}</Button>
                   ) : null}
                 </div>
                 <div className="field">

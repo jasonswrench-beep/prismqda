@@ -161,7 +161,8 @@ impl Project {
             }
             if !also.is_empty() {
                 let n = also.len() + 1;
-                said = if p.action == "proposal.accept" { format!("Took back {n} accepted suggestions") } else { format!("Put {n} rejected suggestions back in the queue") };
+                let accepted = also.iter().chain([&p]).filter(|q| q.action == "proposal.accept").count();
+                said = several_decided(n, accepted);
             }
         }
         event::insert(
@@ -202,18 +203,29 @@ impl Project {
         // Several suggestions decided together are taken back together, and the answer says how many.
         let token = after.and_then(|a| serde_json::from_str::<Value>(&a).ok()).and_then(|v| v["decision"].as_str().map(str::to_string));
         if let (true, Some(token)) = (matches!(action.as_str(), "proposal.accept" | "proposal.reject"), token) {
-            let n: i64 = self.conn.query_row(
-                "SELECT COUNT(*) FROM event
+            let (n, accepted): (i64, i64) = self.conn.query_row(
+                "SELECT COUNT(*), SUM(action = 'proposal.accept') FROM event
                  WHERE session = ?1 AND action IN ('proposal.accept', 'proposal.reject') AND json_extract(after_json, '$.decision') = ?2
                    AND id NOT IN (SELECT CAST(json_extract(after_json, '$.undone_event') AS INTEGER) FROM event WHERE action = 'undo')",
                 params![self.session, token],
-                |r| r.get(0),
+                |r| Ok((r.get(0)?, r.get::<_, Option<i64>>(1)?.unwrap_or(0))),
             )?;
             if n > 1 {
-                return Ok(Some(if action == "proposal.accept" { format!("Took back {n} accepted suggestions") } else { format!("Put {n} rejected suggestions back in the queue") }));
+                return Ok(Some(several_decided(n as usize, accepted as usize)));
             }
         }
         Ok(Some(what.to_string()))
+    }
+}
+
+/// What undoing a decision on several suggestions says: they were all accepted, all rejected, or one was accepted over the others.
+fn several_decided(n: usize, accepted: usize) -> String {
+    if accepted == n {
+        format!("Took back {n} accepted suggestions")
+    } else if accepted == 0 {
+        format!("Put {n} rejected suggestions back in the queue")
+    } else {
+        format!("Took back one decision on {n} suggestions")
     }
 }
 

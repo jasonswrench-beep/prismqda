@@ -20,12 +20,12 @@ import { regionToCoding, sameShape } from '../lib/regions';
 import { notYetCoded, sameWordsWith } from '../lib/recode';
 import { clockText, orderedSpan, spanProblem, spanShort, spanWords } from '../lib/clips';
 import type { AreaShape, SpanShape } from '../types';
-import type { AiAnswerOutcome, AiPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
+import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
 import type { AiSetup } from '../lib/ai';
 import { defaultSplitTarget } from '../lib/split';
 import { announce } from './announce';
-import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
+import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
 import { emptyDraft } from '../lib/explore';
 import { EVERYTHING } from '../lib/workingSet';
 import { analysisDefaults, statsStore } from './statistics';
@@ -1128,7 +1128,7 @@ export async function swapSplit(): Promise<void> {
 /** Opens the AI page on its packet form or its log of runs. */
 export function goAi(tab: AiTab): void {
   appStore.set((s) => ({ workspace: 'ai', ai: { ...s.ai, tab } }));
-  announce(tab === 'log' ? t('AI Assistant: AI use log.') : t('AI Assistant: Prompt packet.'));
+  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : t('AI Assistant: Prompt packet.'));
 }
 
 /** Changes the AI page's state (the form, the packet, the answer being pasted); it is kept while moving between pages. */
@@ -1153,14 +1153,105 @@ export async function buildAiPacket(args: PacketArgs): Promise<{ packet: AiPacke
 }
 
 /** Checks the answer pasted back for a packet and sends what passes to the review queue. Returns the message when it cannot. */
-export async function sendAiAnswer(runId: number, model: string, answer: string): Promise<{ outcome: AiAnswerOutcome } | { problem: string }> {
+export async function sendAiAnswer(runId: number, model: string, answer: string, another = false): Promise<{ outcome: AiAnswerOutcome } | { problem: string }> {
   try {
-    const outcome = await call('ai.answer', { run_id: runId, model, answer });
+    const outcome = await call('ai.answer', { run_id: runId, model, answer, another });
     bumpData();
     return { outcome };
   } catch (e) {
     return { problem: toApiError(e).message };
   }
+}
+
+/** Opens a packet from the log again, on the tab its answers are pasted into. With `another`, it takes a further model's answer. */
+export async function addAnswer(runId: number, another = true): Promise<void> {
+  await attempt(async () => {
+    const d = await call('ai.run', { id: runId });
+    const common = { run_id: d.answer_of ?? d.id, prompt: d.prompt, characters: Array.from(d.prompt).length, codes: [], more_after: 0, next_skip: 0 };
+    if (d.task === 'review_codings') {
+      setAiReview({ packet: { ...common, codings: d.passages, left_out: { documents_not_shared: 0, codings_not_shared: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });
+      setAi({ tab: 'review', focusAnswer: true });
+      announce(t('This packet is open on the Check my coding tab, ready for its answer.'));
+      return;
+    }
+    setAi({ tab: 'packet', focusAnswer: true, packet: { ...common, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, already_coded: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });
+    announce(t('This packet is open on the Prompt packet tab, ready for its answer.'));
+  });
+}
+
+/** Decides one coding that the answers to a packet suggested: in the words of the answer named by its run, or not at all. */
+export async function decideCompared(packetId: number, row: ComparedRow, accept: number | null): Promise<DecisionOutcome | undefined> {
+  return attempt(async () => {
+    const r = await call('ai.compare_decide', { run_id: packetId, passage: row.passage, code_id: row.code_id, accept });
+    if (r.accepted > 0) await refreshEverything();
+    else bumpData();
+    return r;
+  });
+}
+
+/** Changes the state of the Check my coding tab. */
+export function setAiReview(patch: Partial<AiReviewState>): void {
+  appStore.set((s) => ({ ai: { ...s.ai, review: { ...s.ai.review, ...patch } } }));
+}
+
+/** Builds a packet that asks a model for a second look at codings (text only: nothing is sent anywhere). */
+export async function buildReviewPacket(args: ReviewArgs): Promise<{ packet: ReviewPacket } | { problem: string }> {
+  try {
+    const packet = await call('ai.review_packet', args);
+    bumpData();
+    return { packet };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Checks the judgments pasted back and keeps those that pass. No coding is changed. */
+export async function sendReviewAnswer(runId: number, model: string, answer: string, another: boolean): Promise<{ outcome: ReviewOutcome } | { problem: string }> {
+  try {
+    const outcome = await call('ai.review_answer', { run_id: runId, model, answer, another });
+    bumpData();
+    return { outcome };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Notes that the person looked at a coding again and keeps it, or that it is to be looked at again. True when it was noted. */
+export async function keepReviewed(packetId: number, item: string, keep: boolean): Promise<boolean> {
+  return (await attempt(async () => {
+    await call('ai.review_keep', { run_id: packetId, item, keep });
+    bumpData();
+    announce(keep ? t('Kept. The coding is as it was.') : t('This coding is to be looked at again.'));
+    return true;
+  })) ?? false;
+}
+
+/** Gives a coding that was looked at again another code. Its document need not be the one that is open. */
+export async function changeReviewedCode(item: ReviewItem, coderId: number, codeId: number): Promise<boolean> {
+  return (await attempt(async () => {
+    const name = appStore.get().codes.find((k) => k.id === codeId)?.name ?? t('the new code');
+    const codings = await call('coding.list', { source_id: item.source_id });
+    const here = codings.find((c) => c.id === item.coding_id && c.coder_id === coderId);
+    if (here && sameWordsWith(codings, here, codeId)) {
+      announce(t('These words already have {name}.', { name }), 'assertive');
+      return false;
+    }
+    await call('coding.change_code', { id: item.coding_id, code_id: codeId });
+    await refreshEverything();
+    announce(t('Changed the coding to {name}.', { name }));
+    return true;
+  })) ?? false;
+}
+
+/** Removes a coding that was looked at again. Undo puts it back. */
+export async function removeReviewed(item: ReviewItem): Promise<boolean> {
+  return (await attempt(async () => {
+    await call('coding.remove', { id: item.coding_id });
+    appStore.set((s) => ({ selectedCodingId: s.selectedCodingId === item.coding_id ? null : s.selectedCodingId }));
+    await refreshEverything();
+    announce(t("Removed the coding '{quote}' ({name}).", { quote: item.text.slice(0, 80), name: item.code_name }));
+    return true;
+  })) ?? false;
 }
 
 /** Changes the research question kept with the open project. Returns a problem in words, or null when it was saved. */
