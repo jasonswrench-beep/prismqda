@@ -3,7 +3,7 @@
 // changes nothing in the project; it is read beside the passages, and can be copied as text.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button } from 'react-aria-components';
+import { Button, Checkbox } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
 import { MAX_ANSWERS, MAX_LIMIT, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText } from '../../lib/ai';
 import { formatWhen } from '../../lib/eventWording';
@@ -15,7 +15,7 @@ import { Notice } from '../common';
 import { codeChoices } from '../explore/shared';
 import { NamesNotice } from '../NamesNotice';
 import { StaleSet } from '../WorkingSet';
-import { AnswerForm, PacketText, ScopeFields } from './shared';
+import { AnswerForm, Box, PacketText, ScopeFields } from './shared';
 import { num, t, tn } from '../../i18n';
 
 export function AiSummary(props: { mode: 'packet' | 'off'; runs: AiRunRow[] | null }) {
@@ -85,10 +85,9 @@ export function AiSummary(props: { mode: 'packet' | 'off'; runs: AiRunRow[] | nu
         </div>
         <ScopeFields value={setup} onChange={(p) => setAiSummary({ setup: { ...setup, ...p } })} idPrefix="ai-summary" />
         <div className="field">
-          <label className="ai-check">
-            <input type="checkbox" checked={setup.onlyMine} onChange={(e) => setAiSummary({ setup: { ...setup, onlyMine: e.target.checked } })} disabled={me === null} data-testid="ai-summary-mine" />
-            {' '}{t('Only my own codings')}
-          </label>
+          <Checkbox isSelected={setup.onlyMine} onChange={(on) => setAiSummary({ setup: { ...setup, onlyMine: on } })} isDisabled={me === null} className="check" data-testid="ai-summary-mine">
+            <Box />{t('Only my own codings')}
+          </Checkbox>
           <span className="help">{t('Otherwise the passages every coder coded with it are sent, each passage once.')}</span>
         </div>
         <div className="field">

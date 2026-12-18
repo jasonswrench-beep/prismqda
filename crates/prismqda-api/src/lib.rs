@@ -558,6 +558,19 @@ struct AiReviewKeep {
 }
 
 #[derive(Deserialize)]
+struct AiFindingAside {
+    run_id: i64,
+    key: String,
+    aside: bool,
+}
+
+#[derive(Deserialize)]
+struct CodebookBranch {
+    #[serde(default)]
+    parent_id: Option<i64>,
+}
+
+#[derive(Deserialize)]
 struct ResearchQuestions {
     text: String,
 }
@@ -1937,6 +1950,26 @@ impl Api {
             "ai.summary" => {
                 let a: AiRunArg = parse(cmd, args)?;
                 to_json(&self.project()?.code_summary(a.run_id)?)
+            }
+            "ai.codebook_gaps" => {
+                let a: CodebookBranch = parse(cmd, args)?;
+                to_json(&self.project()?.codebook_gaps(a.parent_id)?)
+            }
+            "ai.codebook_packet" => {
+                let spec: prismqda_engine::CodebookCheckSpec = parse(cmd, args)?;
+                to_json(&self.project()?.build_codebook_packet(&spec)?)
+            }
+            "ai.codebook_answer" => {
+                let a: AiAnswer = parse(cmd, args)?;
+                to_json(&self.project()?.answer_codebook_packet(a.run_id, &a.model, &a.answer, a.another)?)
+            }
+            "ai.codebook_check" => {
+                let a: AiRunArg = parse(cmd, args)?;
+                to_json(&self.project()?.codebook_check(a.run_id)?)
+            }
+            "ai.codebook_aside" => {
+                let a: AiFindingAside = parse(cmd, args)?;
+                to_json(&self.project()?.set_aside_finding(a.run_id, &a.key, a.aside)?)
             }
             "ai.runs" => to_json(&self.project()?.ai_runs()?),
             "ai.run" => {

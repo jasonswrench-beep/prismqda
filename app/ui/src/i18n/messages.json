@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6312,
+  "count": 6388,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2386"
+        "prismqda-api/src/lib.rs:2419"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2433"
+        "prismqda-api/src/lib.rs:2466"
       ]
     },
     {
@@ -892,6 +892,12 @@
       ]
     },
     {
+      "id": "(changed since the packet was built)",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "(current phase, {done} of {count} done)",
       "blanks": [
         "done",
@@ -917,6 +923,12 @@
       "id": "(low to high)",
       "files": [
         "components/VariablesView.tsx"
+      ]
+    },
+    {
+      "id": "(merged since)",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -947,6 +959,12 @@
       "id": "(no limit set)",
       "files": [
         "lib/explore.ts"
+      ]
+    },
+    {
+      "id": "(no longer in the codebook)",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -989,6 +1007,12 @@
       "id": "(opens at its whole passage: the words hold a replaced name, or the document has changed)",
       "files": [
         "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "(retired since)",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -1297,7 +1321,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1784"
+        "prismqda-api/src/lib.rs:1797"
       ]
     },
     {
@@ -1308,7 +1332,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1787"
+        "prismqda-api/src/lib.rs:1800"
       ]
     },
     {
@@ -1330,6 +1354,15 @@
       ],
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "{code} and the codes under it",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -1423,6 +1456,15 @@
       ]
     },
     {
+      "id": "{codes} sent for a check of the codebook; no answer pasted yet",
+      "blanks": [
+        "codes"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{codes} were already there.",
       "forms": {
         "one": "{codes} was already there.",
@@ -1433,6 +1475,26 @@
       ],
       "files": [
         "components/explore/ConceptMap.tsx"
+      ]
+    },
+    {
+      "id": "{codes} were checked, with coded passages as examples, built {when}.",
+      "blanks": [
+        "codes",
+        "when"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "{codes} were checked, with no passage of any document, built {when}.",
+      "blanks": [
+        "codes",
+        "when"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -2091,6 +2153,16 @@
       ]
     },
     {
+      "id": "{count} coded passages",
+      "forms": {
+        "one": "{count} coded passage",
+        "other": "{count} coded passages"
+      },
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{count} coded stretches",
       "forms": {
         "one": "{count} coded stretch",
@@ -2142,6 +2214,7 @@
         "components/NewThemeDialog.tsx",
         "components/ProjectDialogs.tsx",
         "components/RetrievedPane.tsx",
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/explore/ConceptMap.tsx",
         "components/explore/Portrait.tsx",
@@ -2173,6 +2246,16 @@
       ]
     },
     {
+      "id": "{count} codes have no definition. Write them first: a model cannot judge what is not written.",
+      "forms": {
+        "one": "{count} code has no definition. Write one first: a model cannot judge what is not written.",
+        "other": "{count} codes have no definition. Write them first: a model cannot judge what is not written."
+      },
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "{count} codes in the codebook",
       "forms": {
         "one": "{count} code in the codebook",
@@ -2183,6 +2266,19 @@
       ]
     },
     {
+      "id": "{count} codes marked do not share or not for AI were left out: {names}.",
+      "forms": {
+        "one": "{count} code marked do not share or not for AI was left out: {names}.",
+        "other": "{count} codes marked do not share or not for AI were left out: {names}."
+      },
+      "blanks": [
+        "names"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{count} codes removed",
       "forms": {
         "one": "{count} code removed",
@@ -2190,6 +2286,16 @@
       },
       "files": [
         "lib/codebookDiff.ts"
+      ]
+    },
+    {
+      "id": "{count} codes say nothing about when not to use them",
+      "forms": {
+        "one": "{count} code says nothing about when not to use it",
+        "other": "{count} codes say nothing about when not to use them"
+      },
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -2721,6 +2827,57 @@
       ],
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "{count} findings",
+      "forms": {
+        "one": "{count} finding",
+        "other": "{count} findings"
+      },
+      "files": [
+        "lib/ai.ts",
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "{count} findings set aside",
+      "forms": {
+        "one": "{count} finding set aside",
+        "other": "{count} findings set aside"
+      },
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "{count} findings the check refused",
+      "forms": {
+        "one": "{count} finding the check refused",
+        "other": "{count} findings the check refused"
+      },
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "{count} findings were",
+      "forms": {
+        "one": "{count} finding was",
+        "other": "{count} findings were"
+      },
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{count} findings were refused by the check.",
+      "forms": {
+        "one": "{count} finding was refused by the check.",
+        "other": "{count} findings were refused by the check."
+      },
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -4144,6 +4301,35 @@
       ]
     },
     {
+      "id": "{findings} about {codes}",
+      "blanks": [
+        "findings",
+        "codes"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{findings} kept, {refused} refused",
+      "blanks": [
+        "findings",
+        "refused"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "{findings} kept. Nothing in the codebook was changed; each finding waits for you to read it.",
+      "blanks": [
+        "findings"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{folder} is a file; choose a folder for the packets",
       "blanks": [
         "folder"
@@ -5517,6 +5703,15 @@
       ]
     },
     {
+      "id": "{name} has no definition.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{name} has no picture",
       "blanks": [
         "name"
@@ -5713,6 +5908,15 @@
       ],
       "files": [
         "components/explore/Relations.tsx"
+      ]
+    },
+    {
+      "id": "{name} says nothing about when not to use it.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -6250,7 +6454,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1391"
+        "prismqda-api/src/lib.rs:1404"
       ]
     },
     {
@@ -6533,7 +6737,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2769",
+        "prismqda-api/src/lib.rs:2802",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -6859,7 +7063,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2892"
+        "prismqda-api/src/lib.rs:2925"
       ]
     },
     {
@@ -8872,7 +9076,7 @@
       "id": "a name for the project history is one to sixty characters, on one line",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1299"
+        "prismqda-api/src/lib.rs:1312"
       ]
     },
     {
@@ -9159,7 +9363,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2741"
+        "prismqda-api/src/lib.rs:2774"
       ]
     },
     {
@@ -9596,14 +9800,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2734"
+        "prismqda-api/src/lib.rs:2767"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2812"
+        "prismqda-api/src/lib.rs:2845"
       ]
     },
     {
@@ -10456,6 +10660,7 @@
     {
       "id": "Add another model’s answer",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Compare.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
@@ -10679,6 +10884,12 @@
       "id": "Add to the list",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Add up to three short coded passages for each code",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -11051,6 +11262,12 @@
       ]
     },
     {
+      "id": "AI Assistant: Check the codebook.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
       "id": "AI Assistant: Compare answers.",
       "files": [
         "state/actions.ts"
@@ -11072,7 +11289,8 @@
       "id": "AI is off in this project, so no packet can be built; it can be turned back on in Settings",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:429",
+        "prismqda-engine/src/ai.rs:430",
+        "prismqda-engine/src/ai_codebook.rs:290",
         "prismqda-engine/src/ai_review.rs:266",
         "prismqda-engine/src/ai_summary.rs:244",
         "prismqda-engine/src/theme_ai.rs:141"
@@ -11677,7 +11895,7 @@
       "id": "anchor examples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1755"
+        "prismqda-api/src/lib.rs:1768"
       ]
     },
     {
@@ -12844,6 +13062,7 @@
     {
       "id": "Build a new packet",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -12895,6 +13114,7 @@
     {
       "id": "Build the packet",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -12916,6 +13136,7 @@
       "id": "Building…",
       "files": [
         "components/ThemeAi.tsx",
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -12936,6 +13157,16 @@
         "passages",
         "codes"
       ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Built an AI prompt packet that asks for a check of {count} codes of the codebook",
+      "forms": {
+        "one": "Built an AI prompt packet that asks for a check of {count} code of the codebook",
+        "other": "Built an AI prompt packet that asks for a check of {count} codes of the codebook"
+      },
       "files": [
         "lib/eventWording.ts"
       ]
@@ -13254,7 +13485,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2522"
+        "prismqda-api/src/lib.rs:2555"
       ]
     },
     {
@@ -13265,10 +13496,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2118",
-        "prismqda-api/src/lib.rs:2122",
-        "prismqda-api/src/lib.rs:2129",
-        "prismqda-api/src/lib.rs:2133"
+        "prismqda-api/src/lib.rs:2151",
+        "prismqda-api/src/lib.rs:2155",
+        "prismqda-api/src/lib.rs:2162",
+        "prismqda-api/src/lib.rs:2166"
       ]
     },
     {
@@ -13279,7 +13510,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2776"
+        "prismqda-api/src/lib.rs:2809"
       ]
     },
     {
@@ -13301,7 +13532,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2916"
+        "prismqda-api/src/lib.rs:2949"
       ]
     },
     {
@@ -13312,7 +13543,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2913"
+        "prismqda-api/src/lib.rs:2946"
       ]
     },
     {
@@ -14107,6 +14338,7 @@
       "id": "Check the answer",
       "files": [
         "components/ThemeAi.tsx",
+        "components/ai/Codebook.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
       ]
@@ -14118,9 +14350,22 @@
       ]
     },
     {
+      "id": "Check the codebook",
+      "files": [
+        "components/AiView.tsx",
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Check the codebook against the method",
       "files": [
         "components/MethodPhases.tsx"
+      ]
+    },
+    {
+      "id": "Check the codebook with a model…",
+      "files": [
+        "components/CodebookPane.tsx"
       ]
     },
     {
@@ -14602,7 +14847,7 @@
       "id": "choose at least one section for the report",
       "engine": true,
       "files": [
-        "prismqda-export/src/report.rs:727"
+        "prismqda-export/src/report.rs:728"
       ]
     },
     {
@@ -16109,6 +16354,12 @@
       ]
     },
     {
+      "id": "Codes that overlap",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "Codes to ask about",
       "files": [
         "components/ai/Packet.tsx"
@@ -16117,6 +16368,7 @@
     {
       "id": "Codes to check",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Review.tsx"
       ]
     },
@@ -16936,6 +17188,12 @@
       ]
     },
     {
+      "id": "Copy the model’s whole reply, whatever words surround the list. A finding that names a code not in the packet, or a problem other than the four asked for, is refused, and so is one that only repeats what was found without a model.",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Copy the model’s whole reply, whatever words surround the list. A judgment of an item that is not in the packet, or one that is not match, mismatch, or questionable, is refused.",
       "files": [
         "components/ai/Review.tsx"
@@ -17133,7 +17391,7 @@
       "id": "counterexamples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1763"
+        "prismqda-api/src/lib.rs:1776"
       ]
     },
     {
@@ -18052,6 +18310,15 @@
       "id": "Do cases that are high on one tend to be high or low on the other?",
       "files": [
         "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "Do not use it when: {what}",
+      "blanks": [
+        "what"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -19319,6 +19586,12 @@
       ]
     },
     {
+      "id": "Every code here has a definition and says when not to use it.",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Every code is under a theme.",
       "files": [
         "components/ThemesView.tsx"
@@ -19383,6 +19656,12 @@
       "id": "Every file imported into this project. Press to see them in the data table.",
       "files": [
         "components/Dashboard.tsx"
+      ]
+    },
+    {
+      "id": "Every finding of this answer is set aside.",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -20232,9 +20511,43 @@
       ]
     },
     {
+      "id": "Finding {number}: {why}.",
+      "blanks": [
+        "number",
+        "why"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "Finding…",
       "files": [
         "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "Findings about {code} and the codes under it",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "Findings about the codebook",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "Findings by {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -20559,6 +20872,12 @@
       ],
       "files": [
         "components/explore/SavedQueries.tsx"
+      ]
+    },
+    {
+      "id": "Found without a model",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -22637,6 +22956,21 @@
       ]
     },
     {
+      "id": "It holds {count} as examples of how the codes were used.",
+      "blanks": [
+        "count"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "It holds no passage of any document.",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "It is a variable of cases like any other: the Statistics page and a rule can use it. It keeps how it was made, so Make it again in the Data editor follows the coding when the coding changes.",
       "files": [
         "components/MixedMethodsView.tsx"
@@ -22842,7 +23176,7 @@
       "id": "keep between 1 and 50 backups",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1284"
+        "prismqda-api/src/lib.rs:1297"
       ]
     },
     {
@@ -23536,6 +23870,12 @@
       ]
     },
     {
+      "id": "Limits that leave room",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "Line {n} has no equals sign. Write each label as a value, an equals sign, then the words, for example 1 = Agree.",
       "blanks": [
         "n"
@@ -23797,6 +24137,12 @@
       "id": "Loading the evidence…",
       "files": [
         "components/explore/shared.tsx"
+      ]
+    },
+    {
+      "id": "Loading the findings…",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -26598,6 +26944,12 @@
       ]
     },
     {
+      "id": "No finding was kept.",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "No folder",
       "files": [
         "components/DataView.tsx"
@@ -26833,7 +27185,7 @@
       "id": "no project is open; create or open one first",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1162"
+        "prismqda-api/src/lib.rs:1175"
       ]
     },
     {
@@ -27586,6 +27938,12 @@
       ]
     },
     {
+      "id": "Nothing is put in for you. Open the code and write what you want.",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Nothing is queued. Add a file above and it appears here with what it is and where it stands.",
       "files": [
         "components/ImportPage.tsx"
@@ -27749,6 +28107,15 @@
       ]
     },
     {
+      "id": "Now: {definition}",
+      "blanks": [
+        "definition"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Now: {speaker}: {turn}",
       "blanks": [
         "speaker",
@@ -27765,6 +28132,12 @@
       ],
       "files": [
         "components/MediaPlayer.tsx"
+      ]
+    },
+    {
+      "id": "Now: no definition.",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -28153,7 +28526,7 @@
       "id": "only a prompt packet takes an answer pasted back",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:589"
+        "prismqda-engine/src/ai.rs:590"
       ]
     },
     {
@@ -28590,6 +28963,22 @@
       ]
     },
     {
+      "id": "Open again",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "Open again: {problem}, {names}",
+      "blanks": [
+        "problem",
+        "names"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Open another document in a new tab",
       "files": [
         "components/Reader.tsx"
@@ -28650,6 +29039,15 @@
       "id": "Open every folder",
       "files": [
         "components/DocumentsPane.tsx"
+      ]
+    },
+    {
+      "id": "Open findings by {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -28743,6 +29141,21 @@
       "id": "Open the coach",
       "files": [
         "components/CoachBar.tsx"
+      ]
+    },
+    {
+      "id": "Open the code",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "Open the code {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -28981,6 +29394,12 @@
       ],
       "files": [
         "components/StartScreen.tsx"
+      ]
+    },
+    {
+      "id": "Opened again a finding a model made about the codebook",
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -29247,6 +29666,7 @@
     {
       "id": "Packet",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Compare.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -29269,6 +29689,7 @@
         "when"
       ],
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
       ]
@@ -29676,6 +30097,7 @@
     {
       "id": "Paste the answer",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -29685,7 +30107,7 @@
       "id": "paste the answer first",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:316",
+        "prismqda-engine/src/ai.rs:317",
         "prismqda-engine/src/theme_ai.rs:114"
       ]
     },
@@ -29699,6 +30121,21 @@
       "id": "Paste the names from your roster.",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "Pasted a check of the codebook from {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Pasted a check of the codebook from a model",
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -30887,7 +31324,7 @@
       "id": "query.update: to change what the query asks, give the draft and the spec together",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1574"
+        "prismqda-api/src/lib.rs:1587"
       ]
     },
     {
@@ -33777,21 +34214,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2136"
+        "prismqda-api/src/lib.rs:2169"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2104"
+        "prismqda-api/src/lib.rs:2137"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2875"
+        "prismqda-api/src/lib.rs:2908"
       ]
     },
     {
@@ -33858,7 +34295,8 @@
       "id": "say which model gave the answer (for example the chatbot's name and version); it is kept with the run",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:603",
+        "prismqda-engine/src/ai.rs:607",
+        "prismqda-engine/src/ai_codebook.rs:400",
         "prismqda-engine/src/ai_review.rs:368",
         "prismqda-engine/src/ai_summary.rs:337",
         "prismqda-engine/src/theme_ai.rs:198"
@@ -34084,6 +34522,12 @@
       "id": "See the codeline of one document",
       "files": [
         "components/explore/Portrait.tsx"
+      ]
+    },
+    {
+      "id": "See the findings",
+      "files": [
+        "components/ai/Log.tsx"
       ]
     },
     {
@@ -34425,6 +34869,28 @@
       ],
       "files": [
         "components/VariablesView.tsx"
+      ]
+    },
+    {
+      "id": "Set aside",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "Set aside a finding a model made about the codebook",
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Set aside: {problem}, {names}",
+      "blanks": [
+        "problem",
+        "names"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -36658,7 +37124,7 @@
       "id": "the answer has no list in it: the packet asked for a JSON list such as [{\"passage\"}]",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:341"
+        "prismqda-engine/src/ai.rs:342"
       ]
     },
     {
@@ -36842,7 +37308,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2635"
+        "prismqda-api/src/lib.rs:2668"
       ]
     },
     {
@@ -37060,14 +37526,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2447"
+        "prismqda-api/src/lib.rs:2480"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2445"
+        "prismqda-api/src/lib.rs:2478"
       ]
     },
     {
@@ -37172,7 +37638,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:445"
+        "prismqda-engine/src/ai.rs:446"
       ]
     },
     {
@@ -37184,6 +37650,17 @@
       "engine": true,
       "files": [
         "prismqda-api/src/autocode.rs:113"
+      ]
+    },
+    {
+      "id": "the code {name} is {status}, so its branch is not checked",
+      "blanks": [
+        "name",
+        "status"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_codebook.rs:261"
       ]
     },
     {
@@ -37236,6 +37713,17 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/undo.rs:391"
+      ]
+    },
+    {
+      "id": "the codebook has {count} codes to send, more than the {MAX_CHECK_CODES} one packet holds; check it a branch at a time",
+      "blanks": [
+        "count",
+        "MAX_CHECK_CODES"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_codebook.rs:303"
       ]
     },
     {
@@ -37347,6 +37835,12 @@
       ],
       "files": [
         "components/explore/Portrait.tsx"
+      ]
+    },
+    {
+      "id": "The codes it names",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -37890,7 +38384,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2429"
+        "prismqda-api/src/lib.rs:2462"
       ]
     },
     {
@@ -38121,6 +38615,18 @@
       ]
     },
     {
+      "id": "The finding is open again.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
+      "id": "The finding is set aside.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
       "id": "The first {count} of {count2}.",
       "blanks": [
         "count",
@@ -38240,7 +38746,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2896",
+        "prismqda-api/src/lib.rs:2929",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -38270,7 +38776,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2855"
+        "prismqda-api/src/lib.rs:2888"
       ]
     },
     {
@@ -38642,7 +39148,7 @@
       "id": "the list in the answer cannot be read as JSON; ask the model to reply with only the list",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:339",
+        "prismqda-engine/src/ai.rs:340",
         "prismqda-engine/src/theme_ai.rs:129"
       ]
     },
@@ -38721,7 +39227,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2097"
+        "prismqda-api/src/lib.rs:2130"
       ]
     },
     {
@@ -38941,6 +39447,12 @@
       ]
     },
     {
+      "id": "The model found nothing to say about the codebook.",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "The model is of the odds of {event} against {other}, from {n} cases, {events} of them with {event}. The deviance is minus twice the log likelihood (a model with only an intercept has {nullDeviance}); χ² is how much lower the deviance is than that, and its p-value tests whether the predictors together explain anything.",
       "blanks": [
         "event",
@@ -38971,6 +39483,21 @@
       ],
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "The model suggests, for {name}:",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
+      "id": "The model suggests:",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -39547,6 +40074,7 @@
     {
       "id": "The packet",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -39567,6 +40095,16 @@
       ],
       "files": [
         "components/team/Packets.tsx"
+      ]
+    },
+    {
+      "id": "The packet has {codes}, {characters} in all.",
+      "blanks": [
+        "codes",
+        "characters"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -39640,11 +40178,18 @@
       ]
     },
     {
+      "id": "The packet holds your codes and what the codebook says about each: the definition, when to use it, and when not. A model is asked for codes that overlap, definitions too thin for another coder to apply the same way, limits that leave room, and codes that are unclear. A finding changes nothing: you open the code and write what you want.",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "The packet is built: {value} Nothing has been sent anywhere.",
       "blanks": [
         "value"
       ],
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -39845,7 +40390,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1389"
+        "prismqda-api/src/lib.rs:1402"
       ]
     },
     {
@@ -39855,7 +40400,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1387"
+        "prismqda-api/src/lib.rs:1400"
       ]
     },
     {
@@ -39888,14 +40433,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2423"
+        "prismqda-api/src/lib.rs:2456"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2421"
+        "prismqda-api/src/lib.rs:2454"
       ]
     },
     {
@@ -40118,7 +40663,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2857",
+        "prismqda-api/src/lib.rs:2890",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -40306,7 +40851,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2656"
+        "prismqda-api/src/lib.rs:2689"
       ]
     },
     {
@@ -40584,7 +41129,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2397"
+        "prismqda-api/src/lib.rs:2430"
       ]
     },
     {
@@ -41522,6 +42067,12 @@
       ]
     },
     {
+      "id": "The whole codebook",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "The whole page fits the window, {percent}%.",
       "blanks": [
         "percent"
@@ -41961,7 +42512,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:461",
+        "prismqda-engine/src/ai.rs:462",
         "prismqda-engine/src/ai_summary.rs:268"
       ]
     },
@@ -42124,7 +42675,7 @@
       "id": "there is no code that can be sent: every code chosen is marked do not share or not suggestible",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:453",
+        "prismqda-engine/src/ai.rs:454",
         "prismqda-engine/src/ai_review.rs:279"
       ]
     },
@@ -42160,7 +42711,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2501"
+        "prismqda-api/src/lib.rs:2534"
       ]
     },
     {
@@ -42180,6 +42731,16 @@
       "id": "There is no earlier code to repeat. Apply a code first.",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "there is no finding {key} in the answers to this packet",
+      "blanks": [
+        "key"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_codebook.rs:591"
       ]
     },
     {
@@ -42234,7 +42795,7 @@
       "id": "there is no passage to send: every passage is already coded, marked do not share, or too long",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:465"
+        "prismqda-engine/src/ai.rs:466"
       ]
     },
     {
@@ -42543,6 +43104,12 @@
       ]
     },
     {
+      "id": "They show how a code has been used. Without them, no word of any document is in the packet, so the check can be used where the documents may not leave this computer.",
+      "files": [
+        "components/ai/Codebook.tsx"
+      ]
+    },
+    {
       "id": "Third case (not needed)",
       "files": [
         "components/explore/CompareCases.tsx"
@@ -42571,6 +43138,12 @@
       ],
       "files": [
         "components/StatNotebookParts.tsx"
+      ]
+    },
+    {
+      "id": "This answer had no finding that passed the check.",
+      "files": [
+        "components/ai/Codebook.tsx"
       ]
     },
     {
@@ -42734,7 +43307,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2746"
+        "prismqda-api/src/lib.rs:2779"
       ]
     },
     {
@@ -42783,14 +43356,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2131"
+        "prismqda-api/src/lib.rs:2164"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2120"
+        "prismqda-api/src/lib.rs:2153"
       ]
     },
     {
@@ -42800,7 +43373,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2738"
+        "prismqda-api/src/lib.rs:2771"
       ]
     },
     {
@@ -42810,7 +43383,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2666"
+        "prismqda-api/src/lib.rs:2699"
       ]
     },
     {
@@ -42847,6 +43420,13 @@
       "id": "This is a theme that groups other codes",
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "this is not a packet that asked for a check of the codebook",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_codebook.rs:385"
       ]
     },
     {
@@ -42893,7 +43473,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2752"
+        "prismqda-api/src/lib.rs:2785"
       ]
     },
     {
@@ -43041,36 +43621,43 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:575"
+        "prismqda-engine/src/ai.rs:576"
       ]
     },
     {
       "id": "this packet already has an answer; build a new packet to ask again",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:572",
+        "prismqda-engine/src/ai.rs:573",
         "prismqda-engine/src/theme_ai.rs:194"
+      ]
+    },
+    {
+      "id": "this packet asked for a check of the codebook; paste its answer on the Check the codebook tab",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai.rs:602"
       ]
     },
     {
       "id": "this packet asked for a second look at your codings; paste its answer on the Check my coding tab",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:595"
+        "prismqda-engine/src/ai.rs:596"
       ]
     },
     {
       "id": "this packet asked for a summary of a code; paste its answer on the Summarize a code tab",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:598"
+        "prismqda-engine/src/ai.rs:599"
       ]
     },
     {
       "id": "this packet asked for themes; paste its answer on the Themes page",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:592"
+        "prismqda-engine/src/ai.rs:593"
       ]
     },
     {
@@ -43090,7 +43677,7 @@
       "id": "this packet has no coder",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:609"
+        "prismqda-engine/src/ai.rs:613"
       ]
     },
     {
@@ -43101,6 +43688,12 @@
     },
     {
       "id": "This packet is open on the Check my coding tab, ready for its answer.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
+      "id": "This packet is open on the Check the codebook tab, ready for its answer.",
       "files": [
         "state/actions.ts"
       ]
@@ -43387,6 +43980,7 @@
     {
       "id": "This project is read only, so a packet cannot be built.",
       "files": [
+        "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
         "components/ai/Summary.tsx"
@@ -43517,7 +44111,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2648"
+        "prismqda-api/src/lib.rs:2681"
       ]
     },
     {
@@ -43869,6 +44463,12 @@
       ],
       "files": [
         "lib/passphrase.ts"
+      ]
+    },
+    {
+      "id": "Too thin to apply",
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -44423,14 +45023,14 @@
       "id": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1402"
+        "prismqda-api/src/lib.rs:1415"
       ]
     },
     {
       "id": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1370"
+        "prismqda-api/src/lib.rs:1383"
       ]
     },
     {
@@ -44494,7 +45094,7 @@
       "id": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1384"
+        "prismqda-api/src/lib.rs:1397"
       ]
     },
     {
@@ -44690,6 +45290,12 @@
       "files": [
         "components/JointDisplays.tsx",
         "components/MixedDesign.tsx"
+      ]
+    },
+    {
+      "id": "Unclear",
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {

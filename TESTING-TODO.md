@@ -2,6 +2,11 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## Not released yet: a check of the codebook (2026-12-18, decision 214)
+
+- [ ] **Check a real codebook with a real chatbot,** one of thirty or more codes that you know has two codes a second coder mixed up. Does the model find that pair? How many findings are ones you would set aside at once, and how many does the check refuse?
+- [ ] **With and without examples:** does ticking *Add up to three short coded passages* change what the model finds?
+
 ## Not released yet: summaries of a code (2026-12-18, decision 213)
 
 - [ ] **Summarize a code with a real chatbot,** on a code with twenty or more passages you know well. How many quotations does the check refuse, and why (a word changed, two parts joined with dots, a quote from the wrong passage)? Is a point you would not make kept because its quotation is real?

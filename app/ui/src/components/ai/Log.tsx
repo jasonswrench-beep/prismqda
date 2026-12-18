@@ -6,7 +6,7 @@ import { Button } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
 import { isPacketWithCodings, runLine, runName, suggestionLine } from '../../lib/ai';
 import { formatWhen } from '../../lib/eventWording';
-import { addAnswer, goAutoCode, goAi, setAi, setAiReview, setAiSummary } from '../../state/actions';
+import { addAnswer, goAutoCode, goAi, setAi, setAiCodebook, setAiReview, setAiSummary } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { useApp } from '../../state/app';
 import type { AiRunDetail, AiRunRow } from '../../types';
@@ -116,6 +116,9 @@ export function AiLog(props: { runs: AiRunRow[] | null }) {
                   ) : null}
                   {detail.answered && detail.task === 'review_codings' ? (
                     <Button onPress={() => { setAiReview({ open: detail.answer_of ?? detail.id }); goAi('review'); }} data-testid="ai-run-review">{t('See what was said of each coding')}</Button>
+                  ) : null}
+                  {detail.answered && detail.task === 'check_codebook' ? (
+                    <Button onPress={() => { setAiCodebook({ open: detail.answer_of ?? detail.id }); goAi('codebook'); }} data-testid="ai-run-codebook">{t('See the findings')}</Button>
                   ) : null}
                   {detail.answered && detail.task === 'summarize_code' ? (
                     <Button onPress={() => { setAiSummary({ open: detail.answer_of ?? detail.id }); goAi('summary'); }} data-testid="ai-run-summary">{t('See the summary')}</Button>

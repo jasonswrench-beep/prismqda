@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AiAnswerOutcome, AiPacket, AiRunRow, ComparedRow, ReviewItem, ReviewPacket, SummaryAnswer, SummaryPacket } from '../types';
-import { compareFilter, emptyAiSetup, emptyReviewSetup, emptySummarySetup, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText, judgmentRank, outcomeSentences, packetArgs, packetSentences, pickComparison, reviewArgs, reviewFilter, reviewOutcomeSentences, reviewSentences, runLine, runName, shareOf, splitAt, wordings } from './ai';
+import { codebookArgs, codebookOutcomeSentences, codebookSentences, emptyCodebookSetup, gapLabel, problemLabel, refusedFindingLine, compareFilter, emptyAiSetup, emptyReviewSetup, emptySummarySetup, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText, judgmentRank, outcomeSentences, packetArgs, packetSentences, pickComparison, reviewArgs, reviewFilter, reviewOutcomeSentences, reviewSentences, runLine, runName, shareOf, splitAt, wordings } from './ai';
 
 const packet = (patch: Partial<AiPacket> = {}): AiPacket => ({
   run_id: 3,
@@ -169,4 +169,22 @@ test('a summary packet and its answer are told in plain sentences', () => {
 test('a summary copied as text names the model and each quotation\'s document', () => {
   const a: SummaryAnswer = { run_id: 1, label: 'Bot', model: 'Bot 2', created_at: '', refused: [], points: [{ point: 'Fares are too dear.', quotes: [{ item: 'P1', text: 'I cannot pay it', source_id: 1, source_name: 'Riders', start: 0, end: 15, exact: true }] }] };
   assert.equal(summaryText({ code_name: 'Cost', passages: 2 }, a), 'Summary of 2 passages coded Cost, written by Bot 2. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.\n\n- Fares are too dear.\n    “I cannot pay it” (Riders)');
+});
+
+test('a check of the codebook asks for a branch and examples only when chosen', () => {
+  assert.deepEqual(codebookArgs(emptyCodebookSetup()), {});
+  assert.deepEqual(codebookArgs({ branch: 4, examples: true }), { parent_id: 4, examples: true });
+});
+
+test('a codebook packet and its answer are told in plain sentences', () => {
+  const p = { run_id: 1, prompt: 'x', codes: 14, characters: 3000, examples: 0, left_out: ['Health', 'Names'], gaps: [] };
+  assert.deepEqual(codebookSentences(p), ['The packet has 14 codes, 3,000 characters in all.', 'It holds no passage of any document.', '2 codes marked do not share or not for AI were left out: Health, Names.']);
+  assert.equal(codebookSentences({ ...p, examples: 1, left_out: [] })[1], 'It holds 1 coded passage as examples of how the codes were used.');
+  assert.deepEqual(codebookOutcomeSentences({ run_id: 1, packet_id: 1, read: 5, findings: 3, rejected: [{ number: 2, passage: '', code: 'C9', why: 'x' }], answers: 1, same_as: null }), ['3 findings were kept. Nothing in the codebook was changed; each finding waits for you to read it.', '1 finding was refused by the check.']);
+  assert.deepEqual(codebookOutcomeSentences({ run_id: 1, packet_id: 1, read: 0, findings: 0, rejected: [], answers: 1, same_as: null }), ['The model found nothing to say about the codebook.']);
+  assert.equal(refusedFindingLine({ number: 2, code: 'C9', why: 'there is no code "C9" in the packet' }), 'Finding 2: there is no code "C9" in the packet.');
+  assert.equal(problemLabel('overlap'), 'Codes that overlap');
+  assert.equal(gapLabel({ code_id: 1, code_name: 'Cost', problem: 'no_limits' }), 'Cost says nothing about when not to use it.');
+  assert.equal(runLine({ ...run(5), task: 'check_codebook', passages: 14, suggested: 3, checker_rejected: 2 }), '3 findings about 14 codes, 2 refused by the check');
+  assert.equal(runLine({ ...run(5), task: 'check_codebook', answered: false, passages: 14 }), '14 codes sent for a check of the codebook; no answer pasted yet');
 });

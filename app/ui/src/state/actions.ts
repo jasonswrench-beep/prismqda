@@ -20,12 +20,12 @@ import { regionToCoding, sameShape } from '../lib/regions';
 import { notYetCoded, sameWordsWith } from '../lib/recode';
 import { clockText, orderedSpan, spanProblem, spanShort, spanWords } from '../lib/clips';
 import type { AreaShape, SpanShape } from '../types';
-import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, SummaryOutcome, SummaryPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
+import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, CodebookCheck, CodebookCheckArgs, CodebookOutcome, CodebookPacket, SummaryOutcome, SummaryPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
 import type { AiSetup } from '../lib/ai';
 import { defaultSplitTarget } from '../lib/split';
 import { announce } from './announce';
-import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
+import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiCodebookState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
 import { emptyDraft } from '../lib/explore';
 import { EVERYTHING } from '../lib/workingSet';
 import { analysisDefaults, statsStore } from './statistics';
@@ -1134,7 +1134,52 @@ export async function swapSplit(): Promise<void> {
 /** Opens the AI page on its packet form or its log of runs. */
 export function goAi(tab: AiTab): void {
   appStore.set((s) => ({ workspace: 'ai', ai: { ...s.ai, tab } }));
-  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : tab === 'summary' ? t('AI Assistant: Summarize a code.') : t('AI Assistant: Prompt packet.'));
+  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : tab === 'summary' ? t('AI Assistant: Summarize a code.') : tab === 'codebook' ? t('AI Assistant: Check the codebook.') : t('AI Assistant: Prompt packet.'));
+}
+
+/** Opens Check the codebook, for the whole codebook or (with `branch`) one code and the codes under it. */
+export function checkCodebook(branch: number | null = null): void {
+  setAiCodebook({ setup: { ...appStore.get().ai.codebook.setup, branch } });
+  goAi('codebook');
+}
+
+export function setAiCodebook(patch: Partial<AiCodebookState>): void {
+  appStore.set((s) => ({ ai: { ...s.ai, codebook: { ...s.ai.codebook, ...patch } } }));
+}
+
+/** Builds a packet that asks a model to check the codebook (text only: nothing is sent anywhere). */
+export async function buildCodebookPacket(args: CodebookCheckArgs): Promise<{ packet: CodebookPacket } | { problem: string }> {
+  try {
+    const packet = await call('ai.codebook_packet', args);
+    bumpData();
+    return { packet };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Checks the findings pasted back for a codebook packet. Nothing in the codebook changes. */
+export async function sendCodebookAnswer(runId: number, model: string, answer: string, another: boolean): Promise<{ outcome: CodebookOutcome } | { problem: string }> {
+  try {
+    const outcome = await call('ai.codebook_answer', { run_id: runId, model, answer, another });
+    bumpData();
+    return { outcome };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Sets a finding aside, or opens it again. The codebook is not touched. */
+export async function setFindingAside(runId: number, key: string, aside: boolean): Promise<CodebookCheck | null> {
+  try {
+    const check = await call('ai.codebook_aside', { run_id: runId, key, aside });
+    bumpData();
+    announce(aside ? t('The finding is set aside.') : t('The finding is open again.'));
+    return check;
+  } catch (e) {
+    announce(toApiError(e).message, 'assertive');
+    return null;
+  }
 }
 
 /** Opens Summarize a code with a code chosen. */
@@ -1210,6 +1255,12 @@ export async function addAnswer(runId: number, another = true): Promise<void> {
       setAiReview({ packet: { ...common, codings: d.passages, left_out: { documents_not_shared: 0, codings_not_shared: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });
       setAi({ tab: 'review', focusAnswer: true });
       announce(t('This packet is open on the Check my coding tab, ready for its answer.'));
+      return;
+    }
+    if (d.task === 'check_codebook') {
+      setAiCodebook({ packet: { run_id: common.run_id, prompt: d.prompt, characters: common.characters, codes: d.passages, examples: 0, left_out: [], gaps: [] }, model: '', answer: '', outcome: null, another });
+      setAi({ tab: 'codebook', focusAnswer: true });
+      announce(t('This packet is open on the Check the codebook tab, ready for its answer.'));
       return;
     }
     if (d.task === 'summarize_code') {

@@ -1,6 +1,6 @@
 # Five ideas for coding with a model's help, and for finding text, 2026-12-16
 
-What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Two are built; three are designed here and not started.
+What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started.
 
 The rules that hold for all five:
 
@@ -13,7 +13,7 @@ The rules that hold for all five:
 | --- | --- | --- | --- | --- |
 | 1 | Several models' answers to one packet | Yes, by packet | No change | **Built** (decision 209) |
 | 2 | A second look at codings already made | Yes, by packet | No change | **Built** (decision 210) |
-| 3 | A check of the codebook | Yes, by packet | No change | Designed |
+| 3 | A check of the codebook | Yes, by packet | No change | **Built** (decision 214) |
 | 4 | Find more like this | No | No change | **Built** (decision 212); measured on one real project |
 | 5 | Phrases, and a dictionary of one's own | No | A new table | Designed; a project of its own |
 
@@ -27,7 +27,9 @@ How many models suggested a coding is hidden until the person has decided it. Mo
 
 A packet holds codings with their codes, the passage round each, and what the codebook says. The model calls each a match, a mismatch, or questionable. *Check my coding* lists the doubted ones first; the person keeps, recodes or removes each.
 
-## 3. A check of the codebook
+## 3. A check of the codebook (built)
+
+Built on 2026-12-18 as the *Check the codebook* tab (decision 214), as designed below, with two choices made in building: a code is named by a label (`C1`) or its unique name, and a finding that only repeats what rules found is refused. Not built yet: splitting a code that has grown too broad.
 
 **For:** finding codes whose definitions overlap, are too thin to apply, or do not say when *not* to use them, before a second coder finds out the hard way.
 

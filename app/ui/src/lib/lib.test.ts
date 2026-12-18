@@ -414,6 +414,9 @@ test('revisions and AI use are told in plain words, and an AI event is a coding 
   assert.equal(d('ai.answer', { task: 'review_codings', decision: 'kept', item: 'C1' }).text, 'Looked again at a coding a model had judged, and kept it');
   assert.equal(d('ai.packet', { task: 'summarize_code', passages: 12, codes: 1 }).text, 'Built an AI prompt packet that asks for a summary of 12 passages of a code');
   assert.equal(d('ai.answer', { task: 'summarize_code', model: 'Bot', suggested: 3, rejected: 1 }).text, 'Pasted a summary from Bot');
+  assert.equal(d('ai.packet', { task: 'check_codebook', passages: 0, codes: 14 }).text, 'Built an AI prompt packet that asks for a check of 14 codes of the codebook');
+  assert.equal(d('ai.answer', { task: 'check_codebook', model: 'Bot', suggested: 3, rejected: 1 }).text, 'Pasted a check of the codebook from Bot');
+  assert.equal(d('ai.answer', { task: 'check_codebook', decision: 'set_aside', item: '4.1' }).text, 'Set aside a finding a model made about the codebook');
   assert.equal(d('ai.answer', { model: 'Test Bot', suggested: 3, rejected: 1 }).detail, '3 passed the check, 1 refused');
   assert.equal(d('project.ai_mode', { ai_mode: 'off' }).text, 'Switched AI prompt packets off for this project');
   assert.equal(d('project.ai_mode', { ai_mode: 'packet' }).text, 'Allowed AI prompt packets in this project');

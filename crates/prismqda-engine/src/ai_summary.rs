@@ -149,11 +149,11 @@ pub struct AiCodeSummary {
     pub room: usize,
 }
 
-struct Coded {
-    source_id: i64,
-    start: i64,
-    end: i64,
-    words: String,
+pub(crate) struct Coded {
+    pub(crate) source_id: i64,
+    pub(crate) start: i64,
+    pub(crate) end: i64,
+    pub(crate) words: String,
 }
 
 fn one_line(text: &str) -> String {
@@ -191,7 +191,7 @@ fn build_prompt(code: &(String, String), passages: &[(String, String)]) -> Strin
 impl Project {
     /// The passages of a code that could go in a summary packet, in document order, and what was kept out. A passage coded the same way
     /// by more than one coder is sent once.
-    fn summary_candidates(&self, filter: &SearchFilter, code_id: i64, coder_id: Option<i64>) -> Result<(Vec<Coded>, SummaryLeftOut)> {
+    pub(crate) fn summary_candidates(&self, filter: &SearchFilter, code_id: i64, coder_id: Option<i64>) -> Result<(Vec<Coded>, SummaryLeftOut)> {
         let mut out = Vec::new();
         let mut left = SummaryLeftOut::default();
         for (source_id, _) in self.scoped_sources(filter)? {

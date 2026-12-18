@@ -29,7 +29,7 @@ export async function runAi(ctx, api) {
       await page.getByRole('button', { name: 'AI Assistant', exact: true }).click();
       await page.getByRole('heading', { level: 2, name: 'AI Assistant' }).waitFor();
     }
-    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code' }[half] ?? 'Prompt packet' }).click();
+    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code', codebook: 'Check the codebook' }[half] ?? 'Prompt packet' }).click();
   }
 
   /** Waits (a few seconds at most) for something the engine or the page must come to say. */
@@ -61,7 +61,7 @@ export async function runAi(ctx, api) {
     await page.reload();
     await open('packet');
     const names = (await tabs().getByRole('tab').allTextContents()).map((t) => t.trim());
-    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'AI use log'], 'the five parts; nothing has been built yet');
+    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'Check the codebook', 'AI use log'], 'the six parts; nothing has been built yet');
     const main = await page.getByRole('main').innerText();
     h.check(/does not connect to any AI service/.test(main), 'it says that PrismQDA does not connect to an AI service');
     h.check(/Nothing is coded until you accept it/.test(main), 'and that nothing is coded until a suggestion is accepted');
@@ -384,6 +384,61 @@ export async function runAi(ctx, api) {
     await page.getByTestId('ai-run').first().waitFor();
     h.check(/A summary of 2 passages in 2 points/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the summary in a line of its own');
     for (const id of made) await rpc('coding.remove', { id });
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
+  await S('a model checks the codebook, and a finding changes no code', async () => {
+    // An earlier step took AI access out of every packet; a check needs two codes to compare.
+    await rpc('code.update', { id: (await codeNamed('AI access')).id, ai_suggestible: true });
+    const before = JSON.stringify((await rpc('code.list')).map((c) => [c.id, c.version]));
+    await page.reload();
+    const back = page.getByRole('button', { name: 'Back to the coding workspace' }).first();
+    if (await back.isVisible()) await back.click();
+    await codeRow('AI cost').first().click();
+    await page.getByRole('button', { name: 'More code actions' }).click();
+    await page.getByRole('menuitem', { name: 'Check the codebook with a model…' }).click();
+    await page.getByTestId('ai-codebook-tab').waitFor();
+    h.equal(await page.getByTestId('ai-codebook-branch').inputValue(), '', 'a code with nothing under it opens the check of the whole codebook');
+    await page.getByTestId('ai-codebook-gaps').waitFor();
+    h.check(/AI access has no definition/.test(await page.getByTestId('ai-codebook-gaps').innerText()), 'what rules find without a model is shown first');
+    await page.getByTestId('ai-codebook-tab').locator('.ac-card').first().screenshot({ path: `${ctx.shots}/ai-codebook-setup.png` });
+    await page.getByTestId('ai-codebook-build').click();
+    await page.getByTestId('ai-codebook-packet-text').waitFor();
+    const text = await page.getByTestId('ai-codebook-packet-text').inputValue();
+    const label = (name) => (text.match(new RegExp(`\\[(C\\d+)\\] ${name}\\n`)) ?? [])[1];
+    const [cost, access] = [label('AI cost'), label('AI access')];
+    h.check(cost !== undefined && access !== undefined, 'the packet names each code with a label');
+    h.check(text.includes(`[${cost}] AI cost\n  Definition: Talk about money.\n  Use it when: prices or fares come up\n`), 'and says what the codebook says about it');
+    h.check(!text.includes('Fares are too high'), 'no word of a document is sent without the tick');
+    h.check(/It holds no passage of any document/.test(await page.getByTestId('ai-codebook-facts').innerText()), 'the packet says so');
+    await page.getByLabel('Which model gave this answer').fill('Model K');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { codes: [cost, access], problem: 'overlap', why: 'A far stop costs riders money too.', suggestion: 'Say in AI access that cost belongs to AI cost.' },
+      { codes: [access], problem: 'thin', why: 'There is nothing to go on.' },
+      { codes: ['C999'], problem: 'unclear', why: 'Not there.' },
+    ]));
+    await page.getByTestId('ai-codebook-send').click();
+    await page.getByTestId('ai-codebook-outcome').waitFor();
+    h.check(/1 finding was kept/.test(await page.getByTestId('ai-codebook-outcome').innerText()), 'the one finding that passes is kept');
+    const findings = page.getByTestId('ai-codebook-finding');
+    await until(async () => (await findings.count()) === 1, 'the finding to show');
+    const shown = await findings.first().innerText();
+    h.check(/Codes that overlap/.test(shown) && /AI cost, AI access/.test(shown), 'the finding names its problem and its codes');
+    h.check(/Now: Talk about money/.test(shown) && /Now: no definition/.test(shown), 'beside what each code says now');
+    h.check(/Say in AI access that cost belongs to AI cost/.test(shown) && /Nothing is put in for you/.test(shown), 'the suggested wording is shown and not put in');
+    h.check(/2 findings the check refused/.test(await page.getByTestId('ai-codebook-answer').innerText()), 'what was refused can be read');
+    h.equal(JSON.stringify((await rpc('code.list')).map((c) => [c.id, c.version])), before, 'a check changes no code');
+    await page.screenshot({ path: `${ctx.shots}/ai-codebook.png`, fullPage: true });
+    await page.getByTestId('ai-codebook-results').screenshot({ path: `${ctx.shots}/ai-codebook-findings.png` });
+    await axe('Check the codebook, with a finding');
+    await findings.first().getByTestId('ai-codebook-aside').click();
+    await until(async () => /1 finding set aside/.test(await page.getByTestId('ai-codebook-answer').innerText()), 'the finding to be set aside');
+    await page.getByText('1 finding set aside').click();
+    await findings.first().getByRole('button', { name: 'Open the code AI access' }).click();
+    await page.getByRole('heading', { level: 2, name: 'Codebook Editor' }).waitFor();
+    h.check(true, 'Open the code goes to the code in the Codebook Editor');
+    await open('log');
+    await page.getByTestId('ai-run').first().waitFor();
+    h.check(/1 finding about \d+ codes, 2 refused by the check/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the check in a line of its own');
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
 }

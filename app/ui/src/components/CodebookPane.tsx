@@ -5,7 +5,7 @@ import { abbreviations } from '../lib/labels';
 import { interpretCodebookKey } from '../lib/shortcuts';
 import { buildCodeTree, filterCodeTree, planDrop, planMove, type CodeNode, type MoveKind, type MoveResult } from '../lib/tree';
 import { announce } from '../state/announce';
-import { applyCode, findMoreLike, summarizeCode, goTo, moveCode, restoreCode, retireCode, selectCode, toggleActiveCode, toggleFavorite } from '../state/actions';
+import { applyCode, checkCodebook, findMoreLike, summarizeCode, goTo, moveCode, restoreCode, retireCode, selectCode, toggleActiveCode, toggleFavorite } from '../state/actions';
 import { appStore, useApp } from '../state/app';
 import { toApiError } from '../bridge';
 import type { CodeRow } from '../types';
@@ -174,6 +174,8 @@ export function CodebookPane() {
     if (id === 'theme') return appStore.set({ dialog: { kind: 'new-theme', codeIds: [] } });
     if (id === 'themes') return goTo('themes');
     if (id === 'show' || id === 'inactive') return;
+    // The whole codebook, or the branch of the selected code when it has codes under it.
+    if (id === 'check') return checkCodebook(selected && codes.some((c) => c.parent_id === selected.id && c.status === 'active') ? selected.id : null);
     if (!selected) return announce(t('Select a code first.'), 'assertive');
     switch (id) {
       case 'apply':
@@ -240,6 +242,7 @@ export function CodebookPane() {
                 </MenuItem>
                 <MenuItem id="like" className="menu-item" isDisabled={!selected || selected.status !== 'active'}>{t('Find more like these…')}</MenuItem>
                 <MenuItem id="summarize" className="menu-item" isDisabled={!selected || selected.status !== 'active'}>{t('Summarize with a model…')}</MenuItem>
+                <MenuItem id="check" className="menu-item">{t('Check the codebook with a model…')}</MenuItem>
                 <Separator className="menu-separator" />
                 <MenuSection
                   selectionMode="multiple"

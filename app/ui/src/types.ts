@@ -2606,7 +2606,7 @@ export interface AiRunRow {
   /** The review queue batch the run's suggestions went to, or null when none did. */
   batch: string | null;
   /** What the packet asked for: suggested codings of passages, candidate themes from the codebook (decision 168), or a second look at codings (decision 210). */
-  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code';
+  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code' | 'check_codebook';
   /** For a further answer to a packet that already had one: the run of the packet. */
   answer_of?: number | null;
 }
@@ -2765,6 +2765,87 @@ export interface AiCodeSummary {
   passages: number;
   built_at: string;
   answers: SummaryAnswer[];
+  room: number;
+}
+
+/** A check of the codebook by packet (decision 214). */
+export interface CodebookCheckArgs {
+  /** Only this code and the codes under it; the whole codebook when left out. */
+  parent_id?: number;
+  /** Up to three short coded passages go with each code. */
+  examples?: boolean;
+}
+
+/** A code that rules find wanting, without a model. */
+export interface CodebookGap {
+  code_id: number;
+  code_name: string;
+  problem: 'no_definition' | 'no_limits';
+}
+
+export type CodebookProblem = 'overlap' | 'thin' | 'no_limits' | 'unclear';
+
+export interface CodebookPacket {
+  run_id: number;
+  prompt: string;
+  codes: number;
+  characters: number;
+  examples: number;
+  /** Codes marked do not share or not for AI, kept out by name. */
+  left_out: string[];
+  gaps: CodebookGap[];
+}
+
+export interface CodebookOutcome {
+  run_id: number;
+  packet_id: number;
+  read: number;
+  findings: number;
+  rejected: AiRejected[];
+  answers: number;
+  same_as: string | null;
+}
+
+/** A code a finding names, as it is now. */
+export interface CheckedCode {
+  item: string;
+  code_id: number;
+  name: string;
+  status: 'active' | 'merged' | 'retired' | 'deleted';
+  definition: string;
+  inclusion_criteria: string;
+  exclusion_criteria: string;
+  /** The name or definition changed after the packet was built. */
+  changed: boolean;
+}
+
+export interface CheckFinding {
+  key: string;
+  problem: CodebookProblem;
+  why: string;
+  /** A wording the model suggests; never put in by itself. */
+  suggestion: string;
+  codes: CheckedCode[];
+  set_aside: boolean;
+}
+
+export interface CheckAnswer {
+  run_id: number;
+  label: string;
+  model: string;
+  created_at: string;
+  findings: CheckFinding[];
+  refused: AiRejected[];
+}
+
+export interface CodebookCheck {
+  packet_id: number;
+  codes: number;
+  examples: boolean;
+  branch: string | null;
+  built_at: string;
+  gaps: CodebookGap[];
+  answers: CheckAnswer[];
   room: number;
 }
 
@@ -3954,6 +4035,11 @@ export interface Commands {
   'ai.summary_packet': { args: SummaryArgs; result: SummaryPacket };
   'ai.summary_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: SummaryOutcome };
   'ai.summary': { args: { run_id: number }; result: AiCodeSummary };
+  'ai.codebook_gaps': { args: { parent_id?: number }; result: CodebookGap[] };
+  'ai.codebook_packet': { args: CodebookCheckArgs; result: CodebookPacket };
+  'ai.codebook_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: CodebookOutcome };
+  'ai.codebook_check': { args: { run_id: number }; result: CodebookCheck };
+  'ai.codebook_aside': { args: { run_id: number; key: string; aside: boolean }; result: CodebookCheck };
   'ai.runs': { args: Record<string, never>; result: AiRunRow[] };
   'ai.run': { args: { id: number }; result: AiRunDetail };
   'ai.disclosure': { args: Record<string, never>; result: { text: string } };

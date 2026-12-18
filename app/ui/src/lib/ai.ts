@@ -1,7 +1,7 @@
 // AI through prompt packets: turning the form into a request, and saying in words what a packet holds, what was left out of it,
 // and what became of an answer. Plain functions, so they can be tested without a screen.
 
-import type { AiAnswerOutcome, AiCodeSummary, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, SummaryOutcome, SummaryPacket } from '../types';
+import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, SummaryOutcome, SummaryPacket } from '../types';
 import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
@@ -103,6 +103,11 @@ function answerSentences(o: { answers: number; same_as: string | null }): string
 
 /** One line for a run in the log. */
 export function runLine(r: AiRunRow): string {
+  if (r.task === 'check_codebook') {
+    if (!r.answered) return t('{codes} sent for a check of the codebook; no answer pasted yet', { codes: tn(r.passages, { one: '{count} code', other: '{count} codes' }) });
+    const said = t('{findings} about {codes}', { findings: tn(r.suggested, { one: '{count} finding', other: '{count} findings' }), codes: tn(r.passages, { one: '{count} code', other: '{count} codes' }) });
+    return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
+  }
   if (r.task === 'summarize_code') {
     if (!r.answered) return t('{passages} of one code sent for a summary; no answer pasted yet', { passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }) });
     const said = t('A summary of {passages} in {points}', { passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }), points: tn(r.suggested, { one: '{count} point', other: '{count} points' }) });
@@ -350,4 +355,68 @@ export function summaryText(s: Pick<AiCodeSummary, 'code_name' | 'passages'>, a:
     for (const q of p.quotes) lines.push(`    “${q.text}” (${q.source_name})`);
   }
   return lines.join('\n');
+}
+
+// ---------------------------------------------------------------- a check of the codebook (decision 214)
+
+export interface CodebookSetup {
+  /** The code whose branch is checked; the whole codebook when none. */
+  branch: number | null;
+  /** Up to three short coded passages go with each code. */
+  examples: boolean;
+}
+
+export function emptyCodebookSetup(): CodebookSetup {
+  return { branch: null, examples: false };
+}
+
+export function codebookArgs(s: CodebookSetup): CodebookCheckArgs {
+  const args: CodebookCheckArgs = {};
+  if (s.branch !== null) args.parent_id = s.branch;
+  if (s.examples) args.examples = true;
+  return args;
+}
+
+/** What a codebook packet holds and what was kept out of it. */
+export function codebookSentences(p: CodebookPacket): string[] {
+  const out = [t('The packet has {codes}, {characters} in all.', { codes: tn(p.codes, { one: '{count} code', other: '{count} codes' }), characters: tn(p.characters, { one: '{count} character', other: '{count} characters' }) })];
+  out.push(p.examples > 0
+    ? t('It holds {count} as examples of how the codes were used.', { count: tn(p.examples, { one: '{count} coded passage', other: '{count} coded passages' }) })
+    : t('It holds no passage of any document.'));
+  if (p.left_out.length > 0) out.push(tn(p.left_out.length, { one: '{count} code marked do not share or not for AI was left out: {names}.', other: '{count} codes marked do not share or not for AI were left out: {names}.' }, { names: p.left_out.join(', ') }));
+  return out;
+}
+
+/** What became of a pasted check. */
+export function codebookOutcomeSentences(o: CodebookOutcome): string[] {
+  const out: string[] = [];
+  if (o.findings > 0) out.push(t('{findings} kept. Nothing in the codebook was changed; each finding waits for you to read it.', { findings: tn(o.findings, { one: '{count} finding was', other: '{count} findings were' }) }));
+  else out.push(o.read === 0 ? t('The model found nothing to say about the codebook.') : t('No finding was kept.'));
+  if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} finding was refused by the check.', other: '{count} findings were refused by the check.' }));
+  out.push(...answerSentences(o));
+  return out;
+}
+
+/** The name of a problem a finding names. */
+export function problemLabel(p: CodebookProblem): string {
+  switch (p) {
+    case 'overlap':
+      return t('Codes that overlap');
+    case 'thin':
+      return t('Too thin to apply');
+    case 'no_limits':
+      return t('Limits that leave room');
+    case 'unclear':
+      return t('Unclear');
+  }
+}
+
+/** One gap rules found. */
+export function gapLabel(g: CodebookGap): string {
+  return g.problem === 'no_definition' ? t('{name} has no definition.', { name: g.code_name }) : t('{name} says nothing about when not to use it.', { name: g.code_name });
+}
+
+/** One refused finding. */
+export function refusedFindingLine(r: { number: number; code?: string | null; why: string }): string {
+  return t('Finding {number}: {why}.', { number: r.number, why: r.why });
 }

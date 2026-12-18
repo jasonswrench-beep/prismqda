@@ -198,3 +198,30 @@ fn a_code_is_summarized_by_packet_and_only_quotations_found_are_kept() {
     assert_eq!(ok(&mut a, "coding.list", json!({ "source_id": source })), before, "a summary changes no coding");
     assert!(!err(&mut a, "ai.summary_packet", json!({})).message.is_empty(), "a code must be named");
 }
+
+#[test]
+fn the_codebook_is_checked_by_packet_and_nothing_in_it_changes() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, _, cost, access) = setup(&dir);
+    let gaps = ok(&mut a, "ai.codebook_gaps", json!({}));
+    assert_eq!(gaps.as_array().map(Vec::len), Some(2), "Cost has no limits and Access no definition: {gaps}");
+    let packet = ok(&mut a, "ai.codebook_packet", json!({}));
+    assert_eq!((packet["codes"].as_i64(), packet["examples"].as_i64()), (Some(2), Some(0)));
+    let run = packet["run_id"].as_i64().unwrap();
+    let answer = json!([
+        { "codes": ["C1", "C2"], "problem": "overlap", "why": "Both are about getting there.", "suggestion": "" },
+        { "codes": ["C7"], "problem": "unclear", "why": "Not in the packet." },
+    ]);
+    let out = ok(&mut a, "ai.codebook_answer", json!({ "run_id": run, "model": "One", "answer": answer.to_string() }));
+    assert_eq!((out["findings"].as_i64(), out["rejected"].as_array().map(Vec::len)), (Some(1), Some(1)));
+    let check = ok(&mut a, "ai.codebook_check", json!({ "run_id": run }));
+    let key = check["answers"][0]["findings"][0]["key"].as_str().unwrap().to_string();
+    let check = ok(&mut a, "ai.codebook_aside", json!({ "run_id": run, "key": key, "aside": true }));
+    assert_eq!(check["answers"][0]["findings"][0]["set_aside"], true);
+    let codes = ok(&mut a, "code.list", json!({}));
+    for id in [cost, access] {
+        let c = codes.as_array().unwrap().iter().find(|c| c["id"] == id).unwrap();
+        assert_eq!(c["version"], 1, "a check changes no code");
+    }
+    assert!(!err(&mut a, "ai.codebook_aside", json!({ "run_id": run, "key": "9.9", "aside": true })).message.is_empty());
+}

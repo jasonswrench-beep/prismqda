@@ -3641,8 +3641,38 @@ button.primary[data-pressed] {
 .ai-quotes blockquote {
   margin: 0 0 0.15rem;
 }
-.ai-check input {
-  margin-inline-end: 0.3rem;
+.ai-gaps {
+  margin: 0.6rem 0;
+}
+.ai-gap-list,
+.ai-findings,
+.ai-finding-codes {
+  margin: 0 0 0.6rem;
+  padding-inline-start: 1.2rem;
+}
+.ai-findings > li + li {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--bk-card-line);
+}
+.ai-finding p {
+  margin: 0 0 0.35rem;
+}
+.ai-finding-codes > li + li {
+  margin-top: 0.35rem;
+}
+.ai-code-name {
+  font-weight: 600;
+}
+.ai-code-now {
+  display: block;
+  margin-inline-start: 0.2rem;
+}
+.ai-suggestion {
+  margin: 0.4rem 0;
+}
+.ai-suggestion blockquote {
+  margin: 0.2rem 0;
 }
 @media (max-width: 60rem) {
   .ai-log-grid {

@@ -166,7 +166,8 @@ pub struct AiRunRow {
     /// The review queue batch the run's suggestions went to, when any did.
     pub batch: Option<String>,
     /// What the packet asked for: `code_with_codebook` (suggested codings of passages), `suggest_themes` (candidate themes from the codebook),
-    /// `review_codings` (a second look at codings the person made), or `summarize_code` (a summary of one code's passages).
+    /// `review_codings` (a second look at codings the person made), `summarize_code` (a summary of one code's passages), or
+    /// `check_codebook` (findings about the codebook itself).
     pub task: String,
     /// For a further answer to a packet that already had one: the run of the packet. The same text went to another model.
     pub answer_of: Option<i64>,
@@ -597,6 +598,9 @@ impl Project {
         if serde_json::from_str::<Value>(&settings_json).is_ok_and(|s| s["task"] == "summarize_code") {
             return Err(Error::Invalid("this packet asked for a summary of a code; paste its answer on the Summarize a code tab".to_string()));
         }
+        if serde_json::from_str::<Value>(&settings_json).is_ok_and(|s| s["task"] == "check_codebook") {
+            return Err(Error::Invalid("this packet asked for a check of the codebook; paste its answer on the Check the codebook tab".to_string()));
+        }
         let had = self.check_room(self.packet_root(run_id)?, another)?;
         let model = model.trim();
         if model.is_empty() {
@@ -849,6 +853,7 @@ impl Project {
         let theme_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.task == "suggest_themes").collect();
         let review_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "review_codings").collect();
         let summary_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "summarize_code").collect();
+        let codebook_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "check_codebook").collect();
         // A further answer is the same packet taken to another model, so it is counted as an answer and not as a packet.
         let packets = runs.iter().filter(|r| r.answer_of.is_none()).count();
         let compared = answered.iter().filter_map(|r| r.answer_of).collect::<HashSet<i64>>().len();
@@ -867,7 +872,7 @@ impl Project {
         Ok(format!(
             "AI was used in this project only through prompt packets: PrismQDA built each packet of passages and codes, and the researcher took it to a model of their own choice and pasted the answer back; the program sent nothing itself. {} packet{} {} built {when}; {} {} answered{}. \
              The answers held {} suggested codings, of which {} passed a check that every passage and code was in the packet and every quoted word was in its passage. The researcher accepted {} and rejected {}; {} still wait. \
-             A coding made from an accepted suggestion keeps the origin \"AI suggestion accepted\" in the project, and each run keeps the exact packet, the model's answer, and the researcher's decisions.{}{}{}{}{}",
+             A coding made from an accepted suggestion keeps the origin \"AI suggestion accepted\" in the project, and each run keeps the exact packet, the model's answer, and the researcher's decisions.{}{}{}{}{}{}",
             packets,
             if packets == 1 { "" } else { "s" },
             if packets == 1 { "was" } else { "were" },
@@ -923,7 +928,23 @@ impl Project {
                     summary_runs.iter().map(|r| r.suggested).sum::<usize>(),
                 )
             },
+            if codebook_runs.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    " Packets were also used to check the codebook itself: {} (from {}) made {} findings about codes that overlap, are too thin to apply, or are unclear. These packets held the codes and their definitions{}. A finding changed nothing; any change to a code was written by the researcher.",
+                    if codebook_runs.len() == 1 { "1 answer".to_string() } else { format!("{} answers", codebook_runs.len()) },
+                    names_of(&codebook_runs),
+                    codebook_runs.iter().map(|r| r.suggested).sum::<usize>(),
+                    if self.codebook_packets_with_examples()? > 0 { ", and some held up to three coded passages for each code" } else { " and no passage of any document" },
+                )
+            },
         ))
+    }
+
+    /// How many codebook packets held coded passages as examples.
+    fn codebook_packets_with_examples(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COUNT(*) FROM ai_run WHERE route = 'packet' AND json_extract(settings_json, '$.task') = 'check_codebook' AND json_extract(settings_json, '$.examples') = 1", [], |r| r.get(0))?)
     }
 
     /// How many packets were built while the list of names was applied.

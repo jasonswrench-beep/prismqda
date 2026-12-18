@@ -13,6 +13,7 @@ mod ai;
 mod ai_compare;
 mod ai_review;
 mod ai_summary;
+mod ai_codebook;
 mod autocode;
 mod calendar;
 mod case_table;
@@ -120,6 +121,7 @@ pub use pdf::{PageSizeRow, PdfAttachment, PdfData, PdfRow, SourcePdf, MAX_PDF_BY
 pub use regions::{clock, clock_pair, overlaps, NewRegion, RegionRow, Shape, MAX_POINTS, MAX_SPAN_END_MS, MIN_POINTS, MIN_SIDE, MIN_SPAN_MS};
 pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketLeftOut, PacketSpec, Rejected, MAX_ANSWERS, MAX_PASSAGES};
 pub use ai_compare::{AiComparison, ComparedAnswer, ComparedPair, ComparedRow, ComparedVoice};
+pub use ai_codebook::{CheckAnswer, CheckFinding, CheckedCode, CodebookCheck, CodebookCheckSpec, CodebookGap, CodebookOutcome, CodebookPacket, EXAMPLES_PER_CODE, MAX_CHECK_CODES, MAX_FINDINGS, PROBLEMS};
 pub use ai_summary::{AiCodeSummary, SummaryAnswer, SummaryLeftOut, SummaryOutcome, SummaryPacket, SummaryPoint, SummaryQuote, SummarySpec, MAX_SUMMARY_POINTS, MIN_QUOTE_WORDS};
 pub use ai_review::{CodingReview, ReviewAnswer, ReviewItem, ReviewLeftOut, ReviewOutcome, ReviewPacket, ReviewSpec, ReviewVoice};
 pub use autocode::{speaker_key, FoundSpan, HeadingLevel, KnownDropped, Section, SpeakerGroup, SpeakerTurn};
