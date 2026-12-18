@@ -15,6 +15,7 @@ import { Notice, plural } from '../common';
 import { CheckPicker, codeChoices, useNames } from '../explore/shared';
 import { CodeSelect } from './CodeSelect';
 import { Passage } from './Passage';
+import { RelatedWords } from './RelatedWords';
 import { num, t, tn } from '../../i18n';
 
 const METHODS: { id: AutoMethod; label: string; help: string }[] = [
@@ -30,6 +31,13 @@ const TARGETS: AutoTarget[] = ['hit', 'words', 'sentence', 'paragraph', 'unit'];
 function scopeOf(s: AutoSetup): AutoScope | null {
   const where = documentsOf(s);
   return where && s.variable && s.variable.value !== '' ? { ...where, variable: s.variable } : where;
+}
+
+/** Where to look for related words: the documents of the run, without its variable, which says where to code and not what words mean. */
+function relatedPlace(s: AutoSetup): { source_ids?: number[]; case_id?: number } | null {
+  const where = documentsOf(s);
+  if (where === null) return null;
+  return { ...(where.source_ids ? { source_ids: where.source_ids } : {}), ...(where.case_id !== undefined ? { case_id: where.case_id } : {}) };
 }
 
 function documentsOf(s: AutoSetup): AutoScope | null {
@@ -232,6 +240,7 @@ export function AutoCodeSetup() {
               <input id="ac-query" type="text" value={setup.query} onChange={(e) => update({ query: e.target.value })} aria-describedby="ac-query-help" autoComplete="off" spellCheck={false} />
               <span id="ac-query-help" className="help">{t('A word (cost), a phrase in quotes ("first day"), a pattern (welcom* or wom?n), AND, OR, NOT in capitals, cost NEAR/5 access, or /a regular expression/.')}</span>
             </div>
+            <RelatedWords query={setup.query} place={relatedPlace(setup)} onAdd={(query) => update({ query })} readOnly={readOnly} />
             <div className="field">
               <label htmlFor="ac-target">{t('Each suggestion covers')}</label>
               <select id="ac-target" value={setup.target} onChange={(e) => update({ target: e.target.value as AutoTarget })}>

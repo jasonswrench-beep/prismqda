@@ -47,6 +47,7 @@ mod themes;
 mod stem;
 mod text_analytics;
 mod text_models;
+mod related;
 mod similar;
 pub mod import;
 pub mod paths;
@@ -138,6 +139,7 @@ pub use variables::{CaseData, CaseName, CellChange, CodeMeasure, Otherwise, Reco
 pub use stat_charts::{BarCategory, BoxGroup, Chart, CurveLine, MeanGroup, Point, Subject};
 pub use statistics::{Assumption, BootstrapOptions, Category, Measure, PostHocName, Procedure, ResultGroup, RunsCut, ResultVariable, StatOptions, StatRequest, StatResult, StatTable, StatVariable, StatVariables, Status, TableCase, TableColumn, VariableKind, WeightInfo};
 pub use text_analytics::{Context, ContextSpec, Contexts, WordCount, WordForm, WordFrequencies, WordSpec};
+pub use related::{RelatedSpec, RelatedTerm, RelatedWord, RelatedWords, MAX_RELATED};
 pub use similar::{SimilarPassage, SimilarReport, SimilarSpec, MAX_SIMILAR, THIN_PROFILE};
 pub use text_models::{SentimentCounts, SentimentGroup, SentimentPassage, SentimentReport, SentimentSpec, Topic, TopicPassage, TopicReport, TopicSpec, TopicWord, MAX_TOPICS, MAX_TOPIC_PASSAGES};
 pub use adjudication::{CodeRef, CoderCodes, Decision, DecisionRow, Disagreement};

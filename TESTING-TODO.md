@@ -2,6 +2,11 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## Not released yet: related words in search (2026-12-18, decision 215)
+
+- [ ] **On a project you know,** search Auto Code for three words you have coded by hand and press *Suggest related words*. Which offered words would you add, and which make no sense? Does each word's *both near* list explain why it came up?
+- [ ] **On interviews rather than documents:** the only real test was a review of published documents. Are the lists as useful on spoken words, where people repeat themselves?
+
 ## Not released yet: a check of the codebook (2026-12-18, decision 214)
 
 - [ ] **Check a real codebook with a real chatbot,** one of thirty or more codes that you know has two codes a second coder mixed up. Does the model find that pair? How many findings are ones you would set aside at once, and how many does the check refuse?

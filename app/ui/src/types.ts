@@ -2424,6 +2424,35 @@ export interface SimilarList {
   notes: string[];
 }
 
+/** A word offered beside a search (decision 215): how many passages use it, how many of those the word searched for is not in, and
+ * (for a related word) the words both are often near. */
+export interface RelatedWord {
+  word: string;
+  passages: number;
+  without_term: number;
+  near: string[];
+}
+
+/** One plain word of a search and what is offered for it. `from` and `to` are where it is in the search, in UTF-16 code units. */
+export interface RelatedTerm {
+  term: string;
+  from: number;
+  to: number;
+  passages: number;
+  forms: RelatedWord[];
+  related: RelatedWord[];
+  note: string | null;
+}
+
+export interface RelatedWords {
+  query: string;
+  /** The search is only terms joined by OR, so a word can be added at its end. */
+  only_or: boolean;
+  terms: RelatedTerm[];
+  passages: number;
+  notes: string[];
+}
+
 export interface SpeakerGroup {
   key: string;
   label: string;
@@ -4014,6 +4043,7 @@ export interface Commands {
   undo: { args: Record<string, never>; result: UndoResult };
   'undo.next': { args: Record<string, never>; result: { next: string | null } };
   'search.run': { args: { query: string; source_ids?: number[]; limit?: number }; result: SearchResult };
+  'search.related': { args: { query: string; source_ids?: number[]; case_id?: number; limit?: number }; result: RelatedWords };
   'autocode.preview': { args: AutocodeArgs; result: AutocodePreview };
   'autocode.propose': { args: AutocodeArgs; result: AutocodeProposed };
   'autocode.similar': { args: AutocodeArgs; result: SimilarList };

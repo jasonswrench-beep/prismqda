@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6388,
+  "count": 6409,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2419"
+        "prismqda-api/src/lib.rs:2423"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2466"
+        "prismqda-api/src/lib.rs:2470"
       ]
     },
     {
@@ -776,7 +776,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:107"
+        "prismqda-engine/src/search.rs:115"
       ]
     },
     {
@@ -3222,8 +3222,10 @@
         "components/ThemesView.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Summary.tsx",
+        "components/autocode/RelatedWords.tsx",
         "components/explore/Portrait.tsx",
         "lib/ai.ts",
+        "lib/autocode.ts",
         "lib/eventWording.ts"
       ]
     },
@@ -4020,6 +4022,16 @@
       },
       "files": [
         "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "{count} words are offered. Tick the ones to add.",
+      "forms": {
+        "one": "{count} word is offered. Tick the ones to add.",
+        "other": "{count} words are offered. Tick the ones to add."
+      },
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -6448,6 +6460,17 @@
       ]
     },
     {
+      "id": "{passages}, {without} without {term}",
+      "blanks": [
+        "passages",
+        "without",
+        "term"
+      ],
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
       "id": "{path} is not a PDF",
       "blanks": [
         "path"
@@ -6737,7 +6760,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2802",
+        "prismqda-api/src/lib.rs:2806",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -7063,7 +7086,17 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2925"
+        "prismqda-api/src/lib.rs:2929"
+      ]
+    },
+    {
+      "id": "{term}, in {passages}",
+      "blanks": [
+        "term",
+        "passages"
+      ],
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -9208,7 +9241,7 @@
       "id": "a parenthesis is not closed",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:204"
+        "prismqda-engine/src/search.rs:248"
       ]
     },
     {
@@ -9363,7 +9396,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2774"
+        "prismqda-api/src/lib.rs:2778"
       ]
     },
     {
@@ -9519,14 +9552,14 @@
       "id": "a quotation mark is not closed",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:71"
+        "prismqda-engine/src/search.rs:79"
       ]
     },
     {
       "id": "a quoted phrase is empty",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:212"
+        "prismqda-engine/src/search.rs:256"
       ]
     },
     {
@@ -9646,14 +9679,14 @@
       "id": "a regular expression is empty",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:218"
+        "prismqda-engine/src/search.rs:262"
       ]
     },
     {
       "id": "a regular expression is not closed with a second /",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:80"
+        "prismqda-engine/src/search.rs:88"
       ]
     },
     {
@@ -9753,7 +9786,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:229"
+        "prismqda-engine/src/search.rs:273"
       ]
     },
     {
@@ -9763,7 +9796,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:222"
+        "prismqda-engine/src/search.rs:266"
       ]
     },
     {
@@ -9800,14 +9833,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2767"
+        "prismqda-api/src/lib.rs:2771"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2845"
+        "prismqda-api/src/lib.rs:2849"
       ]
     },
     {
@@ -10029,7 +10062,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:596"
+        "prismqda-engine/src/search.rs:640"
       ]
     },
     {
@@ -10130,6 +10163,12 @@
       "id": "A Word file for each student to read: how their coding compares with yours, and the passages where their codes were not yours, with the words of each, yours and theirs. A student’s file holds their name and nobody else’s. It is made by name, even when the review above is set to call the students by number.",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "A word is offered because the documents use it near the same words as the word you search for. That is often a word of like meaning, and sometimes its opposite or a word of the same kind. Nothing is added until you tick it.",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -10444,12 +10483,42 @@
       ]
     },
     {
+      "id": "Add {count} words to the search",
+      "forms": {
+        "one": "Add {count} word to the search",
+        "other": "Add {count} words to the search"
+      },
+      "files": [
+        "components/autocode/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "Add {term} to the list",
       "blanks": [
         "term"
       ],
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Add {word}, another form of {term}",
+      "blanks": [
+        "word",
+        "term"
+      ],
+      "files": [
+        "components/autocode/RelatedWords.tsx"
+      ]
+    },
+    {
+      "id": "Add {word}, used like {term}",
+      "blanks": [
+        "word",
+        "term"
+      ],
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -10911,6 +10980,19 @@
       ],
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Added {count} words to the search: {query}",
+      "forms": {
+        "one": "Added {count} word to the search: {query}",
+        "other": "Added {count} words to the search: {query}"
+      },
+      "blanks": [
+        "query"
+      ],
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -12263,6 +12345,16 @@
       ]
     },
     {
+      "id": "ask for from 1 to {MAX_RELATED} related words",
+      "blanks": [
+        "MAX_RELATED"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/related.rs:138"
+      ]
+    },
+    {
       "id": "ask for from 1 to {MAX_SIMILAR} passages",
       "blanks": [
         "MAX_SIMILAR"
@@ -12867,6 +12959,15 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/concept_map.rs:383"
+      ]
+    },
+    {
+      "id": "both near {words}",
+      "blanks": [
+        "words"
+      ],
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -13485,7 +13586,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2555"
+        "prismqda-api/src/lib.rs:2559"
       ]
     },
     {
@@ -13496,10 +13597,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2151",
         "prismqda-api/src/lib.rs:2155",
-        "prismqda-api/src/lib.rs:2162",
-        "prismqda-api/src/lib.rs:2166"
+        "prismqda-api/src/lib.rs:2159",
+        "prismqda-api/src/lib.rs:2166",
+        "prismqda-api/src/lib.rs:2170"
       ]
     },
     {
@@ -13510,7 +13611,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2809"
+        "prismqda-api/src/lib.rs:2813"
       ]
     },
     {
@@ -13532,7 +13633,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2949"
+        "prismqda-api/src/lib.rs:2953"
       ]
     },
     {
@@ -13543,7 +13644,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2946"
+        "prismqda-api/src/lib.rs:2950"
       ]
     },
     {
@@ -15320,6 +15421,12 @@
       "id": "Choose what to send",
       "files": [
         "components/ai/Packet.tsx"
+      ]
+    },
+    {
+      "id": "Choose where to look first.",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -19143,6 +19250,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/statistics.rs:1532"
+      ]
+    },
+    {
+      "id": "Each word goes beside the word it was offered for, joined with OR, so the rest of the search keeps its meaning.",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -24431,6 +24544,7 @@
         "components/MediaPlayer.tsx",
         "components/PrivacyView.tsx",
         "components/TextAnalyticsView.tsx",
+        "components/autocode/RelatedWords.tsx",
         "components/team/Coach.tsx",
         "components/team/Merge.tsx"
       ]
@@ -27202,6 +27316,12 @@
       ]
     },
     {
+      "id": "No related word was found.",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "No research question has been recorded for this project yet.",
       "files": [
         "components/Dashboard.tsx"
@@ -29518,6 +29638,12 @@
       "id": "Other codes only",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "Other forms the search does not find",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -34214,21 +34340,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2169"
+        "prismqda-api/src/lib.rs:2173"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2137"
+        "prismqda-api/src/lib.rs:2141"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2908"
+        "prismqda-api/src/lib.rs:2912"
       ]
     },
     {
@@ -36307,6 +36433,12 @@
       ]
     },
     {
+      "id": "Suggest related words",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "Suggested by {model}",
       "blanks": [
         "model"
@@ -36952,7 +37084,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:141"
+        "prismqda-engine/src/search.rs:185"
       ]
     },
     {
@@ -37308,7 +37440,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2668"
+        "prismqda-api/src/lib.rs:2672"
       ]
     },
     {
@@ -37526,14 +37658,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2480"
+        "prismqda-api/src/lib.rs:2484"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2478"
+        "prismqda-api/src/lib.rs:2482"
       ]
     },
     {
@@ -38384,7 +38516,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2462"
+        "prismqda-api/src/lib.rs:2466"
       ]
     },
     {
@@ -38746,7 +38878,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2929",
+        "prismqda-api/src/lib.rs:2933",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -38776,7 +38908,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2888"
+        "prismqda-api/src/lib.rs:2892"
       ]
     },
     {
@@ -39227,7 +39359,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2130"
+        "prismqda-api/src/lib.rs:2134"
       ]
     },
     {
@@ -40433,14 +40565,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2456"
+        "prismqda-api/src/lib.rs:2460"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2454"
+        "prismqda-api/src/lib.rs:2458"
       ]
     },
     {
@@ -40663,7 +40795,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2890",
+        "prismqda-api/src/lib.rs:2894",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -40851,7 +40983,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2689"
+        "prismqda-api/src/lib.rs:2693"
       ]
     },
     {
@@ -41129,14 +41261,14 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2430"
+        "prismqda-api/src/lib.rs:2434"
       ]
     },
     {
       "id": "the search ends where a term was expected",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:223"
+        "prismqda-engine/src/search.rs:267"
       ]
     },
     {
@@ -41146,7 +41278,14 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:263"
+        "prismqda-engine/src/search.rs:307"
+      ]
+    },
+    {
+      "id": "the search has no plain word to find related words for; a phrase, a pattern with * or ?, and a regular expression are left as they are",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/related.rs:143"
       ]
     },
     {
@@ -42258,6 +42397,12 @@
       ]
     },
     {
+      "id": "The words to find have changed since these were offered. Press Suggest related words again.",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "The words were read, but the pages of this PDF were not kept, so an area of a page cannot be coded: {why}.",
       "blanks": [
         "why"
@@ -42711,7 +42856,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2534"
+        "prismqda-api/src/lib.rs:2538"
       ]
     },
     {
@@ -42864,7 +43009,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:600"
+        "prismqda-engine/src/search.rs:644"
       ]
     },
     {
@@ -43307,7 +43452,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2779"
+        "prismqda-api/src/lib.rs:2783"
       ]
     },
     {
@@ -43356,14 +43501,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2164"
+        "prismqda-api/src/lib.rs:2168"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2153"
+        "prismqda-api/src/lib.rs:2157"
       ]
     },
     {
@@ -43373,7 +43518,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2771"
+        "prismqda-api/src/lib.rs:2775"
       ]
     },
     {
@@ -43383,7 +43528,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2699"
+        "prismqda-api/src/lib.rs:2703"
       ]
     },
     {
@@ -43473,7 +43618,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2785"
+        "prismqda-api/src/lib.rs:2789"
       ]
     },
     {
@@ -44111,7 +44256,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2681"
+        "prismqda-api/src/lib.rs:2685"
       ]
     },
     {
@@ -44364,6 +44509,12 @@
       "id": "Tick the suggestions to add first.",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Tick words to add them",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -44916,6 +45067,12 @@
       ]
     },
     {
+      "id": "Type a word to find first, then look for related words.",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "Type a word, or the words of a phrase, to look for.",
       "files": [
         "components/TextAnalyticsView.tsx"
@@ -44956,7 +45113,7 @@
       "id": "type something to search for",
       "engine": true,
       "files": [
-        "prismqda-engine/src/search.rs:258"
+        "prismqda-engine/src/search.rs:302"
       ]
     },
     {
@@ -45859,6 +46016,12 @@
       ],
       "files": [
         "components/CodebookEditor.tsx"
+      ]
+    },
+    {
+      "id": "Used in the same places, most alike first",
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {
@@ -47307,6 +47470,15 @@
       "id": "Words either side",
       "files": [
         "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "Words for {term}",
+      "blanks": [
+        "term"
+      ],
+      "files": [
+        "components/autocode/RelatedWords.tsx"
       ]
     },
     {

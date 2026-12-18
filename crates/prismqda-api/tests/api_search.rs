@@ -43,6 +43,24 @@ fn searching_returns_hits_with_offsets_and_honors_filters() {
 }
 
 #[test]
+fn related_words_are_offered_for_a_search_and_nothing_changes() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, _source, _code) = setup(&dir);
+    let r = ok(&mut a, "search.related", json!({ "query": "cost OR access" }));
+    assert_eq!(r["only_or"], true);
+    assert_eq!(r["passages"], 6, "one passage for each sentence");
+    assert_eq!(r["terms"].as_array().unwrap().len(), 2);
+    assert_eq!((r["terms"][1]["term"].as_str(), r["terms"][1]["from"].as_i64(), r["terms"][1]["to"].as_i64()), (Some("access"), Some(8), Some(14)));
+    // Six sentences are too little text to say what a word is like, and the answer says so.
+    assert!(r["terms"][0]["note"].as_str().unwrap().contains("too few"));
+    assert_eq!(ok(&mut a, "search.related", json!({ "query": "cost AND access", "limit": 3 }))["only_or"], false);
+    assert_eq!(err(&mut a, "search.related", json!({ "query": "cost*" })).code, "invalid");
+    assert_eq!(err(&mut a, "search.related", json!({ "query": "cost", "limit": 31 })).code, "invalid");
+    assert_eq!(err(&mut a, "search.related", json!({})).code, "bad_args");
+    assert_eq!(ok(&mut a, "proposal.list", json!({ "status": "pending" })).as_array().unwrap().len(), 0);
+}
+
+#[test]
 fn autocode_suggests_then_a_person_decides() {
     let dir = TempDir::new().unwrap();
     let (mut a, source, code) = setup(&dir);

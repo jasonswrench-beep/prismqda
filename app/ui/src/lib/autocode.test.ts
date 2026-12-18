@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AutocodePreview, BatchSummary, SimilarList } from '../types';
-import { batchLine, belongsTo, buildArgs, describeOutcome, emptySetup, similarSentences, moveEnd, moveStart, pieces, previewSentences, readback, setupKey, snippet, spanOf, windowOf, windowParts, type AutoSetup, type Names } from './autocode';
+import { batchLine, belongsTo, buildArgs, relatedCounts, widenQuery, describeOutcome, emptySetup, similarSentences, moveEnd, moveStart, pieces, previewSentences, readback, setupKey, snippet, spanOf, windowOf, windowParts, type AutoSetup, type Names } from './autocode';
 
 const names: Names = {
   code: (id) => ({ 1: 'Cost', 2: 'Access' })[id] ?? `code ${id}`,
@@ -200,4 +200,22 @@ test('a list of passages like the coded ones is told as facts, and says when it 
     'These are the first 50 of 60 that share some of their words, closest first.',
   ]);
   assert.equal(similarSentences({ ...list, matched: 0, passages: [] }).at(-1), 'No passage shares any of their words.');
+});
+
+test('ticked words are added to a search so that it still means what it said', () => {
+  const term = (t: string, from: number) => ({ term: t, from, to: from + t.length, passages: 1, forms: [], related: [], note: null });
+  // Terms joined by OR take the words at the end, once each, in the order of the words they were offered for.
+  const or = { only_or: true, terms: [term('cost', 0), term('fare', 8)] };
+  assert.equal(widenQuery('cost OR fare ', or, { 0: ['price', 'costs'], 1: ['ticket', 'price'] }), 'cost OR fare OR price OR costs OR ticket');
+  assert.equal(widenQuery('cost OR fare', or, {}), 'cost OR fare');
+  // A word already in the search is not added again, whatever its case.
+  assert.equal(widenQuery('cost OR fare', or, { 0: ['Fare'] }), 'cost OR fare');
+  // Any other search has each word widened where it is, the later ones first so the places stay right.
+  const and = { only_or: false, terms: [term('cost', 0), term('access', 9)] };
+  assert.equal(widenQuery('cost AND access', and, { 0: ['price'], 1: ['reach', 'transport'] }), '(cost OR price) AND (access OR reach OR transport)');
+  assert.equal(widenQuery('cost AND access', and, { 1: ['reach'] }), 'cost AND (access OR reach)');
+  // Places count UTF-16 code units, as JavaScript does: the emoji is two.
+  assert.equal(widenQuery('\u{1F600} cost', { only_or: false, terms: [term('cost', 3)] }, { 0: ['price'] }), '\u{1F600} (cost OR price)');
+  assert.equal(relatedCounts({ passages: 5, without_term: 2 }, 'fare'), '5 passages, 2 without fare');
+  assert.equal(relatedCounts({ passages: 1, without_term: 1 }, 'fare'), '1 passage, 1 without fare');
 });

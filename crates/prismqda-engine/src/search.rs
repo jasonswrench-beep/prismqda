@@ -51,11 +51,19 @@ enum Tok {
 const MAX_TERMS: usize = 40;
 
 fn lex(q: &str) -> Result<Vec<Tok>> {
+    Ok(lex_at(q)?.into_iter().map(|(t, _, _)| t).collect())
+}
+
+/// The tokens of a query, each with where it starts and ends, counted in characters.
+fn lex_at(q: &str) -> Result<Vec<(Tok, usize, usize)>> {
     let chars: Vec<char> = q.chars().collect();
     let mut toks = Vec::new();
+    let mut out = Vec::new();
     let mut i = 0;
     while i < chars.len() {
         let c = chars[i];
+        let at = i;
+        let before = toks.len();
         match c {
             c if c.is_whitespace() => i += 1,
             '(' => {
@@ -111,8 +119,44 @@ fn lex(q: &str) -> Result<Vec<Tok>> {
                 });
             }
         }
+        if toks.len() > before {
+            out.push((toks.pop().expect("a token was just added"), at, i));
+        }
     }
-    Ok(toks)
+    Ok(out)
+}
+
+/// A plain word of a query (no wildcard, not an operator), as it was typed and where it is in the query, counted in UTF-16 code units as
+/// the interface counts them.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct PlainWord {
+    pub(crate) word: String,
+    pub(crate) from: usize,
+    pub(crate) to: usize,
+}
+
+/// The plain words of a query, and whether the whole query is only terms joined by OR (so that a word can be added at its end with OR and
+/// mean what it says).
+pub(crate) fn plain_words(q: &str) -> Result<(Vec<PlainWord>, bool)> {
+    let toks = lex_at(q)?;
+    let units: Vec<usize> = std::iter::once(0).chain(q.chars().scan(0, |n, c| {
+        *n += c.len_utf16();
+        Some(*n)
+    })).collect();
+    let mut words = Vec::new();
+    for (t, from, to) in &toks {
+        if let Tok::Word(w) = t {
+            if !w.contains(['*', '?']) && w.chars().any(|c| c.is_alphanumeric()) {
+                words.push(PlainWord { word: w.clone(), from: units[*from], to: units[*to] });
+            }
+        }
+    }
+    let only_or = !toks.is_empty()
+        && toks.iter().enumerate().all(|(k, (t, _, _))| {
+            if k % 2 == 0 { matches!(t, Tok::Word(_) | Tok::Phrase(_) | Tok::Regex(_)) } else { *t == Tok::Or }
+        })
+        && toks.len() % 2 == 1;
+    Ok((words, only_or))
 }
 
 /// A word with `*` (any letters) and `?` (one letter) becomes a pattern that must match whole words.

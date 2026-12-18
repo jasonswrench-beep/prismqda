@@ -1,6 +1,6 @@
 # Five ideas for coding with a model's help, and for finding text, 2026-12-16
 
-What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started.
+What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, idea 7 is built and idea 6 is built in part.
 
 The rules that hold for all five:
 
@@ -78,7 +78,7 @@ Added 2026-12-17, after the feature list was gone through a second time. In the 
 | | Idea | Needs a model | What it would be |
 | --- | --- | --- | --- |
 | 6 | Summaries of coded passages or search results | Yes, by packet | **Built for one code's passages** (decision 213, 2026-12-18): every quotation is checked word for word and opens at its place; a point with none found is refused. Not built yet: a summary of a search, and a comparison of groups by a variable. |
-| 7 | Related words in search | No | Words the project's own documents use in similar places, offered beside a search and added only when ticked. Can share the passage weighting of idea 4. |
+| 7 | Related words in search | No | **Built** (decision 215, 2026-12-18) in Auto Code's *Words to find*: for each plain word, its other forms the search misses, then the words used near the same words (positive PMI over a window of five, cosine), each with its counts and the words both are near, added only when ticked. Not built yet: the same beside the search box (Ctrl+K) and in Keywords in context. |
 | 8 | Pasting a block of cells into the Data editor | No | Cells copied from a spreadsheet, shown before they are saved, refused where the variable cannot hold them, and one step to undo. |
 | 9 | Codebooks suggested by several models | Yes, by packet | Each model proposes codes from the same passages, and the person chooses which to keep. Builds on idea 1. |
 | 10 | Whole-document coding | Yes, by packet | A model reads a full interview before it suggests codes. To settle first: a long document may not fit in one packet. |

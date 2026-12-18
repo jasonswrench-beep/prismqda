@@ -3165,6 +3165,53 @@
   margin: 0 0 0.4rem;
   overflow-wrap: anywhere;
 }
+/* Related words (decision 215): for each word of the search, its other forms and the words used in the same places, each with a box. */
+.ac-related {
+  margin: 0 0 0.8rem;
+}
+.ac-related .actions {
+  margin: 0.3rem 0;
+}
+.ac-related-found {
+  margin-top: 0.5rem;
+  padding: 0.5rem 0.8rem;
+  border-inline-start: 3px solid var(--line-strong);
+}
+.ac-related-found.stale .ac-related-term {
+  opacity: 0.55;
+}
+.ac-related-term {
+  margin: 0.6rem 0;
+}
+.ac-related-head {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.ac-related-kind {
+  margin: 0.4rem 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.ac-related-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ac-related-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem 0.6rem;
+  padding: 0.15rem 0;
+}
+.ac-related-list .muted {
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+}
+.ac-related-word {
+  font-weight: 600;
+}
 .ac-passage {
   margin: 0.3rem 0;
   line-height: 1.6;

@@ -1,7 +1,7 @@
 // Auto Code: turning the setup form into a request, saying in words what a run will do, and moving the edges of a
 // suggestion by whole words. All of it is plain functions so it can be tested without a screen.
 
-import type { AutocodeArgs, AutocodePreview, AutoMethod, AutoTarget, BatchSummary, ProposalRow, SimilarList, SpeakerChoiceArg, VariableIs } from '../types';
+import type { AutocodeArgs, AutocodePreview, AutoMethod, AutoTarget, BatchSummary, ProposalRow, RelatedWords, SimilarList, SpeakerChoiceArg, VariableIs } from '../types';
 import { num, t, tn } from '../i18n';
 
 /** What the person chose for one speaker. */
@@ -211,6 +211,45 @@ export function similarSentences(r: SimilarList): string[] {
   if (r.already_rejected > 0) out.push(tn(r.already_rejected, { one: '{count} was rejected before, so it is left out.', other: '{count} were rejected before, so they are left out.' }));
   out.push(r.passages.length === 0 ? t('No passage shares any of their words.') : r.matched > r.passages.length ? t('These are the first {count} of {matched} that share some of their words, closest first.', { count: num(r.passages.length), matched: num(r.matched) }) : tn(r.passages.length, { one: '{count} passage shares some of their words.', other: '{count} passages share some of their words, closest first.' }));
   return out;
+}
+
+/**
+ * The search with the ticked words added (decision 215), keyed by which word of the search each was offered for. A search that is only
+ * terms joined by OR takes them at its end; any other has each word it names widened in place, so `cost AND access` becomes
+ * `(cost OR price) AND access` and still means what it said. A word is added once, and a word already in the search is not added again.
+ */
+export function widenQuery(query: string, related: Pick<RelatedWords, 'only_or' | 'terms'>, ticked: Record<number, string[]>): string {
+  const have = new Set(related.terms.map((x) => x.term.toLowerCase()));
+  const seen = new Set<string>();
+  const fresh = (words: string[]) =>
+    words.filter((w) => {
+      const k = w.toLowerCase();
+      if (have.has(k) || seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  const order = related.terms.map((_, i) => i);
+  if (related.only_or) {
+    const all = fresh(order.flatMap((i) => ticked[i] ?? []));
+    return all.length === 0 ? query : [query.trimEnd(), ...all].join(' OR ');
+  }
+  const adds = order.map((i) => fresh(ticked[i] ?? []));
+  let out = query;
+  for (const i of [...order].sort((a, b) => related.terms[b].from - related.terms[a].from)) {
+    const term = related.terms[i];
+    if (adds[i].length === 0) continue;
+    out = `${out.slice(0, term.from)}(${[out.slice(term.from, term.to), ...adds[i]].join(' OR ')})${out.slice(term.to)}`;
+  }
+  return out;
+}
+
+/** What a word offered would add, in a few words: how many passages use it and how many of them the word searched for is not in. */
+export function relatedCounts(w: { passages: number; without_term: number }, term: string): string {
+  return t('{passages}, {without} without {term}', {
+    passages: tn(w.passages, { one: '{count} passage', other: '{count} passages' }),
+    without: num(w.without_term),
+    term,
+  });
 }
 
 function count(n: number, one: string, many = `${one}s`): string {

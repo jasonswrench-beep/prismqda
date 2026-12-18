@@ -22,7 +22,7 @@ use std::path::PathBuf;
 
 use prismqda_engine::{
     check_backup_dir, sha256_hex, DEFAULT_KEEP_BACKUPS, AgreementRequest, CodeEdit, CoderRole, CodingMode, CrosstabSpec, Error as EngineError, ExploreScope, ImportBatch, MatrixSpec, MemoScope, NewCode, NewCoder, NewCoding, NewMemo, NewProject,
-    NewRegion, OpenOptions, Origin, Project, QuerySpec, RelationsSpec, SearchFilter, SegmentFilter, Shape, SourceType, Stratify, UnitKind,
+    NewRegion, OpenOptions, Origin, Project, QuerySpec, RelatedSpec, RelationsSpec, SearchFilter, SegmentFilter, Shape, SourceType, Stratify, UnitKind,
 };
 use prismqda_import::social::SocialMapping;
 use prismqda_import::{import_table, open_bytes, ImportError, ImportOptions, Opened, SurveyMapping, Table};
@@ -1841,6 +1841,10 @@ impl Api {
             "search.run" => {
                 let a: SearchArgs = parse(cmd, args)?;
                 to_json(&self.project()?.search(&a.query, &a.filter)?)
+            }
+            "search.related" => {
+                let a: RelatedSpec = parse(cmd, args)?;
+                to_json(&self.project()?.related_words(&a)?)
             }
             "autocode.preview" => {
                 let a: autocode::AutocodeArgs = parse(cmd, args)?;

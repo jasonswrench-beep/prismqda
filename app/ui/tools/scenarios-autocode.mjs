@@ -446,4 +446,52 @@ export async function runAutoCode(ctx, api) {
     h.check(true, 'going back to every passage of the code marks the list as an earlier one');
     h.check(coding !== undefined, 'the passage started from is a coding of Fares');
   });
+
+  await S('related words are offered beside the words to find, and only the ticked ones are added', async () => {
+    await open('setup');
+    await radio('Passages that contain words').click();
+    await lookIn('ac-like');
+    await page.getByLabel('Words to find').fill('fare');
+    const waiting = (await rpc('proposal.list', { status: 'pending' })).length;
+    await page.getByTestId('ac-related-find').click();
+    await page.getByTestId('ac-related-found').waitFor();
+    const head = (await page.getByTestId('ac-related-term').first().innerText()).replace(/\s+/g, ' ');
+    h.check(/^fare, in 5 passages/.test(head), `each word of the search is named with how many passages it is in: ${head.slice(0, 120)}`);
+    const words = page.getByTestId('ac-related-word');
+    h.check((await words.count()) > 0, 'some words are offered');
+    for (const w of await words.allInnerTexts()) {
+      h.check(/\d+ passages?, \d+ without fare/.test(w) && /both near /.test(w), `each says what it adds and the words it shares: ${w.replace(/\s+/g, ' ')}`);
+    }
+    const all = await page.getByTestId('ac-related-found').innerText();
+    h.check(/sometimes its opposite/.test(all) && /Nothing is added until you tick it/.test(all), 'the page says what the words are and that nothing is added by itself');
+    h.check(!/\d+ ?%|score/i.test(all), 'and gives no score or percent');
+    h.equal(await page.getByTestId('ac-related-add').isDisabled(), true, 'nothing can be added until a word is ticked');
+    await axe('Auto Code, related words');
+    await page.getByTestId('ac-related-found').scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `${ctx.shots}/autocode-related.png` });
+
+    const first = (await words.first().locator('.ac-related-word').innerText()).trim();
+    await words.first().locator('label').click();
+    h.equal((await page.getByTestId('ac-related-add').innerText()).trim(), 'Add 1 word to the search', 'the button counts the ticked words');
+    await page.getByTestId('ac-related-add').click();
+    h.equal(await page.getByLabel('Words to find').inputValue(), `fare OR ${first}`, 'the ticked word is added to the search with OR');
+    await page.getByTestId('ac-related-found').waitFor({ state: 'hidden' });
+    h.check(new RegExp(`Find fare OR ${first} in ac-like`).test(await page.getByTestId('ac-readback').innerText()), 'and the run is read back with it');
+
+    // A search that is more than words joined by OR has the word put beside the one it was offered for.
+    await page.getByLabel('Words to find').fill('fare AND NOT garden');
+    await page.getByTestId('ac-related-find').click();
+    await page.getByTestId('ac-related-found').waitFor();
+    await page.getByTestId('ac-related-word').first().locator('label').click();
+    await page.getByTestId('ac-related-add').click();
+    h.equal(await page.getByLabel('Words to find').inputValue(), `(fare OR ${first}) AND NOT garden`, 'the word goes beside the word it was offered for');
+
+    // Words offered for an earlier search cannot be added to a later one.
+    await page.getByTestId('ac-related-find').click();
+    await page.getByTestId('ac-related-found').waitFor();
+    await page.getByLabel('Words to find').fill('price');
+    await page.getByTestId('ac-related-stale').waitFor();
+    h.equal(await page.getByTestId('ac-related-add').isDisabled(), true, 'a changed search marks the words as offered for an earlier one');
+    h.equal((await rpc('proposal.list', { status: 'pending' })).length, waiting, 'and looking for words put nothing in the queue');
+  });
 }
