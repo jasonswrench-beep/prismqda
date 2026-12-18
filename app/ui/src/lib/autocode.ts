@@ -1,7 +1,7 @@
 // Auto Code: turning the setup form into a request, saying in words what a run will do, and moving the edges of a
 // suggestion by whole words. All of it is plain functions so it can be tested without a screen.
 
-import type { AutocodeArgs, AutocodePreview, AutoMethod, AutoTarget, BatchSummary, ProposalRow, SpeakerChoiceArg, VariableIs } from '../types';
+import type { AutocodeArgs, AutocodePreview, AutoMethod, AutoTarget, BatchSummary, ProposalRow, SimilarList, SpeakerChoiceArg, VariableIs } from '../types';
 import { num, t, tn } from '../i18n';
 
 /** What the person chose for one speaker. */
@@ -36,6 +36,9 @@ export interface AutoSetup {
   includeHeading: boolean;
   // Speakers, by the key the engine gives each speaker.
   speakers: Record<string, SpeakerSetup>;
+  // Like coded passages: start from one coding of the code (its id and the start of its words), or from all of them.
+  likeCodingId: number | null;
+  likeText: string;
 }
 
 export const MAX_AROUND = 50;
@@ -58,10 +61,15 @@ export function emptySetup(): AutoSetup {
     headingQuery: '',
     includeHeading: true,
     speakers: {},
+    likeCodingId: null,
+    likeText: '',
   };
 }
 
-export const METHOD_LABELS: Record<AutoMethod, string> = { get words() { return t('Words'); }, get speakers() { return t('Speakers'); }, get headings() { return t('Headings'); } };
+export const METHOD_LABELS: Record<AutoMethod, string> = { get words() { return t('Words'); }, get speakers() { return t('Speakers'); }, get headings() { return t('Headings'); }, get similar() { return t('Like coded passages'); } };
+
+/** How many passages *Find more like this* lists. */
+export const SIMILAR_LIMIT = 50;
 
 export const TARGET_LABELS: Record<AutoTarget, string> = {
   get hit() { return t('The matched words'); },
@@ -133,6 +141,11 @@ export function buildArgs(s: AutoSetup): { args: AutocodeArgs } | { problem: str
         args: { method: 'headings', levels: [...s.levels].sort((a, b) => a - b), include_heading: s.includeHeading, ...(q !== '' ? { heading_query: q } : {}), ...code.code, ...where.scope },
       };
     }
+    case 'similar': {
+      if (s.variable !== null) return { problem: t('Like coded passages looks in documents or a case, not where a variable has a value. Take the variable limit off.') };
+      if (s.codeMode !== 'existing' || s.codeId === null) return { problem: t('Choose the code whose passages you want more of.') };
+      return { args: { method: 'similar', code_id: s.codeId, ...(s.likeCodingId !== null ? { coding_ids: [s.likeCodingId] } : {}), ...where.scope } };
+    }
   }
 }
 
@@ -179,7 +192,25 @@ export function readback(a: AutocodeArgs, names: Names): string {
       if (query) return withHeading ? t('Suggest {codeWords} for each section under a {which} heading whose heading contains {query} {where}, with the heading itself.', { codeWords: codeWords(a, names), which, query, where }) : t('Suggest {codeWords} for each section under a {which} heading whose heading contains {query} {where}, without the heading itself.', { codeWords: codeWords(a, names), which, query, where });
       return withHeading ? t('Suggest {codeWords} for each section under a {which} heading {where}, with the heading itself.', { codeWords: codeWords(a, names), which, where }) : t('Suggest {codeWords} for each section under a {which} heading {where}, without the heading itself.', { codeWords: codeWords(a, names), which, where });
     }
+    case 'similar': {
+      const code = names.code(a.code_id ?? 0);
+      return (a.coding_ids ?? []).length > 0
+        ? t('List the passages {where} whose words are most like one passage coded {code}, and suggest {code} for the ones you tick.', { where, code })
+        : t('List the passages {where} whose words are most like the passages coded {code}, and suggest {code} for the ones you tick.', { where, code });
+    }
   }
+}
+
+/** What a list of passages like the coded ones rests on, one plain sentence per fact. */
+export function similarSentences(r: SimilarList): string[] {
+  const out: string[] = [];
+  out.push(tn(r.examples, { one: 'The list is made from {count} passage coded {code}.', other: 'The list is made from {count} passages coded {code}.' }, { code: r.code_name }));
+  if (r.against > 0) out.push(tn(r.against, { one: 'The words of {count} passage rejected for {code} count against it.', other: 'The words of {count} passages rejected for {code} count against it.' }, { code: r.code_name }));
+  out.push(tn(r.looked_at, { one: '{count} passage not coded {code} was looked at.', other: '{count} passages not coded {code} were looked at.' }, { code: r.code_name }));
+  if (r.already_waiting > 0) out.push(tn(r.already_waiting, { one: '{count} is already waiting in the review queue, so it is left out.', other: '{count} are already waiting in the review queue, so they are left out.' }));
+  if (r.already_rejected > 0) out.push(tn(r.already_rejected, { one: '{count} was rejected before, so it is left out.', other: '{count} were rejected before, so they are left out.' }));
+  out.push(r.passages.length === 0 ? t('No passage shares any of their words.') : r.matched > r.passages.length ? t('These are the first {count} of {matched} that share some of their words, closest first.', { count: num(r.passages.length), matched: num(r.matched) }) : tn(r.passages.length, { one: '{count} passage shares some of their words.', other: '{count} passages share some of their words, closest first.' }));
+  return out;
 }
 
 function count(n: number, one: string, many = `${one}s`): string {

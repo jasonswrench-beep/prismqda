@@ -1845,6 +1845,14 @@ impl Api {
                 };
                 autocode::propose(self.project()?, &a, coder)
             }
+            "autocode.similar" => {
+                let a: autocode::AutocodeArgs = parse(cmd, args)?;
+                let coder = match a.coder_id {
+                    Some(c) => c,
+                    None => self.me()?,
+                };
+                autocode::similar(self.project()?, &a, coder)
+            }
             "autocode.variables" => to_json(&self.project()?.place_variables()?),
             "autocode.speakers" => {
                 let a: autocode::ScopeArgs = parse(cmd, args)?;

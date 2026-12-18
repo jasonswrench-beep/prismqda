@@ -2339,7 +2339,7 @@ export interface SearchResult {
 
 // ---- Auto Code and the review queue
 
-export type AutoMethod = 'words' | 'speakers' | 'headings';
+export type AutoMethod = 'words' | 'speakers' | 'headings' | 'similar';
 /** What one suggestion covers when it is found by words. */
 export type AutoTarget = 'hit' | 'words' | 'sentence' | 'paragraph' | 'unit';
 
@@ -2382,6 +2382,46 @@ export interface AutocodeArgs extends AutoScope {
   new_code?: string;
   /** Suggest again what was already rejected. */
   suggest_rejected?: boolean;
+  /** Similar: start from these codings of the code only. */
+  coding_ids?: number[];
+  /** Similar: only these passages (units), the ones ticked. */
+  unit_ids?: number[];
+  /** Similar: how many passages to list. */
+  limit?: number;
+}
+
+/** A passage *Find more like this* found, in the order of the list. */
+export interface SimilarPassage {
+  rank: number;
+  unit_id: number;
+  source_id: number;
+  source_name: string;
+  start: number;
+  end: number;
+  text: string;
+  truncated: boolean;
+  before: string;
+  after: string;
+  /** The words it shares with the coded passages that count most. */
+  words: string[];
+}
+
+export interface SimilarList {
+  code_id: number;
+  code_name: string;
+  label: string;
+  /** Coded passages that made the list, and rejected ones that counted against it. */
+  examples: number;
+  against: number;
+  /** Fewer than five coded passages made the list. */
+  thin: boolean;
+  looked_at: number;
+  /** Passages with any word of the coded ones, after what was already waiting or rejected was taken out. */
+  matched: number;
+  already_waiting: number;
+  already_rejected: number;
+  passages: SimilarPassage[];
+  notes: string[];
 }
 
 export interface SpeakerGroup {
@@ -3830,6 +3870,7 @@ export interface Commands {
   'search.run': { args: { query: string; source_ids?: number[]; limit?: number }; result: SearchResult };
   'autocode.preview': { args: AutocodeArgs; result: AutocodePreview };
   'autocode.propose': { args: AutocodeArgs; result: AutocodeProposed };
+  'autocode.similar': { args: AutocodeArgs; result: SimilarList };
   'autocode.variables': { args: undefined; result: PlaceVariable[] };
   'autocode.speakers': { args: AutoScope; result: SpeakerGroup[] };
   'autocode.headings': { args: AutoScope; result: { levels: HeadingLevel[] } };

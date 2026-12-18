@@ -42,16 +42,16 @@ fn eight() -> usize {
 }
 
 /// A passage to read: a unit of a document that is text.
-struct Passage {
-    unit_id: i64,
-    source_id: i64,
-    source_name: String,
-    start: i64,
-    end: i64,
-    text: String,
+pub(crate) struct Passage {
+    pub(crate) unit_id: i64,
+    pub(crate) source_id: i64,
+    pub(crate) source_name: String,
+    pub(crate) start: i64,
+    pub(crate) end: i64,
+    pub(crate) text: String,
 }
 
-fn cut(text: &str) -> String {
+pub(crate) fn cut(text: &str) -> String {
     let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
     if text.chars().count() <= MAX_TEXT_CHARS {
         return text;
@@ -63,7 +63,7 @@ fn cut(text: &str) -> String {
 
 impl Project {
     /// The passages of the documents chosen, in reading order. A picture has no passages that count.
-    fn text_passages(&self, source_ids: &Option<Vec<i64>>, case_id: Option<i64>) -> Result<Vec<Passage>> {
+    pub(crate) fn text_passages(&self, source_ids: &Option<Vec<i64>>, case_id: Option<i64>) -> Result<Vec<Passage>> {
         let filter = SearchFilter { source_ids: source_ids.clone(), case_id, ..Default::default() };
         let mut out = Vec::new();
         for (source_id, source_name) in self.scoped_sources(&filter)? {

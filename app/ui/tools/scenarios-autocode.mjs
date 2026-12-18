@@ -7,11 +7,21 @@ import path from 'node:path';
 
 const WORDS = 'The cost was high. We stayed anyway.\n\nAccess was easy and the staff were warm. No problem at all.\n\nThe cost of access is a worry. It keeps coming up.\n';
 const TALK = 'Interviewer: How do you get to work?\nPriya: I take the train most days.\nINTERVIEWER: And the cost?\npriya: It costs a lot.\nSam: I walk.\n';
+const LIKE = [
+  'The bus fare is more than we can afford each week.',
+  'The ticket price went up and the fare is expensive now.',
+  'Money is short, and an expensive ticket means we stay home.',
+  'A cheaper fare would help; the ticket price is hard to afford.',
+  'We pay too much money for the monthly pass and the fare.',
+  'I cannot afford the train fare, the price is too high for me.',
+  'The garden by the river is lovely in spring.',
+  'Our choir sings in the old church on Sundays.',
+].join('\n\n') + '\n';
 const REPORT = '# Background\n\nPeople ride the bus.\n\n# Findings\n\nThe cost is high.\n\n## Access\n\nStops are far apart.\n\n# Next steps\n\nAsk again.\n';
 
 export async function runAutoCode(ctx, api) {
   const { h, rpc, workDir } = ctx;
-  const { page, S, axe, waitStatus } = api;
+  const { page, S, axe, waitStatus, codeRow, openCodingOptions } = api;
 
   const sourceNamed = async (name) => (await rpc('source.list')).find((s) => s.name === name);
   const codeNamed = async (name) => (await rpc('code.list')).find((c) => c.name === name);
@@ -360,5 +370,80 @@ export async function runAutoCode(ctx, api) {
     sentences = await found();
     h.check(sentences.some((s) => /^[1-9]\d* suggestions? in/.test(s)), `asked for, it is suggested again: ${sentences.join(' | ')}`);
     await page.getByTestId('ac-again').click();
+  });
+
+  await S('Find more like this lists the passages that share the coded ones\' words, and sends only the ticked ones', async () => {
+    fs.writeFileSync(path.join(workDir, 'ac-like.txt'), LIKE, 'utf8');
+    const like = (await rpc('import.run', { path: path.join(workDir, 'ac-like.txt') })).outcome.source_ids[0];
+    const fares = (await rpc('code.add', { name: 'Fares' })).id;
+    const text = (await rpc('source.get', { id: like })).text;
+    for (const para of LIKE.split('\n\n').slice(0, 5)) {
+      const start = Array.from(text.slice(0, text.indexOf(para))).length;
+      await rpc('coding.apply', { source_id: like, start, end: start + Array.from(para).length, code_id: fares });
+    }
+    await page.reload();
+    // From a code: its menu in the coding workspace.
+    const back = page.getByRole('button', { name: 'Back to the coding workspace' }).first();
+    if (await back.isVisible()) await back.click();
+    await codeRow('Fares').first().click();
+    await page.getByRole('button', { name: 'More code actions' }).click();
+    await page.getByRole('menuitem', { name: 'Find more like these…' }).click();
+    await page.getByRole('heading', { level: 2, name: 'Auto Code' }).waitFor();
+    h.equal(await page.getByTestId('ac-like-code').inputValue(), String(fares), 'Auto Code opens on Like coded passages with the code chosen');
+    const read = (await page.getByTestId('ac-readback').innerText()).replace(/\s+/g, ' ');
+    h.check(/List the passages in every document whose words are most like the passages coded Fares, and suggest Fares for the ones you tick\./.test(read), `the run is read back in words: ${read.slice(0, 200)}`);
+    h.check(/the same words, not the same meaning/.test(await page.getByRole('main').innerText()), 'the page says it finds the same words, not the same meaning');
+    await lookIn('ac-like');
+    await page.getByTestId('ac-find').click();
+    await page.getByTestId('ac-like-list').waitFor();
+    const sentences = await facts();
+    h.check(sentences[0] === 'The list is made from 5 passages coded Fares.' && sentences.includes('3 passages not coded Fares were looked at.'), `it says what the list rests on: ${sentences.join(' | ')}`);
+    h.equal(await page.getByTestId('ac-thin').count(), 0, 'five coded passages are not called too few');
+    const listed = page.getByTestId('ac-like-row');
+    h.equal(await listed.count(), 1, 'only the passage that shares their words is listed');
+    const first = (await listed.first().innerText()).replace(/\s+/g, ' ');
+    h.check(/I cannot afford the train fare/.test(first) && /shared words: [^|]*fare/.test(first), `with the words that brought it up: ${first.slice(0, 200)}`);
+    h.check(!/\d+ ?%|score/i.test(first), 'and no score or percent');
+    h.equal(await page.getByTestId('ac-send').isDisabled(), true, 'nothing is sent until a passage is ticked');
+    h.equal((await rpc('proposal.list', { status: 'pending' })).filter((p) => p.code_id === fares).length, 0, 'and the list put nothing in the queue');
+    await axe('Auto Code, passages like the coded ones');
+    await page.screenshot({ path: `${ctx.shots}/autocode-like.png`, fullPage: true });
+    await listed.first().locator('label').first().click();
+    h.check(/^Send 1 suggestion to the review queue$/.test((await page.getByTestId('ac-send').innerText()).trim()), 'the button counts what is ticked');
+    await page.getByTestId('ac-send').click();
+    await page.getByTestId('autocode-queue').waitFor();
+    await page.getByRole('heading', { level: 3, name: 'Like Fares' }).waitFor();
+    const waiting = (await rpc('proposal.list', { status: 'pending' })).filter((p) => p.code_id === fares);
+    h.equal(waiting.length, 1, 'one suggestion waits');
+    h.check(/^found like Fares: .*fare/.test(waiting[0].rationale) && waiting[0].text === 'I cannot afford the train fare, the price is too high for me.', `for the whole passage, saying why: ${waiting[0].rationale}`);
+    h.equal((await rpc('coding.list', { source_id: like })).length, 5, 'and nothing more is coded until it is accepted');
+  });
+
+  await S('Find more like this starts from one coded passage, and says when too few passages make the list', async () => {
+    await page.getByRole('button', { name: 'Back to the coding workspace' }).first().click();
+    const fares = await codeNamed('Fares');
+    const like = await sourceNamed('ac-like');
+    const coding = (await rpc('coding.list', { source_id: like.id })).find((c) => c.code_id === fares.id);
+    await codeRow('Fares').first().click();
+    await page.getByRole('button', { name: 'More code actions' }).click();
+    await page.getByRole('menuitemcheckbox', { name: 'Show passages of this code' }).click();
+    const row = page.getByRole('grid', { name: 'Retrieved Segments' }).getByRole('row').filter({ hasText: 'The bus fare' });
+    await row.first().click();
+    await page.getByTestId('coding-detail').waitFor();
+    await openCodingOptions();
+    await page.getByTestId('detail-more-like').click();
+    await page.getByTestId('ac-like-one').waitFor();
+    h.check(/Starting from one passage coded Fares: “The bus fare is more than we can afford each week\.”/.test(await page.getByTestId('ac-like-one').innerText()), 'the passage to start from is shown');
+    h.check(/most like one passage coded Fares/.test(await page.getByTestId('ac-readback').innerText()), 'and read back');
+    await page.getByTestId('ac-find').click();
+    await page.getByTestId('ac-thin').waitFor();
+    h.check(/Only 1 coded passage made this list/.test(await page.getByTestId('ac-thin').innerText()), 'one passage is called too few');
+    h.check((await facts()).some((f) => /^1 is already waiting in the review queue/.test(f)), 'and the one waiting from before is left out');
+    await axe('Auto Code, passages like one coded passage');
+    await page.getByTestId('ac-like-all').click();
+    await page.getByTestId('ac-like-one').waitFor({ state: 'hidden' });
+    await page.getByTestId('ac-stale').waitFor();
+    h.check(true, 'going back to every passage of the code marks the list as an earlier one');
+    h.check(coding !== undefined, 'the passage started from is a coding of Fares');
   });
 }

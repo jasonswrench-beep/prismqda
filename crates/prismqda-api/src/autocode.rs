@@ -1,12 +1,13 @@
 //! Auto Code: finding passages by rule and suggesting a code for them (specification 12.3).
 //!
-//! Three ways to find passages need no model: the words a search finds (widened to a sentence, a paragraph, a unit, or a
-//! number of words around), the turns of the speakers a person picks, and the sections under headings. Each one is
-//! planned here, shown as a preview, and then sent to the review queue; nothing is coded until a person accepts it.
+//! Four ways to find passages need no model: the words a search finds (widened to a sentence, a paragraph, a unit, or a
+//! number of words around), the turns of the speakers a person picks, the sections under headings, and the passages most
+//! like those already coded with a code (decision 212). Each one is planned here, shown as a preview, and then sent to
+//! the review queue; nothing is coded until a person accepts it.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
-use prismqda_engine::{speaker_key, CodeRow, FoundSpan, NewCode, NewProposal, Project, ProposalOrigin, SearchFilter};
+use prismqda_engine::{speaker_key, CodeRow, FoundSpan, NewCode, NewProposal, Project, ProposalOrigin, SearchFilter, SimilarPassage, SimilarReport, SimilarSpec, MAX_SIMILAR};
 use serde::Deserialize;
 use serde_json::{json, Value};
 
@@ -44,7 +45,7 @@ pub(crate) struct SpeakerChoice {
 
 #[derive(Deserialize)]
 pub(crate) struct AutocodeArgs {
-    /// `words` (the default), `speakers`, or `headings`.
+    /// `words` (the default), `speakers`, `headings`, or `similar`.
     #[serde(default = "default_method")]
     method: String,
     /// Words: the search to run, in the search language.
@@ -69,7 +70,13 @@ pub(crate) struct AutocodeArgs {
     /// Speakers: who to code, and with which code.
     #[serde(default)]
     speakers: Vec<SpeakerChoice>,
-    /// Words and headings: the code to suggest, or a name for a new one.
+    /// Similar: start from these codings of the code only (*More like this* on a coded passage).
+    #[serde(default)]
+    coding_ids: Vec<i64>,
+    /// Similar: only these passages (units), the ones a person ticked.
+    #[serde(default)]
+    unit_ids: Option<Vec<i64>>,
+    /// Words and headings: the code to suggest, or a name for a new one. Similar: the code to find more of.
     #[serde(default)]
     code_id: Option<i64>,
     #[serde(default)]
@@ -143,6 +150,8 @@ struct Planned {
     new_codes: Vec<String>,
     /// The name of each code the run suggests, by id (negative for a new code).
     names: BTreeMap<i64, String>,
+    /// Similar: what was found, in order, before anything was taken out.
+    similar: Option<SimilarReport>,
 }
 
 /// A place a run found: the document, where the words start and end, and the unit they sit in.
@@ -171,6 +180,7 @@ fn plan(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Planned, ApiE
     let unit_mode = project.info()?.coding_mode == "unit";
     let mut left_out = 0;
     let mut truncated = false;
+    let mut similar = None;
 
     let (method, label, found, items): (&'static str, String, usize, Vec<NewProposal>) = match a.method.as_str() {
         "words" => {
@@ -270,7 +280,42 @@ fn plan(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Planned, ApiE
             };
             ("headings", label, found, items)
         }
-        other => return Err(ApiError::new("bad_args", format!("autocode: the method '{other}' should be words, speakers, or headings"))),
+        "similar" => {
+            let code = a.code_id.ok_or_else(|| ApiError::new("bad_args", "choose the code to find more passages like"))?;
+            let code = chooser.resolve(Some(code), None)?;
+            if a.filter.variable.is_some() {
+                return Err(ApiError::new("invalid", "Find more like this looks in documents or a case, not where a variable has a value"));
+            }
+            let spec = SimilarSpec {
+                code_id: code,
+                coding_ids: a.coding_ids.clone(),
+                coder_id: None,
+                source_ids: a.filter.source_ids.clone(),
+                case_id: a.filter.case_id,
+                unit_ids: a.unit_ids.clone(),
+                limit: MAX_SIMILAR,
+            };
+            let report = project.similar_passages(&spec)?;
+            truncated = report.matched > report.passages.len();
+            let found = report.passages.len();
+            let items = report
+                .passages
+                .iter()
+                .map(|x| NewProposal {
+                    source_id: x.source_id,
+                    start: x.start,
+                    end: x.end,
+                    code_id: code,
+                    coder_id: coder,
+                    unit_id: Some(x.unit_id),
+                    rationale: format!("found like {}: {}", report.code_name, x.words.join(", ")),
+                })
+                .collect();
+            let label = if a.coding_ids.is_empty() { format!("Like {}", cut(&report.code_name, 60)) } else { format!("Like one passage of {}", cut(&report.code_name, 50)) };
+            similar = Some(report);
+            ("similar", label, found, items)
+        }
+        other => return Err(ApiError::new("bad_args", format!("autocode: the method '{other}' should be words, speakers, headings, or similar"))),
     };
 
     let mut dropped = project.drop_known(items)?;
@@ -291,6 +336,7 @@ fn plan(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Planned, ApiE
         kept: dropped.kept,
         new_codes: chooser.new_codes,
         names,
+        similar,
     })
 }
 
@@ -404,6 +450,9 @@ pub(crate) fn preview(project: &Project, a: &AutocodeArgs, coder: i64) -> Result
 
 /// Sends what a run found to the review queue, making any new codes it needs first.
 pub(crate) fn propose(project: &mut Project, a: &AutocodeArgs, coder: i64) -> Result<Value, ApiError> {
+    if a.method == "similar" && a.unit_ids.as_ref().is_none_or(|u| u.is_empty()) {
+        return Err(ApiError::new("bad_args", "tick the passages to suggest"));
+    }
     let p = plan(project, a, coder)?;
     if p.kept.is_empty() {
         return Err(ApiError::new(
@@ -457,6 +506,49 @@ pub(crate) fn propose(project: &mut Project, a: &AutocodeArgs, coder: i64) -> Re
         "already_waiting": p.already_waiting,
         "already_rejected": p.already_rejected,
         "codes_created": created,
+    }))
+}
+
+/// Find more like this: the passages most like those coded with a code, in order, with the words that brought each up. What is already
+/// coded this way, already waiting in the review queue, or already rejected for the code by this coder is left out and counted, as in a run.
+pub(crate) fn similar(project: &Project, a: &AutocodeArgs, coder: i64) -> Result<Value, ApiError> {
+    if a.method != "similar" {
+        return Err(ApiError::new("bad_args", "autocode.similar takes the method similar"));
+    }
+    let limit = a.filter.limit.unwrap_or(50);
+    if !(1..=MAX_SIMILAR).contains(&limit) {
+        return Err(ApiError::new("bad_args", format!("ask for from 1 to {MAX_SIMILAR} passages")));
+    }
+    let p = plan(project, a, coder)?;
+    let report = p.similar.ok_or_else(|| ApiError::new("internal", "no list was made"))?;
+    let kept: HashSet<(i64, i64, i64)> = p.kept.iter().map(|i| (i.source_id, i.start, i.end)).collect();
+    let passages: Vec<&SimilarPassage> = report.passages.iter().filter(|x| kept.contains(&(x.source_id, x.start, x.end))).take(limit).collect();
+    let places: Vec<(i64, i64, i64)> = passages.iter().map(|x| (x.source_id, x.start, x.end)).collect();
+    let texts = project.passages(&places)?;
+    let listed: Vec<Value> = passages
+        .iter()
+        .zip(texts)
+        .enumerate()
+        .map(|(i, (x, t))| {
+            json!({
+                "rank": i + 1, "unit_id": x.unit_id, "source_id": x.source_id, "source_name": x.source_name, "start": x.start, "end": x.end,
+                "text": t.text, "truncated": t.truncated, "before": t.before, "after": t.after, "words": x.words,
+            })
+        })
+        .collect();
+    Ok(json!({
+        "code_id": report.code_id,
+        "code_name": report.code_name,
+        "label": p.label,
+        "examples": report.examples,
+        "against": report.against,
+        "thin": report.thin,
+        "looked_at": report.looked_at,
+        "matched": p.kept.len(),
+        "already_waiting": p.already_waiting,
+        "already_rejected": p.already_rejected,
+        "passages": listed,
+        "notes": report.notes,
     }))
 }
 

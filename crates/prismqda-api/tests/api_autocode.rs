@@ -345,3 +345,49 @@ fn a_rejection_from_before_the_text_changed_no_longer_hides_a_suggestion() {
     let p = ok(&mut a, "autocode.preview", run);
     assert_eq!((p["suggestions"].as_i64(), p["already_rejected"].as_i64()), (Some(1), Some(0)));
 }
+
+const LIKE: &str = "The bus fare is more than we can afford.\n\nThe ticket price went up and the fare is expensive.\n\nWe walk to the river on Sundays.\n\nI cannot afford the monthly fare, the price is too high.\n\nThe choir sings in the old church.\n\nMoney is short, so an expensive ticket means we stay home.";
+
+#[test]
+fn find_more_like_this_lists_passages_in_order_and_sends_only_the_ticked_ones() {
+    let dir = TempDir::new().unwrap();
+    let mut a = create(&dir, None);
+    let source = import(&mut a, &dir, "like.txt", LIKE, json!({}));
+    let code = ok(&mut a, "code.add", json!({ "name": "Cost" }))["id"].as_i64().unwrap();
+    for words in ["The bus fare is more than we can afford.", "The ticket price went up and the fare is expensive."] {
+        let start = LIKE.find(words).unwrap() as i64;
+        ok(&mut a, "coding.apply", json!({ "source_id": source, "start": start, "end": start + words.len() as i64, "code_id": code }));
+    }
+    let list = ok(&mut a, "autocode.similar", json!({ "method": "similar", "code_id": code }));
+    assert_eq!((list["examples"].as_i64(), list["thin"].as_bool(), list["looked_at"].as_i64()), (Some(2), Some(true), Some(4)), "{list}");
+    assert_eq!(list["label"], "Like Cost");
+    let texts: Vec<&str> = list["passages"].as_array().unwrap().iter().map(|p| p["text"].as_str().unwrap()).collect();
+    assert_eq!(texts, ["I cannot afford the monthly fare, the price is too high.", "Money is short, so an expensive ticket means we stay home."], "passages with no shared word are not listed");
+    assert_eq!(list["passages"][0]["rank"], 1);
+    assert!(list["passages"][0]["words"].as_array().unwrap().iter().any(|w| w == "fare"), "{list}");
+    assert!(list.get("score").is_none() && list["passages"][0].get("score").is_none(), "no score is given, only the order");
+    assert_eq!(ok(&mut a, "proposal.batches", json!({})), json!([]), "a list leaves nothing in the queue");
+
+    // Sending needs the ticked passages, and sends only those.
+    assert_eq!(err(&mut a, "autocode.propose", json!({ "method": "similar", "code_id": code })).code, "bad_args");
+    let first = list["passages"][0]["unit_id"].as_i64().unwrap();
+    let sent = ok(&mut a, "autocode.propose", json!({ "method": "similar", "code_id": code, "unit_ids": [first] }));
+    assert_eq!(sent["created"], 1);
+    let waiting = ok(&mut a, "proposal.list", json!({ "status": "pending" }));
+    assert!(waiting[0]["rationale"].as_str().unwrap().starts_with("found like Cost: "), "{waiting}");
+    assert_eq!(ok(&mut a, "proposal.batches", json!({}))[0]["method"], "similar");
+
+    // What waits in the queue is left out of the next list, and once rejected it counts against the words it has.
+    let again = ok(&mut a, "autocode.similar", json!({ "method": "similar", "code_id": code }));
+    assert_eq!((again["already_waiting"].as_i64(), again["passages"].as_array().unwrap().len()), (Some(1), 1), "{again}");
+    let id = waiting[0]["id"].as_i64().unwrap();
+    ok(&mut a, "proposal.decide", json!({ "ids": [id], "accept": false }));
+    let after = ok(&mut a, "autocode.similar", json!({ "method": "similar", "code_id": code }));
+    assert_eq!((after["against"].as_i64(), after["already_rejected"].as_i64()), (Some(1), Some(1)), "{after}");
+
+    // A code with nothing coded, and a limit by a variable, are refused with a reason.
+    let empty = ok(&mut a, "code.add", json!({ "name": "Weather" }))["id"].as_i64().unwrap();
+    assert!(err(&mut a, "autocode.similar", json!({ "method": "similar", "code_id": empty })).message.contains("no passage is coded Weather"));
+    assert_eq!(err(&mut a, "autocode.similar", json!({ "method": "similar", "code_id": code, "variable": { "applies_to": "source", "name": "x", "value": "y" } })).code, "invalid");
+    assert_eq!(err(&mut a, "autocode.similar", json!({ "method": "similar", "code_id": code, "limit": 0 })).code, "bad_args");
+}

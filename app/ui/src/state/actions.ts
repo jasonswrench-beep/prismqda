@@ -1082,6 +1082,12 @@ export function goAutoCode(tab: AutoCodeTab, batch?: string | null): void {
   announce(tab === 'queue' ? t('Auto Code: Review queue.') : t('Auto Code: Set up.'));
 }
 
+/** Opens Auto Code ready to list the passages most like those coded with a code, or like one coded passage (decision 212). */
+export function findMoreLike(codeId: number, coding?: { id: number; text: string }): void {
+  setAutoSetup({ method: 'similar', codeMode: 'existing', codeId, likeCodingId: coding?.id ?? null, likeText: coding ? coding.text : '', variable: null });
+  goAutoCode('setup');
+}
+
 /** Changes the Auto Code form; it is kept while moving between pages. */
 export function setAutoSetup(patch: Partial<AutoSetup>): void {
   appStore.set((s) => ({ autoCodeSetup: { ...s.autoCodeSetup, ...patch } }));

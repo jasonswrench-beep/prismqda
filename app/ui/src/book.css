@@ -3151,6 +3151,20 @@
   padding: 0.55rem 0;
   border-bottom: 1px solid var(--line);
 }
+/* Find more like this: the passages in order, each with its number beside the box that ticks it. */
+.ac-like-list .ac-like-rank {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ac-like-one {
+  margin: 0.4rem 0;
+  padding: 0.5rem 0.7rem;
+  border-inline-start: 3px solid var(--line-strong);
+}
+.ac-like-one p {
+  margin: 0 0 0.4rem;
+  overflow-wrap: anywhere;
+}
 .ac-passage {
   margin: 0.3rem 0;
   line-height: 1.6;

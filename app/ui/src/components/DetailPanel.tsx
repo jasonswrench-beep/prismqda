@@ -7,7 +7,7 @@ import { describeHistory, initialsOf, memoNumber, summarizeHistory } from '../li
 import { describeShape, sameShape } from '../lib/regions';
 import { pathLabel } from '../lib/tree';
 import { sliceScalar } from '../offsets';
-import { changeCodingCode, commandClip, goTo, removeCoding, saveRationale, selectCode, selectCoding, setAnchor, setCodingRating, setPane } from '../state/actions';
+import { changeCodingCode, commandClip, findMoreLike, goTo, removeCoding, saveRationale, selectCode, selectCoding, setAnchor, setCodingRating, setPane } from '../state/actions';
 import { appStore, focusApplyBox, focusCenter, lineRangeOf, useApp } from '../state/app';
 import type { CodingHistoryEvent, CodingRow, MemoRow } from '../types';
 import { Icon } from './Icon';
@@ -235,6 +235,11 @@ function SegmentForm({ coding }: { coding: CodingRow }) {
             {readOnly ? null : (
               <div className="actions">
                 <Button onPress={() => void saveRationale(coding.id, note)} isDisabled={note === coding.rationale}>{t('Save note')}</Button>
+              </div>
+            )}
+            {area || code?.status !== 'active' ? null : (
+              <div className="actions">
+                <Button onPress={() => findMoreLike(coding.code_id, { id: coding.id, text: quote })} data-testid="detail-more-like">{t('Find more like this passage…')}</Button>
               </div>
             )}
             {area ? null : (

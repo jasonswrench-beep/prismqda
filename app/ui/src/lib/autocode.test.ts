@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { AutocodePreview, BatchSummary } from '../types';
-import { batchLine, belongsTo, buildArgs, describeOutcome, emptySetup, moveEnd, moveStart, pieces, previewSentences, readback, setupKey, snippet, spanOf, windowOf, windowParts, type AutoSetup, type Names } from './autocode';
+import type { AutocodePreview, BatchSummary, SimilarList } from '../types';
+import { batchLine, belongsTo, buildArgs, describeOutcome, emptySetup, similarSentences, moveEnd, moveStart, pieces, previewSentences, readback, setupKey, snippet, spanOf, windowOf, windowParts, type AutoSetup, type Names } from './autocode';
 
 const names: Names = {
   code: (id) => ({ 1: 'Cost', 2: 'Access' })[id] ?? `code ${id}`,
@@ -171,4 +171,33 @@ test('what matched is cut out of a passage, and a suggestion says whose words it
   assert.deepEqual(pieces('the cost 😀 cost', [[4, 8], [11, 15]]), [{ text: 'the ', match: false }, { text: 'cost', match: true }, { text: ' 😀 ', match: false }, { text: 'cost', match: true }]);
   assert.equal(belongsTo({ case_names: ['Thread 4'], speaker: 'mina', unit_values: [['post_type', 'answer'], ['author', 'mina']] }), 'Case: Thread 4 · mina · post_type: answer');
   assert.equal(belongsTo({}), '');
+});
+
+test('like coded passages needs a code, refuses a variable limit, and starts from one passage when asked', () => {
+  const like = (patch: Partial<AutoSetup> = {}): AutoSetup => ({ ...emptySetup(), method: 'similar', ...patch });
+  assert.match((buildArgs(like()) as { problem: string }).problem, /Choose the code whose passages/);
+  assert.match((buildArgs(like({ codeMode: 'new', newCode: 'Money' })) as { problem: string }).problem, /Choose the code whose passages/);
+  assert.match((buildArgs(like({ codeId: 1, variable: { applies_to: 'case', name: 'Age', value: '30' } })) as { problem: string }).problem, /not where a variable has a value/);
+  assert.deepEqual(buildArgs(like({ codeId: 1 })), { args: { method: 'similar', code_id: 1 } });
+  assert.deepEqual(buildArgs(like({ codeId: 1, likeCodingId: 9, scope: 'documents', sourceIds: [4] })), { args: { method: 'similar', code_id: 1, coding_ids: [9], source_ids: [4] } });
+  const all = buildArgs(like({ codeId: 1 })) as { args: Parameters<typeof readback>[0] };
+  assert.equal(readback(all.args, names), 'List the passages in every document whose words are most like the passages coded Cost, and suggest Cost for the ones you tick.');
+  const one = buildArgs(like({ codeId: 1, likeCodingId: 9 })) as { args: Parameters<typeof readback>[0] };
+  assert.match(readback(one.args, names), /most like one passage coded Cost/);
+});
+
+test('a list of passages like the coded ones is told as facts, and says when it is cut short', () => {
+  const list: SimilarList = {
+    code_id: 1, code_name: 'Cost', label: 'Like Cost', examples: 1, against: 2, thin: true, looked_at: 40, matched: 60,
+    already_waiting: 1, already_rejected: 0, notes: [],
+    passages: Array.from({ length: 50 }, (_, i) => ({ rank: i + 1, unit_id: i, source_id: 1, source_name: 'A', start: 0, end: 1, text: 'x', truncated: false, before: '', after: '', words: ['fare'] })),
+  };
+  assert.deepEqual(similarSentences(list), [
+    'The list is made from 1 passage coded Cost.',
+    'The words of 2 passages rejected for Cost count against it.',
+    '40 passages not coded Cost were looked at.',
+    '1 is already waiting in the review queue, so it is left out.',
+    'These are the first 50 of 60 that share some of their words, closest first.',
+  ]);
+  assert.equal(similarSentences({ ...list, matched: 0, passages: [] }).at(-1), 'No passage shares any of their words.');
 });

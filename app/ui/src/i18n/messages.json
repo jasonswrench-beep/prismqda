@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6224,
+  "count": 6265,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2366"
+        "prismqda-api/src/lib.rs:2374"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2413"
+        "prismqda-api/src/lib.rs:2421"
       ]
     },
     {
@@ -1703,6 +1703,16 @@
       },
       "files": [
         "components/ai/Compare.tsx"
+      ]
+    },
+    {
+      "id": "{count} are already waiting in the review queue, so they are left out.",
+      "forms": {
+        "one": "{count} is already waiting in the review queue, so it is left out.",
+        "other": "{count} are already waiting in the review queue, so they are left out."
+      },
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -3083,6 +3093,19 @@
       ]
     },
     {
+      "id": "{count} passages not coded {code} were looked at.",
+      "forms": {
+        "one": "{count} passage not coded {code} was looked at.",
+        "other": "{count} passages not coded {code} were looked at."
+      },
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
       "id": "{count} passages read, with {positive} positive words and {negative} negative words on the lists.",
       "forms": {
         "one": "{count} passage read, with {positive} positive words and {negative} negative words on the lists.",
@@ -3094,6 +3117,16 @@
       ],
       "files": [
         "components/text/SentimentTab.tsx"
+      ]
+    },
+    {
+      "id": "{count} passages share some of their words, closest first.",
+      "forms": {
+        "one": "{count} passage shares some of their words.",
+        "other": "{count} passages share some of their words, closest first."
+      },
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -6338,6 +6371,15 @@
       ]
     },
     {
+      "id": "{rank}.",
+      "blanks": [
+        "rank"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "{rejected} rejected",
       "blanks": [
         "rejected"
@@ -6404,7 +6446,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2749",
+        "prismqda-api/src/lib.rs:2757",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -6575,6 +6617,16 @@
       ]
     },
     {
+      "id": "{source_name} · shared words: {words}",
+      "blanks": [
+        "source_name",
+        "words"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "{source_name} · would be coded {code_name}",
       "blanks": [
         "source_name",
@@ -6720,7 +6772,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2872"
+        "prismqda-api/src/lib.rs:2880"
       ]
     },
     {
@@ -9020,7 +9072,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2721"
+        "prismqda-api/src/lib.rs:2729"
       ]
     },
     {
@@ -9457,14 +9509,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2714"
+        "prismqda-api/src/lib.rs:2722"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2792"
+        "prismqda-api/src/lib.rs:2800"
       ]
     },
     {
@@ -11888,6 +11940,17 @@
       ]
     },
     {
+      "id": "ask for from 1 to {MAX_SIMILAR} passages",
+      "blanks": [
+        "MAX_SIMILAR"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-api/src/autocode.rs:520",
+        "prismqda-engine/src/similar.rs:145"
+      ]
+    },
+    {
       "id": "ask for from 2 to {MAX_TOPICS} topics",
       "blanks": [
         "MAX_TOPICS"
@@ -12134,13 +12197,13 @@
       ]
     },
     {
-      "id": "autocode: the method '{other}' should be words, speakers, or headings",
+      "id": "autocode: the method '{other}' should be words, speakers, headings, or similar",
       "blanks": [
         "other"
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:273"
+        "prismqda-api/src/autocode.rs:318"
       ]
     },
     {
@@ -12150,7 +12213,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:317"
+        "prismqda-api/src/autocode.rs:363"
       ]
     },
     {
@@ -12160,7 +12223,14 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:178"
+        "prismqda-api/src/autocode.rs:188"
+      ]
+    },
+    {
+      "id": "autocode.similar takes the method similar",
+      "engine": true,
+      "files": [
+        "prismqda-api/src/autocode.rs:516"
       ]
     },
     {
@@ -13065,7 +13135,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2502"
+        "prismqda-api/src/lib.rs:2510"
       ]
     },
     {
@@ -13076,10 +13146,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2098",
-        "prismqda-api/src/lib.rs:2102",
-        "prismqda-api/src/lib.rs:2109",
-        "prismqda-api/src/lib.rs:2113"
+        "prismqda-api/src/lib.rs:2106",
+        "prismqda-api/src/lib.rs:2110",
+        "prismqda-api/src/lib.rs:2117",
+        "prismqda-api/src/lib.rs:2121"
       ]
     },
     {
@@ -13090,7 +13160,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2756"
+        "prismqda-api/src/lib.rs:2764"
       ]
     },
     {
@@ -13112,7 +13182,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2896"
+        "prismqda-api/src/lib.rs:2904"
       ]
     },
     {
@@ -13123,7 +13193,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2893"
+        "prismqda-api/src/lib.rs:2901"
       ]
     },
     {
@@ -14111,13 +14181,14 @@
       "id": "choose a code, or give a name for a new one",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:110"
+        "prismqda-api/src/autocode.rs:117"
       ]
     },
     {
       "id": "Choose a code…",
       "files": [
-        "components/autocode/CodeSelect.tsx"
+        "components/autocode/CodeSelect.tsx",
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -14423,7 +14494,7 @@
       "id": "choose at least one speaker",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:207"
+        "prismqda-api/src/autocode.rs:217"
       ]
     },
     {
@@ -14575,9 +14646,22 @@
       ]
     },
     {
+      "id": "choose the code to find more passages like",
+      "engine": true,
+      "files": [
+        "prismqda-api/src/autocode.rs:284"
+      ]
+    },
+    {
       "id": "Choose the code to merge into.",
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "Choose the code whose passages you want more of.",
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -14876,7 +14960,7 @@
       "id": "choose which heading levels to use (1 to 6)",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:239"
+        "prismqda-api/src/autocode.rs:249"
       ]
     },
     {
@@ -15005,6 +15089,12 @@
         "components/CodebookPane.tsx",
         "components/DocumentsPane.tsx",
         "components/RetrievedPane.tsx"
+      ]
+    },
+    {
+      "id": "Clear the ticks",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -15276,7 +15366,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:104"
+        "prismqda-api/src/autocode.rs:111"
       ]
     },
     {
@@ -16033,6 +16123,17 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/ops.rs:435"
+      ]
+    },
+    {
+      "id": "coding {missing} is not a coding of {code_name}, so it cannot be the passage to start from",
+      "blanks": [
+        "missing",
+        "code_name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/similar.rs:157"
       ]
     },
     {
@@ -19929,6 +20030,31 @@
       ]
     },
     {
+      "id": "Find more like these…",
+      "files": [
+        "components/CodebookPane.tsx"
+      ]
+    },
+    {
+      "id": "Find more like this looks in documents or a case, not where a variable has a value",
+      "engine": true,
+      "files": [
+        "prismqda-api/src/autocode.rs:287"
+      ]
+    },
+    {
+      "id": "Find more like this passage…",
+      "files": [
+        "components/DetailPanel.tsx"
+      ]
+    },
+    {
+      "id": "Find more passages like those coded",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Find passages by a rule (words, speakers, or headings) and suggest a code for them, to review before anything is applied",
       "files": [
         "state/commands.ts"
@@ -23206,6 +23332,18 @@
       ]
     },
     {
+      "id": "Like coded passages",
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "Like coded passages looks in documents or a case, not where a variable has a value. Take the variable limit off.",
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
       "id": "Likes or votes",
       "files": [
         "lib/socialMapping.ts"
@@ -23406,6 +23544,26 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/teaching.rs:101"
+      ]
+    },
+    {
+      "id": "List the passages {where} whose words are most like one passage coded {code}, and suggest {code} for the ones you tick.",
+      "blanks": [
+        "where",
+        "code"
+      ],
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "List the passages {where} whose words are most like the passages coded {code}, and suggest {code} for the ones you tick.",
+      "blanks": [
+        "where",
+        "code"
+      ],
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -26308,6 +26466,13 @@
       ]
     },
     {
+      "id": "no list was made",
+      "engine": true,
+      "files": [
+        "prismqda-api/src/autocode.rs:523"
+      ]
+    },
+    {
       "id": "No longer in the review queue",
       "files": [
         "lib/ai.ts"
@@ -26424,6 +26589,16 @@
       ]
     },
     {
+      "id": "no passage is coded {code_name} yet, so there is nothing to find more of; code a few passages first",
+      "blanks": [
+        "code_name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/similar.rs:162"
+      ]
+    },
+    {
       "id": "No passage is coded with {name}, so there is nothing to move.",
       "blanks": [
         "name"
@@ -26448,6 +26623,12 @@
       "id": "No passage matches that search.",
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "No passage shares any of their words.",
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -27093,6 +27274,12 @@
       ]
     },
     {
+      "id": "Nothing has been looked for yet. Press Find to list the passages whose words are most like the coded ones. Nothing is sent until you tick passages and send them.",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Nothing has been looked for yet. Press Find to see what this run would suggest, before anything is sent.",
       "files": [
         "components/autocode/Setup.tsx"
@@ -27711,6 +27898,19 @@
       ]
     },
     {
+      "id": "Only {count} coded passages made this list, which is too few to say much about the words of {code}. The order is rough: code a few more passages and look again.",
+      "forms": {
+        "one": "Only {count} coded passage made this list, which is too few to say much about the words of {code}. The order is rough: code a few more passages and look again.",
+        "other": "Only {count} coded passages made this list, which is too few to say much about the words of {code}. The order is rough: code a few more passages and look again."
+      },
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Only {per} cases for each predictor term ({facts}). A common guide is at least 15, and the estimates will be unstable.",
       "blanks": [
         "per",
@@ -28011,6 +28211,16 @@
       ],
       "files": [
         "components/CodebookEditor.tsx"
+      ]
+    },
+    {
+      "id": "Open {source_name} at passage {rank}",
+      "blanks": [
+        "source_name",
+        "rank"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -29171,6 +29381,21 @@
       ]
     },
     {
+      "id": "Passages like the ones coded {code}, closest first",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "Passages like these",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Passages that contain words, a phrase, or a pattern you type.",
       "files": [
         "components/autocode/Setup.tsx"
@@ -29195,6 +29420,12 @@
       "id": "Passages to link to",
       "files": [
         "components/PassageLinks.tsx"
+      ]
+    },
+    {
+      "id": "Passages whose words are most like the passages you have already coded with a code, for you to read and tick.",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -30653,6 +30884,12 @@
       "id": "Read and propose codings",
       "files": [
         "components/AssistantCard.tsx"
+      ]
+    },
+    {
+      "id": "Read each passage before you tick it. The order says only which share more of the words; it is not a measure of how sure anything is.",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -33271,21 +33508,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2116"
+        "prismqda-api/src/lib.rs:2124"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2084"
+        "prismqda-api/src/lib.rs:2092"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2855"
+        "prismqda-api/src/lib.rs:2863"
       ]
     },
     {
@@ -35045,6 +35282,16 @@
       ]
     },
     {
+      "id": "Starting from one passage coded {code}: “{words}”",
+      "blanks": [
+        "code",
+        "words"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "Starting PrismQDA",
       "files": [
         "components/Splash.tsx"
@@ -35241,6 +35488,18 @@
       "id": "Subfolders become folders beneath it. Leave empty to file them at the top.",
       "files": [
         "components/ImportFolderDialog.tsx"
+      ]
+    },
+    {
+      "id": "Suggest {code} for passage {rank}, in {source_name}: {words}",
+      "blanks": [
+        "code",
+        "rank",
+        "source_name",
+        "words"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -36269,7 +36528,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2615"
+        "prismqda-api/src/lib.rs:2623"
       ]
     },
     {
@@ -36487,14 +36746,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2427"
+        "prismqda-api/src/lib.rs:2435"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2425"
+        "prismqda-api/src/lib.rs:2433"
       ]
     },
     {
@@ -36563,6 +36822,17 @@
       ]
     },
     {
+      "id": "the code {code_name} is {status}, so nothing can be found for it",
+      "blanks": [
+        "code_name",
+        "status"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/similar.rs:142"
+      ]
+    },
+    {
       "id": "the code {code}",
       "blanks": [
         "code"
@@ -36599,7 +36869,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:106"
+        "prismqda-api/src/autocode.rs:113"
       ]
     },
     {
@@ -36650,6 +36920,12 @@
       "id": "The codebook today",
       "files": [
         "components/CodebookCompareDialog.tsx"
+      ]
+    },
+    {
+      "id": "The coded passages",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -37279,7 +37555,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2409"
+        "prismqda-api/src/lib.rs:2417"
       ]
     },
     {
@@ -37629,7 +37905,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2876",
+        "prismqda-api/src/lib.rs:2884",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -37659,7 +37935,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2835"
+        "prismqda-api/src/lib.rs:2843"
       ]
     },
     {
@@ -38072,6 +38348,19 @@
       ]
     },
     {
+      "id": "The list is made from {count} passages coded {code}.",
+      "forms": {
+        "one": "The list is made from {count} passage coded {code}.",
+        "other": "The list is made from {count} passages coded {code}."
+      },
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
       "id": "The list is narrowed by: {filters}.",
       "blanks": [
         "filters"
@@ -38097,7 +38386,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2077"
+        "prismqda-api/src/lib.rs:2085"
       ]
     },
     {
@@ -39101,6 +39390,12 @@
       ]
     },
     {
+      "id": "The passages are put in order by the words they share with the passages already coded, the rarer words counting more. It finds the same words, not the same meaning: a passage that says the same thing in other words is missed. Each suggestion covers a whole passage (a paragraph, an answer, or a turn).",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
       "id": "The passages grouped by code, each with where it came from and who coded it.",
       "files": [
         "components/ExportDialog.tsx"
@@ -39239,14 +39534,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2403"
+        "prismqda-api/src/lib.rs:2411"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2401"
+        "prismqda-api/src/lib.rs:2409"
       ]
     },
     {
@@ -39469,7 +39764,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2837",
+        "prismqda-api/src/lib.rs:2845",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -39657,7 +39952,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2636"
+        "prismqda-api/src/lib.rs:2644"
       ]
     },
     {
@@ -39935,7 +40230,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2377"
+        "prismqda-api/src/lib.rs:2385"
       ]
     },
     {
@@ -41002,6 +41297,19 @@
       ]
     },
     {
+      "id": "The words of {count} passages rejected for {code} count against it.",
+      "forms": {
+        "one": "The words of {count} passage rejected for {code} count against it.",
+        "other": "The words of {count} passages rejected for {code} count against it."
+      },
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "lib/autocode.ts"
+      ]
+    },
+    {
       "id": "the words of a note or a link can be at most {MAX_LABEL} characters",
       "blanks": [
         "MAX_LABEL"
@@ -41485,7 +41793,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2481"
+        "prismqda-api/src/lib.rs:2489"
       ]
     },
     {
@@ -41693,6 +42001,16 @@
       "id": "These are the choices the analysis pages begin with. Each page lets you change them for the analysis in front of you; here you change where it begins. They belong to this computer and not to a project.",
       "files": [
         "components/SettingsView.tsx"
+      ]
+    },
+    {
+      "id": "These are the first {count} of {matched} that share some of their words, closest first.",
+      "blanks": [
+        "count",
+        "matched"
+      ],
+      "files": [
+        "lib/autocode.ts"
       ]
     },
     {
@@ -42039,7 +42357,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2726"
+        "prismqda-api/src/lib.rs:2734"
       ]
     },
     {
@@ -42088,14 +42406,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2111"
+        "prismqda-api/src/lib.rs:2119"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2100"
+        "prismqda-api/src/lib.rs:2108"
       ]
     },
     {
@@ -42105,7 +42423,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2718"
+        "prismqda-api/src/lib.rs:2726"
       ]
     },
     {
@@ -42115,7 +42433,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2646"
+        "prismqda-api/src/lib.rs:2654"
       ]
     },
     {
@@ -42191,7 +42509,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2732"
+        "prismqda-api/src/lib.rs:2740"
       ]
     },
     {
@@ -42253,6 +42571,12 @@
       ],
       "files": [
         "components/UpdatesCard.tsx"
+      ]
+    },
+    {
+      "id": "This is what an earlier version of the form found. Press Find again to see what the form above would list.",
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -42521,7 +42845,7 @@
       "id": "this project codes whole units, and a section under a heading is a stretch of words, not a unit",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:242"
+        "prismqda-api/src/autocode.rs:252"
       ]
     },
     {
@@ -42540,7 +42864,7 @@
       "id": "this project codes whole units, so a suggestion can cover the matched words or the whole unit, not a sentence, paragraph, or number of words",
       "engine": true,
       "files": [
-        "prismqda-api/src/autocode.rs:182"
+        "prismqda-api/src/autocode.rs:192"
       ]
     },
     {
@@ -42795,7 +43119,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2628"
+        "prismqda-api/src/lib.rs:2636"
       ]
     },
     {
@@ -43003,7 +43327,8 @@
     {
       "id": "Tick all",
       "files": [
-        "components/PrivacyView.tsx"
+        "components/PrivacyView.tsx",
+        "components/autocode/Setup.tsx"
       ]
     },
     {
@@ -43028,6 +43353,19 @@
       "id": "Tick none of them to say that no code applies.",
       "files": [
         "components/team/Disagreements.tsx"
+      ]
+    },
+    {
+      "id": "Tick passages to send them to the review queue",
+      "files": [
+        "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "tick the passages to suggest",
+      "engine": true,
+      "files": [
+        "prismqda-api/src/autocode.rs:454"
       ]
     },
     {
@@ -44375,6 +44713,15 @@
       ],
       "files": [
         "components/DetailPanel.tsx"
+      ]
+    },
+    {
+      "id": "Use every passage coded {code}",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/autocode/Setup.tsx"
       ]
     },
     {

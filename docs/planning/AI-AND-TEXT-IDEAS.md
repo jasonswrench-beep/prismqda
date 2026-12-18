@@ -14,7 +14,7 @@ The rules that hold for all five:
 | 1 | Several models' answers to one packet | Yes, by packet | No change | **Built** (decision 209) |
 | 2 | A second look at codings already made | Yes, by packet | No change | **Built** (decision 210) |
 | 3 | A check of the codebook | Yes, by packet | No change | Designed |
-| 4 | Find more like this | No | No change | Designed; the one to build next |
+| 4 | Find more like this | No | No change | **Built** (decision 212); measured on one real project |
 | 5 | Phrases, and a dictionary of one's own | No | A new table | Designed; a project of its own |
 
 ## 1. Several models' answers to one packet (built)
@@ -41,7 +41,9 @@ A packet holds codings with their codes, the passage round each, and what the co
 
 **Splitting a code that has grown too broad** belongs here as a second step: the packet holds one code's codings, the answer sorts them into two to five proposed sub-codes, and each move is a row the person accepts. It needs the same table of rows as *Compare answers*.
 
-## 4. Find more like this
+## 4. Find more like this (built, measured)
+
+Built on 2026-12-17 as a fourth way of finding passages in Auto Code, *Like coded passages* (decision 212). The test below is `crates/prismqda-engine/tests/similar_eval.rs`. On 2026-12-17 it was run on a real project coded by other people: the review of 33 published documents about auditing AI in the IA4AI replication package (Zenodo record 23666910, DOI 10.5281/zenodo.23666910, CC BY 4.0, coded in ATLAS.ti and brought in from its `.qdpx`: 618 codes and 1,907 codings, the documents split into sentences). Every code with six or more coded passages was tried three times, each time with a different third hidden: 267 tries in all. **548 of the 4,330 hidden sentences came back in the first 20, against 9.5 by picking at random and 102 by taking the 20 sentences nearest to what was still coded.** At least one came back in 215 of the 267 tries, and the ten best tries hold 74 of the 548, so a few codes do not make the result. It is one project of one kind (documents, not interviews), and the passages were single sentences. It passed. Running it on a coded interview project as well, when one can be had, would say more.
 
 **For:** "I have coded twelve passages *Cost*. Where else does this come up?" Done on the computer, with no model and nothing sent.
 

@@ -5,14 +5,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { Button, Checkbox, Radio, RadioGroup } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
 import {
-  buildArgs, METHOD_LABELS, previewSentences, readback, setupKey, TARGET_LABELS, type AutoSetup, type SpeakerSetup,
+  buildArgs, METHOD_LABELS, previewSentences, readback, setupKey, SIMILAR_LIMIT, similarSentences, snippet, TARGET_LABELS, type AutoSetup, type SpeakerSetup,
 } from '../../lib/autocode';
 import { goAutoCode, openAt, sendAutoCode, setAutoSetup } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { appStore, useApp } from '../../state/app';
-import type { AutocodePreview, AutoMethod, AutoScope, AutoTarget, HeadingLevel, PlaceVariable, SpeakerGroup } from '../../types';
+import type { AutocodePreview, AutoMethod, AutoScope, AutoTarget, HeadingLevel, PlaceVariable, SimilarList, SpeakerGroup } from '../../types';
 import { Notice, plural } from '../common';
-import { CheckPicker, useNames } from '../explore/shared';
+import { CheckPicker, codeChoices, useNames } from '../explore/shared';
 import { CodeSelect } from './CodeSelect';
 import { Passage } from './Passage';
 import { num, t, tn } from '../../i18n';
@@ -21,6 +21,7 @@ const METHODS: { id: AutoMethod; label: string; help: string }[] = [
   { id: 'words', get label() { return t('Words'); }, get help() { return t('Passages that contain words, a phrase, or a pattern you type.'); } },
   { id: 'speakers', get label() { return t('Speakers'); }, get help() { return t('Every turn of the speakers you choose in a transcript.'); } },
   { id: 'headings', get label() { return t('Headings'); }, get help() { return t('The section under each heading of the levels you choose.'); } },
+  { id: 'similar', get label() { return METHOD_LABELS.similar; }, get help() { return t('Passages whose words are most like the passages you have already coded with a code, for you to read and tick.'); } },
 ];
 
 const TARGETS: AutoTarget[] = ['hit', 'words', 'sentence', 'paragraph', 'unit'];
@@ -48,6 +49,8 @@ export function AutoCodeSetup() {
   const baseNames = useNames();
   const names = useMemo(() => ({ ...baseNames, speaker: (key: string) => setup.speakers[key]?.label ?? key }), [baseNames, setup.speakers]);
   const [found, setFound] = useState<{ key: string; result: AutocodePreview } | null>(null);
+  const [similar, setSimilar] = useState<{ key: string; list: SimilarList } | null>(null);
+  const [ticked, setTicked] = useState<number[]>([]);
   const [busy, setBusy] = useState<'finding' | 'sending' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [groups, setGroups] = useState<SpeakerGroup[] | null>(null);
@@ -59,6 +62,8 @@ export function AutoCodeSetup() {
   const built = useMemo(() => buildArgs(setup), [setup]);
   const key = 'args' in built ? setupKey(built.args) : null;
   const stale = found !== null && found.key !== key;
+  const similarStale = similar !== null && similar.key !== key;
+  const isSimilar = setup.method === 'similar';
   const words = 'args' in built ? readback(built.args, names) : null;
   const scope = scopeOf(setup);
   const scopeKey = JSON.stringify(scope);
@@ -126,6 +131,13 @@ export function AutoCodeSetup() {
     }
     setBusy('finding');
     try {
+      if (built.args.method === 'similar') {
+        const list = await call('autocode.similar', { ...built.args, limit: SIMILAR_LIMIT });
+        setSimilar({ key: setupKey(built.args), list });
+        setTicked([]);
+        announce(similarSentences(list).join(' '));
+        return;
+      }
       const result = await call('autocode.preview', built.args);
       setFound({ key: setupKey(built.args), result });
       announce(previewSentences(result).join(' '));
@@ -139,15 +151,18 @@ export function AutoCodeSetup() {
   };
 
   const send = async () => {
-    if (!('args' in built) || found === null || stale) return;
+    if (!('args' in built)) return;
+    if (built.args.method === 'similar' ? similar === null || similarStale || ticked.length === 0 : found === null || stale) return;
     setBusy('sending');
     setError(null);
-    const r = await sendAutoCode(built.args);
+    const r = await sendAutoCode(built.args.method === 'similar' ? { ...built.args, unit_ids: ticked } : built.args);
     setBusy(null);
     if (!r) return;
     const made = r.codes_created.length > 0 ? ' ' + tn(r.codes_created.length, { one: 'New code: {names}.', other: 'New codes: {names}.' }, { names: r.codes_created.map((c) => c.name).join(', ') }) : '';
     announce(t('Sent {suggestions} to the review queue.{made}', { suggestions: tn(r.created, { one: '{count} suggestion', other: '{count} suggestions' }), made }));
     setFound(null);
+    setSimilar(null);
+    setTicked([]);
     goAutoCode('queue', r.batch);
   };
 
@@ -207,7 +222,7 @@ export function AutoCodeSetup() {
 
       <section className="ac-card" aria-labelledby="h-ac-rule">
         <h3 id="h-ac-rule" className="bk-h3">
-          {setup.method === 'words' ? t('The words') : setup.method === 'speakers' ? t('The speakers') : t('The headings')}
+          {setup.method === 'words' ? t('The words') : setup.method === 'speakers' ? t('The speakers') : setup.method === 'similar' ? t('The coded passages') : t('The headings')}
         </h3>
 
         {setup.method === 'words' ? (
@@ -243,6 +258,8 @@ export function AutoCodeSetup() {
             />
           </>
         ) : null}
+
+        {isSimilar ? <LikeCode setup={setup} onChange={update} /> : null}
 
         {setup.method === 'speakers' ? (
           <SpeakersTable groups={groups} scopeReady={scope !== null} speakers={setup.speakers} onChange={(speakers) => update({ speakers })} />
@@ -301,6 +318,17 @@ export function AutoCodeSetup() {
         {error ? <Notice>{error}</Notice> : null}
       </section>
 
+      {isSimilar ? (
+        <SimilarFound
+          found={similar?.list ?? null}
+          stale={similarStale}
+          ticked={ticked}
+          onTick={setTicked}
+          onSend={() => void send()}
+          busy={busy}
+          readOnly={readOnly}
+        />
+      ) : (
       <section className="ac-card" aria-labelledby="h-ac-found" data-testid="ac-found">
         <h3 id="h-ac-found" className="bk-h3">{t('What it finds')}</h3>
         {result === null ? (
@@ -347,7 +375,115 @@ export function AutoCodeSetup() {
           </>
         )}
       </section>
+      )}
     </div>
+  );
+}
+
+/** Like coded passages: the code whose passages to find more of, and, when it was started from one coded passage, that passage. */
+function LikeCode(props: { setup: AutoSetup; onChange: (patch: Partial<AutoSetup>) => void }) {
+  const codes = useApp((s) => s.codes);
+  const choices = useMemo(() => codeChoices(codes.filter((c) => c.status === 'active')), [codes]);
+  const { setup } = props;
+  const name = codes.find((c) => c.id === setup.codeId)?.name ?? '';
+  return (
+    <>
+      <div className="field">
+        <label htmlFor="ac-like-code">{t('Find more passages like those coded')}</label>
+        <select
+          id="ac-like-code"
+          value={setup.codeMode === 'existing' && setup.codeId !== null ? String(setup.codeId) : ''}
+          onChange={(e) => props.onChange({ codeMode: 'existing', codeId: e.target.value === '' ? null : Number(e.target.value), likeCodingId: null, likeText: '' })}
+          data-testid="ac-like-code"
+        >
+          <option value="">{t('Choose a code…')}</option>
+          {choices.map((c) => (
+            <option key={c.id} value={c.id}>{c.label}</option>
+          ))}
+        </select>
+      </div>
+      {setup.likeCodingId !== null ? (
+        <div className="ac-like-one" data-testid="ac-like-one">
+          <p>{t('Starting from one passage coded {code}: “{words}”', { code: name, words: snippet(setup.likeText, 120) })}</p>
+          <Button onPress={() => props.onChange({ likeCodingId: null, likeText: '' })} data-testid="ac-like-all">{t('Use every passage coded {code}', { code: name })}</Button>
+        </div>
+      ) : null}
+      <p className="help">{t('The passages are put in order by the words they share with the passages already coded, the rarer words counting more. It finds the same words, not the same meaning: a passage that says the same thing in other words is missed. Each suggestion covers a whole passage (a paragraph, an answer, or a turn).')}</p>
+    </>
+  );
+}
+
+/** The passages found like the coded ones, closest first, each with the words that brought it up and a box to tick it. */
+function SimilarFound(props: {
+  found: SimilarList | null;
+  stale: boolean;
+  ticked: number[];
+  onTick: (next: number[]) => void;
+  onSend: () => void;
+  busy: 'finding' | 'sending' | null;
+  readOnly: boolean;
+}) {
+  const { found: list, ticked } = props;
+  const isTicked = (id: number) => ticked.includes(id);
+  const tick = (id: number, on: boolean) => props.onTick(on ? [...ticked, id] : ticked.filter((x) => x !== id));
+  const cantSend = props.readOnly || props.busy !== null || list === null || props.stale || ticked.length === 0;
+  return (
+    <section className="ac-card" aria-labelledby="h-ac-found" data-testid="ac-found">
+      <h3 id="h-ac-found" className="bk-h3">{t('Passages like these')}</h3>
+      {list === null ? (
+        <p className="muted">{t('Nothing has been looked for yet. Press Find to list the passages whose words are most like the coded ones. Nothing is sent until you tick passages and send them.')}</p>
+      ) : (
+        <>
+          {props.stale ? (
+            <Notice kind="warning">
+              <span data-testid="ac-stale">{t('This is what an earlier version of the form found. Press Find again to see what the form above would list.')}</span>
+            </Notice>
+          ) : null}
+          <ul className={`ac-facts${props.stale ? ' stale' : ''}`} data-testid="ac-facts">
+            {similarSentences(list).map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          {list.thin ? (
+            <Notice kind="warning">
+              <span data-testid="ac-thin">
+                {tn(list.examples, { one: 'Only {count} coded passage made this list, which is too few to say much about the words of {code}. The order is rough: code a few more passages and look again.', other: 'Only {count} coded passages made this list, which is too few to say much about the words of {code}. The order is rough: code a few more passages and look again.' }, { code: list.code_name })}
+              </span>
+            </Notice>
+          ) : null}
+          <p className="help">{t('Read each passage before you tick it. The order says only which share more of the words; it is not a measure of how sure anything is.')}</p>
+          {list.passages.length > 0 ? (
+            <>
+              <div className="actions">
+                <Button onPress={() => props.onTick(list.passages.map((p) => p.unit_id))} isDisabled={props.stale} data-testid="ac-like-tick-all">{t('Tick all')}</Button>
+                <Button onPress={() => props.onTick([])} isDisabled={ticked.length === 0} data-testid="ac-like-tick-none">{t('Clear the ticks')}</Button>
+              </div>
+              <ol className={`ac-examples ac-like-list${props.stale ? ' stale' : ''}`} aria-label={t('Passages like the ones coded {code}, closest first', { code: list.code_name })} data-testid="ac-like-list">
+                {list.passages.map((p) => (
+                  <li key={p.unit_id} data-testid="ac-like-row">
+                    <Checkbox isSelected={isTicked(p.unit_id)} onChange={(on) => tick(p.unit_id, on)} className="check" isDisabled={props.stale} aria-label={t('Suggest {code} for passage {rank}, in {source_name}: {words}', { code: list.code_name, rank: p.rank, source_name: p.source_name, words: snippet(p.text) })}>
+                      <Box />
+                      <span className="ac-like-rank">{t('{rank}.', { rank: p.rank })}</span>
+                    </Checkbox>
+                    <Passage before={p.before} text={p.text} after={p.after} truncated={p.truncated} />
+                    <p className="muted">
+                      {t('{source_name} · shared words: {words}', { source_name: p.source_name, words: p.words.join(', ') })}
+                    </p>
+                    <Button onPress={() => void openAt(p.source_id, p.start, p.end)} aria-label={t('Open {source_name} at passage {rank}', { source_name: p.source_name, rank: p.rank })}>{t('Open at source')}</Button>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : null}
+          <div className="actions">
+            <Button className="primary" onPress={props.onSend} isDisabled={cantSend} data-testid="ac-send">
+              {props.busy === 'sending' ? t('Sending…') : ticked.length > 0 ? t('Send {suggestions} to the review queue', { suggestions: tn(ticked.length, { one: '{count} suggestion', other: '{count} suggestions' }) }) : t('Tick passages to send them to the review queue')}
+            </Button>
+          </div>
+          {props.readOnly ? <p className="muted">{t('This project is read only, so nothing can be sent.')}</p> : null}
+        </>
+      )}
+    </section>
   );
 }
 

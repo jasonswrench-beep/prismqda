@@ -5,7 +5,7 @@ import { abbreviations } from '../lib/labels';
 import { interpretCodebookKey } from '../lib/shortcuts';
 import { buildCodeTree, filterCodeTree, planDrop, planMove, type CodeNode, type MoveKind, type MoveResult } from '../lib/tree';
 import { announce } from '../state/announce';
-import { applyCode, goTo, moveCode, restoreCode, retireCode, selectCode, toggleActiveCode, toggleFavorite } from '../state/actions';
+import { applyCode, findMoreLike, goTo, moveCode, restoreCode, retireCode, selectCode, toggleActiveCode, toggleFavorite } from '../state/actions';
 import { appStore, useApp } from '../state/app';
 import { toApiError } from '../bridge';
 import type { CodeRow } from '../types';
@@ -184,6 +184,8 @@ export function CodebookPane() {
         return appStore.set({ dialog: { kind: 'new-code', parentId: selected.id } });
       case 'pin':
         return toggleFavorite(selected.id);
+      case 'like':
+        return findMoreLike(selected.id);
       case 'up':
       case 'down':
       case 'indent':
@@ -234,6 +236,7 @@ export function CodebookPane() {
                 <MenuItem id="pin" className="menu-item" isDisabled={!selected}>
                   {selected && slotOf(favorites, selected.id) ? t('Unpin favorite') : t('Pin as favorite')}
                 </MenuItem>
+                <MenuItem id="like" className="menu-item" isDisabled={!selected || selected.status !== 'active'}>{t('Find more like these…')}</MenuItem>
                 <Separator className="menu-separator" />
                 <MenuSection
                   selectionMode="multiple"
