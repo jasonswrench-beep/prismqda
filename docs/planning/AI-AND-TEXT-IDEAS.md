@@ -75,7 +75,7 @@ Added 2026-12-17, after the feature list was gone through a second time. In the 
 
 | | Idea | Needs a model | What it would be |
 | --- | --- | --- | --- |
-| 6 | Summaries of coded passages or search results | Yes, by packet | A summary of one code's passages or of a search, or a comparison of groups by a variable. Every quotation is checked word for word against the documents and opens at its place; one that is not found is refused. |
+| 6 | Summaries of coded passages or search results | Yes, by packet | **Built for one code's passages** (decision 213, 2026-12-18): every quotation is checked word for word and opens at its place; a point with none found is refused. Not built yet: a summary of a search, and a comparison of groups by a variable. |
 | 7 | Related words in search | No | Words the project's own documents use in similar places, offered beside a search and added only when ticked. Can share the passage weighting of idea 4. |
 | 8 | Pasting a block of cells into the Data editor | No | Cells copied from a spreadsheet, shown before they are saved, refused where the variable cannot hold them, and one step to undo. |
 | 9 | Codebooks suggested by several models | Yes, by packet | Each model proposes codes from the same passages, and the person chooses which to keep. Builds on idea 1. |

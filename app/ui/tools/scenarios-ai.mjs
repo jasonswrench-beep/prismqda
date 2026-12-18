@@ -1,7 +1,7 @@
 // The AI Assistant by prompt packet: building a packet from chosen documents and codes, reading its exact text, pasting an answer back,
 // what the check refuses, the suggestions waiting in the review queue as AI suggestions (and one undo for a decision), the AI use log
-// with its methods sentence, a document and a code kept out, AI switched off, two models' answers to one packet side by side, and a second
-// look at codings already made. Nothing here talks to a model: the "answer" is typed.
+// with its methods sentence, a document and a code kept out, AI switched off, two models' answers to one packet side by side, a second
+// look at codings already made, and a summary of a code whose quotations are checked. Nothing here talks to a model: the "answer" is typed.
 // The documents and codes are the check's own, so nothing depends on what earlier steps left in the project.
 
 import fs from 'node:fs';
@@ -29,7 +29,7 @@ export async function runAi(ctx, api) {
       await page.getByRole('button', { name: 'AI Assistant', exact: true }).click();
       await page.getByRole('heading', { level: 2, name: 'AI Assistant' }).waitFor();
     }
-    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding' }[half] ?? 'Prompt packet' }).click();
+    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code' }[half] ?? 'Prompt packet' }).click();
   }
 
   /** Waits (a few seconds at most) for something the engine or the page must come to say. */
@@ -61,7 +61,7 @@ export async function runAi(ctx, api) {
     await page.reload();
     await open('packet');
     const names = (await tabs().getByRole('tab').allTextContents()).map((t) => t.trim());
-    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'AI use log'], 'the four parts; nothing has been built yet');
+    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'AI use log'], 'the five parts; nothing has been built yet');
     const main = await page.getByRole('main').innerText();
     h.check(/does not connect to any AI service/.test(main), 'it says that PrismQDA does not connect to an AI service');
     h.check(/Nothing is coded until you accept it/.test(main), 'and that nothing is coded until a suggestion is accepted');
@@ -338,6 +338,52 @@ export async function runAi(ctx, api) {
     await page.getByTestId('ai-run').first().waitFor();
     h.check(/2 of 2 codings judged/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the second look in a line of its own');
     await rpc('coding.remove', { id: (await rpc('coding.list', { source_id: source.id }))[0].id });
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
+
+  await S('a model summarizes a code, and only points whose quotations are found come back', async () => {
+    const source = await sourceNamed('ai-riders');
+    const cost = await codeNamed('AI cost');
+    const made = [];
+    for (const words of ['Fares are too high for me.', 'The stop is far from my house.']) {
+      made.push((await rpc('coding.apply', { source_id: source.id, start: RIDERS.indexOf(words), end: RIDERS.indexOf(words) + words.length, code_id: cost.id })).id);
+    }
+    const before = await rpc('coding.list', { source_id: source.id });
+    await page.reload();
+    const back = page.getByRole('button', { name: 'Back to the coding workspace' }).first();
+    if (await back.isVisible()) await back.click();
+    await codeRow('AI cost').first().click();
+    await page.getByRole('button', { name: 'More code actions' }).click();
+    await page.getByRole('menuitem', { name: 'Summarize with a model…' }).click();
+    await page.getByTestId('ai-summary-tab').waitFor();
+    h.equal(await page.getByTestId('ai-summary-code').inputValue(), String(cost.id), 'the tab opens with the code chosen');
+    await page.getByTestId('ai-summary-build').click();
+    await page.getByTestId('ai-summary-packet-text').waitFor();
+    const text = await page.getByTestId('ai-summary-packet-text').inputValue();
+    h.check(text.includes('[P1] Fares are too high for me.\n[P2] The stop is far from my house.'), 'the packet holds the passages coded with the code');
+    h.check(!text.includes('ai-riders'), 'and not the name of their document');
+    await page.getByLabel('Which model gave this answer').fill('Model S');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { point: 'Riders find the fare too dear.', quotes: [{ passage: 'P1', quote: 'Fares are too high' }] },
+      { point: 'Stops are badly placed.', quotes: [{ passage: 'P2', quote: 'far from my house' }, { passage: 'P2', quote: 'next to the river' }] },
+      { point: 'Riders want free buses.', quotes: [{ passage: 'P1', quote: 'buses should be free' }] },
+    ]));
+    await page.getByTestId('ai-summary-send').click();
+    await page.getByTestId('ai-summary-outcome').waitFor();
+    h.check(/2 points were kept, with 2 quotations found word for word/.test(await page.getByTestId('ai-summary-outcome').innerText()), 'two points are kept and the made-up one is not');
+    const points = page.getByTestId('ai-summary-point');
+    await until(async () => (await points.count()) === 2, 'the two points to show');
+    h.check(!/free buses/.test(await page.getByTestId('ai-summary-results').innerText()), 'a point with no quotation found is not shown');
+    h.check(/3 things the check refused/.test(await page.getByTestId('ai-summary-answer').innerText()), 'what was refused can be read');
+    h.equal(JSON.stringify(await rpc('coding.list', { source_id: source.id })), JSON.stringify(before), 'a summary changes no coding');
+    await page.screenshot({ path: `${ctx.shots}/ai-summary.png`, fullPage: true });
+    await axe('Summarize a code, with a summary');
+    await points.nth(1).getByRole('button', { name: 'Open ai-riders at: far from my house' }).click();
+    await until(async () => (await page.evaluate(() => window.getSelection()?.toString() ?? '')) === 'far from my house', 'the quotation to open selected at its place');
+    await open('log');
+    await page.getByTestId('ai-run').first().waitFor();
+    h.check(/A summary of 2 passages in 2 points/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the summary in a line of its own');
+    for (const id of made) await rpc('coding.remove', { id });
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
 }

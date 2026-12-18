@@ -176,3 +176,25 @@ fn a_second_look_is_asked_for_and_kept_without_changing_a_coding() {
     assert_eq!(ok(&mut a, "ai.review_keep", json!({ "run_id": run, "item": "C1", "keep": true }))["items"][0]["state"], "kept");
     assert_eq!(ok(&mut a, "coding.list", json!({ "source_id": source })), before);
 }
+
+#[test]
+fn a_code_is_summarized_by_packet_and_only_quotations_found_are_kept() {
+    let dir = TempDir::new().unwrap();
+    let (mut a, source, cost, _) = setup(&dir);
+    ok(&mut a, "coding.apply", json!({ "source_id": source, "start": 0, "end": 18, "code_id": cost }));
+    let before = ok(&mut a, "coding.list", json!({ "source_id": source }));
+    let packet = ok(&mut a, "ai.summary_packet", json!({ "code_id": cost }));
+    assert_eq!((packet["passages"].as_i64(), packet["code_name"].as_str()), (Some(1), Some("Cost")));
+    let run = packet["run_id"].as_i64().unwrap();
+    let quoted = ok(&mut a, "ai.run", json!({ "id": run }))["prompt"].as_str().unwrap().lines().find_map(|l| l.strip_prefix("[P1] ")).unwrap().to_string();
+    let answer = json!([
+        { "point": "It is about money.", "quotes": [{ "passage": "P1", "quote": quoted }] },
+        { "point": "Made up.", "quotes": [{ "passage": "P1", "quote": "words that are not there" }] },
+    ]);
+    let out = ok(&mut a, "ai.summary_answer", json!({ "run_id": run, "model": "One", "answer": answer.to_string() }));
+    assert_eq!((out["points"].as_i64(), out["quotes"].as_i64(), out["rejected"].as_array().map(Vec::len)), (Some(1), Some(1), Some(2)));
+    let s = ok(&mut a, "ai.summary", json!({ "run_id": run }));
+    assert_eq!(s["answers"][0]["points"][0]["quotes"][0]["exact"], true);
+    assert_eq!(ok(&mut a, "coding.list", json!({ "source_id": source })), before, "a summary changes no coding");
+    assert!(!err(&mut a, "ai.summary_packet", json!({})).message.is_empty(), "a code must be named");
+}

@@ -20,12 +20,12 @@ import { regionToCoding, sameShape } from '../lib/regions';
 import { notYetCoded, sameWordsWith } from '../lib/recode';
 import { clockText, orderedSpan, spanProblem, spanShort, spanWords } from '../lib/clips';
 import type { AreaShape, SpanShape } from '../types';
-import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
+import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, SummaryOutcome, SummaryPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
 import type { AiSetup } from '../lib/ai';
 import { defaultSplitTarget } from '../lib/split';
 import { announce } from './announce';
-import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
+import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
 import { emptyDraft } from '../lib/explore';
 import { EVERYTHING } from '../lib/workingSet';
 import { analysisDefaults, statsStore } from './statistics';
@@ -1134,7 +1134,39 @@ export async function swapSplit(): Promise<void> {
 /** Opens the AI page on its packet form or its log of runs. */
 export function goAi(tab: AiTab): void {
   appStore.set((s) => ({ workspace: 'ai', ai: { ...s.ai, tab } }));
-  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : t('AI Assistant: Prompt packet.'));
+  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : tab === 'summary' ? t('AI Assistant: Summarize a code.') : t('AI Assistant: Prompt packet.'));
+}
+
+/** Opens Summarize a code with a code chosen. */
+export function summarizeCode(codeId: number): void {
+  setAiSummary({ setup: { ...appStore.get().ai.summary.setup, codeId, skip: 0 } });
+  goAi('summary');
+}
+
+export function setAiSummary(patch: Partial<AiSummaryState>): void {
+  appStore.set((s) => ({ ai: { ...s.ai, summary: { ...s.ai.summary, ...patch } } }));
+}
+
+/** Builds a packet that asks a model to summarize one code's passages (text only: nothing is sent anywhere). */
+export async function buildSummaryPacket(args: SummaryArgs): Promise<{ packet: SummaryPacket } | { problem: string }> {
+  try {
+    const packet = await call('ai.summary_packet', args);
+    bumpData();
+    return { packet };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Checks a pasted summary and keeps the points whose quotations are found. Nothing in the project changes. */
+export async function sendSummaryAnswer(runId: number, model: string, answer: string, another: boolean): Promise<{ outcome: SummaryOutcome } | { problem: string }> {
+  try {
+    const outcome = await call('ai.summary_answer', { run_id: runId, model, answer, another });
+    bumpData();
+    return { outcome };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
 }
 
 /** Changes the AI page's state (the form, the packet, the answer being pasted); it is kept while moving between pages. */
@@ -1178,6 +1210,13 @@ export async function addAnswer(runId: number, another = true): Promise<void> {
       setAiReview({ packet: { ...common, codings: d.passages, left_out: { documents_not_shared: 0, codings_not_shared: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });
       setAi({ tab: 'review', focusAnswer: true });
       announce(t('This packet is open on the Check my coding tab, ready for its answer.'));
+      return;
+    }
+    if (d.task === 'summarize_code') {
+      const s = await call('ai.summary', { run_id: d.id });
+      setAiSummary({ packet: { ...common, code_id: s.code_id, code_name: s.code_name, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, too_long: 0, pictures: 0 } }, packetSet: null, model: '', answer: '', outcome: null, another });
+      setAi({ tab: 'summary', focusAnswer: true });
+      announce(t('This packet is open on the Summarize a code tab, ready for its answer.'));
       return;
     }
     setAi({ tab: 'packet', focusAnswer: true, packet: { ...common, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, already_coded: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });

@@ -94,6 +94,7 @@ export const FOLLOWED = [
   'analytics.kwic',
   'ai.packet',
   'ai.review_packet',
+  'ai.summary_packet',
   'sample.draw',
   'explore.summary',
   'explore.profile',
@@ -137,6 +138,7 @@ export function applyWorkingSet(cmd: string, args: unknown, w: WorkingSet, cases
       if (w.finalLayer === true && a.layer === undefined) a.layer = 'final';
       return a;
     case 'search.run':
+    case 'ai.summary_packet':
     case 'sample.draw':
     case 'analytics.kwic':
       if (docs !== null) a.source_ids = meet(a.source_ids, docs);

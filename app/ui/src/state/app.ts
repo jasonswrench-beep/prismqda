@@ -11,8 +11,8 @@ import { EVERYTHING, type WorkingSet } from '../lib/workingSet';
 import type { Selection, TargetResult, TargetSpan } from '../lib/targets';
 import { emptyDraft, type CrosstabPercent, type Draft, type PercentMode } from '../lib/explore';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
-import { emptyAiSetup, emptyReviewSetup, type AiSetup, type ReviewSetup } from '../lib/ai';
-import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
+import { emptyAiSetup, emptyReviewSetup, emptySummarySetup, type AiSetup, type ReviewSetup, type SummarySetup } from '../lib/ai';
+import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, SummaryOutcome, SummaryPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
 import { createStore, useStore } from './store';
 import { t } from '../i18n';
 
@@ -22,8 +22,8 @@ export type Workspace = 'home' | 'data' | 'import' | 'code' | 'codebook' | 'them
 /** The two halves of the Auto Code page: setting a run up, and reviewing what it suggested. */
 export type AutoCodeTab = 'setup' | 'queue';
 
-/** The parts of the AI page: a packet and its answer, several models' answers side by side, a second look at codings, and the log of every run. */
-export type AiTab = 'packet' | 'compare' | 'review' | 'log';
+/** The parts of the AI page: a packet and its answer, several models' answers side by side, a second look at codings, a summary of a code, and the log of every run. */
+export type AiTab = 'packet' | 'compare' | 'review' | 'summary' | 'log';
 
 /** The packet being worked on: the form, the last packet built, and the answer being pasted for it. */
 export interface AiState {
@@ -47,6 +47,8 @@ export interface AiState {
   focusAnswer: boolean;
   /** The second look at codings already made. */
   review: AiReviewState;
+  /** A summary of one code's passages. */
+  summary: AiSummaryState;
   /** The run the log shows in full. */
   openRun: number | null;
 }
@@ -63,8 +65,24 @@ export interface AiReviewState {
   open: number | null;
 }
 
+export interface AiSummaryState {
+  setup: SummarySetup;
+  packet: SummaryPacket | null;
+  packetSet: WorkingSet | null;
+  model: string;
+  answer: string;
+  outcome: SummaryOutcome | null;
+  another: boolean;
+  /** The summary on screen; none means the newest. */
+  open: number | null;
+}
+
 export function emptyAiState(): AiState {
-  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), openRun: null };
+  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), summary: emptyAiSummary(), openRun: null };
+}
+
+export function emptyAiSummary(): AiSummaryState {
+  return { setup: emptySummarySetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, open: null };
 }
 
 export function emptyAiReview(): AiReviewState {

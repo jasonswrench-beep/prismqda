@@ -3619,6 +3619,31 @@ button.primary[data-pressed] {
 .ac-status.ai {
   border-color: var(--accent);
 }
+.ai-points {
+  margin: 0 0 0.8rem;
+  padding-inline-start: 1.4rem;
+}
+.ai-points > li + li {
+  margin-top: 0.9rem;
+}
+.ai-point {
+  margin: 0 0 0.35rem;
+  font-weight: 600;
+}
+.ai-quotes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.ai-quotes li + li {
+  margin-top: 0.4rem;
+}
+.ai-quotes blockquote {
+  margin: 0 0 0.15rem;
+}
+.ai-check input {
+  margin-inline-end: 0.3rem;
+}
 @media (max-width: 60rem) {
   .ai-log-grid {
     grid-template-columns: 1fr;

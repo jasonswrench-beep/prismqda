@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6265,
+  "count": 6312,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2374"
+        "prismqda-api/src/lib.rs:2386"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2421"
+        "prismqda-api/src/lib.rs:2433"
       ]
     },
     {
@@ -983,6 +983,12 @@
       "id": "(on the map)",
       "files": [
         "components/explore/ConceptMap.tsx"
+      ]
+    },
+    {
+      "id": "(opens at its whole passage: the words hold a replaced name, or the document has changed)",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -3058,6 +3064,7 @@
         "components/CodebookEditor.tsx",
         "components/ThemesView.tsx",
         "components/ai/Packet.tsx",
+        "components/ai/Summary.tsx",
         "components/explore/Portrait.tsx",
         "lib/ai.ts",
         "lib/eventWording.ts"
@@ -3194,6 +3201,37 @@
       },
       "files": [
         "components/CommandPalette.tsx"
+      ]
+    },
+    {
+      "id": "{count} points",
+      "forms": {
+        "one": "{count} point",
+        "other": "{count} points"
+      },
+      "files": [
+        "lib/ai.ts",
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "{count} points were",
+      "forms": {
+        "one": "{count} point was",
+        "other": "{count} points were"
+      },
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{count} quotations",
+      "forms": {
+        "one": "{count} quotation",
+        "other": "{count} quotations"
+      },
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -3559,6 +3597,16 @@
       ]
     },
     {
+      "id": "{count} things the check refused",
+      "forms": {
+        "one": "{count} thing the check refused",
+        "other": "{count} things the check refused"
+      },
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "{count} things to find",
       "forms": {
         "one": "{count} thing to find",
@@ -3566,6 +3614,16 @@
       },
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "{count} things were refused by the check.",
+      "forms": {
+        "one": "{count} thing was refused by the check.",
+        "other": "{count} things were refused by the check."
+      },
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -6164,6 +6222,15 @@
       ]
     },
     {
+      "id": "{passages} of one code sent for a summary; no answer pasted yet",
+      "blanks": [
+        "passages"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{passages} passages read: {positive} positive, {negative} negative, {mixed} mixed, {neutral} neutral.",
       "blanks": [
         "passages",
@@ -6340,6 +6407,26 @@
       ]
     },
     {
+      "id": "{points} kept with checked quotations, {refused} refused",
+      "blanks": [
+        "points",
+        "refused"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "{points} kept, with {quotes} found word for word in the passages. Nothing in the project was changed.",
+      "blanks": [
+        "points",
+        "quotes"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{points} points",
       "blanks": [
         "points"
@@ -6446,7 +6533,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2757",
+        "prismqda-api/src/lib.rs:2769",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -6772,7 +6859,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2880"
+        "prismqda-api/src/lib.rs:2892"
       ]
     },
     {
@@ -9072,7 +9159,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2729"
+        "prismqda-api/src/lib.rs:2741"
       ]
     },
     {
@@ -9509,14 +9596,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2722"
+        "prismqda-api/src/lib.rs:2734"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2800"
+        "prismqda-api/src/lib.rs:2812"
       ]
     },
     {
@@ -9567,6 +9654,16 @@
       "id": "A suggestion includes the heading itself",
       "files": [
         "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "A summary of {passages} in {points}",
+      "blanks": [
+        "passages",
+        "points"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -10361,7 +10458,8 @@
       "files": [
         "components/ai/Compare.tsx",
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -10965,11 +11063,18 @@
       ]
     },
     {
+      "id": "AI Assistant: Summarize a code.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
       "id": "AI is off in this project, so no packet can be built; it can be turned back on in Settings",
       "engine": true,
       "files": [
         "prismqda-engine/src/ai.rs:429",
         "prismqda-engine/src/ai_review.rs:266",
+        "prismqda-engine/src/ai_summary.rs:244",
         "prismqda-engine/src/theme_ai.rs:141"
       ]
     },
@@ -11947,7 +12052,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/autocode.rs:520",
-        "prismqda-engine/src/similar.rs:145"
+        "prismqda-engine/src/similar.rs:149"
       ]
     },
     {
@@ -12740,7 +12845,8 @@
       "id": "Build a new packet",
       "files": [
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -12782,14 +12888,16 @@
         "passages"
       ],
       "files": [
-        "components/ai/Packet.tsx"
+        "components/ai/Packet.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
       "id": "Build the packet",
       "files": [
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -12809,7 +12917,8 @@
       "files": [
         "components/ThemeAi.tsx",
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -12836,6 +12945,16 @@
       "forms": {
         "one": "Built an AI prompt packet that asks for a second look at {count} coding",
         "other": "Built an AI prompt packet that asks for a second look at {count} codings"
+      },
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Built an AI prompt packet that asks for a summary of {count} passages of a code",
+      "forms": {
+        "one": "Built an AI prompt packet that asks for a summary of {count} passage of a code",
+        "other": "Built an AI prompt packet that asks for a summary of {count} passages of a code"
       },
       "files": [
         "lib/eventWording.ts"
@@ -13135,7 +13254,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2510"
+        "prismqda-api/src/lib.rs:2522"
       ]
     },
     {
@@ -13146,10 +13265,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2106",
-        "prismqda-api/src/lib.rs:2110",
-        "prismqda-api/src/lib.rs:2117",
-        "prismqda-api/src/lib.rs:2121"
+        "prismqda-api/src/lib.rs:2118",
+        "prismqda-api/src/lib.rs:2122",
+        "prismqda-api/src/lib.rs:2129",
+        "prismqda-api/src/lib.rs:2133"
       ]
     },
     {
@@ -13160,7 +13279,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2764"
+        "prismqda-api/src/lib.rs:2776"
       ]
     },
     {
@@ -13182,7 +13301,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2904"
+        "prismqda-api/src/lib.rs:2916"
       ]
     },
     {
@@ -13193,7 +13312,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2901"
+        "prismqda-api/src/lib.rs:2913"
       ]
     },
     {
@@ -13988,7 +14107,8 @@
       "id": "Check the answer",
       "files": [
         "components/ThemeAi.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -14187,6 +14307,7 @@
     {
       "id": "Choose a code…",
       "files": [
+        "components/ai/Summary.tsx",
         "components/autocode/CodeSelect.tsx",
         "components/autocode/Setup.tsx"
       ]
@@ -14481,7 +14602,7 @@
       "id": "choose at least one section for the report",
       "engine": true,
       "files": [
-        "prismqda-export/src/report.rs:726"
+        "prismqda-export/src/report.rs:727"
       ]
     },
     {
@@ -14656,6 +14777,18 @@
       "id": "Choose the code to merge into.",
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "Choose the code to summarize",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "Choose the code whose passages are to be summarized.",
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -15322,6 +15455,7 @@
         "components/Ribbon.tsx",
         "components/StartScreen.tsx",
         "components/TeamView.tsx",
+        "components/ai/Summary.tsx",
         "components/autocode/Queue.tsx",
         "components/explore/CompareCases.tsx",
         "components/explore/Portrait.tsx",
@@ -16133,7 +16267,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/similar.rs:157"
+        "prismqda-engine/src/similar.rs:161"
       ]
     },
     {
@@ -16754,6 +16888,7 @@
       "files": [
         "components/AssistantCard.tsx",
         "components/ai/Log.tsx",
+        "components/ai/Summary.tsx",
         "components/ai/shared.tsx",
         "components/team/Coach.tsx"
       ]
@@ -16783,6 +16918,12 @@
       ]
     },
     {
+      "id": "Copy as text",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "Copy table",
       "files": [
         "components/StatisticsView.tsx"
@@ -16798,6 +16939,12 @@
       "id": "Copy the model’s whole reply, whatever words surround the list. A judgment of an item that is not in the packet, or one that is not match, mismatch, or questionable, is refused.",
       "files": [
         "components/ai/Review.tsx"
+      ]
+    },
+    {
+      "id": "Copy the model’s whole reply, whatever words surround the list. A quotation that is not found word for word in the passage it names is refused, and so is a point left with no quotation.",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -20533,6 +20680,29 @@
       ]
     },
     {
+      "id": "From {count} coded {code} by {coder}, built {when}.",
+      "blanks": [
+        "count",
+        "code",
+        "coder",
+        "when"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "From {count} coded {code} by every coder, built {when}.",
+      "blanks": [
+        "count",
+        "code",
+        "when"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "from {from} to {to}",
       "blanks": [
         "from",
@@ -20540,6 +20710,15 @@
       ],
       "files": [
         "lib/explore.ts"
+      ]
+    },
+    {
+      "id": "From 1 to {MAX_LIMIT}, in the order of your documents. A summary of the first passages only says nothing about the rest.",
+      "blanks": [
+        "MAX_LIMIT"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -21463,7 +21642,8 @@
     {
       "id": "How many passages",
       "files": [
-        "components/ai/Packet.tsx"
+        "components/ai/Packet.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -23641,6 +23821,12 @@
       "id": "Loading the saved queries…",
       "files": [
         "components/explore/SavedQueries.tsx"
+      ]
+    },
+    {
+      "id": "Loading the summary…",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -26595,7 +26781,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/similar.rs:162"
+        "prismqda-engine/src/similar.rs:166"
       ]
     },
     {
@@ -26629,6 +26815,18 @@
       "id": "No passage shares any of their words.",
       "files": [
         "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "No point of this answer had a quotation found in the passages, so none is shown.",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "No point was kept: none had a quotation that was found word for word in the passages.",
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -28014,6 +28212,12 @@
       ]
     },
     {
+      "id": "Only my own codings",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "Only spaces are selected. Select some words and try again.",
       "files": [
         "lib/targets.ts"
@@ -28319,7 +28523,8 @@
         "what"
       ],
       "files": [
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -28409,6 +28614,7 @@
         "components/MemosPanel.tsx",
         "components/ai/Compare.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Summary.tsx",
         "components/autocode/Queue.tsx",
         "components/autocode/Setup.tsx",
         "components/explore/Query.tsx",
@@ -28914,6 +29120,12 @@
       ]
     },
     {
+      "id": "Otherwise the passages every coder coded with it are sent, each passage once.",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "Outline",
       "files": [
         "components/ImageView.tsx",
@@ -29036,7 +29248,8 @@
       "id": "Packet",
       "files": [
         "components/ai/Compare.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -29056,7 +29269,8 @@
         "when"
       ],
       "files": [
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -29463,7 +29677,8 @@
       "id": "Paste the answer",
       "files": [
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -29484,6 +29699,21 @@
       "id": "Paste the names from your roster.",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "Pasted a summary from {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Pasted a summary from a model",
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -29826,6 +30056,36 @@
       "id": "PNG, JPG, GIF, WebP, BMP",
       "files": [
         "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "Point {number}, passage {passage}: {why}.",
+      "blanks": [
+        "number",
+        "passage",
+        "why"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Point {number}: {why}.",
+      "blanks": [
+        "number",
+        "why"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Points by {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -30672,6 +30932,15 @@
       "id": "Quotations for each topic",
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "Quotations for point {number}",
+      "blanks": [
+        "number"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -33508,21 +33777,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2124"
+        "prismqda-api/src/lib.rs:2136"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2092"
+        "prismqda-api/src/lib.rs:2104"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2863"
+        "prismqda-api/src/lib.rs:2875"
       ]
     },
     {
@@ -33589,8 +33858,9 @@
       "id": "say which model gave the answer (for example the chatbot's name and version); it is kept with the run",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:600",
+        "prismqda-engine/src/ai.rs:603",
         "prismqda-engine/src/ai_review.rs:368",
+        "prismqda-engine/src/ai_summary.rs:337",
         "prismqda-engine/src/theme_ai.rs:198"
       ]
     },
@@ -33832,6 +34102,12 @@
       "id": "See the portrait of every document",
       "files": [
         "components/explore/Portrait.tsx"
+      ]
+    },
+    {
+      "id": "See the summary",
+      "files": [
+        "components/ai/Log.tsx"
       ]
     },
     {
@@ -35709,9 +35985,21 @@
       ]
     },
     {
+      "id": "Summarize a code",
+      "files": [
+        "components/AiView.tsx"
+      ]
+    },
+    {
       "id": "Summarize one code: how often, in which documents, by which cases",
       "files": [
         "state/commands.ts"
+      ]
+    },
+    {
+      "id": "Summarize with a model…",
+      "files": [
+        "components/CodebookPane.tsx"
       ]
     },
     {
@@ -35727,6 +36015,26 @@
       ],
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Summary of {code}",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "Summary of {count} coded {code}, written by {model}. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.",
+      "blanks": [
+        "count",
+        "code",
+        "model"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -36370,6 +36678,12 @@
       ]
     },
     {
+      "id": "The answer held no points.",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "The answer held no suggestions.",
       "files": [
         "lib/ai.ts"
@@ -36528,7 +36842,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2623"
+        "prismqda-api/src/lib.rs:2635"
       ]
     },
     {
@@ -36746,14 +37060,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2435"
+        "prismqda-api/src/lib.rs:2447"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2433"
+        "prismqda-api/src/lib.rs:2445"
       ]
     },
     {
@@ -36829,7 +37143,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/similar.rs:142"
+        "prismqda-engine/src/similar.rs:146"
       ]
     },
     {
@@ -36870,6 +37184,27 @@
       "engine": true,
       "files": [
         "prismqda-api/src/autocode.rs:113"
+      ]
+    },
+    {
+      "id": "the code {name} is {status}, so its passages are not summarized",
+      "blanks": [
+        "name",
+        "status"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:250"
+      ]
+    },
+    {
+      "id": "the code {name} is marked do not share or not for AI, so it cannot be put in a packet",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:259"
       ]
     },
     {
@@ -37555,7 +37890,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2417"
+        "prismqda-api/src/lib.rs:2429"
       ]
     },
     {
@@ -37905,7 +38240,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2884",
+        "prismqda-api/src/lib.rs:2896",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -37935,7 +38270,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2843"
+        "prismqda-api/src/lib.rs:2855"
       ]
     },
     {
@@ -38386,7 +38721,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2085"
+        "prismqda-api/src/lib.rs:2097"
       ]
     },
     {
@@ -39213,7 +39548,8 @@
       "id": "The packet",
       "files": [
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -39240,6 +39576,17 @@
         "count2",
         "list",
         "count3"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "The packet has {count} coded {code}, {count2} in all.",
+      "blanks": [
+        "count",
+        "code",
+        "count2"
       ],
       "files": [
         "lib/ai.ts"
@@ -39287,13 +39634,20 @@
       ]
     },
     {
+      "id": "The packet holds one code, what the codebook says about it, and the passages coded with it. A model is asked for a few points, each with the exact words that bear it out. Every quotation is checked against your documents: one that is not there is refused, and so is a point left with none. The points themselves are the model’s reading; read the passages before you rely on them.",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "The packet is built: {value} Nothing has been sent anywhere.",
       "blanks": [
         "value"
       ],
       "files": [
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -39534,14 +39888,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2411"
+        "prismqda-api/src/lib.rs:2423"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2409"
+        "prismqda-api/src/lib.rs:2421"
       ]
     },
     {
@@ -39764,7 +40118,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2845",
+        "prismqda-api/src/lib.rs:2857",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -39952,7 +40306,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2644"
+        "prismqda-api/src/lib.rs:2656"
       ]
     },
     {
@@ -40230,7 +40584,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2385"
+        "prismqda-api/src/lib.rs:2397"
       ]
     },
     {
@@ -40784,6 +41138,18 @@
       "id": "The summaries are rounded to two decimals here; the file has them in full.",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "The summary could not be copied.",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "The summary was copied as text, with the model named and each quotation’s document.",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -41595,7 +41961,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:461"
+        "prismqda-engine/src/ai.rs:461",
+        "prismqda-engine/src/ai_summary.rs:268"
       ]
     },
     {
@@ -41793,7 +42160,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2489"
+        "prismqda-api/src/lib.rs:2501"
       ]
     },
     {
@@ -41851,6 +42218,16 @@
       "id": "There is no other coder yet. Bring the students’ work in first.",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "there is no passage of {name} to send: none was found with these choices, or they are marked do not share or too long",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:265"
       ]
     },
     {
@@ -42357,7 +42734,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2734"
+        "prismqda-api/src/lib.rs:2746"
       ]
     },
     {
@@ -42406,14 +42783,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2119"
+        "prismqda-api/src/lib.rs:2131"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2108"
+        "prismqda-api/src/lib.rs:2120"
       ]
     },
     {
@@ -42423,7 +42800,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2726"
+        "prismqda-api/src/lib.rs:2738"
       ]
     },
     {
@@ -42433,7 +42810,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2654"
+        "prismqda-api/src/lib.rs:2666"
       ]
     },
     {
@@ -42480,6 +42857,13 @@
       ]
     },
     {
+      "id": "this is not a packet that asked for a summary of a code",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:322"
+      ]
+    },
+    {
       "id": "this is not a packet that asked for themes",
       "engine": true,
       "files": [
@@ -42509,7 +42893,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2740"
+        "prismqda-api/src/lib.rs:2752"
       ]
     },
     {
@@ -42676,6 +43060,13 @@
       ]
     },
     {
+      "id": "this packet asked for a summary of a code; paste its answer on the Summarize a code tab",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai.rs:598"
+      ]
+    },
+    {
       "id": "this packet asked for themes; paste its answer on the Themes page",
       "engine": true,
       "files": [
@@ -42699,7 +43090,7 @@
       "id": "this packet has no coder",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:606"
+        "prismqda-engine/src/ai.rs:609"
       ]
     },
     {
@@ -42716,6 +43107,12 @@
     },
     {
       "id": "This packet is open on the Prompt packet tab, ready for its answer.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
+      "id": "This packet is open on the Summarize a code tab, ready for its answer.",
       "files": [
         "state/actions.ts"
       ]
@@ -42991,7 +43388,8 @@
       "id": "This project is read only, so a packet cannot be built.",
       "files": [
         "components/ai/Packet.tsx",
-        "components/ai/Review.tsx"
+        "components/ai/Review.tsx",
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -43119,7 +43517,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2636"
+        "prismqda-api/src/lib.rs:2648"
       ]
     },
     {
@@ -46558,6 +46956,15 @@
       "files": [
         "prismqda-engine/src/concept_map.rs:273",
         "prismqda-engine/src/concept_map.rs:332"
+      ]
+    },
+    {
+      "id": "Written by {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {

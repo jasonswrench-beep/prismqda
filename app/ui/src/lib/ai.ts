@@ -1,7 +1,7 @@
 // AI through prompt packets: turning the form into a request, and saying in words what a packet holds, what was left out of it,
 // and what became of an answer. Plain functions, so they can be tested without a screen.
 
-import type { AiAnswerOutcome, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket } from '../types';
+import type { AiAnswerOutcome, AiCodeSummary, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, SummaryOutcome, SummaryPacket } from '../types';
 import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
@@ -48,7 +48,7 @@ export function packetArgs(s: AiSetup): { args: PacketArgs } | { problem: string
 }
 
 /** Puts the chosen documents in a request, or says what is still missing. */
-function addScope(args: PacketArgs | ReviewArgs, s: AiScope): string | null {
+function addScope(args: PacketArgs | ReviewArgs | SummaryArgs, s: AiScope): string | null {
   if (s.scope === 'documents') {
     if (s.sourceIds.length === 0) return t('Choose at least one document, or use every document.');
     args.source_ids = s.sourceIds;
@@ -103,6 +103,11 @@ function answerSentences(o: { answers: number; same_as: string | null }): string
 
 /** One line for a run in the log. */
 export function runLine(r: AiRunRow): string {
+  if (r.task === 'summarize_code') {
+    if (!r.answered) return t('{passages} of one code sent for a summary; no answer pasted yet', { passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }) });
+    const said = t('A summary of {passages} in {points}', { passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }), points: tn(r.suggested, { one: '{count} point', other: '{count} points' }) });
+    return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
+  }
   if (r.task === 'review_codings') {
     if (!r.answered) return t('{codings} sent for a second look; no answer pasted yet', { codings: tn(r.passages, { one: '{count} coding', other: '{count} codings' }) });
     const said = t('{judged} of {codings} judged', { judged: num(r.suggested), codings: tn(r.passages, { one: '{count} coding', other: '{count} codings' }) });
@@ -271,4 +276,78 @@ export function itemState(i: ReviewItem): string {
   if (i.state === 'changed') return t('Now coded {code}', { code: i.now_code ?? '' });
   if (i.state === 'removed') return t('Removed');
   return t('Waiting');
+}
+
+// ---------------------------------------------------------------- a summary of one code's passages (decision 213)
+
+export interface SummarySetup extends AiScope {
+  codeId: number | null;
+  /** Only the codings of the person using the project; every coder's otherwise. */
+  onlyMine: boolean;
+  limit: string;
+  skip: number;
+}
+
+export function emptySummarySetup(): SummarySetup {
+  return { scope: 'all', sourceIds: [], caseId: null, codeId: null, onlyMine: false, limit: String(DEFAULT_LIMIT), skip: 0 };
+}
+
+/** The request the summary form stands for, or the one thing still missing. `me` is the coder using the project. */
+export function summaryArgs(s: SummarySetup, me: number | null): { args: SummaryArgs } | { problem: string } {
+  if (s.codeId === null) return { problem: t('Choose the code whose passages are to be summarized.') };
+  const args: SummaryArgs = { code_id: s.codeId };
+  const missing = addScope(args, s);
+  if (missing) return { problem: missing };
+  const typed = s.limit.trim();
+  const n = typed === '' ? DEFAULT_LIMIT : Number(typed);
+  if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) return { problem: t('Say how many passages to send, a whole number from 1 to {MAX_LIMIT}.', { MAX_LIMIT }) };
+  args.limit = n;
+  if (s.onlyMine && me !== null) args.coder_id = me;
+  if (s.skip > 0) args.skip = s.skip;
+  return { args };
+}
+
+const passagesOf = (n: number): string => tn(n, { one: '{count} passage', other: '{count} passages' });
+
+/** What a summary packet holds and what was kept out of it. */
+export function summarySentences(p: SummaryPacket): string[] {
+  const out = [t('The packet has {count} coded {code}, {count2} in all.', { count: passagesOf(p.passages), code: p.code_name, count2: tn(p.characters, { one: '{count} character', other: '{count} characters' }) })];
+  const l = p.left_out;
+  if (l.documents_not_shared > 0) out.push(tn(l.documents_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: tn(l.documents_not_shared, { one: '{count} document', other: '{count} documents' }) }));
+  if (l.passages_not_shared > 0) out.push(tn(l.passages_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: passagesOf(l.passages_not_shared) }));
+  if (l.too_long > 0) out.push(tn(l.too_long, { one: '{count} too long to quote exactly was left out.', other: '{count} too long to quote exactly were left out.' }, { count: passagesOf(l.too_long) }));
+  if (l.pictures > 0) out.push(tn(l.pictures, { one: '{count} was left out, because a packet carries words only.', other: '{count} were left out, because a packet carries words only.' }, { count: tn(l.pictures, { one: '{count} picture', other: '{count} pictures' }) }));
+  if (p.more_after > 0) out.push(t('{count} could go in another packet.', { count: tn(p.more_after, { one: '{count} more passage', other: '{count} more passages' }) }));
+  return out;
+}
+
+/** What became of a pasted summary. */
+export function summaryOutcomeSentences(o: SummaryOutcome): string[] {
+  const out: string[] = [];
+  if (o.points > 0) {
+    out.push(t('{points} kept, with {quotes} found word for word in the passages. Nothing in the project was changed.', { points: tn(o.points, { one: '{count} point was', other: '{count} points were' }), quotes: tn(o.quotes, { one: '{count} quotation', other: '{count} quotations' }) }));
+  } else {
+    out.push(o.read === 0 ? t('The answer held no points.') : t('No point was kept: none had a quotation that was found word for word in the passages.'));
+  }
+  if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} thing was refused by the check.', other: '{count} things were refused by the check.' }));
+  out.push(...answerSentences(o));
+  return out;
+}
+
+/** One refused point or quotation. */
+export function refusedLine(r: { number: number; passage?: string | number | null; why: string }): string {
+  return r.passage ? t('Point {number}, passage {passage}: {why}.', { number: r.number, passage: r.passage, why: r.why }) : t('Point {number}: {why}.', { number: r.number, why: r.why });
+}
+
+/** A summary as plain text, to paste into a memo or a draft. Each quotation names its document; the first line says who wrote it. */
+export function summaryText(s: Pick<AiCodeSummary, 'code_name' | 'passages'>, a: SummaryAnswer): string {
+  const lines = [
+    t('Summary of {count} coded {code}, written by {model}. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.', { count: passagesOf(s.passages), code: s.code_name, model: a.model }),
+    '',
+  ];
+  for (const p of a.points) {
+    lines.push(`- ${p.point}`);
+    for (const q of p.quotes) lines.push(`    “${q.text}” (${q.source_name})`);
+  }
+  return lines.join('\n');
 }

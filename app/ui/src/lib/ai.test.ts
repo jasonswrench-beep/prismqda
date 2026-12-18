@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { AiAnswerOutcome, AiPacket, AiRunRow, ComparedRow, ReviewItem, ReviewPacket } from '../types';
-import { compareFilter, emptyAiSetup, emptyReviewSetup, judgmentRank, outcomeSentences, packetArgs, packetSentences, pickComparison, reviewArgs, reviewFilter, reviewOutcomeSentences, reviewSentences, runLine, runName, shareOf, splitAt, wordings } from './ai';
+import type { AiAnswerOutcome, AiPacket, AiRunRow, ComparedRow, ReviewItem, ReviewPacket, SummaryAnswer, SummaryPacket } from '../types';
+import { compareFilter, emptyAiSetup, emptyReviewSetup, emptySummarySetup, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText, judgmentRank, outcomeSentences, packetArgs, packetSentences, pickComparison, reviewArgs, reviewFilter, reviewOutcomeSentences, reviewSentences, runLine, runName, shareOf, splitAt, wordings } from './ai';
 
 const packet = (patch: Partial<AiPacket> = {}): AiPacket => ({
   run_id: 3,
@@ -147,4 +147,26 @@ test('the codings a model doubted come first, until they are dealt with', () => 
   assert.equal(reviewFilter(item('open', 'match'), 'doubtful'), false);
   assert.equal(reviewFilter(item('kept', 'mismatch'), 'doubtful'), false);
   assert.equal(reviewFilter(item('kept', 'mismatch'), 'done'), true);
+});
+
+test('a summary asks for one code, and for one coder only when that is chosen', () => {
+  assert.match((summaryArgs(emptySummarySetup(), 3) as { problem: string }).problem, /Choose the code/);
+  assert.deepEqual(summaryArgs({ ...emptySummarySetup(), codeId: 9 }, 3), { args: { code_id: 9, limit: 40 } });
+  assert.deepEqual(summaryArgs({ ...emptySummarySetup(), codeId: 9, onlyMine: true, scope: 'case', caseId: 2, limit: '10', skip: 10 }, 3), { args: { code_id: 9, case_id: 2, limit: 10, coder_id: 3, skip: 10 } });
+  assert.match((summaryArgs({ ...emptySummarySetup(), codeId: 9, limit: '201' }, 3) as { problem: string }).problem, /how many passages/);
+});
+
+test('a summary packet and its answer are told in plain sentences', () => {
+  const p: SummaryPacket = { run_id: 1, prompt: '', code_id: 9, code_name: 'Cost', passages: 12, characters: 2000, left_out: { documents_not_shared: 1, passages_not_shared: 0, too_long: 2, pictures: 0 }, more_after: 3, next_skip: 12 };
+  assert.deepEqual(summarySentences(p), ['The packet has 12 passages coded Cost, 2,000 characters in all.', '1 document marked do not share was left out.', '2 passages too long to quote exactly were left out.', '3 more passages could go in another packet.']);
+  assert.deepEqual(summaryOutcomeSentences({ run_id: 1, packet_id: 1, read: 4, points: 3, quotes: 5, rejected: [{ number: 4, passage: '', code: '', why: 'x' }], answers: 1, same_as: null }), ['3 points were kept, with 5 quotations found word for word in the passages. Nothing in the project was changed.', '1 thing was refused by the check.']);
+  assert.deepEqual(summaryOutcomeSentences({ run_id: 1, packet_id: 1, read: 2, points: 0, quotes: 0, rejected: [], answers: 2, same_as: null }), ['No point was kept: none had a quotation that was found word for word in the passages.', 'This packet now has 2 answers.']);
+  assert.equal(refusedLine({ number: 2, passage: 'P4', why: 'not there' }), 'Point 2, passage P4: not there.');
+  assert.equal(refusedLine({ number: 3, passage: '', why: 'no quote' }), 'Point 3: no quote.');
+  assert.equal(runLine({ ...run(5), task: 'summarize_code', passages: 12, suggested: 4, checker_rejected: 0 }), 'A summary of 12 passages in 4 points');
+});
+
+test('a summary copied as text names the model and each quotation\'s document', () => {
+  const a: SummaryAnswer = { run_id: 1, label: 'Bot', model: 'Bot 2', created_at: '', refused: [], points: [{ point: 'Fares are too dear.', quotes: [{ item: 'P1', text: 'I cannot pay it', source_id: 1, source_name: 'Riders', start: 0, end: 15, exact: true }] }] };
+  assert.equal(summaryText({ code_name: 'Cost', passages: 2 }, a), 'Summary of 2 passages coded Cost, written by Bot 2. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.\n\n- Fares are too dear.\n    “I cannot pay it” (Riders)');
 });

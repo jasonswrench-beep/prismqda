@@ -360,7 +360,7 @@ fn ethics_section(project: &Project) -> Result<Vec<Block>, ExportError> {
                     day(&r.created_at).to_string(),
                     plural(r.passages, "passage", "passages"),
                     if r.model.trim().is_empty() { "not named".to_string() } else { r.model.clone() },
-                    if r.answered && r.task == "review_codings" { format!("answered; {} codings judged against the codebook", r.suggested) } else if r.answered { format!("answered; {} suggested, {} accepted, {} rejected", r.suggested, r.accepted, r.rejected) } else { "not answered".to_string() },
+                    if r.answered && r.task == "review_codings" { format!("answered; {} codings judged against the codebook", r.suggested) } else if r.answered && r.task == "summarize_code" { format!("answered; a summary of {} with every quotation checked", plural(r.suggested, "point", "points")) } else if r.answered { format!("answered; {} suggested, {} accepted, {} rejected", r.suggested, r.accepted, r.rejected) } else { "not answered".to_string() },
                 ]
             })
             .collect();
@@ -572,6 +572,7 @@ fn timeline_section(project: &Project) -> Result<Vec<Block>, ExportError> {
                 plural(after["codings_added"].as_u64().unwrap_or(0) as usize, "coding", "codings")
             ),
             "ai.packet" if after["task"] == "review_codings" => format!("Built a prompt packet for a second look at {}.", plural(after["passages"].as_u64().unwrap_or(0) as usize, "coding", "codings")),
+            "ai.packet" if after["task"] == "summarize_code" => format!("Built a prompt packet that asks for a summary of {} of a code.", plural(after["passages"].as_u64().unwrap_or(0) as usize, "passage", "passages")),
             "ai.packet" => format!("Built a prompt packet of {}.", plural(after["passages"].as_u64().unwrap_or(0) as usize, "passage", "passages")),
             "codebook.snapshot" => "Saved a version of the codebook.".to_string(),
             "project.ai_mode" => "Changed whether AI may be used.".to_string(),

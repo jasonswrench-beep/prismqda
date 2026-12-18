@@ -2,6 +2,11 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## Not released yet: summaries of a code (2026-12-18, decision 213)
+
+- [ ] **Summarize a code with a real chatbot,** on a code with twenty or more passages you know well. How many quotations does the check refuse, and why (a word changed, two parts joined with dots, a quote from the wrong passage)? Is a point you would not make kept because its quotation is real?
+- [ ] **Copy as text** into a memo: is it clear in the memo that a model wrote it and that only the quotations were checked?
+
 ## Not released yet: two models side by side, and a second look at codings (2026-12-16, decisions 209 and 210)
 
 - [ ] **One packet, two real chatbots.** Build a packet from a real document, take it to two chatbots, and add both answers (*Add another model's answer*). Does each reply pass the check as it comes, and is *Compare answers* readable with a few dozen rows?

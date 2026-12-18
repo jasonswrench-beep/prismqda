@@ -2606,7 +2606,7 @@ export interface AiRunRow {
   /** The review queue batch the run's suggestions went to, or null when none did. */
   batch: string | null;
   /** What the packet asked for: suggested codings of passages, candidate themes from the codebook (decision 168), or a second look at codings (decision 210). */
-  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings';
+  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code';
   /** For a further answer to a packet that already had one: the run of the packet. */
   answer_of?: number | null;
 }
@@ -2702,6 +2702,71 @@ export interface ReviewOutcome {
 }
 
 export type Judgment = 'match' | 'mismatch' | 'questionable';
+
+/** A summary of one code's passages by packet (decision 213). */
+export interface SummaryArgs {
+  code_id: number;
+  source_ids?: number[];
+  case_id?: number;
+  /** Only this coder's codings; every coder's when left out. */
+  coder_id?: number;
+  limit?: number;
+  skip?: number;
+}
+
+export interface SummaryPacket {
+  run_id: number;
+  prompt: string;
+  code_id: number;
+  code_name: string;
+  passages: number;
+  characters: number;
+  left_out: { documents_not_shared: number; passages_not_shared: number; too_long: number; pictures: number };
+  more_after: number;
+  next_skip: number;
+}
+
+export interface SummaryOutcome {
+  run_id: number;
+  packet_id: number;
+  read: number;
+  points: number;
+  quotes: number;
+  rejected: AiRejected[];
+  answers: number;
+  same_as: string | null;
+}
+
+export interface SummaryQuote {
+  item: string;
+  text: string;
+  source_id: number;
+  source_name: string;
+  start: number;
+  end: number;
+  /** False when the place is the whole passage: the quotation holds a replaced name, or the document changed. */
+  exact: boolean;
+}
+
+export interface SummaryAnswer {
+  run_id: number;
+  label: string;
+  model: string;
+  created_at: string;
+  points: { point: string; quotes: SummaryQuote[] }[];
+  refused: AiRejected[];
+}
+
+export interface AiCodeSummary {
+  packet_id: number;
+  code_id: number;
+  code_name: string;
+  coder_name: string | null;
+  passages: number;
+  built_at: string;
+  answers: SummaryAnswer[];
+  room: number;
+}
 
 /** One coding a model was asked about, as it is now. */
 export interface ReviewItem {
@@ -3886,6 +3951,9 @@ export interface Commands {
   'ai.review_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: ReviewOutcome };
   'ai.review': { args: { run_id: number }; result: CodingReview };
   'ai.review_keep': { args: { run_id: number; item: string; keep: boolean }; result: CodingReview };
+  'ai.summary_packet': { args: SummaryArgs; result: SummaryPacket };
+  'ai.summary_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: SummaryOutcome };
+  'ai.summary': { args: { run_id: number }; result: AiCodeSummary };
   'ai.runs': { args: Record<string, never>; result: AiRunRow[] };
   'ai.run': { args: { id: number }; result: AiRunDetail };
   'ai.disclosure': { args: Record<string, never>; result: { text: string } };

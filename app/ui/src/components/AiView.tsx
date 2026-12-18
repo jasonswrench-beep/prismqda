@@ -8,6 +8,7 @@ import { AiCompare } from './ai/Compare';
 import { AiLog } from './ai/Log';
 import { AiPacketTab } from './ai/Packet';
 import { AiReview } from './ai/Review';
+import { AiSummary } from './ai/Summary';
 import { Notice } from './common';
 import { num, t, tn } from '../i18n';
 
@@ -55,6 +56,7 @@ export function AiView() {
           <Tab id="packet" className="bk-tab" data-testid="ai-tab-packet">{t('Prompt packet')}</Tab>
           <Tab id="compare" className="bk-tab" data-testid="ai-tab-compare">{t('Compare answers')}</Tab>
           <Tab id="review" className="bk-tab" data-testid="ai-tab-review">{t('Check my coding')}</Tab>
+          <Tab id="summary" className="bk-tab" data-testid="ai-tab-summary">{t('Summarize a code')}</Tab>
           <Tab id="log" className="bk-tab" data-testid="ai-tab-log">{runs && runs.length > 0 ? t('AI use log ({count})', { count: num(runs.length) }) : t('AI use log')}
           </Tab>
         </TabList>
@@ -66,6 +68,9 @@ export function AiView() {
         </TabPanel>
         <TabPanel id="review" className="bk-editor-panel">
           <AiReview mode={mode} runs={runs} />
+        </TabPanel>
+        <TabPanel id="summary" className="bk-editor-panel">
+          <AiSummary mode={mode} runs={runs} />
         </TabPanel>
         <TabPanel id="log" className="bk-editor-panel">
           <AiLog runs={runs} />

@@ -1926,6 +1926,18 @@ impl Api {
                 let a: AiReviewKeep = parse(cmd, args)?;
                 to_json(&self.project()?.keep_reviewed(a.run_id, &a.item, a.keep)?)
             }
+            "ai.summary_packet" => {
+                let spec: prismqda_engine::SummarySpec = parse(cmd, args)?;
+                to_json(&self.project()?.build_summary_packet(&spec)?)
+            }
+            "ai.summary_answer" => {
+                let a: AiAnswer = parse(cmd, args)?;
+                to_json(&self.project()?.answer_summary_packet(a.run_id, &a.model, &a.answer, a.another)?)
+            }
+            "ai.summary" => {
+                let a: AiRunArg = parse(cmd, args)?;
+                to_json(&self.project()?.code_summary(a.run_id)?)
+            }
             "ai.runs" => to_json(&self.project()?.ai_runs()?),
             "ai.run" => {
                 let a: Id = parse(cmd, args)?;
