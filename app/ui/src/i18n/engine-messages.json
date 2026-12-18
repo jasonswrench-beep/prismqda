@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 707,
+  "count": 709,
   "messages": [
     {
       "template": "'{both}' is in both the positive and the negative words you gave",
@@ -17,7 +17,7 @@
     {
       "template": "'{code_name}' is not a rated code, so its codings cannot be rated. Turn on Weighted / Rated for the code in the Codebook Editor first.",
       "files": [
-        "prismqda-engine/src/codebook.rs:632"
+        "prismqda-engine/src/codebook.rs:641"
       ]
     },
     {
@@ -248,7 +248,7 @@
     {
       "template": "'{name}' is not a rated code, so its codings cannot be rated. Turn on Weighted / Rated for the code in the Codebook Editor first.",
       "files": [
-        "prismqda-engine/src/regions.rs:602"
+        "prismqda-engine/src/regions.rs:618"
       ]
     },
     {
@@ -818,7 +818,7 @@
     {
       "template": "a {name} cannot become a {name2}; draw a new area instead",
       "files": [
-        "prismqda-engine/src/regions.rs:545"
+        "prismqda-engine/src/regions.rs:561"
       ]
     },
     {
@@ -939,7 +939,7 @@
     {
       "template": "a code set needs a name",
       "files": [
-        "prismqda-engine/src/codebook.rs:789"
+        "prismqda-engine/src/codebook.rs:798"
       ]
     },
     {
@@ -1137,7 +1137,7 @@
     {
       "template": "a picture has one page",
       "files": [
-        "prismqda-engine/src/regions.rs:455"
+        "prismqda-engine/src/regions.rs:467"
       ]
     },
     {
@@ -1203,14 +1203,14 @@
     {
       "template": "a rating is a whole number from 1 to 5 (or none), not {r}",
       "files": [
-        "prismqda-engine/src/codebook.rs:616",
-        "prismqda-engine/src/regions.rs:590"
+        "prismqda-engine/src/codebook.rs:625",
+        "prismqda-engine/src/regions.rs:606"
       ]
     },
     {
       "template": "a recording has no pages",
       "files": [
-        "prismqda-engine/src/regions.rs:434"
+        "prismqda-engine/src/regions.rs:446"
       ]
     },
     {
@@ -1398,7 +1398,7 @@
     {
       "template": "an area of a PDF page is a rectangle",
       "files": [
-        "prismqda-engine/src/regions.rs:450"
+        "prismqda-engine/src/regions.rs:462"
       ]
     },
     {
@@ -1738,7 +1738,7 @@
       "template": "code {code_id} is {other}, so it cannot be applied",
       "files": [
         "prismqda-engine/src/ops.rs:552",
-        "prismqda-engine/src/regions.rs:464"
+        "prismqda-engine/src/regions.rs:476"
       ]
     },
     {
@@ -1756,8 +1756,8 @@
     {
       "template": "code {new_code_id} is {status}, so it cannot be applied",
       "files": [
-        "prismqda-engine/src/codebook.rs:577",
-        "prismqda-engine/src/regions.rs:517"
+        "prismqda-engine/src/codebook.rs:578",
+        "prismqda-engine/src/regions.rs:529"
       ]
     },
     {
@@ -3835,6 +3835,18 @@
       ]
     },
     {
+      "template": "these words already have '{new_name}' from the same coder, so the coding was not changed",
+      "files": [
+        "prismqda-engine/src/codebook.rs:586"
+      ]
+    },
+    {
+      "template": "this area already has '{name}' from the same coder, so the coding was not changed",
+      "files": [
+        "prismqda-engine/src/regions.rs:533"
+      ]
+    },
+    {
       "template": "this code was merged into another one, so it cannot be changed",
       "files": [
         "prismqda-engine/src/codebook.rs:460"
@@ -3862,7 +3874,7 @@
     {
       "template": "this document has no recording linked, so a stretch of it cannot be coded; link the recording to it first, or select words instead",
       "files": [
-        "prismqda-engine/src/regions.rs:431"
+        "prismqda-engine/src/regions.rs:443"
       ]
     },
     {
@@ -3874,7 +3886,7 @@
     {
       "template": "this document is not a picture or a PDF whose pages are kept, so an area cannot be coded; select words instead",
       "files": [
-        "prismqda-engine/src/regions.rs:442"
+        "prismqda-engine/src/regions.rs:454"
       ]
     },
     {
@@ -4003,7 +4015,7 @@
     {
       "template": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "files": [
-        "prismqda-engine/src/codebook.rs:686"
+        "prismqda-engine/src/codebook.rs:695"
       ]
     },
     {
@@ -4015,7 +4027,7 @@
     {
       "template": "this PDF has {count} pages, so there is no page {page}",
       "files": [
-        "prismqda-engine/src/regions.rs:447"
+        "prismqda-engine/src/regions.rs:459"
       ]
     },
     {

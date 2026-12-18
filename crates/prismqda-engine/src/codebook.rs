@@ -557,7 +557,8 @@ impl Project {
         Ok(new_id)
     }
 
-    /// Changes which code a coding uses.
+    /// Changes which code a coding uses. Refused when the same coder already has another coding of exactly those words with
+    /// that code: the two would be one coding counted twice.
     pub fn change_coding_code(&mut self, coding_id: i64, new_code_id: i64) -> Result<()> {
         self.ensure_writable()?;
         let tx = self.conn.transaction()?;
@@ -575,6 +576,14 @@ impl Project {
         let (status, new_name, new_rated) = target.ok_or(Error::NotFound { what: "code", id: new_code_id })?;
         if status != "active" {
             return Err(Error::Invalid(format!("code {new_code_id} is {status}, so it cannot be applied")));
+        }
+        let twice: bool = tx.query_row(
+            "SELECT EXISTS (SELECT 1 FROM coding WHERE source_id = ?1 AND start_offset = ?2 AND end_offset = ?3 AND code_id = ?4 AND coder_id = ?5 AND layer = ?6 AND id <> ?7)",
+            params![source_id, start, end, new_code_id, coder_id, layer, coding_id],
+            |r| r.get(0),
+        )?;
+        if twice && old != new_code_id {
+            return Err(Error::Invalid(format!("these words already have '{new_name}' from the same coder, so the coding was not changed")));
         }
         let conflicts = crate::ops::exclusive_conflicts(&tx, source_id, start, end, new_code_id, coder_id, &layer, Some(coding_id))?;
         if !conflicts.is_empty() {

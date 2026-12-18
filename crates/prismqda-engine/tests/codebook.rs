@@ -238,6 +238,31 @@ fn a_coding_can_change_code_and_carry_a_rationale() {
     assert!(p.change_coding_code(ids[1], b).is_err(), "cannot change to a retired code");
 }
 
+#[test]
+fn a_coding_cannot_change_to_a_code_the_same_coder_already_gave_those_words() {
+    let dir = TempDir::new().unwrap();
+    let (mut p, source, ada, ids) = coded(&dir);
+    let codes = p.list_codes().unwrap();
+    let (a, b) = (codes[0].id, codes[1].id);
+    let twin = p.apply_coding(&NewCoding::new(source, 0, 5, b, ada)).unwrap();
+    let (before, events) = (p.list_codings(source).unwrap(), p.events(10_000).unwrap().len());
+    let e = p.change_coding_code(twin, a).unwrap_err().to_string();
+    assert_eq!(e, "these words already have 'Access' from the same coder, so the coding was not changed");
+    assert_eq!(p.list_codings(source).unwrap(), before, "a refusal changes nothing");
+    assert_eq!(p.events(10_000).unwrap().len(), events, "and is not logged");
+
+    // Other words, words that only overlap, and another coder's coding do not stand in the way.
+    p.change_coding_code(ids[2], a).unwrap();
+    let overlap = p.apply_coding(&NewCoding::new(source, 0, 4, b, ada)).unwrap();
+    p.change_coding_code(overlap, a).unwrap();
+    let bo = p.add_coder(&NewCoder::human("Bo")).unwrap();
+    let theirs = p.apply_coding(&NewCoding::new(source, 0, 5, b, bo)).unwrap();
+    p.change_coding_code(theirs, a).unwrap();
+    // With the first one gone, the change goes through.
+    p.remove_coding(ids[0]).unwrap();
+    p.change_coding_code(twin, a).unwrap();
+}
+
 // ---- anchors, snapshots, sets ----
 
 #[test]

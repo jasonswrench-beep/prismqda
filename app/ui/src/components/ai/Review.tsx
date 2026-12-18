@@ -15,7 +15,8 @@ import { Notice } from '../common';
 import { CheckPicker, codeChoices } from '../explore/shared';
 import { NamesNotice } from '../NamesNotice';
 import { StaleSet } from '../WorkingSet';
-import { AnswerForm, PacketText, ScopeFields, useRowFocus } from './shared';
+import { useRowFocus } from '../rowFocus';
+import { AnswerForm, PacketText, ScopeFields } from './shared';
 import { num, t, tn } from '../../i18n';
 
 const PAGE = 50;
@@ -184,7 +185,7 @@ function Results(props: { packetId: number; answered: AiRunRow[]; readOnly: bool
   const act = async (at: number, what: () => Promise<boolean>) => {
     setBusy(true);
     focus.expect(at);
-    if (!(await what())) focus.forget();
+    if (!(await what())) focus.arrived();
     setBusy(false);
   };
 

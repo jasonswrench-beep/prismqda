@@ -392,6 +392,18 @@ fn region_conflicts(tx: &Transaction, source_id: i64, page: i64, shape: &Shape, 
     Ok(out)
 }
 
+/// Whether another area by the same coder, on the same page and layer and with exactly the same shape, has this code.
+fn has_same_region(tx: &Transaction, row: &RegionRow, code_id: i64) -> Result<bool> {
+    let mut stmt = tx.prepare("SELECT geometry_json FROM region WHERE source_id = ?1 AND page = ?2 AND code_id = ?3 AND coder_id = ?4 AND layer = ?5 AND id <> ?6")?;
+    let rows = stmt.query_map(params![row.source_id, row.page, code_id, row.coder_id, row.layer, row.id], |r| r.get::<_, String>(0))?;
+    for geometry in rows {
+        if serde_json::from_str::<Shape>(&geometry?).is_ok_and(|other| other == row.shape) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
 impl Project {
     /// The areas coded on one picture or PDF, in reading order (by page, then top to bottom, then left to right).
     pub fn list_regions(&self, source_id: i64) -> Result<Vec<RegionRow>> {
@@ -515,6 +527,10 @@ impl Project {
         let (status, name, rated) = target.ok_or(Error::NotFound { what: "code", id: new_code_id })?;
         if status != "active" {
             return Err(Error::Invalid(format!("code {new_code_id} is {status}, so it cannot be applied")));
+        }
+        // As with words: the same area with the same code from the same coder would be one coding counted twice.
+        if row.code_id != new_code_id && has_same_region(&tx, &row, new_code_id)? {
+            return Err(Error::Invalid(format!("this area already has '{name}' from the same coder, so the coding was not changed")));
         }
         let conflicts = region_conflicts(&tx, row.source_id, row.page, &row.shape, new_code_id, row.coder_id, &row.layer, Some(id))?;
         if !conflicts.is_empty() {

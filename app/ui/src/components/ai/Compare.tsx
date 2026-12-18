@@ -13,7 +13,8 @@ import { announce } from '../../state/announce';
 import { useApp } from '../../state/app';
 import type { AiComparison, AiRunRow, ComparedRow } from '../../types';
 import { Notice } from '../common';
-import { Box, useRowFocus } from './shared';
+import { useRowFocus } from '../rowFocus';
+import { Box } from './shared';
 import { num, t, tn } from '../../i18n';
 
 const PAGE = 50;
@@ -84,7 +85,7 @@ export function AiCompare(props: { runs: AiRunRow[] | null }) {
     const r = await decideCompared(data.packet_id, row, accept);
     setBusy(false);
     if (!r) {
-      focus.forget();
+      focus.arrived();
       return;
     }
     const d = describeOutcome(r);
@@ -94,7 +95,9 @@ export function AiCompare(props: { runs: AiRunRow[] | null }) {
   const undo = async () => {
     setResult(null);
     setBusy(true);
-    await undoLast();
+    // The Undo button goes away with its message, so the focus goes back to where the decision was made.
+    focus.expect();
+    if (!(await undoLast())) focus.arrived();
     setBusy(false);
   };
 

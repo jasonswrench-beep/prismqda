@@ -12,6 +12,7 @@ import { useApp } from '../../state/app';
 import type { BatchSummary, ProposalRow, ProposalStatus } from '../../types';
 import { Notice, plural } from '../common';
 import { codeChoices } from '../explore/shared';
+import { useRowFocus } from '../rowFocus';
 import { Passage } from './Passage';
 import { num, rich, t, tn } from '../../i18n';
 
@@ -35,8 +36,8 @@ export function AutoCodeQueue(props: { batches: BatchSummary[] | null }) {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const loaded = useRef(0);
-  const focusAt = useRef<number | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const focus = useRowFocus(rows, busy, '[data-ac-row]', headingRef);
 
   // A batch that is gone (taken back, or never there) means "every batch".
   const batch = chosen !== null ? (batches?.find((b) => b.batch === chosen) ?? null) : null;
@@ -59,18 +60,11 @@ export function AutoCodeQueue(props: { batches: BatchSummary[] | null }) {
         if (!live) return;
         const page = list.length > limit ? list.slice(0, limit) : list;
         loaded.current = page.length;
+        focus.arrived();
         setRows(page);
         setMore(list.length > limit);
         setError(null);
         setSelected((prev) => new Set([...prev].filter((id) => page.some((r) => r.id === id && r.status === 'pending'))));
-        if (focusAt.current !== null) {
-          const i = Math.min(focusAt.current, page.length - 1);
-          focusAt.current = null;
-          requestAnimationFrame(() => {
-            const li = i >= 0 ? document.querySelectorAll<HTMLElement>('[data-ac-row]')[i] : null;
-            (li?.querySelector<HTMLElement>('button') ?? headingRef.current)?.focus();
-          });
-        }
       })
       .catch((e) => live && setError(toApiError(e).message));
     return () => {
@@ -91,13 +85,13 @@ export function AutoCodeQueue(props: { batches: BatchSummary[] | null }) {
     }
   };
 
-  const decide = async (which: { ids?: number[]; batch?: string }, accept: boolean, at: number | null) => {
+  const decide = async (which: { ids?: number[]; batch?: string }, accept: boolean, at: number) => {
     setBusy(true);
-    focusAt.current = at;
+    focus.expect(at);
     const r = await decideSuggestions(which, accept);
     setBusy(false);
     if (!r) {
-      focusAt.current = null;
+      focus.arrived();
       return;
     }
     const d = describeOutcome(r);
@@ -109,7 +103,9 @@ export function AutoCodeQueue(props: { batches: BatchSummary[] | null }) {
   const undo = async () => {
     setResult(null);
     setBusy(true);
-    await undoLast();
+    // The Undo button goes away with its message, so the focus goes back to where the decision was made.
+    focus.expect();
+    if (!(await undoLast())) focus.arrived();
     setBusy(false);
   };
 

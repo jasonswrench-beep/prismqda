@@ -1497,24 +1497,26 @@ export async function refreshEverything(): Promise<void> {
   void measureCoverage();
 }
 
-/** Undoes the newest change the person made, and says what it was. */
-export async function undoLast(): Promise<void> {
+/** Undoes the newest change the person made, and says what it was. True when something was undone. */
+export async function undoLast(): Promise<boolean> {
   if (appStore.get().project?.read_only) {
     announce(t('This project is read only, so nothing can be undone.'), 'assertive');
-    return;
+    return false;
   }
   try {
     const r = await call('undo');
     if (r.nothing_to_undo) {
       announce(t('Nothing to undo.'));
-      return;
+      return false;
     }
     await refreshEverything();
     // A coding that the undo took away is not the selected one any more (Retrieved Segments said it was outside the rows shown).
     appStore.set((s) => (s.selectedCodingId !== null && s.sourceData && !s.sourceData.codings.some((c) => c.id === s.selectedCodingId) ? { selectedCodingId: null } : {}));
     announce(t('Undid: {what}.', { what: r.what ? engineText(r.what) : (r.action ?? t('the last change')) }));
+    return true;
   } catch (e) {
     announce(toApiError(e).message, 'assertive');
+    return false;
   }
 }
 

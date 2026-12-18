@@ -59,8 +59,8 @@ export async function runAutoCode(ctx, api) {
     await rpc('import.run', { path: path.join(workDir, 'ac-words.txt') });
     await rpc('import.run', { path: path.join(workDir, 'ac-talk.txt'), source_type: 'transcript', interviewers: ['Interviewer'] });
     await rpc('import.run', { path: path.join(workDir, 'ac-report.md') });
-    // The sample has Cost; the check makes the second code it needs, so it does not depend on the sample's wording.
-    if (!(await codeNamed('Access'))) await rpc('code.add', { name: 'Access' });
+    // The sample has Cost; the check makes what is missing, so it does not depend on the sample's wording and can run alone.
+    for (const name of ['Cost', 'Access']) if (!(await codeNamed(name))) await rpc('code.add', { name });
     await page.reload();
     await open('setup');
     const tabs = (await page.getByRole('tablist', { name: 'Auto Code' }).getByRole('tab').allTextContents()).map((t) => t.trim());
@@ -148,6 +148,43 @@ export async function runAutoCode(ctx, api) {
     await page.getByTestId('ac-undo').click();
     await page.waitForFunction(() => document.querySelectorAll('[data-ac-row]').length === 2);
     h.equal((await rpc('proposal.list', { status: 'rejected' })).length, 0, 'Undo puts it back in the queue');
+  });
+
+  await S('the keyboard keeps its place through every decision in the queue and every Undo', async () => {
+    const at = () => page.evaluate(() => ({ row: [...document.querySelectorAll('[data-ac-row]')].indexOf(document.activeElement?.closest('[data-ac-row]')), on: document.activeElement?.id || document.activeElement?.getAttribute('data-testid') || document.activeElement?.tagName }));
+    const lands = async (rowCount, row, what) => {
+      await page.waitForFunction((n) => document.querySelectorAll('[data-ac-row]').length === n, rowCount);
+      const there = await page
+        .waitForFunction(([n, i]) => document.querySelectorAll('[data-ac-row]').length === n && (i === null ? document.activeElement?.id === 'h-ac-queue' : document.activeElement?.closest('[data-ac-row]') === document.querySelectorAll('[data-ac-row]')[i] && !document.activeElement.disabled), [rowCount, row], { timeout: 3000 })
+        .then(() => true, () => false);
+      h.check(there, `${what}: the focus is on ${JSON.stringify(await at())}`);
+    };
+    const press = async (target) => {
+      await target.focus();
+      await page.keyboard.press('Enter');
+    };
+    for (const [button, word] of [['ac-accept', 'accepting'], ['ac-reject', 'rejecting'], ['ac-accept', 'accepting again']]) {
+      await press(rows().first().getByTestId(button));
+      await lands(1, 0, `${word} the first goes to the one that takes its place`);
+      await press(page.getByTestId('ac-undo'));
+      await lands(2, 0, 'and Undo goes back to it');
+      await press(rows().nth(1).getByTestId(button));
+      await lands(1, 0, `${word} the last goes to the one before it`);
+      await press(rows().first().getByTestId(button));
+      await lands(0, null, `${word} the only one goes to the heading`);
+      await press(page.getByTestId('ac-undo'));
+      await lands(1, 0, 'Undo goes to the one put back');
+      // Its message is gone, so the decision before it is taken back as anywhere.
+      await page.keyboard.press('Control+z');
+      await page.waitForFunction(() => document.querySelectorAll('[data-ac-row]').length === 2);
+    }
+    // A decision that could not be made leaves the list as it was, and the focus on it.
+    const refuse = (route) => (/"proposal\.decide"/.test(route.request().postData() ?? '') ? route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: false, error: { code: 'invalid', message: 'refused for the check' } }) }) : route.fallback());
+    await page.route('**/rpc', refuse);
+    await press(rows().nth(1).getByTestId('ac-accept'));
+    await waitStatus(/refused for the check/).catch(() => '');
+    await lands(2, 1, 'a decision that was refused stays on its suggestion');
+    await page.unroute('**/rpc', refuse);
   });
 
   await S('a suggestion can be adjusted by whole words and given another code before it is accepted', async () => {

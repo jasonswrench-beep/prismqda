@@ -298,6 +298,7 @@ export async function runAi(ctx, api) {
     await until(async () => page.evaluate(() => !!document.activeElement?.closest('[data-compare-row]')), 'the focus to go to the next row');
     await page.getByTestId('ai-compare-undo').click();
     await until(async () => (await rows.count()) === 2, 'the row to wait again');
+    await until(async () => page.evaluate(() => !!document.activeElement?.closest('[data-compare-row]')), 'the focus to go back to the row after Undo');
     h.equal((await rpc('coding.list', { source_id: source.id })).length, 0, 'one undo takes the whole decision back');
   });
 

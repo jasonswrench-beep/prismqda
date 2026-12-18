@@ -195,6 +195,21 @@ fn every_change_to_a_coded_area_can_be_undone_and_is_in_its_history() {
 }
 
 #[test]
+fn an_area_cannot_change_to_a_code_the_same_coder_already_gave_it() {
+    let mut w = world();
+    w.p.apply_region(&NewRegion::new(w.photo, rect(0.1, 0.1, 0.3, 0.3), w.joy, w.ada)).unwrap();
+    let twin = w.p.apply_region(&NewRegion::new(w.photo, rect(0.1, 0.1, 0.3, 0.3), w.fear, w.ada)).unwrap();
+    let e = w.p.change_region_code(twin, w.joy).unwrap_err().to_string();
+    assert_eq!(e, "this area already has 'Joy' from the same coder, so the coding was not changed");
+    assert_eq!(w.p.get_region(twin).unwrap().code_id, w.fear);
+    // Another shape, and another coder's area, do not stand in the way.
+    let near = w.p.apply_region(&NewRegion::new(w.photo, rect(0.1, 0.1, 0.3, 0.2), w.fear, w.ada)).unwrap();
+    w.p.change_region_code(near, w.joy).unwrap();
+    let theirs = w.p.apply_region(&NewRegion::new(w.photo, rect(0.1, 0.1, 0.3, 0.3), w.fear, w.bo)).unwrap();
+    w.p.change_region_code(theirs, w.joy).unwrap();
+}
+
+#[test]
 fn a_rating_belongs_to_a_rated_code_and_goes_with_the_area() {
     let mut w = world();
     let id = w.p.apply_region(&NewRegion::new(w.photo, rect(0.1, 0.1, 0.3, 0.3), w.joy, w.ada)).unwrap();

@@ -1,7 +1,7 @@
 // Parts that the tabs of the AI Assistant share: which documents, the exact text of a packet with its copy button, and the form an answer is
 // pasted into.
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Button, Radio, RadioGroup } from 'react-aria-components';
 import type { AiScope } from '../../lib/ai';
 import { setAi } from '../../state/actions';
@@ -19,35 +19,6 @@ export function Box() {
       </svg>
     </div>
   );
-}
-
-/**
- * Where the focus goes when a row of a list was decided and may have left it: to the row now in its place, or to the heading when none is left.
- * It moves only once the list has been read again and drawn and its buttons can be used; before that the row that is going would take the focus
- * with it. `expect` is called with the row's place as the decision starts, `arrived` when the list has been read again.
- */
-export function useRowFocus(data: unknown, busy: boolean, rows: string, heading: RefObject<HTMLElement | null>) {
-  const at = useRef<number | null>(null);
-  const fresh = useRef(false);
-  useEffect(() => {
-    if (at.current === null || !fresh.current || busy) return;
-    const all = document.querySelectorAll<HTMLElement>(rows);
-    const row = all[Math.min(at.current, all.length - 1)];
-    at.current = null;
-    (row?.querySelector<HTMLElement>('button:not([disabled])') ?? heading.current)?.focus();
-  }, [data, busy, rows, heading]);
-  return {
-    expect: (place: number) => {
-      at.current = place;
-      fresh.current = false;
-    },
-    arrived: () => {
-      fresh.current = true;
-    },
-    forget: () => {
-      at.current = null;
-    },
-  };
 }
 
 /** Every document, some of them, or the documents of one case. */

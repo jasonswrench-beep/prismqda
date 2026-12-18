@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6222,
+  "count": 6224,
   "messages": [
     {
       "id": " and {n} more",
@@ -126,7 +126,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:632"
+        "prismqda-engine/src/codebook.rs:641"
       ]
     },
     {
@@ -523,7 +523,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:602"
+        "prismqda-engine/src/regions.rs:618"
       ]
     },
     {
@@ -7857,7 +7857,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:545"
+        "prismqda-engine/src/regions.rs:561"
       ]
     },
     {
@@ -8275,7 +8275,7 @@
       "id": "a code set needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:789"
+        "prismqda-engine/src/codebook.rs:798"
       ]
     },
     {
@@ -9033,7 +9033,7 @@
       "id": "a picture has one page",
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:455"
+        "prismqda-engine/src/regions.rs:467"
       ]
     },
     {
@@ -9233,8 +9233,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:616",
-        "prismqda-engine/src/regions.rs:590"
+        "prismqda-engine/src/codebook.rs:625",
+        "prismqda-engine/src/regions.rs:606"
       ]
     },
     {
@@ -9247,7 +9247,7 @@
       "id": "a recording has no pages",
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:434"
+        "prismqda-engine/src/regions.rs:446"
       ]
     },
     {
@@ -11335,7 +11335,7 @@
       "id": "an area of a PDF page is a rectangle",
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:450"
+        "prismqda-engine/src/regions.rs:462"
       ]
     },
     {
@@ -15254,7 +15254,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/ops.rs:552",
-        "prismqda-engine/src/regions.rs:464"
+        "prismqda-engine/src/regions.rs:476"
       ]
     },
     {
@@ -15298,8 +15298,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:577",
-        "prismqda-engine/src/regions.rs:517"
+        "prismqda-engine/src/codebook.rs:578",
+        "prismqda-engine/src/regions.rs:529"
       ]
     },
     {
@@ -41811,6 +41811,16 @@
       ]
     },
     {
+      "id": "these words already have '{new_name}' from the same coder, so the coding was not changed",
+      "blanks": [
+        "new_name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/codebook.rs:586"
+      ]
+    },
+    {
       "id": "These words already have {name}.",
       "blanks": [
         "name"
@@ -41875,6 +41885,16 @@
       ],
       "files": [
         "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "this area already has '{name}' from the same coder, so the coding was not changed",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/regions.rs:533"
       ]
     },
     {
@@ -41998,7 +42018,7 @@
       "id": "this document has no recording linked, so a stretch of it cannot be coded; link the recording to it first, or select words instead",
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:431"
+        "prismqda-engine/src/regions.rs:443"
       ]
     },
     {
@@ -42012,7 +42032,7 @@
       "id": "this document is not a picture or a PDF whose pages are kept, so an area cannot be coded; select words instead",
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:442"
+        "prismqda-engine/src/regions.rs:454"
       ]
     },
     {
@@ -42422,7 +42442,7 @@
       "id": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:686"
+        "prismqda-engine/src/codebook.rs:695"
       ]
     },
     {
@@ -42462,7 +42482,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/regions.rs:447"
+        "prismqda-engine/src/regions.rs:459"
       ]
     },
     {
