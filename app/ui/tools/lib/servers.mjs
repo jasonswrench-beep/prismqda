@@ -135,6 +135,8 @@ export function startStatic(dist, bridgePort) {
           if (!res.writableFinished) proxy.destroy();
         });
         proxy.on('error', (e) => {
+          // Said in the log, so that a 502 the page reports can be traced to why the bridge could not be reached.
+          console.log(`       (the engine bridge could not be reached for ${what}: ${e.code ?? ''} ${e.message})`);
           if (res.headersSent || res.destroyed) {
             res.destroy();
             return;

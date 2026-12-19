@@ -3727,6 +3727,13 @@ button.primary[data-pressed] {
   padding-top: 0.8rem;
   margin-top: 0.8rem;
 }
+/* The answers of several models to one packet of proposed codes, side by side where there is room. */
+.ai-propose-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  gap: 0 1rem;
+  align-items: start;
+}
 .ai-split-proposal fieldset {
   border: 0;
   margin: 0;

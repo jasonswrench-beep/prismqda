@@ -11,8 +11,8 @@ import { EVERYTHING, type WorkingSet } from '../lib/workingSet';
 import type { Selection, TargetResult, TargetSpan } from '../lib/targets';
 import { emptyDraft, type CrosstabPercent, type Draft, type PercentMode } from '../lib/explore';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
-import { emptyAiSetup, emptyCodebookSetup, emptyReviewSetup, emptySummarySetup, type AiSetup, type CodebookSetup, type ReviewSetup, type SummarySetup } from '../lib/ai';
-import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, SummaryOutcome, SummaryPacket, SplitOutcome, SplitPacket, CodebookOutcome, CodebookPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
+import { emptyAiSetup, emptyCodebookSetup, emptyProposeSetup, emptyReviewSetup, emptySummarySetup, type AiSetup, type CodebookSetup, type ProposeSetup, type ReviewSetup, type SummarySetup } from '../lib/ai';
+import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, SummaryOutcome, SummaryPacket, SplitOutcome, SplitPacket, ProposeOutcome, ProposePacket, CodebookOutcome, CodebookPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
 import { createStore, useStore } from './store';
 import { t } from '../i18n';
 
@@ -23,7 +23,7 @@ export type Workspace = 'home' | 'data' | 'import' | 'code' | 'codebook' | 'them
 export type AutoCodeTab = 'setup' | 'queue';
 
 /** The parts of the AI page: a packet and its answer, several models' answers side by side, a second look at codings, a summary of a code, a check of the codebook, and the log of every run. */
-export type AiTab = 'packet' | 'compare' | 'review' | 'summary' | 'codebook' | 'split' | 'log';
+export type AiTab = 'packet' | 'compare' | 'review' | 'summary' | 'codebook' | 'split' | 'propose' | 'log';
 
 /** The packet being worked on: the form, the last packet built, and the answer being pasted for it. */
 export interface AiState {
@@ -53,6 +53,8 @@ export interface AiState {
   codebook: AiCodebookState;
   /** Splitting a code that has grown too broad. */
   split: AiSplitState;
+  /** Codes proposed from passages by one or more models. */
+  propose: AiProposeState;
   /** The run the log shows in full. */
   openRun: number | null;
 }
@@ -104,6 +106,21 @@ export interface AiSplitState {
   open: number | null;
 }
 
+export interface AiProposeState {
+  setup: ProposeSetup;
+  packet: ProposePacket | null;
+  model: string;
+  answer: string;
+  outcome: ProposeOutcome | null;
+  another: boolean;
+  /** The packet whose proposals are on screen; none means the newest. */
+  open: number | null;
+}
+
+export function emptyAiPropose(): AiProposeState {
+  return { setup: emptyProposeSetup(), packet: null, model: '', answer: '', outcome: null, another: false, open: null };
+}
+
 export function emptyAiSplit(): AiSplitState {
   return { codeId: null, onlyMine: false, packet: null, model: '', answer: '', outcome: null, another: false, open: null };
 }
@@ -113,7 +130,7 @@ export function emptyAiCodebook(): AiCodebookState {
 }
 
 export function emptyAiState(): AiState {
-  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), summary: emptyAiSummary(), codebook: emptyAiCodebook(), split: emptyAiSplit(), openRun: null };
+  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), summary: emptyAiSummary(), codebook: emptyAiCodebook(), split: emptyAiSplit(), propose: emptyAiPropose(), openRun: null };
 }
 
 export function emptyAiSummary(): AiSummaryState {

@@ -10,6 +10,7 @@ import { AiLog } from './ai/Log';
 import { AiPacketTab } from './ai/Packet';
 import { AiReview } from './ai/Review';
 import { AiSplit } from './ai/Split';
+import { AiPropose } from './ai/Propose';
 import { AiSummary } from './ai/Summary';
 import { Notice } from './common';
 import { num, t, tn } from '../i18n';
@@ -61,6 +62,7 @@ export function AiView() {
           <Tab id="summary" className="bk-tab" data-testid="ai-tab-summary">{t('Summarize a code')}</Tab>
           <Tab id="codebook" className="bk-tab" data-testid="ai-tab-codebook">{t('Check the codebook')}</Tab>
           <Tab id="split" className="bk-tab" data-testid="ai-tab-split">{t('Split a code')}</Tab>
+          <Tab id="propose" className="bk-tab" data-testid="ai-tab-propose">{t('Propose codes')}</Tab>
           <Tab id="log" className="bk-tab" data-testid="ai-tab-log">{runs && runs.length > 0 ? t('AI use log ({count})', { count: num(runs.length) }) : t('AI use log')}
           </Tab>
         </TabList>
@@ -81,6 +83,9 @@ export function AiView() {
         </TabPanel>
         <TabPanel id="split" className="bk-editor-panel">
           <AiSplit mode={mode} runs={runs} />
+        </TabPanel>
+        <TabPanel id="propose" className="bk-editor-panel">
+          <AiPropose mode={mode} runs={runs} />
         </TabPanel>
         <TabPanel id="log" className="bk-editor-panel">
           <AiLog runs={runs} />

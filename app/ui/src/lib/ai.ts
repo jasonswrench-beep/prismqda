@@ -1,7 +1,7 @@
 // AI through prompt packets: turning the form into a request, and saying in words what a packet holds, what was left out of it,
 // and what became of an answer. Plain functions, so they can be tested without a screen.
 
-import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, CompareBy, SplitOutcome, SplitPacket, SummaryOutcome, SummaryPacket } from '../types';
+import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, CompareBy, SplitOutcome, SplitPacket, SummaryOutcome, SummaryPacket, ProposeArgs, ProposeOutcome, ProposePacket } from '../types';
 import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
@@ -48,7 +48,7 @@ export function packetArgs(s: AiSetup): { args: PacketArgs } | { problem: string
 }
 
 /** Puts the chosen documents in a request, or says what is still missing. */
-function addScope(args: PacketArgs | ReviewArgs | SummaryArgs, s: AiScope): string | null {
+function addScope(args: PacketArgs | ReviewArgs | SummaryArgs | ProposeArgs, s: AiScope): string | null {
   if (s.scope === 'documents') {
     if (s.sourceIds.length === 0) return t('Choose at least one document, or use every document.');
     args.source_ids = s.sourceIds;
@@ -106,6 +106,11 @@ export function runLine(r: AiRunRow): string {
   if (r.task === 'check_codebook') {
     if (!r.answered) return t('{codes} sent for a check of the codebook; no answer pasted yet', { codes: tn(r.passages, { one: '{count} code', other: '{count} codes' }) });
     const said = t('{findings} about {codes}', { findings: tn(r.suggested, { one: '{count} finding', other: '{count} findings' }), codes: tn(r.passages, { one: '{count} code', other: '{count} codes' }) });
+    return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
+  }
+  if (r.task === 'propose_codes') {
+    if (!r.answered) return t('{passages} sent for codes for the codebook; no answer pasted yet', { passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }) });
+    const said = t('{codes} proposed from {passages}', { codes: tn(r.suggested, { one: '{count} code', other: '{count} codes' }), passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }) });
     return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
   }
   if (r.task === 'split_code') {
@@ -388,6 +393,64 @@ export function splitOutcomeSentences(o: SplitOutcome): string[] {
   if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} thing was refused by the check.', other: '{count} things were refused by the check.' }));
   out.push(...answerSentences(o));
   return out;
+}
+
+// ---------------------------------------------------------------- codes proposed from passages (decision 219)
+
+export interface ProposeSetup extends AiScope {
+  onlyUncoded: boolean;
+  /** Tell the model the names of the codes there are already. */
+  tellCodes: boolean;
+  limit: string;
+  skip: number;
+}
+
+export function emptyProposeSetup(): ProposeSetup {
+  return { scope: 'all', sourceIds: [], caseId: null, onlyUncoded: true, tellCodes: true, limit: String(DEFAULT_LIMIT), skip: 0 };
+}
+
+export function proposeArgs(s: ProposeSetup): { args: ProposeArgs } | { problem: string } {
+  const args: ProposeArgs = { only_uncoded: s.onlyUncoded, tell_codes: s.tellCodes };
+  const missing = addScope(args, s);
+  if (missing) return { problem: missing };
+  const typed = s.limit.trim();
+  const n = typed === '' ? DEFAULT_LIMIT : Number(typed);
+  if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) return { problem: t('Say how many passages to send, a whole number from 1 to {MAX_LIMIT}.', { MAX_LIMIT }) };
+  args.limit = n;
+  if (s.skip > 0) args.skip = s.skip;
+  return { args };
+}
+
+/** What a packet that asks for codes holds and what was kept out of it. */
+export function proposeSentences(p: ProposePacket): string[] {
+  const out = [p.told_codes > 0
+    ? t('The packet has {count} and the names of {codes} you have already, {count2} in all.', { count: passagesOf(p.passages), codes: tn(p.told_codes, { one: '{count} code', other: '{count} codes' }), count2: tn(p.characters, { one: '{count} character', other: '{count} characters' }) })
+    : t('The packet has {count}, {count2} in all, and nothing of your codebook.', { count: passagesOf(p.passages), count2: tn(p.characters, { one: '{count} character', other: '{count} characters' }) })];
+  const l = p.left_out;
+  if (l.documents_not_shared > 0) out.push(tn(l.documents_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: tn(l.documents_not_shared, { one: '{count} document', other: '{count} documents' }) }));
+  if (l.passages_not_shared > 0) out.push(tn(l.passages_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: passagesOf(l.passages_not_shared) }));
+  if (l.already_coded > 0) out.push(tn(l.already_coded, { one: '{count} you have already coded was left out.', other: '{count} you have already coded were left out.' }, { count: passagesOf(l.already_coded) }));
+  if (l.too_long > 0) out.push(tn(l.too_long, { one: '{count} too long to quote exactly was left out.', other: '{count} too long to quote exactly were left out.' }, { count: passagesOf(l.too_long) }));
+  if (l.pictures > 0) out.push(tn(l.pictures, { one: '{count} was left out, because a packet carries words only.', other: '{count} were left out, because a packet carries words only.' }, { count: tn(l.pictures, { one: '{count} picture', other: '{count} pictures' }) }));
+  if (p.more_after > 0) out.push(t('{count} could go in another packet.', { count: tn(p.more_after, { one: '{count} more passage', other: '{count} more passages' }) }));
+  return out;
+}
+
+/** What came of the codes pasted back. */
+export function proposeOutcomeSentences(o: ProposeOutcome): string[] {
+  const out: string[] = [];
+  if (o.codes > 0) out.push(t('{codes} kept, with {quotes} found word for word in the passages. Nothing in the codebook was changed: a code is made only when you choose it below.', { codes: tn(o.codes, { one: '{count} code was', other: '{count} codes were' }), quotes: tn(o.quotes, { one: '{count} quotation', other: '{count} quotations' }) }));
+  else out.push(o.read === 0 ? t('The answer held no codes.') : t('No code was kept: none had a quotation that was found word for word in the passages.'));
+  if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} thing was refused by the check.', other: '{count} things were refused by the check.' }));
+  out.push(...answerSentences(o));
+  return out;
+}
+
+/** One thing the check of proposed codes refused, told by the code it came with. */
+export function refusedProposeLine(r: { number: number; passage?: string | null; code?: string | null; why: string }): string {
+  if (r.code && r.passage) return t('Code {number} ({code}), passage {passage}: {why}.', { number: r.number, code: r.code, passage: r.passage, why: r.why });
+  if (r.code) return t('Code {number} ({code}): {why}.', { number: r.number, code: r.code, why: r.why });
+  return t('Code {number}: {why}.', { number: r.number, why: r.why });
 }
 
 /** One thing the check of a split refused, told by the narrower code it came with. */

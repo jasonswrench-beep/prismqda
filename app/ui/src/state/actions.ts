@@ -20,12 +20,12 @@ import { regionToCoding, sameShape } from '../lib/regions';
 import { notYetCoded, sameWordsWith } from '../lib/recode';
 import { clockText, orderedSpan, spanProblem, spanShort, spanWords } from '../lib/clips';
 import type { AreaShape, SpanShape } from '../types';
-import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, CodebookCheck, CodebookCheckArgs, CodebookOutcome, CodebookPacket, SummaryOutcome, SummaryPacket, SplitOutcome, SplitPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
+import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, CodebookCheck, CodebookCheckArgs, CodebookOutcome, CodebookPacket, SummaryOutcome, SummaryPacket, SplitOutcome, SplitPacket, ProposeArgs, ProposeOutcome, ProposePacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
 import type { AiSetup } from '../lib/ai';
 import { defaultSplitTarget } from '../lib/split';
 import { announce } from './announce';
-import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiCodebookState, type AiSplitState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
+import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiCodebookState, type AiSplitState, type AiProposeState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
 import { emptyDraft } from '../lib/explore';
 import { EVERYTHING } from '../lib/workingSet';
 import { analysisDefaults, statsStore } from './statistics';
@@ -1246,6 +1246,32 @@ export async function sendSplitAnswer(runId: number, model: string, answer: stri
   }
 }
 
+export function setAiPropose(patch: Partial<AiProposeState>): void {
+  appStore.set((s) => ({ ai: { ...s.ai, propose: { ...s.ai.propose, ...patch } } }));
+}
+
+/** Builds a packet that asks a model to propose codes from passages (text only: nothing is sent anywhere). */
+export async function buildProposePacket(args: ProposeArgs): Promise<{ packet: ProposePacket } | { problem: string }> {
+  try {
+    const packet = await call('ai.propose_packet', args);
+    bumpData();
+    return { packet };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Checks the codes pasted back for a packet. Nothing in the codebook changes. */
+export async function sendProposeAnswer(runId: number, model: string, answer: string, another: boolean): Promise<{ outcome: ProposeOutcome } | { problem: string }> {
+  try {
+    const outcome = await call('ai.propose_answer', { run_id: runId, model, answer, another });
+    bumpData();
+    return { outcome };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
 /** Changes the AI page's state (the form, the packet, the answer being pasted); it is kept while moving between pages. */
 export function setAi(patch: Partial<AiState>): void {
   appStore.set((s) => ({ ai: { ...s.ai, ...patch } }));
@@ -1300,6 +1326,13 @@ export async function addAnswer(runId: number, another = true): Promise<void> {
       setAiSummary({ packet: { ...common, code_id: s.code_id, code_name: s.code_name, search: s.search, compare_by: s.compare_by, groups: s.groups, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, too_long: 0, pictures: 0 } }, packetSet: null, model: '', answer: '', outcome: null, another });
       setAi({ tab: 'summary', focusAnswer: true });
       announce(t('This packet is open on the Summarize a code tab, ready for its answer.'));
+      return;
+    }
+    if (d.task === 'propose_codes') {
+      const v = await call('ai.proposed', { run_id: d.id });
+      setAiPropose({ packet: { run_id: common.run_id, prompt: d.prompt, characters: common.characters, passages: v.passages, told_codes: v.told_codes, left_out: { documents_not_shared: 0, passages_not_shared: 0, already_coded: 0, too_long: 0, pictures: 0, codes: [] }, more_after: 0, next_skip: 0 }, model: '', answer: '', outcome: null, another });
+      setAi({ tab: 'propose', focusAnswer: true });
+      announce(t('This packet is open on the Propose codes tab, ready for its answer.'));
       return;
     }
     if (d.task === 'split_code') {

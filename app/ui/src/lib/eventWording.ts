@@ -325,6 +325,7 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
       const codes = asNumber(after.codes) ?? 0;
       if (str(after.task) === 'review_codings') return done(tn(n, { one: 'Built an AI prompt packet that asks for a second look at {count} coding', other: 'Built an AI prompt packet that asks for a second look at {count} codings' }), t('nothing was sent anywhere'));
       if (str(after.task) === 'check_codebook') return done(tn(codes, { one: 'Built an AI prompt packet that asks for a check of {count} code of the codebook', other: 'Built an AI prompt packet that asks for a check of {count} codes of the codebook' }), t('nothing was sent anywhere'));
+      if (str(after.task) === 'propose_codes') return done(tn(n, { one: 'Built an AI prompt packet that asks for codes from {count} passage', other: 'Built an AI prompt packet that asks for codes from {count} passages' }), t('nothing was sent anywhere'));
       if (str(after.task) === 'split_code') return done(tn(n, { one: 'Built an AI prompt packet that asks to split a code of {count} passage', other: 'Built an AI prompt packet that asks to split a code of {count} passages' }), t('nothing was sent anywhere'));
       if (str(after.task) === 'summarize_code') {
         const groups = asNumber(after.groups) ?? 0;
@@ -341,6 +342,7 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
       const suggested = asNumber(after.suggested) ?? 0;
       const rejected = asNumber(after.rejected) ?? 0;
       if (str(after.task) === 'check_codebook') return done(model ? t('Pasted a check of the codebook from {model}', { model }) : t('Pasted a check of the codebook from a model'), t('{findings} kept, {refused} refused', { findings: tn(suggested, { one: '{count} finding', other: '{count} findings' }), refused: num(rejected) }));
+      if (str(after.task) === 'propose_codes') return done(model ? t('Pasted codes for the codebook from {model}', { model }) : t('Pasted codes for the codebook from a model'), t('{codes} kept, {refused} refused', { codes: tn(suggested, { one: '{count} code', other: '{count} codes' }), refused: num(rejected) }));
       if (str(after.task) === 'split_code') return done(model ? t('Pasted narrower codes for a split from {model}', { model }) : t('Pasted narrower codes for a split from a model'), t('{groups} kept, {refused} refused', { groups: tn(suggested, { one: '{count} narrower code', other: '{count} narrower codes' }), refused: num(rejected) }));
       if (str(after.task) === 'summarize_code') return done(model ? t('Pasted a summary from {model}', { model }) : t('Pasted a summary from a model'), t('{points} kept with checked quotations, {refused} refused', { points: tn(suggested, { one: '{count} point', other: '{count} points' }), refused: num(rejected) }));
       return done(model ? t('Pasted an answer from {model} to an AI prompt packet', { model }) : t('Pasted an answer to an AI prompt packet'), t('{suggested} passed the check, {refused} refused', { suggested: num(suggested), refused: num(rejected) }));

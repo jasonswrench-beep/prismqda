@@ -1,6 +1,6 @@
 # Five ideas for coding with a model's help, and for finding text, 2026-12-16
 
-What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, ideas 6, 7 and 8 are built.
+What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, ideas 6, 7, 8 and 9 are built.
 
 The rules that hold for all five:
 
@@ -80,7 +80,7 @@ Added 2026-12-17, after the feature list was gone through a second time. In the 
 | 6 | Summaries of coded passages or search results | Yes, by packet | **Built** (decisions 213 and 218, 2026-12-18): a summary of one code's passages or of what a search finds, which can compare the groups a variable makes; every quotation is checked word for word and opens at its place, a point with none found is refused, and in a comparison a point is kept only when each group it names is quoted. |
 | 7 | Related words in search | No | **Built** (decision 215, 2026-12-18) in Auto Code's *Words to find*: for each plain word, its other forms the search misses, then the words used near the same words (positive PMI over a window of five, cosine), each with its counts and the words both are near, added only when ticked. Also beside the search box (Ctrl+K), where ticked words are added the same way, and in Keywords in context, where a word is pressed to look it up; both follow the working set. |
 | 8 | Pasting a block of cells into the Data editor | No | **Built** (decision 216, 2026-12-18): Ctrl+V on a cell, or a box to paste into; each change and each refused value is shown before anything is saved, a heading row is left out, a pasted label becomes its value, and one Undo takes the paste back. |
-| 9 | Codebooks suggested by several models | Yes, by packet | Each model proposes codes from the same passages, and the person chooses which to keep. Builds on idea 1. |
+| 9 | Codebooks suggested by several models | Yes, by packet | **Built** (decision 219, 2026-12-19) on the *Propose codes* tab: one packet of passages, answered by up to five models; each code's quotations are checked word for word, names that read alike are shown together, and a code is made only when the person settles it, with no codings. |
 | 10 | Whole-document coding | Yes, by packet | A model reads a full interview before it suggests codes. To settle first: a long document may not fit in one packet. |
 | 11 | Smaller items | No | Readability figures; a saved list of phrases to ignore (with idea 5); import of existing vocabularies (SKOS and Turtle files, also with idea 5). |
 

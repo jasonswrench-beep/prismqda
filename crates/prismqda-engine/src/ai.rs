@@ -24,7 +24,7 @@ use crate::{Error, Result};
 
 /// The most passages one packet holds; chatbots have limits, and a person has to be able to read what they send.
 pub const MAX_PASSAGES: usize = 200;
-const DEFAULT_PASSAGES: usize = 40;
+pub(crate) const DEFAULT_PASSAGES: usize = 40;
 /// A passage longer than this is left out of a packet and counted: it is too much to read and to quote exactly.
 const MAX_PASSAGE_CHARS: usize = 1500;
 const MAX_DEFINITION_CHARS: usize = 400;
@@ -182,12 +182,12 @@ pub struct AiRunDetail {
     pub checker_rejections: Vec<Rejected>,
 }
 
-struct Candidate {
-    source_id: i64,
-    unit_id: Option<i64>,
-    start: i64,
-    end: i64,
-    text: String,
+pub(crate) struct Candidate {
+    pub(crate) source_id: i64,
+    pub(crate) unit_id: Option<i64>,
+    pub(crate) start: i64,
+    pub(crate) end: i64,
+    pub(crate) text: String,
 }
 
 pub(crate) fn cut(text: &str, max: usize) -> String {
@@ -357,7 +357,7 @@ impl Project {
 
     /// The passages that could go in a packet, in document order, and what was kept out. With `exact`, a passage keeps the exact
     /// range of its unit (a project that codes whole units cannot take a part of one).
-    fn packet_candidates(&self, filter: &SearchFilter, coder_id: i64, only_uncoded: bool, exact: bool) -> Result<(Vec<Candidate>, PacketLeftOut)> {
+    pub(crate) fn packet_candidates(&self, filter: &SearchFilter, coder_id: i64, only_uncoded: bool, exact: bool) -> Result<(Vec<Candidate>, PacketLeftOut)> {
         let mut out = Vec::new();
         let mut left = PacketLeftOut::default();
         for (source_id, _) in self.scoped_sources(filter)? {
@@ -603,6 +603,9 @@ impl Project {
         }
         if serde_json::from_str::<Value>(&settings_json).is_ok_and(|s| s["task"] == "split_code") {
             return Err(Error::Invalid("this packet asked to split a code; paste its answer on the Split a code tab".to_string()));
+        }
+        if serde_json::from_str::<Value>(&settings_json).is_ok_and(|s| s["task"] == "propose_codes") {
+            return Err(Error::Invalid("this packet asked for codes for your codebook; paste its answer on the Propose codes tab".to_string()));
         }
         let had = self.check_room(self.packet_root(run_id)?, another)?;
         let model = model.trim();
@@ -858,6 +861,7 @@ impl Project {
         let summary_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "summarize_code").collect();
         let codebook_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "check_codebook").collect();
         let split_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "split_code").collect();
+        let propose_runs: Vec<&AiRunRow> = runs.iter().filter(|r| r.answered && r.task == "propose_codes").collect();
         // A further answer is the same packet taken to another model, so it is counted as an answer and not as a packet.
         let packets = runs.iter().filter(|r| r.answer_of.is_none()).count();
         let compared = answered.iter().filter_map(|r| r.answer_of).collect::<HashSet<i64>>().len();
@@ -953,8 +957,29 @@ impl Project {
                     names_of(&split_runs),
                     split_runs.iter().map(|r| r.suggested).sum::<usize>(),
                 )
+            } + &if propose_runs.is_empty() {
+                String::new()
+            } else {
+                format!(
+                    " Packets were also used to propose codes for the codebook from passages of the documents: {} (from {}) proposed {} codes, each with a definition and quotations; a quotation not found word for word in its passage was refused, and so was a code left with none. A code was made only when the researcher chose it and settled its name and definition, and it was made with no codings: {} of the proposed codes were made.",
+                    if propose_runs.len() == 1 { "1 answer".to_string() } else { format!("{} answers", propose_runs.len()) },
+                    names_of(&propose_runs),
+                    propose_runs.iter().map(|r| r.suggested).sum::<usize>(),
+                    self.codes_made_from_proposals()?,
+                )
             },
         ))
+    }
+
+    /// How many codes were made from proposed codes and are still there.
+    fn codes_made_from_proposals(&self) -> Result<i64> {
+        Ok(self.conn.query_row(
+            "SELECT COUNT(*) FROM event e JOIN code c ON c.id = e.target_id
+             WHERE e.action = 'code.add' AND json_extract(e.after_json, '$.ai_task') = 'propose_codes'
+               AND e.id NOT IN (SELECT CAST(json_extract(after_json, '$.undone_event') AS INTEGER) FROM event WHERE action = 'undo')",
+            [],
+            |r| r.get(0),
+        )?)
     }
 
     /// What the summary packets that were not of one code's passages were: of a search, and compared across groups.

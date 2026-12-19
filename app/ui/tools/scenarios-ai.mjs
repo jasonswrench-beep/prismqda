@@ -30,7 +30,7 @@ export async function runAi(ctx, api) {
       await page.getByRole('button', { name: 'AI Assistant', exact: true }).click();
       await page.getByRole('heading', { level: 2, name: 'AI Assistant' }).waitFor();
     }
-    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code', codebook: 'Check the codebook', split: 'Split a code' }[half] ?? 'Prompt packet' }).click();
+    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code', codebook: 'Check the codebook', split: 'Split a code', propose: 'Propose codes' }[half] ?? 'Prompt packet' }).click();
   }
 
   /** Waits (a few seconds at most) for something the engine or the page must come to say. */
@@ -62,7 +62,7 @@ export async function runAi(ctx, api) {
     await page.reload();
     await open('packet');
     const names = (await tabs().getByRole('tab').allTextContents()).map((t) => t.trim());
-    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'Check the codebook', 'Split a code', 'AI use log'], 'the seven parts; nothing has been built yet');
+    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'Check the codebook', 'Split a code', 'Propose codes', 'AI use log'], 'the eight parts; nothing has been built yet');
     const main = await page.getByRole('main').innerText();
     h.check(/does not connect to any AI service/.test(main), 'it says that PrismQDA does not connect to an AI service');
     h.check(/Nothing is coded until you accept it/.test(main), 'and that nothing is coded until a suggestion is accepted');
@@ -552,4 +552,59 @@ export async function runAi(ctx, api) {
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
 
+  await S('two models propose codes from the same passages, and a code is made only when the person chooses it', async () => {
+    const lines = ['The fare is more than I can pay.', 'My pass costs half my wages.', 'The bus came late again today.', 'I stood in the rain for an hour.', 'The driver helped me with my pram.', 'There is never a seat in the morning.'];
+    fs.writeFileSync(path.join(workDir, 'ai-propose.txt'), lines.join('\n\n') + '\n', 'utf8');
+    await rpc('import.run', { path: path.join(workDir, 'ai-propose.txt') });
+    await page.reload();
+    await open('propose');
+    await page.getByTestId('ai-propose-tab').waitFor();
+    await radio('Documents I choose').click();
+    await pick(/^Documents to send:/, 'Documents to send', 'ai-propose');
+    await page.getByTestId('ai-propose-build').click();
+    await page.getByTestId('ai-propose-packet-text').waitFor();
+    const packet = await page.getByTestId('ai-propose-packet-text').inputValue();
+    h.check(packet.includes('[P1] "The fare is more than I can pay."') && packet.includes('[P6] "There is never a seat in the morning."'), 'the packet holds the passages of the chosen document');
+    h.check(packet.includes('CODES THE CODEBOOK HAS ALREADY') && !packet.includes('ai-propose'), 'and the names of the codes there are, but not the name of the document');
+    h.check(/^The packet has 6 passages and the names of \d+ codes you have already/.test((await page.getByTestId('ai-propose-facts').innerText()).trim()), 'it says what it holds');
+    const codesBefore = (await rpc('code.list')).length;
+    await page.getByLabel('Which model gave this answer').fill('Model P');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { name: 'Cost of travel', definition: 'What riding costs a person.', quotes: [{ passage: 'P1', quote: 'more than I can pay' }, { passage: 'P2', quote: 'costs half my wages' }] },
+      { name: 'Kind drivers', definition: 'Staff who help.', quotes: [{ passage: 'P5', quote: 'helped me with the buggy' }] },
+    ]));
+    await page.getByTestId('ai-propose-send').click();
+    await page.getByTestId('ai-propose-outcome').waitFor();
+    h.check(/1 code was kept, with 2 quotations found word for word/.test(await page.getByTestId('ai-propose-outcome').innerText()), 'a code whose only quotation is not in its passage is refused');
+    await page.getByTestId('ai-propose-another').click();
+    await page.getByLabel('Which model gave this answer').fill('Model Q');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { name: 'costs of travel', definition: 'Money.', quotes: [{ passage: 'P2', quote: 'half my wages' }] },
+      { name: 'Crowding', definition: 'No room on the bus.', quotes: [{ passage: 'P6', quote: 'never a seat in the morning' }] },
+    ]));
+    await page.getByTestId('ai-propose-send').click();
+    await until(async () => /This packet now has 2 answers/.test(await page.getByTestId('ai-propose-outcome').innerText()), 'the second answer to be checked');
+    h.equal((await rpc('code.list')).length, codesBefore, 'no answer makes a code');
+    const answers = page.getByTestId('ai-propose-answer');
+    await until(async () => (await answers.count()) === 2, 'both answers to show');
+    h.check(/Also proposed by Model Q as costs of travel/.test(await answers.first().innerText()), 'names that read alike are shown together');
+    await page.getByTestId('ai-propose-results').screenshot({ path: `${ctx.shots}/ai-propose.png` });
+    await axe('Propose codes, with two answers');
+
+    const crowding = answers.nth(1).getByTestId('ai-propose-code').nth(1);
+    await crowding.getByTestId('ai-propose-choose').click();
+    await crowding.getByTestId('ai-propose-name').fill('AI crowding');
+    await crowding.getByTestId('ai-propose-make').click();
+    await until(async () => (await crowding.getByTestId('ai-propose-made').count()) === 1, 'the made code to show');
+    const made = await codeNamed('AI crowding');
+    h.check(made !== undefined && made.definition === 'No room on the bus.' && made.parent_id === null, 'the code is made at the top level, with its definition');
+    h.equal((await rpc('coding.list', { source_id: (await sourceNamed('ai-propose')).id })).length, 0, 'and with no codings');
+    h.check(/Made as AI crowding/.test(await crowding.innerText()), 'the proposal says it was made, by the name it was given');
+    await rpc('undo');
+    h.equal(await codeNamed('AI crowding'), undefined, 'one Undo takes the code back');
+    await open('log');
+    await page.getByTestId('ai-run').first().waitFor();
+    h.check(/1 code proposed from 6 passages|2 codes proposed from 6 passages/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the packet in a line of its own');
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
 }

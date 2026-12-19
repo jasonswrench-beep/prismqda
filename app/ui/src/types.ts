@@ -2635,7 +2635,7 @@ export interface AiRunRow {
   /** The review queue batch the run's suggestions went to, or null when none did. */
   batch: string | null;
   /** What the packet asked for: suggested codings of passages, candidate themes from the codebook (decision 168), or a second look at codings (decision 210). */
-  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code' | 'check_codebook' | 'split_code';
+  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code' | 'check_codebook' | 'split_code' | 'propose_codes';
   /** For a further answer to a packet that already had one: the run of the packet. */
   answer_of?: number | null;
 }
@@ -2849,6 +2849,69 @@ export interface SplitChoice {
   name: string;
   definition: string;
   items: string[];
+}
+
+/** Codes proposed from passages, by packet (decision 219). */
+export interface ProposeArgs {
+  source_ids?: number[];
+  case_id?: number;
+  only_uncoded?: boolean;
+  limit?: number;
+  skip?: number;
+  tell_codes?: boolean;
+}
+
+export interface ProposePacket {
+  run_id: number;
+  prompt: string;
+  characters: number;
+  passages: number;
+  /** How many names of existing codes the packet tells. */
+  told_codes: number;
+  left_out: AiPacketLeftOut;
+  more_after: number;
+  next_skip: number;
+}
+
+export interface ProposeOutcome {
+  run_id: number;
+  packet_id: number;
+  read: number;
+  codes: number;
+  quotes: number;
+  rejected: { number: number; passage: string; code: string; why: string }[];
+  answers: number;
+  same_as: string | null;
+}
+
+export interface ProposedCode {
+  key: string;
+  name: string;
+  definition: string;
+  quotes: SummaryQuote[];
+  /** An active code of the codebook with this name. */
+  existing: number | null;
+  made: number | null;
+  /** Proposals of the other answers whose names read alike, by their keys. */
+  alike: string[];
+}
+
+export interface ProposeAnswer {
+  run_id: number;
+  label: string;
+  model: string;
+  created_at: string;
+  codes: ProposedCode[];
+  refused: { number: number; passage: string; code: string; why: string }[];
+}
+
+export interface ProposedCodes {
+  packet_id: number;
+  passages: number;
+  told_codes: number;
+  built_at: string;
+  answers: ProposeAnswer[];
+  room: number;
 }
 
 export interface SplitDone {
@@ -4197,6 +4260,10 @@ export interface Commands {
   'ai.split_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: SplitOutcome };
   'ai.split': { args: { run_id: number }; result: SplitCheck };
   'ai.split_apply': { args: { run_id: number; groups: SplitChoice[] }; result: SplitDone };
+  'ai.propose_packet': { args: ProposeArgs; result: ProposePacket };
+  'ai.propose_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: ProposeOutcome };
+  'ai.proposed': { args: { run_id: number }; result: ProposedCodes };
+  'ai.propose_make': { args: { run_id: number; key: string; name: string; definition?: string; parent_id?: number | null; color?: string }; result: { code_id: number } };
   'ai.codebook_gaps': { args: { parent_id?: number }; result: CodebookGap[] };
   'ai.codebook_packet': { args: CodebookCheckArgs; result: CodebookPacket };
   'ai.codebook_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: CodebookOutcome };

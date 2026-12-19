@@ -1998,6 +1998,23 @@ impl Api {
                 let a: SplitApplyArgs = parse(cmd, args)?;
                 to_json(&self.project()?.apply_split(a.run_id, &a.groups)?)
             }
+            "ai.propose_packet" => {
+                let spec: prismqda_engine::ProposeSpec = parse(cmd, args)?;
+                let me = self.me()?;
+                to_json(&self.project()?.build_propose_packet(&spec, me)?)
+            }
+            "ai.propose_answer" => {
+                let a: AiAnswer = parse(cmd, args)?;
+                to_json(&self.project()?.answer_propose_packet(a.run_id, &a.model, &a.answer, a.another)?)
+            }
+            "ai.proposed" => {
+                let a: AiRunArg = parse(cmd, args)?;
+                to_json(&self.project()?.proposed_codes(a.run_id)?)
+            }
+            "ai.propose_make" => {
+                let a: prismqda_engine::ProposeChoice = parse(cmd, args)?;
+                to_json(&json!({ "code_id": self.project()?.make_proposed_code(&a)? }))
+            }
             "ai.runs" => to_json(&self.project()?.ai_runs()?),
             "ai.run" => {
                 let a: Id = parse(cmd, args)?;

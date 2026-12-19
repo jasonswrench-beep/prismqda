@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AiAnswerOutcome, AiPacket, AiRunRow, ComparedRow, ReviewItem, ReviewPacket, SummaryAnswer, SummaryPacket } from '../types';
-import { codebookArgs, codebookOutcomeSentences, codebookSentences, emptyCodebookSetup, gapLabel, problemLabel, refusedFindingLine, compareFilter, emptyAiSetup, emptyReviewSetup, emptySummarySetup, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText, judgmentRank, outcomeSentences, packetArgs, packetSentences, pickComparison, reviewArgs, reviewFilter, reviewOutcomeSentences, reviewSentences, runLine, runName, shareOf, splitAt, wordings } from './ai';
+import { emptyProposeSetup, proposeArgs, proposeOutcomeSentences, proposeSentences, refusedProposeLine, codebookArgs, codebookOutcomeSentences, codebookSentences, emptyCodebookSetup, gapLabel, problemLabel, refusedFindingLine, compareFilter, emptyAiSetup, emptyReviewSetup, emptySummarySetup, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText, judgmentRank, outcomeSentences, packetArgs, packetSentences, pickComparison, reviewArgs, reviewFilter, reviewOutcomeSentences, reviewSentences, runLine, runName, shareOf, splitAt, wordings } from './ai';
 
 const packet = (patch: Partial<AiPacket> = {}): AiPacket => ({
   run_id: 3,
@@ -200,4 +200,16 @@ test('a codebook packet and its answer are told in plain sentences', () => {
   assert.equal(runLine({ ...run(5), task: 'check_codebook', answered: false, passages: 14 }), '14 codes sent for a check of the codebook; no answer pasted yet');
   assert.equal(runLine({ ...run(5), task: 'split_code', passages: 40, suggested: 3, checker_rejected: 1 }), '3 narrower codes proposed from 40 passages, 1 refused by the check');
   assert.equal(runLine({ ...run(5), task: 'split_code', answered: false, passages: 1 }), '1 passage of one code sent to be split; no answer pasted yet');
+});
+
+test('a packet that asks for codes says what it holds, and what came of the answer', () => {
+  assert.deepEqual(proposeArgs(emptyProposeSetup()), { args: { only_uncoded: true, tell_codes: true, limit: 40 } });
+  assert.deepEqual(proposeArgs({ ...emptyProposeSetup(), scope: 'case', caseId: 4, tellCodes: false, onlyUncoded: false, limit: '12', skip: 40 }), { args: { only_uncoded: false, tell_codes: false, case_id: 4, limit: 12, skip: 40 } });
+  assert.match((proposeArgs({ ...emptyProposeSetup(), scope: 'documents' }) as { problem: string }).problem, /at least one document/);
+  const left = { documents_not_shared: 0, passages_not_shared: 0, already_coded: 3, too_long: 0, pictures: 0, codes: [] };
+  assert.deepEqual(proposeSentences({ run_id: 1, prompt: '', characters: 900, passages: 12, told_codes: 4, left_out: left, more_after: 0, next_skip: 12 }), ['The packet has 12 passages and the names of 4 codes you have already, 900 characters in all.', '3 passages you have already coded were left out.']);
+  assert.equal(proposeSentences({ run_id: 1, prompt: '', characters: 900, passages: 12, told_codes: 0, left_out: { ...left, already_coded: 0 }, more_after: 0, next_skip: 12 })[0], 'The packet has 12 passages, 900 characters in all, and nothing of your codebook.');
+  assert.deepEqual(proposeOutcomeSentences({ run_id: 2, packet_id: 1, read: 4, codes: 2, quotes: 3, rejected: [{ number: 3, passage: 'P5', code: 'Crowding', why: 'x' }], answers: 2, same_as: null }), ['2 codes were kept, with 3 quotations found word for word in the passages. Nothing in the codebook was changed: a code is made only when you choose it below.', '1 thing was refused by the check.', 'This packet now has 2 answers.']);
+  assert.equal(refusedProposeLine({ number: 3, passage: 'P5', code: 'Crowding', why: 'not there' }), 'Code 3 (Crowding), passage P5: not there.');
+  assert.equal(runLine({ ...run(7), task: 'propose_codes', passages: 30, suggested: 6, checker_rejected: 2 }), '6 codes proposed from 30 passages, 2 refused by the check');
 });

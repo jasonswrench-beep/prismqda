@@ -14,6 +14,7 @@ mod ai_compare;
 mod ai_review;
 mod ai_summary;
 mod ai_codebook;
+mod ai_propose;
 mod ai_split;
 mod autocode;
 mod calendar;
@@ -124,6 +125,7 @@ pub use regions::{clock, clock_pair, overlaps, NewRegion, RegionRow, Shape, MAX_
 pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketLeftOut, PacketSpec, Rejected, MAX_ANSWERS, MAX_PASSAGES};
 pub use ai_compare::{AiComparison, ComparedAnswer, ComparedPair, ComparedRow, ComparedVoice};
 pub use ai_codebook::{CheckAnswer, CheckFinding, CheckedCode, CodebookCheck, CodebookCheckSpec, CodebookGap, CodebookOutcome, CodebookPacket, EXAMPLES_PER_CODE, MAX_CHECK_CODES, MAX_FINDINGS, PROBLEMS};
+pub use ai_propose::{ProposeAnswer, ProposeChoice, ProposeOutcome, ProposePacket, ProposeSpec, ProposedCode, ProposedCodes, MAX_PROPOSED_CODES, MIN_PROPOSE_PASSAGES};
 pub use ai_split::{MadeSubcode, SplitAnswer, SplitCheck, SplitChoice, SplitDone, ProposedSubcode, SplitOutcome, SplitPacket, SplitPassage, SplitSpec, MAX_SPLIT_PASSAGES, MAX_SUBCODES, MIN_SPLIT_PASSAGES};
 pub use ai_summary::{AiCodeSummary, CompareBy, SummaryGroup, MAX_SUMMARY_GROUPS, SummaryAnswer, SummaryLeftOut, SummaryOutcome, SummaryPacket, SummaryPoint, SummaryQuote, SummarySpec, MAX_SUMMARY_POINTS, MIN_QUOTE_WORDS};
 pub use ai_review::{CodingReview, ReviewAnswer, ReviewItem, ReviewLeftOut, ReviewOutcome, ReviewPacket, ReviewSpec, ReviewVoice};

@@ -126,10 +126,10 @@ pub struct SummaryOutcome {
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
-struct KeptQuote {
-    item: String,
+pub(crate) struct KeptQuote {
+    pub(crate) item: String,
     /// The words as the packet sent them (with listed names replaced).
-    quote: String,
+    pub(crate) quote: String,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -714,7 +714,7 @@ impl Project {
     }
 
     /// Where a quotation is in its document now: its own words when they are still in the passage as they were, or else the whole passage.
-    fn place_quote(&self, q: &KeptQuote, unit: &Value) -> Result<SummaryQuote> {
+    pub(crate) fn place_quote(&self, q: &KeptQuote, unit: &Value) -> Result<SummaryQuote> {
         let source_id = unit["source_id"].as_i64().unwrap_or(0);
         let (start, end) = (unit["start"].as_i64().unwrap_or(0), unit["end"].as_i64().unwrap_or(0));
         let source_name: Option<String> = self.conn.query_row("SELECT name FROM source WHERE id = ?1", [source_id], |r| r.get(0)).optional()?;
