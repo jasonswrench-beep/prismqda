@@ -239,3 +239,72 @@ fn a_project_whose_recording_row_names_a_network_address_says_not_found_without_
         assert!(p.list_media().unwrap().iter().all(|m| !m.found));
     }
 }
+
+
+/// Decision 226: the recording a transcript package names is linked where the package says when it is the same recording there, found by
+/// its fingerprint in the folders looked in when it is not, and left for the person to link when it is in neither.
+#[test]
+fn a_recording_named_by_a_package_is_linked_where_it_is_or_found_by_its_fingerprint() {
+    use prismqda_engine::{recording_fingerprint, NamedRecording, NamedRecordingLink};
+    let dir = TempDir::new().unwrap();
+    let mut p = project(&dir);
+    let src = interview(&mut p);
+    let rec = recording(&dir, "int 07.wav", 5000);
+    let (fingerprint, size) = recording_fingerprint(rec.to_str().unwrap()).unwrap();
+    let named = |path: Option<&str>, fp: Option<&str>| NamedRecording { path: path.map(str::to_string), size_bytes: Some(size), fingerprint: fp.map(str::to_string) };
+    let nowhere: &[&std::path::Path] = &[];
+
+    // At its place, with the same fingerprint, or with no fingerprint and the same size.
+    let (how, row) = p.link_named_recording(src, &named(rec.to_str(), Some(&fingerprint)), nowhere).unwrap();
+    assert_eq!((how, row.unwrap().file_name.as_str()), (NamedRecordingLink::AtItsPlace, "int 07.wav"));
+    assert_eq!(p.link_named_recording(src, &named(rec.to_str(), None), nowhere).unwrap().0, NamedRecordingLink::AtItsPlace);
+
+    // Moved into a folder of the folder looked in, under another name (a de-identified package says only "F001.wav"): found by its fingerprint.
+    p.unlink_media(src).unwrap();
+    let moved_dir = dir.path().join("Recordings").join("2026");
+    fs::create_dir_all(&moved_dir).unwrap();
+    let moved = moved_dir.join("renamed.wav");
+    fs::rename(&rec, &moved).unwrap();
+    let decoy = recording(&dir, "same size.wav", 5000);
+    fs::write(&decoy, vec![9u8; 5000]).unwrap();
+    let (how, row) = p.link_named_recording(src, &named(rec.to_str(), Some(&fingerprint)), &[dir.path()]).unwrap();
+    assert_eq!(how, NamedRecordingLink::Found);
+    assert_eq!(PathBuf::from(row.unwrap().path), moved, "the file of the same size that is another recording is passed over");
+
+    // A different recording at the place, and the right one nowhere looked: nothing is linked.
+    p.unlink_media(src).unwrap();
+    let (how, row) = p.link_named_recording(src, &named(decoy.to_str(), Some(&fingerprint)), nowhere).unwrap();
+    assert_eq!((how, row), (NamedRecordingLink::Different, None));
+    let (how, _) = p.link_named_recording(src, &named(None, Some(&fingerprint)), nowhere).unwrap();
+    assert_eq!(how, NamedRecordingLink::Missing);
+    let (how, _) = p.link_named_recording(src, &named(None, None), &[dir.path()]).unwrap();
+    assert_eq!(how, NamedRecordingLink::Missing, "without a fingerprint nothing is looked for");
+    assert_eq!(p.get_media(src).unwrap(), None);
+}
+
+/// Prism Transcribe takes the fingerprint of a recording under two megabytes with the last megabyte overlapping the first (and a file under
+/// one megabyte twice), where PrismQDA does not; a package's fingerprint is matched either way, so a short recording is still linked.
+#[test]
+fn a_short_recording_is_known_by_the_fingerprint_prism_transcribe_takes() {
+    use prismqda_engine::{sha256_hex, NamedRecording, NamedRecordingLink};
+    let transcribe = |bytes: &[u8]| {
+        let edge = bytes.len().min(1 << 20);
+        let mut data = (bytes.len() as u64).to_le_bytes().to_vec();
+        data.extend_from_slice(&bytes[..edge]);
+        data.extend_from_slice(&bytes[bytes.len() - edge..]);
+        sha256_hex(&data)
+    };
+    for len in [3000usize, (1 << 20) + 500_000] {
+        let dir = TempDir::new().unwrap();
+        let mut p = project(&dir);
+        let src = interview(&mut p);
+        let rec = recording(&dir, "short.mp3", len);
+        let fingerprint = transcribe(&fs::read(&rec).unwrap());
+        assert_ne!(Some(fingerprint.clone()), prismqda_engine::recording_fingerprint(rec.to_str().unwrap()).ok().map(|f| f.0), "the two forms differ at {len} bytes");
+        let named = NamedRecording { path: Some(rec.to_string_lossy().to_string()), size_bytes: Some(len as u64), fingerprint: Some(fingerprint.clone()) };
+        assert_eq!(p.link_named_recording(src, &named, &[]).unwrap().0, NamedRecordingLink::AtItsPlace, "{len} bytes, at its place");
+        p.unlink_media(src).unwrap();
+        let elsewhere = NamedRecording { path: None, ..named };
+        assert_eq!(p.link_named_recording(src, &elsewhere, &[dir.path()]).unwrap().0, NamedRecordingLink::Found, "{len} bytes, found");
+    }
+}

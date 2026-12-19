@@ -119,7 +119,7 @@ pub use integration::{
 pub use mixed::{QualitizeOutcome, QualitizePlan, QualitizeSpec, QualitizeTakeBack, QualitizeUndo, QualitizeValue};
 pub use search::{PlaceVariable, Query, Scan, SearchFilter, SearchHit, SearchResults, VariableIs};
 pub use proposal::{FROM_SEARCH, BatchSummary, DecisionOutcome, NewProposal, Passage, ProposalBatch, ProposalRow};
-pub use media::{default_recording_description, FoundMedia, media_kind, mime_for, recording_fingerprint, MediaChunk, MediaRow, SourceRecording, MAX_CHUNK};
+pub use media::{default_recording_description, find_recording_by_fingerprint, FoundMedia, media_kind, mime_for, recording_fingerprint, MediaChunk, MediaRow, NamedRecording, NamedRecordingLink, SourceRecording, MAX_CHUNK};
 pub use image::{default_description, exif_orientation, image_kind_of_name, picture_details, read_image, sniff, ImageAttachment, ImageData, ImageRow, PictureDetails, IMAGE_MIMES, MAX_IMAGE_BYTES, MAX_IMAGE_SIDE};
 pub use dataprep::{date_part, DatePart, GroupFunction, SampleSize};
 pub use datatable::{long_to_wide, wide_to_long, SplitGroup, SplitPlan, MAX_SPLIT_GROUPS, DataTable, GroupTable, LongToWide, MergeColumn, MergeSpec, MergeVariablesOutcome, SortKey, Summary, WideToLong, MAX_TABLE_ROWS};

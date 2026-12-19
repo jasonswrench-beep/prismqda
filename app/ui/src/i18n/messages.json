@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6735,
+  "count": 6746,
   "messages": [
     {
       "id": " and {n} more",
@@ -1179,6 +1179,16 @@
       ],
       "files": [
         "lib/explore.ts"
+      ]
+    },
+    {
+      "id": "{bad_times} of the turns have a time that ends before it starts or is before the start of the recording, so they do not follow the recording.",
+      "blanks": [
+        "bad_times"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-import/src/prismtx.rs:257"
       ]
     },
     {
@@ -2738,6 +2748,7 @@
         "components/Dashboard.tsx",
         "components/DataView.tsx",
         "components/DocumentsPane.tsx",
+        "components/ImportPage.tsx",
         "components/ProjectDialogs.tsx",
         "components/ThemesView.tsx",
         "components/autocode/Setup.tsx",
@@ -6721,6 +6732,48 @@
       ]
     },
     {
+      "id": "{name}: {file} could not be linked ({reason}). Open the document and link it under \"Recording: none linked\".",
+      "blanks": [
+        "name",
+        "file",
+        "reason"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "{name}: {file} is linked where the package says it is.",
+      "blanks": [
+        "name",
+        "file"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "{name}: {file} was not found on this computer. Open the document and link it under \"Recording: none linked\".",
+      "blanks": [
+        "name",
+        "file"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "{name}: {file} was not where the package says, and the same recording was found and linked at {path}.",
+      "blanks": [
+        "name",
+        "file",
+        "path"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
       "id": "{name}: {suggestions}",
       "blanks": [
         "name",
@@ -6793,6 +6846,16 @@
       ],
       "files": [
         "components/DetailPanel.tsx"
+      ]
+    },
+    {
+      "id": "{name}: the file at the place the package gives for {file} is a different recording, so it was not linked. Open the document and link the right one under \"Recording: none linked\".",
+      "blanks": [
+        "name",
+        "file"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -7358,8 +7421,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2862",
-        "prismqda-engine/src/media.rs:260"
+        "prismqda-api/src/lib.rs:2897",
+        "prismqda-engine/src/media.rs:346"
       ]
     },
     {
@@ -7725,7 +7788,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2985"
+        "prismqda-api/src/lib.rs:3020"
       ]
     },
     {
@@ -8604,6 +8667,32 @@
     },
     {
       "id": "<strong>Picture:</strong> the file is kept inside the project exactly as it is, so the project can be copied or sent without the original file. Once it is in, write a description of it (the words a screen reader speaks), then draw rectangles, ellipses, or outlines over parts of it and give them codes. PrismQDA keeps PNG, JPEG, GIF, WebP, and BMP; save a TIFF or HEIC picture as a PNG or JPEG first.",
+      "marks": [
+        "strong"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "<strong>Prism Transcribe package</strong>, marked de-identified: every transcript in it passed Prism Transcribe’s check against the project’s list of names. It makes {documents} and {cases}, one for each speaker, holding that speaker’s turns. Each turn knows when in the recording it is spoken, and an interviewer’s turns are left out of coding. The recording is not in the package: PrismQDA links each one where the package says it is, or finds it in the folder of the package; one that is not found you link from its document.",
+      "blanks": [
+        "documents",
+        "cases"
+      ],
+      "marks": [
+        "strong"
+      ],
+      "files": [
+        "components/ImportPage.tsx"
+      ]
+    },
+    {
+      "id": "<strong>Prism Transcribe package</strong>, not marked de-identified, so the transcripts may hold names and other details that identify people. It makes {documents} and {cases}, one for each speaker, holding that speaker’s turns. Each turn knows when in the recording it is spoken, and an interviewer’s turns are left out of coding. The recording is not in the package: PrismQDA links each one where the package says it is, or finds it in the folder of the package; one that is not found you link from its document.",
+      "blanks": [
+        "documents",
+        "cases"
+      ],
       "marks": [
         "strong"
       ],
@@ -10144,7 +10233,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2834"
+        "prismqda-api/src/lib.rs:2869"
       ]
     },
     {
@@ -10581,14 +10670,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2827"
+        "prismqda-api/src/lib.rs:2862"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2905"
+        "prismqda-api/src/lib.rs:2940"
       ]
     },
     {
@@ -13374,7 +13463,7 @@
       ]
     },
     {
-      "id": "Audio and video recordings (captions beside them are optional)",
+      "id": "Audio and video recordings (captions beside them are optional), and Prism Transcribe packages",
       "files": [
         "pickFile.ts"
       ]
@@ -14562,7 +14651,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2869"
+        "prismqda-api/src/lib.rs:2904"
       ]
     },
     {
@@ -14584,7 +14673,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3009"
+        "prismqda-api/src/lib.rs:3044"
       ]
     },
     {
@@ -14595,7 +14684,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3006"
+        "prismqda-api/src/lib.rs:3041"
       ]
     },
     {
@@ -19810,7 +19899,7 @@
       ]
     },
     {
-      "id": "Documents, spreadsheets, transcripts, and data (including a PrismStatistics project)",
+      "id": "Documents, spreadsheets, transcripts, and data (including a PrismStatistics project and a Prism Transcribe package)",
       "files": [
         "pickFile.ts"
       ]
@@ -24528,6 +24617,12 @@
       "id": "its passages are shown",
       "files": [
         "components/CodebookPane.tsx"
+      ]
+    },
+    {
+      "id": "its recording",
+      "files": [
+        "components/ImportPage.tsx"
       ]
     },
     {
@@ -32763,6 +32858,20 @@
       ]
     },
     {
+      "id": "Prism Transcribe did not mark this package de-identified, so the transcripts may hold names and other details that identify people.",
+      "engine": true,
+      "files": [
+        "prismqda-import/src/prismtx.rs:268"
+      ]
+    },
+    {
+      "id": "Prism Transcribe marked this package de-identified: every transcript in it passed its check against the project's list of names when it was exported. The words are as the package has them; read them before you share the project.",
+      "engine": true,
+      "files": [
+        "prismqda-import/src/prismtx.rs:263"
+      ]
+    },
+    {
       "id": "PrismQDA",
       "files": [
         "components/SettingsView.tsx",
@@ -32880,14 +32989,14 @@
       "id": "PrismQDA plays a recording only from a drive with a letter, such as C: or a network folder that has been given a letter such as Z:, and not from a network address that starts with two slashes; give the folder a drive letter in Windows and link the recording again",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:127"
+        "prismqda-engine/src/media.rs:213"
       ]
     },
     {
       "id": "PrismQDA plays MP3, WAV, M4A, AAC, FLAC, OGG, and WMA audio and MP4, MOV, AVI, MKV, WebM, and M4V video",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:223"
+        "prismqda-engine/src/media.rs:309"
       ]
     },
     {
@@ -36413,7 +36522,7 @@
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2968"
+        "prismqda-api/src/lib.rs:3003"
       ]
     },
     {
@@ -39145,7 +39254,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:275"
+        "prismqda-engine/src/media.rs:361"
       ]
     },
     {
@@ -39177,7 +39286,7 @@
       "id": "that is not a recording: it is a folder or an empty file",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:227"
+        "prismqda-engine/src/media.rs:313"
       ]
     },
     {
@@ -41195,7 +41304,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2989",
+        "prismqda-api/src/lib.rs:3024",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -41225,7 +41334,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2948"
+        "prismqda-api/src/lib.rs:2983"
       ]
     },
     {
@@ -43255,7 +43364,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2950",
+        "prismqda-api/src/lib.rs:2985",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -43357,8 +43466,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:321",
-        "prismqda-engine/src/media.rs:323"
+        "prismqda-engine/src/media.rs:431",
+        "prismqda-engine/src/media.rs:433"
       ]
     },
     {
@@ -43394,8 +43503,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:134",
-        "prismqda-engine/src/media.rs:224"
+        "prismqda-engine/src/media.rs:220",
+        "prismqda-engine/src/media.rs:310"
       ]
     },
     {
@@ -43412,7 +43521,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:326"
+        "prismqda-engine/src/media.rs:436"
       ]
     },
     {
@@ -45987,8 +46096,8 @@
       "id": "this document has no recording linked",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:307",
-        "prismqda-engine/src/media.rs:318"
+        "prismqda-engine/src/media.rs:417",
+        "prismqda-engine/src/media.rs:428"
       ]
     },
     {
@@ -46016,7 +46125,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2839"
+        "prismqda-api/src/lib.rs:2874"
       ]
     },
     {
@@ -46082,7 +46191,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2831"
+        "prismqda-api/src/lib.rs:2866"
       ]
     },
     {
@@ -46196,7 +46305,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2845"
+        "prismqda-api/src/lib.rs:2880"
       ]
     },
     {
@@ -47858,7 +47967,7 @@
       "id": "type the full path of the folder the recordings are in now, for example C:\\Recordings",
       "engine": true,
       "files": [
-        "prismqda-engine/src/media.rs:256"
+        "prismqda-engine/src/media.rs:342"
       ]
     },
     {
@@ -47903,7 +48012,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/media.rs:147",
-        "prismqda-engine/src/media.rs:219"
+        "prismqda-engine/src/media.rs:305"
       ]
     },
     {

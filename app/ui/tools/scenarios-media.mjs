@@ -2,8 +2,10 @@
 // other, a recording that moved, and taking a link away. The recording is a short silent WAV the check makes itself, and the check never
 // presses Play: nothing here starts a recording, so nothing can be heard.
 
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import zlib from 'node:zlib';
 
 /** Six seconds of silence as an 8-bit mono WAV, small enough to load at once. */
 function silentWav(seconds = 6, rate = 8000) {
@@ -161,4 +163,102 @@ export async function runMedia(ctx, api) {
     await axe('the Import Data page with a recording that has no captions');
     await page.getByRole('button', { name: 'Back to the coding workspace' }).first().click();
   });
+
+  await S('a transcript package from Prism Transcribe comes in with its speakers as cases, and its moved recording is found (decision 226)', async () => {
+    const study = path.join(workDir, 'pkg-study');
+    const rec = path.join(study, 'audio', 'pkg-int07.wav');
+    fs.mkdirSync(path.dirname(rec), { recursive: true });
+    fs.writeFileSync(rec, silentWav());
+    const pkg = path.join(study, 'pkg-int07.prismtx');
+    fs.writeFileSync(pkg, prismtx(fs.readFileSync(rec), path.join(workDir, 'gone', 'int 07.wav')));
+
+    await api.goToImport();
+    const dialog = importDialog();
+    await dialog.waitFor();
+    await dialog.getByRole('textbox', { name: 'File to import' }).fill(pkg);
+    await dialog.getByRole('button', { name: 'Check this file' }).click();
+    const note = dialog.getByTestId('package-note');
+    await note.waitFor();
+    const said = (await note.innerText()).replace(/\s+/g, ' ');
+    h.check(/not marked de-identified/.test(said) && /1 document and 2 cases/.test(said), `the page says what the package is and makes: ${said.slice(0, 200)}`);
+    h.equal(await dialog.getByTestId('reading-choices').count(), 0, 'how the text is split is not offered: the package says who speaks when');
+    await axe('the Import Data page with a Prism Transcribe package');
+    await dialog.getByRole('button', { name: 'Import', exact: true }).click();
+    const finished = page.getByTestId('import-finished');
+    await finished.waitFor();
+    h.check(/INT-07: int 07\.wav was not where the package says, and the same recording was found and linked/.test(await finished.innerText()), 'the outcome says the recording was found elsewhere and linked');
+
+    const source = (await rpc('source.list')).find((s) => s.name === 'INT-07');
+    h.equal((await rpc('media.get', { source_id: source.id })).file_name, 'pkg-int07.wav', 'the recording found by its fingerprint is linked');
+    const units = await rpc('unit.list', { source_id: source.id });
+    h.equal(units.map((u) => [u.time_start_ms, u.time_end_ms, u.excluded]), [[500, 2000, true], [2500, 4000, false], [4500, 6000, true]], 'timed turns, the interviewer left out of coding');
+    const cases = (await rpc('case.list')).map((c) => c.name);
+    h.check(cases.includes('P07 (INT-07)') && cases.includes('Interviewer (INT-07)'), 'each speaker is a case');
+    await finished.getByRole('button', { name: 'Done' }).click();
+  });
+}
+
+/** A Prism transcript package as Prism Transcribe writes one, for one recording that is no longer where the package says. */
+function prismtx(recording, oldPlace) {
+  const edge = Math.min(recording.length, 1 << 20);
+  const size = Buffer.alloc(8);
+  size.writeBigUInt64LE(BigInt(recording.length));
+  // Prism Transcribe's fingerprint: the size, the first megabyte, and the last megabyte (here the whole file twice).
+  const fingerprint = crypto.createHash('sha256').update(size).update(recording.subarray(0, edge)).update(recording.subarray(recording.length - edge)).digest('hex');
+  const w = (text) => ({ text, start: 0, end: 0.1, confidence: 1, speaker: 'S1' });
+  const turn = (speaker, start, end, words) => ({ speaker, start, end, words: words.split(' ').map(w) });
+  const parts = {
+    'manifest.json': { format: 'prism-transcribe-package', version: '1.0', producer: { app: 'Prism Transcribe', version: '1.1.0' }, created: '2026-12-19T10:00:00.000Z', deidentified: false,
+      documents: [{ id: 'F001', label: 'INT-07', transcript: 'F001/transcript.json', document: 'F001/document.json', captions: 'F001/transcript.vtt' }] },
+    'F001/transcript.json': { schema_version: 1, media: 'F001',
+      speakers: [{ id: 'S1', label: 'Speaker 1', name: 'Interviewer', role: 'interviewer' }, { id: 'S2', label: 'Speaker 2', name: 'P07', role: 'participant', attributes: { site: 'North' } }],
+      turns: [turn('S1', 0.5, 2, 'How was it?'), turn('S2', 2.5, 4, 'The bus fare was hard.'), turn('S1', 4.5, 6, 'Thank you.')], notation: [], snapshots: [], review: 'final' },
+    'F001/document.json': { label: 'INT-07', source_type: 'transcript', media: { kind: 'audio', file_name: 'int 07.wav', path: oldPlace, size_bytes: recording.length, duration_ms: 6000, sha256: 'x', fingerprint },
+      cases: [{ speaker: 'S1', name: 'Interviewer', role: 'interviewer', interviewer: true, attributes: [{ name: 'role', level: 'nominal', value: 'interviewer' }] },
+        { speaker: 'S2', name: 'P07', role: 'participant', interviewer: false, attributes: [{ name: 'role', level: 'nominal', value: 'participant' }, { name: 'site', level: 'nominal', value: 'North' }] }],
+      turns_ms: [['S1', 500, 2000], ['S2', 2500, 4000], ['S1', 4500, 6000]] },
+  };
+  return storedZip(Object.entries(parts).map(([name, value]) => [name, Buffer.from(JSON.stringify(value), 'utf8')]));
+}
+
+/** A zip of uncompressed files, which is all a package needs to be. */
+function storedZip(files) {
+  const locals = [];
+  const central = [];
+  let offset = 0;
+  for (const [name, data] of files) {
+    const n = Buffer.from(name, 'utf8');
+    const crc = zlib.crc32(data);
+    const local = Buffer.alloc(30);
+    local.writeUInt32LE(0x04034b50, 0);
+    local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(0x0800, 6);
+    local.writeUInt16LE(0x21, 12);
+    local.writeUInt32LE(crc, 14);
+    local.writeUInt32LE(data.length, 18);
+    local.writeUInt32LE(data.length, 22);
+    local.writeUInt16LE(n.length, 26);
+    const entry = Buffer.alloc(46);
+    entry.writeUInt32LE(0x02014b50, 0);
+    entry.writeUInt16LE(20, 4);
+    entry.writeUInt16LE(20, 6);
+    entry.writeUInt16LE(0x0800, 8);
+    entry.writeUInt16LE(0x21, 14);
+    entry.writeUInt32LE(crc, 16);
+    entry.writeUInt32LE(data.length, 20);
+    entry.writeUInt32LE(data.length, 24);
+    entry.writeUInt16LE(n.length, 28);
+    entry.writeUInt32LE(offset, 42);
+    locals.push(local, n, data);
+    central.push(entry, n);
+    offset += 30 + n.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.alloc(22);
+  end.writeUInt32LE(0x06054b50, 0);
+  end.writeUInt16LE(files.length, 8);
+  end.writeUInt16LE(files.length, 10);
+  end.writeUInt32LE(cd.length, 12);
+  end.writeUInt32LE(offset, 16);
+  return Buffer.concat([...locals, cd, end]);
 }

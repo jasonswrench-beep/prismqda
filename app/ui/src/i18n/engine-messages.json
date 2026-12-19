@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 784,
+  "count": 787,
   "messages": [
     {
       "template": "'{both}' is in both the positive and the negative words you gave",
@@ -404,6 +404,12 @@
       ]
     },
     {
+      "template": "{bad_times} of the turns have a time that ends before it starts or is before the start of the recording, so they do not follow the recording.",
+      "files": [
+        "prismqda-import/src/prismtx.rs:257"
+      ]
+    },
+    {
       "template": "{blank} blank row(s) were skipped",
       "files": [
         "prismqda-import/src/spreadsheet.rs:84",
@@ -763,8 +769,8 @@
     {
       "template": "{root} is not a folder",
       "files": [
-        "prismqda-api/src/lib.rs:2862",
-        "prismqda-engine/src/media.rs:260"
+        "prismqda-api/src/lib.rs:2897",
+        "prismqda-engine/src/media.rs:346"
       ]
     },
     {
@@ -788,7 +794,7 @@
     {
       "template": "{target} already exists, so nothing was saved; choose another name",
       "files": [
-        "prismqda-api/src/lib.rs:2985"
+        "prismqda-api/src/lib.rs:3020"
       ]
     },
     {
@@ -1271,7 +1277,7 @@
     {
       "template": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "files": [
-        "prismqda-api/src/lib.rs:2834"
+        "prismqda-api/src/lib.rs:2869"
       ]
     },
     {
@@ -1404,13 +1410,13 @@
     {
       "template": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "files": [
-        "prismqda-api/src/lib.rs:2827"
+        "prismqda-api/src/lib.rs:2862"
       ]
     },
     {
       "template": "a spreadsheet or data file needs its columns set up; import it on its own",
       "files": [
-        "prismqda-api/src/lib.rs:2905"
+        "prismqda-api/src/lib.rs:2940"
       ]
     },
     {
@@ -1707,7 +1713,7 @@
     {
       "template": "cannot read the folder {dir}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:2869"
+        "prismqda-api/src/lib.rs:2904"
       ]
     },
     {
@@ -1719,13 +1725,13 @@
     {
       "template": "cannot save {target}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:3009"
+        "prismqda-api/src/lib.rs:3044"
       ]
     },
     {
       "template": "cannot write {target}: {e}",
       "files": [
-        "prismqda-api/src/lib.rs:3006"
+        "prismqda-api/src/lib.rs:3041"
       ]
     },
     {
@@ -2481,6 +2487,18 @@
       ]
     },
     {
+      "template": "Prism Transcribe did not mark this package de-identified, so the transcripts may hold names and other details that identify people.",
+      "files": [
+        "prismqda-import/src/prismtx.rs:268"
+      ]
+    },
+    {
+      "template": "Prism Transcribe marked this package de-identified: every transcript in it passed its check against the project's list of names when it was exported. The words are as the package has them; read them before you share the project.",
+      "files": [
+        "prismqda-import/src/prismtx.rs:263"
+      ]
+    },
+    {
       "template": "PrismQDA plays a recording only from a drive with a letter, such as C: or a network folder that has been given a letter such as Z:, and not from a network address that starts with two slashes; give the folder a drive letter in Windows and choose the recording again",
       "files": [
         "prismqda-api/src/media.rs:150"
@@ -2489,13 +2507,13 @@
     {
       "template": "PrismQDA plays a recording only from a drive with a letter, such as C: or a network folder that has been given a letter such as Z:, and not from a network address that starts with two slashes; give the folder a drive letter in Windows and link the recording again",
       "files": [
-        "prismqda-engine/src/media.rs:127"
+        "prismqda-engine/src/media.rs:213"
       ]
     },
     {
       "template": "PrismQDA plays MP3, WAV, M4A, AAC, FLAC, OGG, and WMA audio and MP4, MOV, AVI, MKV, WebM, and M4V video",
       "files": [
-        "prismqda-engine/src/media.rs:223"
+        "prismqda-engine/src/media.rs:309"
       ]
     },
     {
@@ -2789,7 +2807,7 @@
     {
       "template": "say where to save the file",
       "files": [
-        "prismqda-api/src/lib.rs:2968"
+        "prismqda-api/src/lib.rs:3003"
       ]
     },
     {
@@ -2909,7 +2927,7 @@
     {
       "template": "that folder holds more than {MAX_FILES_LOOKED_AT} files and folders; choose the folder the recordings are in",
       "files": [
-        "prismqda-engine/src/media.rs:275"
+        "prismqda-engine/src/media.rs:361"
       ]
     },
     {
@@ -2921,7 +2939,7 @@
     {
       "template": "that is not a recording: it is a folder or an empty file",
       "files": [
-        "prismqda-engine/src/media.rs:227"
+        "prismqda-engine/src/media.rs:313"
       ]
     },
     {
@@ -3330,14 +3348,14 @@
     {
       "template": "the folder {dir} does not exist",
       "files": [
-        "prismqda-api/src/lib.rs:2989",
+        "prismqda-api/src/lib.rs:3024",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
     {
       "template": "the format '{name}' should be xlsx, docx, csv{value}",
       "files": [
-        "prismqda-api/src/lib.rs:2948"
+        "prismqda-api/src/lib.rs:2983"
       ]
     },
     {
@@ -3680,7 +3698,7 @@
     {
       "template": "the QDC format holds a codebook, not coded segments",
       "files": [
-        "prismqda-api/src/lib.rs:2950",
+        "prismqda-api/src/lib.rs:2985",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -3699,8 +3717,8 @@
     {
       "template": "the recording {file_name} is not at {path} any more; link it again from its new place",
       "files": [
-        "prismqda-engine/src/media.rs:321",
-        "prismqda-engine/src/media.rs:323"
+        "prismqda-engine/src/media.rs:431",
+        "prismqda-engine/src/media.rs:433"
       ]
     },
     {
@@ -3712,14 +3730,14 @@
     {
       "template": "the recording cannot be opened: {e}",
       "files": [
-        "prismqda-engine/src/media.rs:134",
-        "prismqda-engine/src/media.rs:224"
+        "prismqda-engine/src/media.rs:220",
+        "prismqda-engine/src/media.rs:310"
       ]
     },
     {
       "template": "the recording has {total} bytes, so it has nothing from byte {start}",
       "files": [
-        "prismqda-engine/src/media.rs:326"
+        "prismqda-engine/src/media.rs:436"
       ]
     },
     {
@@ -4267,8 +4285,8 @@
     {
       "template": "this document has no recording linked",
       "files": [
-        "prismqda-engine/src/media.rs:307",
-        "prismqda-engine/src/media.rs:318"
+        "prismqda-engine/src/media.rs:417",
+        "prismqda-engine/src/media.rs:428"
       ]
     },
     {
@@ -4292,7 +4310,7 @@
     {
       "template": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "files": [
-        "prismqda-api/src/lib.rs:2839"
+        "prismqda-api/src/lib.rs:2874"
       ]
     },
     {
@@ -4322,7 +4340,7 @@
     {
       "template": "this file makes {count} documents, so it cannot be the new version of one document",
       "files": [
-        "prismqda-api/src/lib.rs:2831"
+        "prismqda-api/src/lib.rs:2866"
       ]
     },
     {
@@ -4371,7 +4389,7 @@
     {
       "template": "this is the file the document came from, so there is nothing new to carry over",
       "files": [
-        "prismqda-api/src/lib.rs:2845"
+        "prismqda-api/src/lib.rs:2880"
       ]
     },
     {
@@ -4716,7 +4734,7 @@
     {
       "template": "type the full path of the folder the recordings are in now, for example C:\\Recordings",
       "files": [
-        "prismqda-engine/src/media.rs:256"
+        "prismqda-engine/src/media.rs:342"
       ]
     },
     {
@@ -4729,7 +4747,7 @@
       "template": "type the full path of the recording, for example C:\\Recordings\\interview-1.mp3",
       "files": [
         "prismqda-api/src/media.rs:147",
-        "prismqda-engine/src/media.rs:219"
+        "prismqda-engine/src/media.rs:305"
       ]
     },
     {

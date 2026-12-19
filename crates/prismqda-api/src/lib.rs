@@ -2773,7 +2773,42 @@ impl Api {
         }
         let summary = summarize(&batch);
         let outcome = self.project()?.apply_import(&batch)?;
-        Ok(json!({ "outcome": outcome, "summary": summary }))
+        let recordings = self.link_package_recordings(&batch, &outcome.source_ids, &req.path)?;
+        Ok(json!({ "outcome": outcome, "summary": summary, "recordings": recordings }))
+    }
+
+    /// Links the recordings a Prism transcript package names to the documents made from its transcripts (decision 226): each where the
+    /// package says it is, or else found by its fingerprint in the package's folder or the folder the package says it was in. One that is
+    /// in neither is left for the person to link. Says, for each document of the package, what was done.
+    fn link_package_recordings(&mut self, batch: &ImportBatch, source_ids: &[i64], package_path: &str) -> Result<Value, ApiError> {
+        let mut said: Vec<Value> = Vec::new();
+        for (source, &source_id) in batch.sources.iter().zip(source_ids) {
+            if source.settings.get("format").and_then(Value::as_str) != Some("prismtx") {
+                continue;
+            }
+            let media = &source.settings["media"];
+            if media.is_null() {
+                continue;
+            }
+            let text = |k: &str| media.get(k).and_then(Value::as_str).map(str::to_string);
+            let named = prismqda_engine::NamedRecording { path: text("path"), size_bytes: media.get("size_bytes").and_then(Value::as_u64), fingerprint: text("fingerprint") };
+            let package_folder = PathBuf::from(package_path).parent().map(PathBuf::from);
+            let was_in = named.path.as_deref().and_then(|p| PathBuf::from(p).parent().map(PathBuf::from));
+            let folders: Vec<&std::path::Path> = package_folder.iter().chain(was_in.iter()).map(PathBuf::as_path).collect();
+            let (how, row, problem) = match self.project()?.link_named_recording(source_id, &named, &folders) {
+                Ok((how, row)) => (json!(how), row, Value::Null),
+                Err(e) => (json!("missing"), None, json!(e.to_string())),
+            };
+            said.push(json!({
+                "source_id": source_id,
+                "name": source.name,
+                "file_name": text("file_name"),
+                "link": how,
+                "path": row.map(|r| r.path),
+                "problem": problem,
+            }));
+        }
+        Ok(Value::Array(said))
     }
 
     /// Imports the sources of a library that are new, and leaves alone or updates the ones that are already documents here.
@@ -3081,6 +3116,9 @@ fn summarize(batch: &ImportBatch) -> Value {
             "format_runs": s.runs.len(),
             // The kind of file it came from, for those formats that say (reference libraries, e-mail, saved pages, feeds).
             "format": s.settings.get("format").cloned().unwrap_or(Value::Null),
+            // A transcript from a Prism transcript package: whether the package was marked de-identified, and the recording it names.
+            "deidentified": s.settings.get("package").and_then(|p| p.get("deidentified")).cloned().unwrap_or(Value::Null),
+            "recording": s.settings.get("media").and_then(|m| m.get("file_name")).cloned().unwrap_or(Value::Null),
             // The first few hundred characters, so the person can see what the file turned into before it goes in.
             "preview": s.text.chars().take(400).collect::<String>(),
             "warnings": s.warnings,

@@ -86,7 +86,7 @@ Added 2026-12-17, after the feature list was gone through a second time. In the 
 | 10 | Whole-document coding | Yes, by packet | **Built** (decision 220, 2026-12-19) on the *Prompt packet* tab: one document's passages in order, coded or not, so the model reads a whole interview before it suggests codings, checked as any packet is. A long document goes in parts of about 60,000 characters (5,000 to 300,000), each a packet that says it is part *k* of *n*; no summary of earlier parts is carried forward, since nothing could check it. |
 | 11 | Smaller items | No | **Readability figures built** (decision 221, 2026-12-19): a *Readability* tab in Text Analytics with each document's counts, the Flesch reading ease and the Flesch–Kincaid grade level, and all documents counted together. **The other two built with idea 5** (decisions 223 and 224): a list of words and phrases to leave out kept with the project, and SKOS vocabularies in Turtle read into the dictionary. |
 
-**Transcription** is not on this list. PrismQDA does not turn speech into text (decision 99); opening the `.prismtx` files of Prism Transcribe, already in `TODO.md`, meets the need.
+**Transcription** is not on this list. PrismQDA does not turn speech into text (decision 99); opening the `.prismtx` files of Prism Transcribe meets the need (built, decision 226).
 
 ## What was looked at and left out
 

@@ -786,6 +786,10 @@ export interface SummarySource {
   format_runs: number;
   /** The kind of file for formats that say: ris, bibtex, csl-json, eml, mbox, mhtml, feed. Otherwise null. */
   format?: string | null;
+  /** A transcript from a Prism transcript package (`format` 'prismtx'): whether the package was marked de-identified. Otherwise null. */
+  deidentified?: boolean | null;
+  /** The file name of the recording a Prism transcript package names. Otherwise null. */
+  recording?: string | null;
   /** The first few hundred characters of the text, so what the file turned into can be seen before it goes in. */
   preview?: string;
   warnings: ImportWarning[];
@@ -2199,6 +2203,19 @@ export interface ImportRunResult {
   media?: MediaRow;
   /** What was done with the sources of a library file that were already here. */
   known?: KnownOutcome;
+  /** For a Prism transcript package: what was done about the recording each of its transcripts names (decision 226). */
+  recordings?: PackageRecording[];
+}
+
+/** How the recording named by a transcript of a Prism transcript package was linked. */
+export interface PackageRecording {
+  source_id: number;
+  name: string;
+  file_name: string | null;
+  /** at_its_place and found: linked; different: the file at the place named is another recording; missing: not found. */
+  link: 'at_its_place' | 'found' | 'different' | 'missing';
+  path: string | null;
+  problem: string | null;
 }
 
 /** What taking a revised file as the new version of a document did. */

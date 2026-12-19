@@ -89,6 +89,65 @@ pub struct FoundMedia {
     pub not_found: Vec<String>,
 }
 
+/// How many files and folders are looked at when a recording named by a transcript package is looked for by itself, without the person
+/// choosing a folder: the folder the package is in can be a crowded one, such as Downloads.
+const MAX_FILES_LOOKED_AT_UNASKED: usize = 20_000;
+
+/// The recording a transcript package names (decision 226): where it was, its size, and its fingerprint, as far as the package says.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NamedRecording {
+    pub path: Option<String>,
+    pub size_bytes: Option<u64>,
+    pub fingerprint: Option<String>,
+}
+
+/// What linking a recording named by a package did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum NamedRecordingLink {
+    /// It is where the package says, and it is the same recording.
+    AtItsPlace,
+    /// It is not where the package says (or the package does not say), and a file that is the same recording was found in a folder looked in.
+    Found,
+    /// The file where the package says is a different recording, and the right one was not found.
+    Different,
+    /// It was not found.
+    Missing,
+}
+
+/// The first file in these folders, or the folders in them, that is a recording of this size with this fingerprint. Only folders on a
+/// drive with a letter are looked in, and only so many files, so that a crowded folder or a network address is never read through.
+pub fn find_recording_by_fingerprint(folders: &[&Path], size: u64, fingerprint: &str) -> Option<std::path::PathBuf> {
+    let mut pending: Vec<std::path::PathBuf> = folders.iter().filter(|f| crate::paths::is_local_drive_path(&f.to_string_lossy()) && f.is_dir()).map(|f| f.to_path_buf()).collect();
+    let mut seen = 0usize;
+    let mut looked: Vec<std::path::PathBuf> = Vec::new();
+    while let Some(dir) = pending.pop() {
+        if looked.contains(&dir) {
+            continue;
+        }
+        looked.push(dir.clone());
+        let Ok(entries) = std::fs::read_dir(&dir) else { continue };
+        for entry in entries.flatten() {
+            seen += 1;
+            if seen > MAX_FILES_LOOKED_AT_UNASKED {
+                return None;
+            }
+            let Ok(kind) = entry.file_type() else { continue };
+            let path = entry.path();
+            if kind.is_dir() {
+                pending.push(path);
+            } else if kind.is_file()
+                && media_kind(&path.to_string_lossy()).is_some()
+                && entry.metadata().is_ok_and(|m| m.len() == size)
+                && is_same_recording(&path.to_string_lossy(), fingerprint)
+            {
+                return Some(path);
+            }
+        }
+    }
+    None
+}
+
 /// A piece of a recording, for a player that asks for a range of bytes.
 #[derive(Debug, Clone, PartialEq)]
 pub struct MediaChunk {
@@ -116,6 +175,33 @@ fn fingerprint_of(file: &mut File, size: u64) -> Result<String> {
         data.extend_from_slice(&buf);
     }
     Ok(sha256_hex(&data))
+}
+
+/// The fingerprint as Prism Transcribe takes it for a package (decision 226): the size, the first megabyte, and the last megabyte, which in
+/// a file under two megabytes overlaps the first (in a file under one, both are the whole file). From two megabytes on it is the same as
+/// [`fingerprint_of`].
+fn fingerprint_overlapping(file: &mut File, size: u64) -> Result<String> {
+    let edge = size.min(FINGERPRINT_EDGE) as usize;
+    let mut data = size.to_le_bytes().to_vec();
+    let mut buf = vec![0u8; edge];
+    file.seek(SeekFrom::Start(0))?;
+    file.read_exact(&mut buf)?;
+    data.extend_from_slice(&buf);
+    file.seek(SeekFrom::Start(size - edge as u64))?;
+    file.read_exact(&mut buf)?;
+    data.extend_from_slice(&buf);
+    Ok(sha256_hex(&data))
+}
+
+/// True when the file at `path` is the recording with this fingerprint, taken either as PrismQDA takes it or as Prism Transcribe does.
+fn is_same_recording(path: &str, fingerprint: &str) -> bool {
+    if refuse_network_path(path).is_err() {
+        return false;
+    }
+    let Ok(mut file) = File::open(path) else { return false };
+    let Ok(size) = file.metadata().map(|m| m.len()) else { return false };
+    fingerprint_of(&mut file, size).is_ok_and(|f| f == fingerprint)
+        || (size < 2 * FINGERPRINT_EDGE && fingerprint_overlapping(&mut file, size).is_ok_and(|f| f == fingerprint))
 }
 
 /// A recording is only opened from a drive with a letter (see [`crate::paths`]): a path that came from inside a project or an exchange file
@@ -298,6 +384,30 @@ impl Project {
             }
         }
         Ok(out)
+    }
+
+    /// Links the recording a transcript package names to the document made from its transcript: at the place the package gives when the file
+    /// there is the same recording (by its fingerprint, or by its size when the package gives no fingerprint), else the first file in
+    /// `look_in` that is the same recording by its size and fingerprint. Nothing is linked when neither is found; the person links it.
+    pub fn link_named_recording(&mut self, source_id: i64, named: &NamedRecording, look_in: &[&Path]) -> Result<(NamedRecordingLink, Option<MediaRow>)> {
+        self.ensure_writable()?;
+        let mut different = false;
+        if let Some(place) = named.path.as_deref().map(str::trim).filter(|p| crate::paths::is_local_drive_path(p) && Path::new(p).is_file()) {
+            let same = match named.fingerprint.as_deref() {
+                Some(want) => is_same_recording(place, want),
+                None => recording_fingerprint(place).is_ok_and(|(_, size)| named.size_bytes.is_none_or(|s| s == size)),
+            };
+            if same {
+                return Ok((NamedRecordingLink::AtItsPlace, Some(self.link_media(source_id, place)?)));
+            }
+            different = true;
+        }
+        if let (Some(fingerprint), Some(size)) = (named.fingerprint.as_deref(), named.size_bytes) {
+            if let Some(found) = find_recording_by_fingerprint(look_in, size, fingerprint) {
+                return Ok((NamedRecordingLink::Found, Some(self.link_media(source_id, &found.to_string_lossy())?)));
+            }
+        }
+        Ok((if different { NamedRecordingLink::Different } else { NamedRecordingLink::Missing }, None))
     }
 
     /// Takes the link to a recording away. The recording itself is not touched.

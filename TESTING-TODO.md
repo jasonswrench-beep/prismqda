@@ -2,6 +2,14 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## Not released yet: transcript packages from Prism Transcribe (2026-12-19, decision 226)
+
+- [ ] **Export a real interview from Prism Transcribe as a `.prismtx` file and import it.** Does the preview say plainly whether the package was marked de-identified? After the import, does the document read as the transcript does in Prism Transcribe, with the interviewer's turns greyed as left out of coding, and does clicking a turn play its stretch of the recording?
+- [ ] **The cases.** Are the speakers' cases named as you would expect (*P07 (INT-07)*), holding only their turns, with the variables you gave the speakers in Prism Transcribe?
+- [ ] **A recording that moved.** Move the recording into a folder next to the package, then import. Is it found and linked, and does the line after the import say where?
+- [ ] **A de-identified package.** Its recording is named only *F001.wav*. If it is not found, is it plain how to link it from the document (*Recording: none linked*)?
+- [ ] **The same transcripts both ways.** Import the `.qdpx` export of the same interviews into a new project. Do the two projects have the same documents, turns, times and cases?
+
 ## Not released yet: pasting cells into the Data editor (2026-12-18, decision 216)
 
 - [ ] **In the installed program, copy a block from Excel (and from LibreOffice or Google Sheets) and press Ctrl+V on a cell.** The browser check sends the paste itself; does the real window hand the paste to a cell that is not being typed in? If nothing happens, *Paste cells from …* is the way in, and the cell needs fixing.

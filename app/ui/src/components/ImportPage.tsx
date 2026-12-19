@@ -7,7 +7,7 @@ import { browseManyFiles, listenForFileDrops, nativeDialogsAvailable, cleanTyped
 import { announce } from '../state/announce';
 import { goTo, refreshCases, refreshSources, reviseDocument, selectSource } from '../state/actions';
 import { appStore, useApp } from '../state/app';
-import type { ImportSummary, InspectResult, KnownOutcome, KnownSources, RevisionOutcome, SocialMapping, SourceType, SurveyMapping, UnitKind } from '../types';
+import type { ImportSummary, InspectResult, KnownOutcome, KnownSources, PackageRecording, RevisionOutcome, SocialMapping, SourceType, SurveyMapping, UnitKind } from '../types';
 import { SOCIAL_ROLES, SOCIAL_ROLE_LABELS, setSocialRole, socialChoicesFromTable, socialMappingFrom, validateSocial, type SocialChoices, type SocialRole } from '../lib/socialMapping';
 import { ReadingChoices, readingOptions } from './ReadingChoices';
 import { Icon, type IconName } from './Icon';
@@ -69,7 +69,7 @@ interface Item extends QueueItem {
   social: SocialChoices;
   /** What to do with the sources of a library file that are already in the project. */
   known: KnownSources;
-  result: { names: string[]; sourceIds: number[]; units: number; report: ImportSummary; revision?: RevisionOutcome & { backup: string }; known?: KnownOutcome } | null;
+  result: { names: string[]; sourceIds: number[]; units: number; report: ImportSummary; revision?: RevisionOutcome & { backup: string }; known?: KnownOutcome; recordings?: PackageRecording[] } | null;
 }
 
 const EMPTY: Options = { folder: '', caseName: '', sourceType: '', unitKind: '', interviewers: '', pictureWhen: false, pictureCamera: false, picturePlace: false };
@@ -226,7 +226,7 @@ export function ImportPage() {
       await refreshSources();
       const made = appStore.get().sources.filter((s) => r.outcome.source_ids.includes(s.id));
       await assignCase(item.options.caseName, r.outcome.source_ids);
-      patch(item.id, { status: 'complete', result: { names: made.map((s) => s.name), sourceIds: r.outcome.source_ids, units: r.outcome.units_created, report: r.summary, known: r.known } });
+      patch(item.id, { status: 'complete', result: { names: made.map((s) => s.name), sourceIds: r.outcome.source_ids, units: r.outcome.units_created, report: r.summary, known: r.known, recordings: r.recordings } });
       return true;
     } catch (e) {
       const err = toApiError(e);
@@ -470,6 +470,7 @@ export function ImportPage() {
                     <>
                       {i.result!.known && i.result!.names.length === 0 ? null : rich('Imported {sources} with {units} from {file}: <strong>{list}</strong>.', { sources: tn(i.result!.names.length, { one: '{count} source', other: '{count} sources' }), units: tn(i.result!.units, { one: '{count} unit', other: '{count} units' }), file: fileNameOf(i.path), list: i.result!.names.join(', '), strong: (inside) => <strong>{inside}</strong> })}
                       {i.result!.known ? <> {knownLine(i.result!.known, fileNameOf(i.path))}</> : null}
+                      {i.result!.recordings && i.result!.recordings.length > 0 ? <> {recordingsLine(i.result!.recordings)}</> : null}
                     </>
                   )}
                 </li>
@@ -541,7 +542,9 @@ function Preview({ item, patch, onDuplicate, onReread, cases, onRevise, busy }: 
   const blocked = inspect.kind === 'table' ? tableProblem(item) : null;
   // A sheet with a person or case ID and facts but no words of its own: those facts belong to cases that are already here.
   const factsOnly = inspect.kind === 'table' && item.rows === 'answers' && blocked !== null && Object.values(item.choices).some((c) => c.role === 'id' || c.role === 'attribute') && !inspect.table.columns.some((c) => c.suggested_role === 'text');
-  const words = inspect.kind === 'batch' && item.summary?.sources[0]?.format !== 'image' && !(inspect.media && inspect.media.captions === null);
+  // A Prism Transcribe package already says who speaks when, so how its text is split is not a choice, and it can make several documents.
+  const pkg = inspect.kind === 'batch' && item.summary?.sources[0]?.format === 'prismtx' ? item.summary : null;
+  const words = inspect.kind === 'batch' && item.summary?.sources[0]?.format !== 'image' && !(inspect.media && inspect.media.captions === null) && pkg === null;
 
   return (
     <section aria-labelledby="h-preview" className="bk-import-preview">
@@ -685,6 +688,13 @@ function Preview({ item, patch, onDuplicate, onReread, cases, onRevise, busy }: 
             : rich('<strong>Recording:</strong> {file_name} (audio). The words below are read from {captions}, and the recording is linked to the document so the text can follow it. The recording stays where it is; PrismQDA does not copy it into the project.', { file_name: inspect.media.file_name, captions: inspect.media.captions, strong: (inside) => <strong>{inside}</strong> })}</p>
       ) : null}
 
+      {pkg ? (
+        <p className="bk-recording" data-testid="package-note">
+          {pkg.sources[0]?.deidentified
+            ? rich('<strong>Prism Transcribe package</strong>, marked de-identified: every transcript in it passed Prism Transcribe’s check against the project’s list of names. It makes {documents} and {cases}, one for each speaker, holding that speaker’s turns. Each turn knows when in the recording it is spoken, and an interviewer’s turns are left out of coding. The recording is not in the package: PrismQDA links each one where the package says it is, or finds it in the folder of the package; one that is not found you link from its document.', { documents: tn(pkg.sources.length, { one: '{count} document', other: '{count} documents' }), cases: tn(pkg.cases, { one: '{count} case', other: '{count} cases' }), strong: (inside) => <strong>{inside}</strong> })
+            : rich('<strong>Prism Transcribe package</strong>, not marked de-identified, so the transcripts may hold names and other details that identify people. It makes {documents} and {cases}, one for each speaker, holding that speaker’s turns. Each turn knows when in the recording it is spoken, and an interviewer’s turns are left out of coding. The recording is not in the package: PrismQDA links each one where the package says it is, or finds it in the folder of the package; one that is not found you link from its document.', { documents: tn(pkg.sources.length, { one: '{count} document', other: '{count} documents' }), cases: tn(pkg.cases, { one: '{count} case', other: '{count} cases' }), strong: (inside) => <strong>{inside}</strong> })}</p>
+      ) : null}
+
       {inspect.kind === 'batch' && item.summary?.sources[0]?.format === 'image' ? (
         <p className="bk-recording" data-testid="picture-note">
           {rich('<strong>Picture:</strong> the file is kept inside the project exactly as it is, so the project can be copied or sent without the original file. Once it is in, write a description of it (the words a screen reader speaks), then draw rectangles, ellipses, or outlines over parts of it and give them codes. PrismQDA keeps PNG, JPEG, GIF, WebP, and BMP; save a TIFF or HEIC picture as a PNG or JPEG first.', { strong: (inside) => <strong>{inside}</strong> })}</p>
@@ -715,7 +725,7 @@ function Preview({ item, patch, onDuplicate, onReread, cases, onRevise, busy }: 
 
       {item.summary ? <SummaryView summary={item.summary} /> : inspect.kind === 'table' ? <p className="help">{t('Use "Show what will be imported" to preview the result before importing.')}</p> : null}
 
-      {inspect.kind === 'batch' && !(inspect.media && inspect.media.captions === null) && (item.summary?.sources.length ?? 1) === 1 && item.summary?.sources[0]?.format !== 'image' ? <ReviseSection fileName={fileNameOf(item.path)} onRevise={onRevise} disabled={busy || item.status === 'importing'} /> : null}
+      {inspect.kind === 'batch' && !(inspect.media && inspect.media.captions === null) && (item.summary?.sources.length ?? 1) === 1 && item.summary?.sources[0]?.format !== 'image' && pkg === null ? <ReviseSection fileName={fileNameOf(item.path)} onRevise={onRevise} disabled={busy || item.status === 'importing'} /> : null}
 
       <div className="bk-import-where">
         <TextField value={item.options.folder} onChange={(v) => setOpt({ folder: v })} className="field">
@@ -825,6 +835,27 @@ function knownLine(k: KnownOutcome, file: string): string {
   if (k.backup) parts.push(t('A backup copy of the project was saved first ({file}).', { file: fileNameOf(k.backup) }));
   for (const f of k.failed) parts.push(t('{name} was not updated: {reason}', { name: f.name, reason: engineText(f.message) }));
   return parts.join(' ');
+}
+
+/** What was done about the recording each transcript of a Prism Transcribe package names, a sentence for each document. */
+function recordingsLine(recordings: PackageRecording[]): string {
+  return recordings
+    .map((r) => {
+      const file = r.file_name ?? t('its recording');
+      switch (r.link) {
+        case 'at_its_place':
+          return t('{name}: {file} is linked where the package says it is.', { name: r.name, file });
+        case 'found':
+          return t('{name}: {file} was not where the package says, and the same recording was found and linked at {path}.', { name: r.name, file, path: r.path ?? '' });
+        case 'different':
+          return t('{name}: the file at the place the package gives for {file} is a different recording, so it was not linked. Open the document and link the right one under "Recording: none linked".', { name: r.name, file });
+        default:
+          return r.problem
+            ? t('{name}: {file} could not be linked ({reason}). Open the document and link it under "Recording: none linked".', { name: r.name, file, reason: engineText(r.problem) })
+            : t('{name}: {file} was not found on this computer. Open the document and link it under "Recording: none linked".', { name: r.name, file });
+      }
+    })
+    .join(' ');
 }
 
 /** What a revision did to the codings, in a sentence. */

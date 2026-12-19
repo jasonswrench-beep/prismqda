@@ -15,6 +15,7 @@ pub mod image;
 pub mod odt;
 pub mod options;
 pub mod pdf;
+pub mod prismtx;
 pub mod pstat;
 pub mod recording;
 pub mod reference;
@@ -97,6 +98,8 @@ pub enum Format {
     Feed,
     /// A picture: PNG, JPEG, GIF, WebP, or BMP.
     Image,
+    /// A transcript package exported by Prism Transcribe: transcripts with their speakers, and where each recording is.
+    Prismtx,
 }
 
 impl Format {
@@ -125,6 +128,7 @@ impl Format {
             "mbox" | "mbx" => Format::Mbox,
             "mht" | "mhtml" => Format::Mhtml,
             "rss" | "atom" | "xml" => Format::Feed,
+            "prismtx" => Format::Prismtx,
             "png" | "jpg" | "jpeg" | "jpe" | "jfif" | "gif" | "webp" | "bmp" => Format::Image,
             _ => return None,
         })
@@ -134,7 +138,7 @@ impl Format {
     pub fn check_signature(self, bytes: &[u8]) -> Result<()> {
         let ok = match self {
             // A `.pstat` file says in its own words what is wrong when it is not an archive (see `pstat::read_table`).
-            Format::Docx | Format::Odt | Format::Xlsx => bytes.starts_with(b"PK\x03\x04"),
+            Format::Docx | Format::Odt | Format::Xlsx | Format::Prismtx =>bytes.starts_with(b"PK\x03\x04"),
             Format::Pdf => bytes.windows(5).take(1024).any(|w| w == b"%PDF-"),
             Format::Rtf => bytes.starts_with(b"{\\rtf"),
             Format::Sav => bytes.starts_with(b"$FL2") || bytes.starts_with(b"$FL3"),
@@ -195,6 +199,7 @@ pub fn open_bytes(file_name: &str, bytes: &[u8], opts: &ImportOptions) -> Result
         Format::Mhtml => Ok(Opened::Batch(email::parse_mhtml(bytes, opts)?)),
         Format::Feed => Ok(Opened::Batch(feed::parse_feed(bytes, opts)?)),
         Format::Image => Ok(Opened::Batch(image::parse_image(file_name, bytes, opts)?)),
+        Format::Prismtx => Ok(Opened::Batch(prismtx::parse_package(bytes, opts)?)),
         Format::Csv => Ok(Opened::Table(spreadsheet::read_csv(bytes, stem, None)?)),
         Format::Tsv => Ok(Opened::Table(spreadsheet::read_csv(bytes, stem, Some(b'\t'))?)),
         Format::Xlsx => Ok(Opened::Table(spreadsheet::read_xlsx(bytes, stem)?)),
@@ -237,7 +242,7 @@ pub fn default_source_type(format: Format) -> SourceType {
     match format {
         Format::Pdf => SourceType::Pdf,
         Format::Csv | Format::Tsv | Format::Xlsx | Format::Sav | Format::Pstat => SourceType::Survey,
-        Format::Vtt | Format::Srt => SourceType::Transcript,
+        Format::Vtt | Format::Srt | Format::Prismtx => SourceType::Transcript,
         Format::Json => SourceType::Social,
         Format::Image => SourceType::Other,
         _ => SourceType::Document,
