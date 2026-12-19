@@ -2569,6 +2569,19 @@ export interface PacketArgs {
   only_uncoded?: boolean;
   limit?: number;
   skip?: number;
+  /** One whole document, every passage in order (decision 220); `skip` then says where a part starts. */
+  document_id?: number;
+  /** About how many characters one part of a whole document holds. */
+  part_characters?: number;
+}
+
+/** Which document a whole-document packet holds, and which part of it. */
+export interface AiPacketDocument {
+  source_id: number;
+  name: string;
+  /** Counting from 1. */
+  part: number;
+  parts: number;
 }
 
 export interface AiPacketLeftOut {
@@ -2592,6 +2605,8 @@ export interface AiPacket {
   left_out: AiPacketLeftOut;
   more_after: number;
   next_skip: number;
+  /** For a whole-document packet: the document and the part. */
+  document?: AiPacketDocument | null;
 }
 
 export interface AiRejected {

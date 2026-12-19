@@ -34,6 +34,22 @@ test('the form says what is missing or out of range', () => {
   }
 });
 
+test('a whole document is a request of its own, in parts of a size the person may choose', () => {
+  const whole = { ...emptyAiSetup(), whole: true, scope: 'documents' as const, onlyUncoded: false, limit: '5' };
+  assert.match((packetArgs(whole) as { problem: string }).problem, /Choose the document/);
+  assert.deepEqual(packetArgs({ ...whole, documentId: 4 }), { args: { document_id: 4, part_characters: 60000 } });
+  assert.deepEqual(packetArgs({ ...whole, documentId: 4, partSize: '20,000', codeIds: [1], skip: 31 }), { args: { document_id: 4, part_characters: 20000, code_ids: [1], skip: 31 } });
+  for (const bad of ['4999', '300001', 'lots']) {
+    assert.match((packetArgs({ ...whole, documentId: 4, partSize: bad }) as { problem: string }).problem, /from 5,000 to 300,000/, bad);
+  }
+  const one = packetSentences(packet({ passages: 31, document: { source_id: 4, name: 'Long talk', part: 1, parts: 1 } }));
+  assert.equal(one[0], 'The packet holds the whole of Long talk, in order: 31 passages.');
+  const part = packetSentences(packet({ passages: 9, more_after: 22, document: { source_id: 4, name: 'Long talk', part: 1, parts: 3 } }));
+  assert.equal(part[0], 'The packet holds part 1 of 3 of Long talk, in order: 9 passages.');
+  assert.ok(part.includes('The rest of the document goes in the next parts, each a packet of its own.'), part.join(' | '));
+  assert.ok(!part.some((s) => s.includes('could go in another packet')), part.join(' | '));
+});
+
 test('a packet is described by what it holds and what was kept out', () => {
   assert.deepEqual(packetSentences(packet()), ['The packet has 12 passages and 2 codes (Cost, Access), 3,400 characters in all.']);
   assert.deepEqual(packetSentences(packet({ codes: [], passages: 1, characters: 80 })), ['The packet has 1 passage, 80 characters in all.']);

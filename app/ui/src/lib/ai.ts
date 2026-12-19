@@ -6,6 +6,10 @@ import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
 export const MAX_LIMIT = 200;
+/** A whole document goes in parts of about this many characters, and the person may choose from the least to the most. */
+export const DEFAULT_PART_CHARS = 60000;
+export const MIN_PART_CHARS = 5000;
+export const MAX_PART_CHARS = 300000;
 /** The most answers one packet takes. */
 export const MAX_ANSWERS = 5;
 
@@ -25,16 +29,31 @@ export interface AiSetup extends AiScope {
   limit: string;
   /** How many passages to pass over first (set when going on from an earlier packet). */
   skip: number;
+  /** Send one whole document in order, rather than passages one by one. */
+  whole: boolean;
+  documentId: number | null;
+  /** About how many characters a part holds, as typed. */
+  partSize: string;
 }
 
 export function emptyAiSetup(): AiSetup {
-  return { scope: 'all', sourceIds: [], caseId: null, codeIds: [], onlyUncoded: true, limit: String(DEFAULT_LIMIT), skip: 0 };
+  return { scope: 'all', sourceIds: [], caseId: null, codeIds: [], onlyUncoded: true, limit: String(DEFAULT_LIMIT), skip: 0, whole: false, documentId: null, partSize: String(DEFAULT_PART_CHARS) };
 }
 
 const count = (n: number, one: string, many = `${one}s`): string => `${num(n)} ${n === 1 ? one : many}`;
 
 /** The request the form stands for, or the one thing still missing, in words. */
 export function packetArgs(s: AiSetup): { args: PacketArgs } | { problem: string } {
+  if (s.whole) {
+    if (s.documentId === null) return { problem: t('Choose the document to send.') };
+    const typedSize = s.partSize.replace(/[\s,.]/g, '');
+    const size = typedSize === '' ? DEFAULT_PART_CHARS : Number(typedSize);
+    if (!Number.isInteger(size) || size < MIN_PART_CHARS || size > MAX_PART_CHARS) return { problem: t('Say how many characters a part may hold, a whole number from {min} to {max}.', { min: num(MIN_PART_CHARS), max: num(MAX_PART_CHARS) }) };
+    const whole: PacketArgs = { document_id: s.documentId, part_characters: size };
+    if (s.codeIds.length > 0) whole.code_ids = s.codeIds;
+    if (s.skip > 0) whole.skip = s.skip;
+    return { args: whole };
+  }
   const args: PacketArgs = { only_uncoded: s.onlyUncoded };
   const missing = addScope(args, s);
   if (missing) return { problem: missing };
@@ -63,6 +82,14 @@ function addScope(args: PacketArgs | ReviewArgs | SummaryArgs | ProposeArgs, s: 
 /** What a packet holds and what was kept out of it, one fact to a sentence. */
 export function packetSentences(p: AiPacket): string[] {
   const out: string[] = [];
+  const d = p.document;
+  if (d) {
+    out.push(
+      d.parts === 1
+        ? t('The packet holds the whole of {name}, in order: {count}.', { name: d.name, count: tn(p.passages, { one: '{count} passage', other: '{count} passages' }) })
+        : t('The packet holds part {part} of {parts} of {name}, in order: {count}.', { part: num(d.part), parts: num(d.parts), name: d.name, count: tn(p.passages, { one: '{count} passage', other: '{count} passages' }) }),
+    );
+  }
   // A packet reopened from the log has its text but not the names of its codes.
   out.push(
     p.codes.length === 0
@@ -76,7 +103,8 @@ export function packetSentences(p: AiPacket): string[] {
   if (l.too_long > 0) out.push(tn(l.too_long, { one: '{count} too long to quote exactly was left out.', other: '{count} too long to quote exactly were left out.' }, { count: tn(l.too_long, { one: '{count} passage', other: '{count} passages' }) }));
   if (l.pictures > 0) out.push(tn(l.pictures, { one: '{count} was left out, because a packet carries words only.', other: '{count} were left out, because a packet carries words only.' }, { count: tn(l.pictures, { one: '{count} picture', other: '{count} pictures' }) }));
   if (l.codes.length > 0) out.push(tn(l.codes.length, { one: '{count} may not be sent and was left out: {list}.', other: '{count} may not be sent and were left out: {list}.' }, { count: tn(l.codes.length, { one: '{count} code', other: '{count} codes' }), list: l.codes.join(', ') }));
-  if (p.more_after > 0) out.push(t('{count} could go in another packet.', { count: tn(p.more_after, { one: '{count} more passage', other: '{count} more passages' }) }));
+  if (p.more_after > 0 && !d) out.push(t('{count} could go in another packet.', { count: tn(p.more_after, { one: '{count} more passage', other: '{count} more passages' }) }));
+  if (d && d.part < d.parts) out.push(t('The rest of the document goes in the next parts, each a packet of its own.'));
   return out;
 }
 

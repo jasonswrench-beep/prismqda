@@ -607,4 +607,46 @@ export async function runAi(ctx, api) {
     h.check(/1 code proposed from 6 passages|2 codes proposed from 6 passages/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the packet in a line of its own');
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
+
+  await S('a whole document goes in order, in parts, and each part\'s answer is checked like any packet\'s', async () => {
+    const paras = Array.from({ length: 30 }, (_, i) => `Paragraph ${i + 1} says the fares went up again. ${'The bus was late and full. '.repeat(14)}`);
+    fs.writeFileSync(path.join(workDir, 'ai-whole.txt'), paras.join('\n\n') + '\n', 'utf8');
+    await rpc('import.run', { path: path.join(workDir, 'ai-whole.txt') });
+    const src = await sourceNamed('ai-whole');
+    await rpc('coding.apply', { source_id: src.id, start: 0, end: 11, code_id: (await codeNamed('AI cost')).id });
+    await page.reload();
+    await open('packet');
+    await page.getByTestId('ai-packet-tab').waitFor();
+    await radio('One whole document, in order').click();
+    await page.getByTestId('ai-document').selectOption({ label: 'ai-whole' });
+    await page.getByTestId('ai-part').fill('5000');
+    await page.getByTestId('ai-build').click();
+    await page.getByTestId('ai-packet-text').waitFor();
+    const facts = await page.getByTestId('ai-packet-facts').innerText();
+    const parts = Number((/part 1 of (\d+) of ai-whole, in order/.exec(facts) ?? [])[1]);
+    h.check(parts >= 3, `the document is sent in parts (${facts.split('\n')[0]})`);
+    const first = await page.getByTestId('ai-packet-text').inputValue();
+    h.check(first.includes('Read all of it first') && first.includes('DOCUMENT\n[P1] Paragraph 1 says'), 'the packet asks the model to read it all, and starts at the first passage, coded or not');
+    h.check(!first.includes('ai-whole'), 'the name of the document is not sent');
+    await page.getByTestId('ai-next').click();
+    await until(async () => /part 2 of/.test(await page.getByTestId('ai-packet-facts').innerText()), 'the second part to be built');
+    const second = await page.getByTestId('ai-packet-text').inputValue();
+    const found = /\[(P\d+)\] Paragraph (\d+) says/.exec(second) ?? [];
+    h.check(second.includes('DOCUMENT\n[P1] ') && Number(found[2]) > 1 && !second.includes('Paragraph 1 says'), 'the second part goes on from where the first ended, its labels from P1');
+    const other = found[1] === 'P1' ? 'P2' : 'P1';
+    await page.getByLabel('Which model gave this answer').fill('Model W');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { passage: found[1], code: 'AI cost', quote: 'the fares went up again', reason: 'fares' },
+      { passage: other, code: 'AI cost', quote: 'the fares came down', reason: 'made up' },
+    ]));
+    await page.getByTestId('ai-send').click();
+    await page.getByTestId('ai-outcome').waitFor();
+    const said = await page.getByTestId('ai-outcome').innerText();
+    h.check(/1 suggestion passed the check/.test(said), `one suggestion passes and one is refused (${said.split('\n')[0]})`);
+    h.equal(await page.getByTestId('ai-refused').locator('li').count(), 1, 'the made-up quotation is refused');
+    await page.getByTestId('ai-packet-tab').screenshot({ path: `${ctx.shots}/ai-whole-document.png` });
+    await axe('Prompt packet, a part of a whole document');
+    await radio('Passages, one by one').click();
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
 }

@@ -122,7 +122,7 @@ pub use dataprep::{date_part, DatePart, GroupFunction, SampleSize};
 pub use datatable::{long_to_wide, wide_to_long, SplitGroup, SplitPlan, MAX_SPLIT_GROUPS, DataTable, GroupTable, LongToWide, MergeColumn, MergeSpec, MergeVariablesOutcome, SortKey, Summary, WideToLong, MAX_TABLE_ROWS};
 pub use pdf::{PageSizeRow, PdfAttachment, PdfData, PdfRow, SourcePdf, MAX_PDF_BYTES, MAX_PDF_PAGES};
 pub use regions::{clock, clock_pair, overlaps, NewRegion, RegionRow, Shape, MAX_POINTS, MAX_SPAN_END_MS, MIN_POINTS, MIN_SIDE, MIN_SPAN_MS};
-pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketLeftOut, PacketSpec, Rejected, MAX_ANSWERS, MAX_PASSAGES};
+pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketDocument, PacketLeftOut, PacketSpec, Rejected, DEFAULT_PART_CHARS, MAX_ANSWERS, MAX_PART_CHARS, MAX_PASSAGES, MIN_PART_CHARS};
 pub use ai_compare::{AiComparison, ComparedAnswer, ComparedPair, ComparedRow, ComparedVoice};
 pub use ai_codebook::{CheckAnswer, CheckFinding, CheckedCode, CodebookCheck, CodebookCheckSpec, CodebookGap, CodebookOutcome, CodebookPacket, EXAMPLES_PER_CODE, MAX_CHECK_CODES, MAX_FINDINGS, PROBLEMS};
 pub use ai_propose::{ProposeAnswer, ProposeChoice, ProposeOutcome, ProposePacket, ProposeSpec, ProposedCode, ProposedCodes, MAX_PROPOSED_CODES, MIN_PROPOSE_PASSAGES};

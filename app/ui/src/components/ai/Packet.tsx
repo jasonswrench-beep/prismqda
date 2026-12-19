@@ -2,8 +2,8 @@
 // Nothing is sent anywhere by this page. What leaves the computer is what the person pastes into another program.
 
 import { useMemo, useRef, useState } from 'react';
-import { Button, Checkbox } from 'react-aria-components';
-import { MAX_ANSWERS, MAX_LIMIT, outcomeSentences, packetArgs, packetSentences, suggestionLine } from '../../lib/ai';
+import { Button, Checkbox, Radio, RadioGroup } from 'react-aria-components';
+import { MAX_ANSWERS, MAX_LIMIT, MAX_PART_CHARS, MIN_PART_CHARS, outcomeSentences, packetArgs, packetSentences, suggestionLine } from '../../lib/ai';
 import { buildAiPacket, goAi, goAutoCode, sendAiAnswer, setAi, setAiSetup, setSourceDoNotShare } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { appStore, useApp } from '../../state/app';
@@ -32,6 +32,8 @@ export function AiPacketTab(props: { mode: 'packet' | 'off' }) {
   }), [codes]);
   const keptBack = codes.filter((c) => c.status === 'active' && (c.ai_suggestible === false || c.do_not_share)).length;
   const marked = sources.filter((s) => s.do_not_share).length;
+  // A whole document can be sent only when it may be shared and is words, not a picture.
+  const wholeChoices = sources.filter((s) => !s.do_not_share && !s.image);
   const built = packetArgs(setup);
 
   const build = async (skip: number) => {
@@ -88,20 +90,48 @@ export function AiPacketTab(props: { mode: 'packet' | 'off' }) {
     <div className="ai-packet" data-testid="ai-packet-tab">
       <section className="ac-card" aria-labelledby="h-ai-choose">
         <h3 id="h-ai-choose" className="bk-h3">{t('Choose what to send')}</h3>
-        <ScopeFields value={setup} onChange={setAiSetup} idPrefix="ai" />
+        <RadioGroup value={setup.whole ? 'whole' : 'passages'} onChange={(v) => setAiSetup({ whole: v === 'whole', skip: 0 })} className="field ac-radios ac-inline" aria-label={t('What to send')} data-testid="ai-what">
+          <Radio value="passages" className="react-aria-Radio"><span>{t('Passages, one by one')}</span></Radio>
+          <Radio value="whole" className="react-aria-Radio"><span>{t('One whole document, in order')}</span></Radio>
+        </RadioGroup>
+        {setup.whole ? (
+          <>
+            <div className="field">
+              <label htmlFor="ai-document">{t('Document')}</label>
+              <select id="ai-document" value={setup.documentId === null ? '' : String(setup.documentId)} onChange={(e) => setAiSetup({ documentId: e.target.value === '' ? null : Number(e.target.value), skip: 0 })} aria-describedby="ai-document-help" data-testid="ai-document">
+                <option value="">{t('Choose a document…')}</option>
+                {wholeChoices.map((s) => (
+                  <option key={s.id} value={s.id}>{s.name}</option>
+                ))}
+              </select>
+              <span id="ai-document-help" className="help">{t('Every passage goes in order, coded or not, so that the model reads each one with what comes before and after it. A document marked do not share, or a picture, cannot be chosen; a passage marked do not share is left out, and the packet says where.')}</span>
+            </div>
+            <div className="field">
+              <label htmlFor="ai-part">{t('Characters in one part')}</label>
+              <input id="ai-part" type="text" inputMode="numeric" value={setup.partSize} onChange={(e) => setAiSetup({ partSize: e.target.value, skip: 0 })} autoComplete="off" aria-describedby="ai-part-help" data-testid="ai-part" />
+              <span id="ai-part-help" className="help">{t('A document longer than this goes in parts, each a packet of its own, and each part ends at the end of a passage. From {min} to {max}; most chatbots take 60,000 characters pasted at once. Make it smaller if a chatbot says the text is too long.', { min: num(MIN_PART_CHARS), max: num(MAX_PART_CHARS) })}</span>
+            </div>
+          </>
+        ) : (
+          <ScopeFields value={setup} onChange={setAiSetup} idPrefix="ai" />
+        )}
 
         <div className="field">
           {rich("<span>Codes to ask about</span><x1/><span2>A code's name, definition, and criteria go in the packet.</span2>", { span: (inside) => <span id="ai-codes-label" className="ai-label">{inside}</span>, x1: <CheckPicker noun="codes" label={t('Codes to ask about')} choices={sendable} value={setup.codeIds} onChange={(ids) => setAiSetup({ codeIds: ids })} none={t('Every code that may be sent')} testId="ai-codes" />, span2: (inside) => <span className="help">{keptBack > 0 ? tn(keptBack, { one: '{codes} marked do not share or not for AI is never sent.', other: '{codes} marked do not share or not for AI are never sent.' }, { codes: tn(keptBack, { one: '{count} code', other: '{count} codes' }) }) + ' ' : ''}{inside}</span> })}
         </div>
 
-        <Checkbox isSelected={setup.onlyUncoded} onChange={(on) => setAiSetup({ onlyUncoded: on })} className="check" data-testid="ai-uncoded">
-          <Box />{t('Leave out passages I have already coded')}</Checkbox>
+        {setup.whole ? null : (
+          <>
+            <Checkbox isSelected={setup.onlyUncoded} onChange={(on) => setAiSetup({ onlyUncoded: on })} className="check" data-testid="ai-uncoded">
+              <Box />{t('Leave out passages I have already coded')}</Checkbox>
 
-        <div className="field">
-          <label htmlFor="ai-limit">{t('How many passages')}</label>
-          <input id="ai-limit" type="text" inputMode="numeric" value={setup.limit} onChange={(e) => setAiSetup({ limit: e.target.value })} autoComplete="off" aria-describedby="ai-limit-help" />
-          <span id="ai-limit-help" className="help">{t('From 1 to {MAX_LIMIT}. A smaller packet is easier to read and easier for a chatbot to answer well. A passage is a sentence, a turn, or a paragraph, as the document is divided.', { MAX_LIMIT })}</span>
-        </div>
+            <div className="field">
+              <label htmlFor="ai-limit">{t('How many passages')}</label>
+              <input id="ai-limit" type="text" inputMode="numeric" value={setup.limit} onChange={(e) => setAiSetup({ limit: e.target.value })} autoComplete="off" aria-describedby="ai-limit-help" />
+              <span id="ai-limit-help" className="help">{t('From 1 to {MAX_LIMIT}. A smaller packet is easier to read and easier for a chatbot to answer well. A passage is a sentence, a turn, or a paragraph, as the document is divided.', { MAX_LIMIT })}</span>
+            </div>
+          </>
+        )}
 
         <details className="ai-private" data-testid="ai-private">
           <summary>{marked > 0 ? t('Documents that must never be sent ({marked} marked)', { marked: num(marked) }) : t('Documents that must never be sent')}
@@ -145,7 +175,9 @@ export function AiPacketTab(props: { mode: 'packet' | 'off' }) {
               ))}
             </ul>
             <PacketText key={packet.run_id} prompt={packet.prompt} idPrefix="ai">
-              {packet.more_after > 0 ? (
+              {packet.more_after > 0 && packet.document ? (
+                <Button onPress={() => void build(packet.next_skip)} isDisabled={busy !== null || readOnly || off} data-testid="ai-next">{t('Build part {part} of {parts}', { part: num(packet.document.part + 1), parts: num(packet.document.parts) })}</Button>
+              ) : packet.more_after > 0 ? (
                 <Button onPress={() => void build(packet.next_skip)} isDisabled={busy !== null || readOnly || off} data-testid="ai-next">{t('Build the next packet ({passages} left)', { passages: tn(packet.more_after, { one: '{count} passage', other: '{count} passages' }) })}</Button>
               ) : null}
             </PacketText>

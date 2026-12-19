@@ -26,7 +26,12 @@ use crate::{Error, Result};
 pub const MAX_PASSAGES: usize = 200;
 pub(crate) const DEFAULT_PASSAGES: usize = 40;
 /// A passage longer than this is left out of a packet and counted: it is too much to read and to quote exactly.
-const MAX_PASSAGE_CHARS: usize = 1500;
+pub(crate) const MAX_PASSAGE_CHARS: usize = 1500;
+/// A whole document is sent in parts of about this many characters (decision 220): most chatbots take this much pasted at once, and a
+/// person can make the parts smaller or larger.
+pub const DEFAULT_PART_CHARS: usize = 60_000;
+pub const MIN_PART_CHARS: usize = 5_000;
+pub const MAX_PART_CHARS: usize = 300_000;
 const MAX_DEFINITION_CHARS: usize = 400;
 const MAX_REASON_CHARS: usize = 300;
 
@@ -61,6 +66,23 @@ pub struct PacketSpec {
     /// Whose coding the suggestions are for; the person using the project by default.
     #[serde(default)]
     pub coder_id: Option<i64>,
+    /// One whole document, every passage in order, so that the model reads each passage with what comes before and after it
+    /// (decision 220). The document is sent in parts when it is longer than `part_characters`; `skip` then says where a part starts.
+    #[serde(default)]
+    pub document_id: Option<i64>,
+    /// About how many characters one part of a whole document holds (60,000 by default).
+    #[serde(default)]
+    pub part_characters: Option<usize>,
+}
+
+/// Which document a whole-document packet holds, and which part of it.
+#[derive(Debug, Clone, PartialEq, Serialize)]
+pub struct PacketDocument {
+    pub source_id: i64,
+    pub name: String,
+    /// Counting from 1.
+    pub part: usize,
+    pub parts: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -101,6 +123,8 @@ pub struct Packet {
     pub more_after: usize,
     /// Where the next packet starts (`skip`).
     pub next_skip: usize,
+    /// For a whole-document packet: the document and the part.
+    pub document: Option<PacketDocument>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -188,6 +212,24 @@ pub(crate) struct Candidate {
     pub(crate) start: i64,
     pub(crate) end: i64,
     pub(crate) text: String,
+    /// How many passages just before this one were left out because they are marked do not share.
+    pub(crate) gap_before: usize,
+}
+
+/// Where each part of a whole document starts: as many passages in order as fit in about `size` characters, and at least one.
+fn part_starts(passages: &[Candidate], size: usize) -> Vec<usize> {
+    let mut starts = vec![0];
+    let mut used = 0;
+    for (i, p) in passages.iter().enumerate() {
+        // The label and the line it starts take a few characters of their own.
+        let n = p.text.chars().count() + 8;
+        if used > 0 && used + n > size {
+            starts.push(i);
+            used = 0;
+        }
+        used += n;
+    }
+    starts
 }
 
 pub(crate) fn cut(text: &str, max: usize) -> String {
@@ -235,13 +277,30 @@ pub(crate) fn describe_codes(wanted: &[&crate::codebook::CodeRow], scrubber: Opt
 }
 
 /// The text of a packet. Everything a model is told is here, so what a person reads is what is sent.
-fn build_prompt(codes: &[(String, String)], passages: &[(String, &str)]) -> String {
+/// The text of a packet. `whole` is the part and the number of parts when the packet holds a whole document in order; `gaps` then says,
+/// for each passage, how many passages just before it were left out.
+fn build_prompt(codes: &[(String, String)], passages: &[(String, &str)], whole: Option<(usize, usize)>, gaps: &[usize]) -> String {
     let mut out = String::new();
-    out.push_str(
-        "You are helping a researcher with qualitative coding. Below are a codebook and some passages of text. For each passage, decide which \
-         codes from the codebook clearly apply. Use only the codes listed. Do not invent codes or passages. If no code clearly applies to a \
-         passage, leave that passage out.\n\n",
-    );
+    match whole {
+        None => out.push_str(
+            "You are helping a researcher with qualitative coding. Below are a codebook and some passages of text. For each passage, decide which \
+             codes from the codebook clearly apply. Use only the codes listed. Do not invent codes or passages. If no code clearly applies to a \
+             passage, leave that passage out.\n\n",
+        ),
+        Some((part, parts)) => {
+            out.push_str(&format!(
+                "You are helping a researcher with qualitative coding. Below are a codebook and {}, in order, divided into numbered passages. \
+                 Read all of it first, so that you know what comes before and after each passage. Then, for each passage, decide which codes from \
+                 the codebook clearly apply, using what the rest of the text says to understand it. Use only the codes listed. Do not invent codes \
+                 or passages. If no code clearly applies to a passage, leave that passage out.",
+                if parts == 1 { "the whole of one document".to_string() } else { format!("part {part} of {parts} of one document") }
+            ));
+            if parts > 1 {
+                out.push_str(" The other parts of the document are sent separately; code only the passages here.");
+            }
+            out.push_str("\n\n");
+        }
+    }
     out.push_str("CODEBOOK\n");
     for (name, description) in codes {
         out.push_str(&format!("- {name}"));
@@ -250,8 +309,13 @@ fn build_prompt(codes: &[(String, String)], passages: &[(String, &str)]) -> Stri
         }
         out.push('\n');
     }
-    out.push_str("\nPASSAGES\n");
-    for (label, text) in passages {
+    out.push_str(if whole.is_some() { "\nDOCUMENT\n" } else { "\nPASSAGES\n" });
+    for (i, (label, text)) in passages.iter().enumerate() {
+        match gaps.get(i).copied().unwrap_or(0) {
+            0 => {}
+            1 => out.push_str("[A passage is left out here, because it may not be shared.]\n"),
+            n => out.push_str(&format!("[{n} passages are left out here, because they may not be shared.]\n")),
+        }
         out.push_str(&format!("[{label}] {}\n", text.split('\n').map(str::trim).filter(|l| !l.is_empty()).collect::<Vec<_>>().join(" ")));
     }
     out.push_str(
@@ -357,7 +421,7 @@ impl Project {
 
     /// The passages that could go in a packet, in document order, and what was kept out. With `exact`, a passage keeps the exact
     /// range of its unit (a project that codes whole units cannot take a part of one).
-    pub(crate) fn packet_candidates(&self, filter: &SearchFilter, coder_id: i64, only_uncoded: bool, exact: bool) -> Result<(Vec<Candidate>, PacketLeftOut)> {
+    pub(crate) fn packet_candidates(&self, filter: &SearchFilter, coder_id: i64, only_uncoded: bool, exact: bool, max_chars: usize) -> Result<(Vec<Candidate>, PacketLeftOut)> {
         let mut out = Vec::new();
         let mut left = PacketLeftOut::default();
         for (source_id, _) in self.scoped_sources(filter)? {
@@ -391,9 +455,11 @@ impl Project {
                 (starts, reach)
             };
             let mut counter = CharCounter::new(&text);
+            let mut gap = 0;
             for (unit_id, b0, b1) in self.scopes_of(source_id, &text)? {
                 if unit_id.is_some_and(|u| not_shared.contains(&u)) {
                     left.passages_not_shared += 1;
+                    gap += 1;
                     continue;
                 }
                 let whole = &text[b0..b1];
@@ -412,11 +478,12 @@ impl Project {
                         continue;
                     }
                 }
-                if words.chars().count() > MAX_PASSAGE_CHARS {
+                if words.chars().count() > max_chars {
                     left.too_long += 1;
                     continue;
                 }
-                out.push(Candidate { source_id, unit_id, start, end, text: words.to_string() });
+                out.push(Candidate { source_id, unit_id, start, end, text: words.to_string(), gap_before: gap });
+                gap = 0;
             }
         }
         Ok((out, left))
@@ -432,7 +499,28 @@ impl Project {
         let limit = spec.limit.unwrap_or(DEFAULT_PASSAGES).clamp(1, MAX_PASSAGES);
         // While the list of names is applied to what leaves the project, the passages are sent with the replacements in them.
         let scrubber = self.export_scrubber()?;
-        let filter = SearchFilter { source_ids: spec.source_ids.clone(), case_id: spec.case_id, ..Default::default() };
+        // A whole document must be one that may be sent, and words.
+        let whole_name = match spec.document_id {
+            None => None,
+            Some(id) => {
+                let (name, shared): (String, i64) = self
+                    .conn
+                    .query_row("SELECT name, do_not_share FROM source WHERE id = ?1", [id], |r| Ok((r.get(0)?, r.get(1)?)))
+                    .optional()?
+                    .ok_or(Error::NotFound { what: "document", id })?;
+                if shared != 0 {
+                    return Err(Error::Invalid(format!("{name} is marked do not share, so it cannot be sent")));
+                }
+                if self.get_image(id)?.is_some() {
+                    return Err(Error::Invalid(format!("{name} is a picture, and a packet carries words only")));
+                }
+                Some(name)
+            }
+        };
+        let filter = match spec.document_id {
+            Some(id) => SearchFilter { source_ids: Some(vec![id]), ..Default::default() },
+            None => SearchFilter { source_ids: spec.source_ids.clone(), case_id: spec.case_id, ..Default::default() },
+        };
 
         // The codes: those asked for (or every active one), minus any that may not be sent.
         let all = self.list_codes()?;
@@ -455,13 +543,31 @@ impl Project {
         }
 
         let exact = self.codes_whole_units()?;
-        let (candidates, mut candidate_left) = self.packet_candidates(&filter, coder_id, spec.only_uncoded, exact)?;
+        // A whole document is read in order: every passage goes, coded or not, and a long one is not left out.
+        let (candidates, mut candidate_left) = match whole_name {
+            Some(_) => self.packet_candidates(&filter, coder_id, false, exact, usize::MAX)?,
+            None => self.packet_candidates(&filter, coder_id, spec.only_uncoded, exact, MAX_PASSAGE_CHARS)?,
+        };
         candidate_left.codes = codes_left_out;
         let total = candidates.len();
+        if whole_name.is_some() && total == 0 {
+            return Err(Error::Invalid("the document has no passage that can be sent: it is empty, or every passage is marked do not share".to_string()));
+        }
         if spec.skip >= total && total > 0 {
             return Err(Error::Invalid(format!("there are only {total} passages to send, so there is nothing after the first {}", spec.skip)));
         }
-        let chosen: Vec<&Candidate> = candidates.iter().skip(spec.skip).take(limit).collect();
+        let part_size = spec.part_characters.unwrap_or(DEFAULT_PART_CHARS).clamp(MIN_PART_CHARS, MAX_PART_CHARS);
+        let (chosen, part): (Vec<&Candidate>, Option<(usize, usize)>) = if whole_name.is_some() {
+            let starts = part_starts(&candidates, part_size);
+            let k = starts
+                .iter()
+                .position(|s| *s == spec.skip)
+                .ok_or_else(|| Error::Invalid("a part of a document has to start where the part before it ended".to_string()))?;
+            let end = starts.get(k + 1).copied().unwrap_or(total);
+            (candidates[spec.skip..end].iter().collect(), Some((k + 1, starts.len())))
+        } else {
+            (candidates.iter().skip(spec.skip).take(limit).collect(), None)
+        };
         if chosen.is_empty() {
             return Err(Error::Invalid("there is no passage to send: every passage is already coded, marked do not share, or too long".to_string()));
         }
@@ -478,7 +584,8 @@ impl Project {
             })
             .collect();
         let labelled: Vec<(String, &str)> = shown.iter().enumerate().map(|(i, (text, _))| (format!("P{}", i + 1), text.as_str())).collect();
-        let prompt = build_prompt(&described, &labelled);
+        let gaps: Vec<usize> = chosen.iter().map(|c| if part.is_some() { c.gap_before } else { 0 }).collect();
+        let prompt = build_prompt(&described, &labelled, part, &gaps);
         let sent: Vec<Value> = chosen
             .iter()
             .zip(&shown)
@@ -492,10 +599,20 @@ impl Project {
                 v
             })
             .collect();
-        let settings = json!({
+        let mut settings = json!({
             "task": "code_with_codebook", "coder_id": coder_id, "code_ids": codes.iter().map(|c| c.id).collect::<Vec<_>>(),
-            "only_uncoded": spec.only_uncoded, "limit": limit, "skip": spec.skip, "names_replaced": scrubber.is_some(),
+            "only_uncoded": spec.only_uncoded && part.is_none(), "limit": if part.is_some() { chosen.len() } else { limit }, "skip": spec.skip,
+            "names_replaced": scrubber.is_some(),
         });
+        let mut said = json!({ "passages": chosen.len(), "codes": codes.len() });
+        if let (Some(id), Some((k, n))) = (spec.document_id, part) {
+            for v in [&mut settings, &mut said] {
+                v["document_id"] = json!(id);
+                v["part"] = json!(k);
+                v["parts"] = json!(n);
+            }
+            settings["part_characters"] = json!(part_size);
+        }
         let hash = sha256_hex(prompt.as_bytes());
         let tx = self.conn.transaction()?;
         tx.execute(
@@ -504,7 +621,8 @@ impl Project {
             params![settings.to_string(), prompt, hash, Value::Array(sent).to_string()],
         )?;
         let run_id = tx.last_insert_rowid();
-        event::insert(&tx, &self.actor, &self.session, "ai.packet", Some(("ai_run", run_id)), None, Some(&json!({ "passages": chosen.len(), "codes": codes.len(), "prompt_hash": hash })))?;
+        said["prompt_hash"] = json!(hash);
+        event::insert(&tx, &self.actor, &self.session, "ai.packet", Some(("ai_run", run_id)), None, Some(&said))?;
         tx.commit()?;
         Ok(Packet {
             run_id,
@@ -514,6 +632,10 @@ impl Project {
             left_out: candidate_left,
             more_after: total.saturating_sub(spec.skip + chosen.len()),
             next_skip: spec.skip + chosen.len(),
+            document: match (spec.document_id, whole_name, part) {
+                (Some(source_id), Some(name), Some((part, parts))) => Some(PacketDocument { source_id, name, part, parts }),
+                _ => None,
+            },
             prompt,
         })
     }
@@ -880,7 +1002,7 @@ impl Project {
         Ok(format!(
             "AI was used in this project only through prompt packets: PrismQDA built each packet of passages and codes, and the researcher took it to a model of their own choice and pasted the answer back; the program sent nothing itself. {} packet{} {} built {when}; {} {} answered{}. \
              The answers held {} suggested codings, of which {} passed a check that every passage and code was in the packet and every quoted word was in its passage. The researcher accepted {} and rejected {}; {} still wait. \
-             A coding made from an accepted suggestion keeps the origin \"AI suggestion accepted\" in the project, and each run keeps the exact packet, the model's answer, and the researcher's decisions.{}{}{}{}{}{}{}",
+             A coding made from an accepted suggestion keeps the origin \"AI suggestion accepted\" in the project, and each run keeps the exact packet, the model's answer, and the researcher's decisions.{}{}{}{}{}{}{}{}",
             packets,
             if packets == 1 { "" } else { "s" },
             if packets == 1 { "was" } else { "were" },
@@ -900,6 +1022,11 @@ impl Project {
                     if compared == 1 { "was" } else { "were" },
                     answered.len() - replied + compared,
                 )
+            },
+            match self.whole_document_packets()? {
+                0 => String::new(),
+                1 => " 1 of the packets held a whole document in order, or one part of a long document, so that the model read each passage with what came before and after it.".to_string(),
+                n => format!(" {n} of the packets held a whole document in order, or one part of a long document, so that the model read each passage with what came before and after it."),
             },
             if self.packets_with_names_replaced()? > 0 {
                 format!(" In {} of the packets, the names and other identifiers on the researcher's list were replaced with labels before the packet was taken to the model.", self.packets_with_names_replaced()?)
@@ -1008,6 +1135,11 @@ impl Project {
     }
 
     /// How many packets were built while the list of names was applied.
+    /// How many packets held a whole document, or a part of one (decision 220).
+    fn whole_document_packets(&self) -> Result<i64> {
+        Ok(self.conn.query_row("SELECT COUNT(*) FROM ai_run WHERE route = 'packet' AND json_extract(settings_json, '$.document_id') IS NOT NULL AND json_extract(settings_json, '$.answer_of') IS NULL", [], |r| r.get(0))?)
+    }
+
     fn packets_with_names_replaced(&self) -> Result<i64> {
         Ok(self.conn.query_row("SELECT COUNT(*) FROM ai_run WHERE route = 'packet' AND json_extract(settings_json, '$.names_replaced') = 1 AND json_extract(settings_json, '$.answer_of') IS NULL", [], |r| r.get(0))?)
     }
@@ -1045,9 +1177,30 @@ mod tests {
     #[test]
     fn the_packet_says_everything_a_model_is_told_and_nothing_else() {
         let codes = vec![("Cost".to_string(), "Talk about money. Use it when: prices come up.".to_string()), ("Access".to_string(), String::new())];
-        let text = build_prompt(&codes, &[("P1".to_string(), "Fares are high.\n  Really high."), ("P2".to_string(), "The stop is far.")]);
+        let text = build_prompt(&codes, &[("P1".to_string(), "Fares are high.\n  Really high."), ("P2".to_string(), "The stop is far.")], None, &[]);
         assert!(text.contains("- Cost: Talk about money. Use it when: prices come up.\n- Access\n"));
         assert!(text.contains("[P1] Fares are high. Really high.\n[P2] The stop is far.\n"), "a passage is one line");
         assert!(text.contains("Use only the codes listed") && text.contains("word for word") && text.contains("Reply with []"));
+    }
+
+    #[test]
+    fn a_whole_document_says_where_passages_were_left_out() {
+        let codes = vec![("Cost".to_string(), String::new())];
+        let passages = [("P1".to_string(), "Fares are high."), ("P2".to_string(), "The stop is far."), ("P3".to_string(), "Buses are new.")];
+        let text = build_prompt(&codes, &passages, Some((2, 3)), &[0, 1, 2]);
+        assert!(text.contains("part 2 of 3 of one document") && text.contains("code only the passages here"), "{text}");
+        assert!(text.contains(
+            "DOCUMENT\n[P1] Fares are high.\n[A passage is left out here, because it may not be shared.]\n[P2] The stop is far.\n[2 passages are left out here, because they may not be shared.]\n[P3] Buses are new.\n"
+        ), "{text}");
+        let one = build_prompt(&codes, &passages[..1], Some((1, 1)), &[0]);
+        assert!(one.contains("the whole of one document") && !one.contains("sent separately"), "{one}");
+    }
+
+    #[test]
+    fn parts_hold_whole_passages_and_at_least_one() {
+        let c = |n: usize| Candidate { source_id: 1, unit_id: None, start: 0, end: 0, text: "x".repeat(n), gap_before: 0 };
+        assert_eq!(part_starts(&[c(40), c(40), c(40)], 100), vec![0, 2]);
+        assert_eq!(part_starts(&[c(500), c(10)], 100), vec![0, 1], "a passage longer than a part is a part of its own");
+        assert_eq!(part_starts(&[], 100), vec![0]);
     }
 }

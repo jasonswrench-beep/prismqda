@@ -194,7 +194,7 @@ impl Project {
         }
         let limit = spec.limit.unwrap_or(DEFAULT_PASSAGES).clamp(1, MAX_PASSAGES);
         let filter = SearchFilter { source_ids: spec.source_ids.clone(), case_id: spec.case_id, ..Default::default() };
-        let (candidates, left_out) = self.packet_candidates(&filter, coder_id, spec.only_uncoded, false)?;
+        let (candidates, left_out) = self.packet_candidates(&filter, coder_id, spec.only_uncoded, false, crate::ai::MAX_PASSAGE_CHARS)?;
         let total = candidates.len();
         if spec.skip >= total && total > 0 {
             return Err(Error::Invalid(format!("there are only {total} passages to send, so there is nothing after the first {}", spec.skip)));

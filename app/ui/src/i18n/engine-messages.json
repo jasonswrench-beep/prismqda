@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 763,
+  "count": 767,
   "messages": [
     {
       "template": "'{both}' is in both the positive and the negative words you gave",
@@ -634,9 +634,21 @@
       ]
     },
     {
+      "template": "{name} is a picture, and a packet carries words only",
+      "files": [
+        "prismqda-engine/src/ai.rs:515"
+      ]
+    },
+    {
       "template": "{name} is a theme, which groups codes rather than passages; split one of its codes instead",
       "files": [
         "prismqda-engine/src/ai_split.rs:209"
+      ]
+    },
+    {
+      "template": "{name} is marked do not share, so it cannot be sent",
+      "files": [
+        "prismqda-engine/src/ai.rs:512"
       ]
     },
     {
@@ -1119,6 +1131,12 @@
       ]
     },
     {
+      "template": "a part of a document has to start where the part before it ended",
+      "files": [
+        "prismqda-engine/src/ai.rs:565"
+      ]
+    },
+    {
       "template": "A part of this message did not say how it was written, so it was read as Windows-1252 (Western European).",
       "files": [
         "prismqda-import/src/email.rs:451"
@@ -1440,7 +1458,7 @@
     {
       "template": "AI is off in this project, so no packet can be built; it can be turned back on in Settings",
       "files": [
-        "prismqda-engine/src/ai.rs:430",
+        "prismqda-engine/src/ai.rs:497",
         "prismqda-engine/src/ai_codebook.rs:290",
         "prismqda-engine/src/ai_propose.rs:193",
         "prismqda-engine/src/ai_review.rs:266",
@@ -2348,7 +2366,7 @@
     {
       "template": "only a prompt packet takes an answer pasted back",
       "files": [
-        "prismqda-engine/src/ai.rs:590"
+        "prismqda-engine/src/ai.rs:712"
       ]
     },
     {
@@ -2384,7 +2402,7 @@
     {
       "template": "paste the answer first",
       "files": [
-        "prismqda-engine/src/ai.rs:317",
+        "prismqda-engine/src/ai.rs:381",
         "prismqda-engine/src/theme_ai.rs:114"
       ]
     },
@@ -2751,7 +2769,7 @@
     {
       "template": "say which model gave the answer (for example the chatbot's name and version); it is kept with the run",
       "files": [
-        "prismqda-engine/src/ai.rs:613",
+        "prismqda-engine/src/ai.rs:735",
         "prismqda-engine/src/ai_codebook.rs:400",
         "prismqda-engine/src/ai_propose.rs:279",
         "prismqda-engine/src/ai_review.rs:368",
@@ -2896,7 +2914,7 @@
     {
       "template": "the answer has no list in it: the packet asked for a JSON list such as [{\"passage\"}]",
       "files": [
-        "prismqda-engine/src/ai.rs:342"
+        "prismqda-engine/src/ai.rs:406"
       ]
     },
     {
@@ -3010,7 +3028,7 @@
     {
       "template": "the code {name} is {status}, so it cannot be in a packet",
       "files": [
-        "prismqda-engine/src/ai.rs:446"
+        "prismqda-engine/src/ai.rs:534"
       ]
     },
     {
@@ -3119,6 +3137,12 @@
       "template": "the differences between the two variables are all the same, so a t test cannot be done.",
       "files": [
         "prismqda-engine/src/statistics.rs:1107"
+      ]
+    },
+    {
+      "template": "the document has no passage that can be sent: it is empty, or every passage is marked do not share",
+      "files": [
+        "prismqda-engine/src/ai.rs:554"
       ]
     },
     {
@@ -3282,7 +3306,7 @@
     {
       "template": "the list in the answer cannot be read as JSON; ask the model to reply with only the list",
       "files": [
-        "prismqda-engine/src/ai.rs:340",
+        "prismqda-engine/src/ai.rs:404",
         "prismqda-engine/src/theme_ai.rs:129"
       ]
     },
@@ -3858,7 +3882,7 @@
     {
       "template": "there are only {total} passages to send, so there is nothing after the first {skip}",
       "files": [
-        "prismqda-engine/src/ai.rs:462",
+        "prismqda-engine/src/ai.rs:557",
         "prismqda-engine/src/ai_propose.rs:200"
       ]
     },
@@ -3951,7 +3975,7 @@
     {
       "template": "there is no code that can be sent: every code chosen is marked do not share or not suggestible",
       "files": [
-        "prismqda-engine/src/ai.rs:454",
+        "prismqda-engine/src/ai.rs:542",
         "prismqda-engine/src/ai_review.rs:279"
       ]
     },
@@ -4006,7 +4030,7 @@
     {
       "template": "there is no passage to send: every passage is already coded, marked do not share, or too long",
       "files": [
-        "prismqda-engine/src/ai.rs:466"
+        "prismqda-engine/src/ai.rs:572"
       ]
     },
     {
@@ -4274,50 +4298,50 @@
     {
       "template": "this packet already has {MAX_ANSWERS} answers, which is the most one packet takes",
       "files": [
-        "prismqda-engine/src/ai.rs:576"
+        "prismqda-engine/src/ai.rs:698"
       ]
     },
     {
       "template": "this packet already has an answer; build a new packet to ask again",
       "files": [
-        "prismqda-engine/src/ai.rs:573",
+        "prismqda-engine/src/ai.rs:695",
         "prismqda-engine/src/theme_ai.rs:194"
       ]
     },
     {
       "template": "this packet asked for a check of the codebook; paste its answer on the Check the codebook tab",
       "files": [
-        "prismqda-engine/src/ai.rs:602"
+        "prismqda-engine/src/ai.rs:724"
       ]
     },
     {
       "template": "this packet asked for a second look at your codings; paste its answer on the Check my coding tab",
       "files": [
-        "prismqda-engine/src/ai.rs:596"
+        "prismqda-engine/src/ai.rs:718"
       ]
     },
     {
       "template": "this packet asked for a summary of a code; paste its answer on the Summarize a code tab",
       "files": [
-        "prismqda-engine/src/ai.rs:599"
+        "prismqda-engine/src/ai.rs:721"
       ]
     },
     {
       "template": "this packet asked for codes for your codebook; paste its answer on the Propose codes tab",
       "files": [
-        "prismqda-engine/src/ai.rs:608"
+        "prismqda-engine/src/ai.rs:730"
       ]
     },
     {
       "template": "this packet asked for themes; paste its answer on the Themes page",
       "files": [
-        "prismqda-engine/src/ai.rs:593"
+        "prismqda-engine/src/ai.rs:715"
       ]
     },
     {
       "template": "this packet asked to split a code; paste its answer on the Split a code tab",
       "files": [
-        "prismqda-engine/src/ai.rs:605"
+        "prismqda-engine/src/ai.rs:727"
       ]
     },
     {
@@ -4329,7 +4353,7 @@
     {
       "template": "this packet has no coder",
       "files": [
-        "prismqda-engine/src/ai.rs:619"
+        "prismqda-engine/src/ai.rs:741"
       ]
     },
     {

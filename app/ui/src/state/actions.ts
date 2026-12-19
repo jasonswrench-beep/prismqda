@@ -1308,7 +1308,7 @@ export async function sendAiAnswer(runId: number, model: string, answer: string,
 export async function addAnswer(runId: number, another = true): Promise<void> {
   await attempt(async () => {
     const d = await call('ai.run', { id: runId });
-    const common = { run_id: d.answer_of ?? d.id, prompt: d.prompt, characters: Array.from(d.prompt).length, codes: [], more_after: 0, next_skip: 0 };
+    const common = { run_id: d.answer_of ?? d.id, prompt: d.prompt, characters: Array.from(d.prompt).length, codes: [], more_after: 0, next_skip: 0, document: null };
     if (d.task === 'review_codings') {
       setAiReview({ packet: { ...common, codings: d.passages, left_out: { documents_not_shared: 0, codings_not_shared: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });
       setAi({ tab: 'review', focusAnswer: true });

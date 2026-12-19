@@ -333,6 +333,9 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
         if (after.search === true) return done(tn(n, { one: 'Built an AI prompt packet that asks for a summary of {count} passage a search found', other: 'Built an AI prompt packet that asks for a summary of {count} passages a search found' }), t('nothing was sent anywhere'));
         return done(tn(n, { one: 'Built an AI prompt packet that asks for a summary of {count} passage of a code', other: 'Built an AI prompt packet that asks for a summary of {count} passages of a code' }), t('nothing was sent anywhere'));
       }
+      const parts = asNumber(after.parts) ?? 0;
+      if (parts === 1) return done(tn(n, { one: 'Built an AI prompt packet of a whole document, {count} passage in order', other: 'Built an AI prompt packet of a whole document, {count} passages in order' }), t('nothing was sent anywhere'));
+      if (parts > 1) return done(t('Built an AI prompt packet of part {part} of {parts} of a document, {count} in order', { part: num(asNumber(after.part) ?? 0), parts: num(parts), count: tn(n, { one: '{count} passage', other: '{count} passages' }) }), t('nothing was sent anywhere'));
       return done(t('Built an AI prompt packet of {passages} and {codes}', { passages: tn(n, { one: '{count} passage', other: '{count} passages' }), codes: tn(codes, { one: '{count} code', other: '{count} codes' }) }), t('nothing was sent anywhere'));
     }
     case 'ai.answer': {
