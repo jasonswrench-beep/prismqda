@@ -1001,6 +1001,46 @@ export interface TopicArgs {
   leave_out?: string[];
 }
 
+/** What to read for readability figures (decision 221). */
+export interface ReadabilityArgs {
+  source_ids?: number[];
+  case_id?: number;
+  /** Read only the passages that can be coded (the default): an interviewer's turns are not read. */
+  codable_only?: boolean;
+}
+
+/** The counts of a body of text and the figures drawn from them. */
+export interface ReadabilityFigures {
+  words: number;
+  sentences: number;
+  syllables: number;
+  /** Words of three syllables or more. */
+  long_words: number;
+  words_per_sentence: number;
+  syllables_per_word: number;
+  /** Of every 100 words, how many have three syllables or more. */
+  long_word_share: number;
+  /** Flesch reading ease: higher is easier. */
+  reading_ease: number;
+  /** Flesch–Kincaid grade level. */
+  grade_level: number;
+  /** Fewer than 100 words. */
+  few_words: boolean;
+}
+
+export interface DocumentReadability extends ReadabilityFigures {
+  source_id: number;
+  name: string;
+}
+
+export interface ReadabilityReport {
+  documents: DocumentReadability[];
+  /** Every document read, counted together. */
+  all: ReadabilityFigures;
+  pictures: number;
+  empty: number;
+}
+
 export interface TopicReport {
   topics: {
     number: number;
@@ -4105,6 +4145,7 @@ export interface Commands {
   'analytics.words': { args: WordSpecArgs; result: WordFrequencies };
   'analytics.kwic': { args: ContextArgs; result: WordContexts };
   'analytics.topics': { args: TopicArgs; result: TopicReport };
+  'analytics.readability': { args: ReadabilityArgs; result: ReadabilityReport };
   'analytics.sentiment': { args: SentimentArgs; result: SentimentReport };
   'stats.variables': { args: Record<string, never>; result: StatVariables };
   'stats.table': { args: { keys: string[]; include_descendants?: boolean }; result: StatTable };

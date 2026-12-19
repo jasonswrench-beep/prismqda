@@ -105,6 +105,32 @@ export async function runTextModels(ctx, api) {
     await page.getByRole('alert').filter({ hasText: 'both the positive and the negative' }).waitFor();
   });
 
+  await S('readability gives each document its counts and the two Flesch figures, and all of them counted together', async () => {
+    await makeCase('Easy case', 'text-easy.txt', 'The bus was late. I got wet. The cat sat on the mat.');
+    const hard = await makeCase('Hard case', 'text-hard.txt', 'Municipal transportation infrastructure necessitates considerable investment.');
+    await rpc('case.assign', { case_id: (await rpc('case.list')).find((c) => c.name === 'Easy case').id, source_id: hard });
+    await page.reload();
+    await open();
+    await page.getByTestId('text-tab-readability').click();
+    await page.getByTestId('text-readability').waitFor();
+    await page.locator('#readability-case').selectOption({ label: 'The documents of the case Easy case' });
+    await page.getByTestId('readability-run').click();
+    await page.getByTestId('readability-result').waitFor();
+    const said = await page.getByTestId('readability-summary').innerText();
+    h.check(/^2 documents read: 19 words in 4 sentences\./.test(said), `the counts are said in a sentence (${said})`);
+    h.check(/2 documents have fewer than 100 words/.test(said), 'and that so few words say little');
+    const rows = await page.getByTestId('readability-row').allInnerTexts();
+    h.equal(rows.length, 2, 'one row for each document');
+    const ease = (row) => Number(/(-?[\d.]+) \((?:very easy|easy|fairly easy|plain|fairly hard|hard|very hard)\)/.exec(row.replace(/\s+/g, ' '))?.[1]);
+    const easy = rows.find((r) => r.startsWith('text-easy'));
+    const harder = rows.find((r) => r.startsWith('text-hard'));
+    h.check(ease(easy) > ease(harder), `short words and sentences read as easier: ${ease(easy)} against ${ease(harder)}`);
+    h.check(/All of them together/.test(await page.getByTestId('readability-all').innerText()), 'a row counts them together');
+    h.check(/made for written English/.test(await page.getByTestId('text-readability').innerText()), 'the page says what the figures are made for');
+    await page.getByTestId('text-readability').screenshot({ path: `${ctx.shots}/text-readability.png` });
+    await axe('Text Analytics with readability');
+  });
+
   await S('Settings says how an assistant is connected, and writes the settings for the application to read', async () => {
     await page.getByRole('tab', { name: 'View', exact: true }).click();
     await page.getByRole('group', { name: 'Pages' }).getByRole('button', { name: 'Settings' }).click();

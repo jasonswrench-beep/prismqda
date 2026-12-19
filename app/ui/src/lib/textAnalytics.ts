@@ -1,4 +1,4 @@
-import type { WordContexts, WordFrequencies } from '../types';
+import type { ReadabilityReport, WordContexts, WordFrequencies } from '../types';
 import { num, t, tn } from '../i18n';
 
 /** One sentence that says what was counted: how many words, out of how many, how many different, in how many documents. */
@@ -13,6 +13,37 @@ export function frequencySummary(f: WordFrequencies, ofCode = false): string {
     distinct: num(f.distinct_words),
     documents,
   });
+}
+
+/** What a Flesch reading ease says in words, by the bands Flesch gave it. */
+export function easeLabel(ease: number): string {
+  if (ease >= 90) return t('very easy');
+  if (ease >= 80) return t('easy');
+  if (ease >= 70) return t('fairly easy');
+  if (ease >= 60) return t('plain');
+  if (ease >= 50) return t('fairly hard');
+  if (ease >= 30) return t('hard');
+  return t('very hard');
+}
+
+/** One sentence that says what readability figures were drawn from, and what was left out. */
+export function readabilitySummary(r: ReadabilityReport): string {
+  if (r.documents.length === 0) return t('There is no document of words to read.');
+  const out = [
+    t('{documents} read: {words} in {sentences}. Together their reading ease is {ease} ({label}) and their grade level {grade}.', {
+      documents: tn(r.documents.length, { one: '{count} document', other: '{count} documents' }),
+      words: tn(r.all.words, { one: '{count} word', other: '{count} words' }),
+      sentences: tn(r.all.sentences, { one: '{count} sentence', other: '{count} sentences' }),
+      ease: num(r.all.reading_ease, { maximumFractionDigits: 1 }),
+      label: easeLabel(r.all.reading_ease),
+      grade: num(r.all.grade_level, { maximumFractionDigits: 1 }),
+    }),
+  ];
+  const few = r.documents.filter((d) => d.few_words).length;
+  if (few > 0) out.push(tn(few, { one: '{count} document has fewer than 100 words, too few for its figures to say much.', other: '{count} documents have fewer than 100 words, too few for their figures to say much.' }));
+  if (r.pictures > 0) out.push(tn(r.pictures, { one: '{count} picture was left out.', other: '{count} pictures were left out.' }));
+  if (r.empty > 0) out.push(tn(r.empty, { one: '{count} document had no words to read.', other: '{count} documents had no words to read.' }));
+  return out.join(' ');
 }
 
 /** What a person typed as a list: words or phrases, separated by commas or semicolons, or one on each line. Spaces belong to a phrase. */

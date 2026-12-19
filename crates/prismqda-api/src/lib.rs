@@ -2251,6 +2251,11 @@ impl Api {
                 let a: prismqda_engine::SentimentSpec = parse(cmd, args)?;
                 to_json(&self.project()?.sentiment(&a)?)
             }
+            // Readability figures for each document (decision 221).
+            "analytics.readability" => {
+                let a: prismqda_engine::ReadabilitySpec = parse(cmd, args)?;
+                to_json(&self.project()?.readability(&a)?)
+            }
 
             // ---- the data editor: variables of cases, their values, and transformations ----
             "data.get" => to_json(&self.project()?.case_data()?),

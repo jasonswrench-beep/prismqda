@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6603,
+  "count": 6630,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2468"
+        "prismqda-api/src/lib.rs:2473"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2515"
+        "prismqda-api/src/lib.rs:2520"
       ]
     },
     {
@@ -912,6 +912,12 @@
       "files": [
         "components/CodebookCompareDialog.tsx",
         "components/PasteCells.tsx"
+      ]
+    },
+    {
+      "id": "(fewer than 100 words)",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {
@@ -2758,6 +2764,26 @@
       ]
     },
     {
+      "id": "{count} documents had no words to read.",
+      "forms": {
+        "one": "{count} document had no words to read.",
+        "other": "{count} documents had no words to read."
+      },
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
+      "id": "{count} documents have fewer than 100 words, too few for their figures to say much.",
+      "forms": {
+        "one": "{count} document has fewer than 100 words, too few for its figures to say much.",
+        "other": "{count} documents have fewer than 100 words, too few for their figures to say much."
+      },
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "{count} documents were not looked at, so they may still hold names:",
       "forms": {
         "one": "{count} document was not looked at, so it may still hold names:",
@@ -3501,6 +3527,16 @@
       ]
     },
     {
+      "id": "{count} pictures were left out.",
+      "forms": {
+        "one": "{count} picture was left out.",
+        "other": "{count} pictures were left out."
+      },
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "{count} places",
       "forms": {
         "one": "{count} place",
@@ -3740,6 +3776,16 @@
       ],
       "files": [
         "components/GridView.tsx"
+      ]
+    },
+    {
+      "id": "{count} sentences",
+      "forms": {
+        "one": "{count} sentence",
+        "other": "{count} sentences"
+      },
+      "files": [
+        "lib/textAnalytics.ts"
       ]
     },
     {
@@ -4229,6 +4275,16 @@
       ]
     },
     {
+      "id": "{count} words",
+      "forms": {
+        "one": "{count} word",
+        "other": "{count} words"
+      },
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "{count} words are offered. Press one to see where it is used.",
       "forms": {
         "one": "{count} word is offered. Press one to see where it is used.",
@@ -4349,6 +4405,20 @@
       ],
       "files": [
         "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "{documents} read: {words} in {sentences}. Together their reading ease is {ease} ({label}) and their grade level {grade}.",
+      "blanks": [
+        "documents",
+        "words",
+        "sentences",
+        "ease",
+        "label",
+        "grade"
+      ],
+      "files": [
+        "lib/textAnalytics.ts"
       ]
     },
     {
@@ -7148,7 +7218,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2851",
+        "prismqda-api/src/lib.rs:2856",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -7494,7 +7564,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2974"
+        "prismqda-api/src/lib.rs:2979"
       ]
     },
     {
@@ -9850,7 +9920,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2823"
+        "prismqda-api/src/lib.rs:2828"
       ]
     },
     {
@@ -10287,14 +10357,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2816"
+        "prismqda-api/src/lib.rs:2821"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2894"
+        "prismqda-api/src/lib.rs:2899"
       ]
     },
     {
@@ -12049,6 +12119,12 @@
         "components/ai/Compare.tsx",
         "components/ai/Review.tsx",
         "components/team/Disagreements.tsx"
+      ]
+    },
+    {
+      "id": "All of them together",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {
@@ -14194,7 +14270,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2604"
+        "prismqda-api/src/lib.rs:2609"
       ]
     },
     {
@@ -14219,7 +14295,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2858"
+        "prismqda-api/src/lib.rs:2863"
       ]
     },
     {
@@ -14241,7 +14317,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2998"
+        "prismqda-api/src/lib.rs:3003"
       ]
     },
     {
@@ -14252,7 +14328,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2995"
+        "prismqda-api/src/lib.rs:3000"
       ]
     },
     {
@@ -19186,6 +19262,7 @@
         "components/explore/Matrix.tsx",
         "components/explore/Portrait.tsx",
         "components/explore/Summary.tsx",
+        "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "lib/explore.ts"
       ]
@@ -19255,6 +19332,7 @@
         "components/WorkingSet.tsx",
         "components/explore/Matrix.tsx",
         "components/explore/Summary.tsx",
+        "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx",
         "state/commands.ts"
@@ -20018,6 +20096,12 @@
       ]
     },
     {
+      "id": "easy",
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "Edit",
       "files": [
         "components/CodebookEditor.tsx",
@@ -20502,6 +20586,7 @@
         "components/WorkingSet.tsx",
         "components/ai/shared.tsx",
         "components/autocode/Setup.tsx",
+        "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx"
       ]
@@ -21045,6 +21130,18 @@
       "id": "Failed",
       "files": [
         "lib/importQueue.ts"
+      ]
+    },
+    {
+      "id": "fairly easy",
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
+      "id": "fairly hard",
+      "files": [
+        "lib/textAnalytics.ts"
       ]
     },
     {
@@ -22438,6 +22535,12 @@
       ]
     },
     {
+      "id": "Grade level",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
       "id": "Gray",
       "files": [
         "lib/labels.ts"
@@ -22569,6 +22672,12 @@
       "id": "Gwet's AC1",
       "files": [
         "lib/agreement.ts"
+      ]
+    },
+    {
+      "id": "hard",
+      "files": [
+        "lib/textAnalytics.ts"
       ]
     },
     {
@@ -22882,6 +22991,12 @@
       "files": [
         "components/LanguageDialogs.tsx",
         "components/VariablesView.tsx"
+      ]
+    },
+    {
+      "id": "How long the sentences and words of each document are, and two figures drawn from them: Flesch reading ease (higher is easier; most plain writing is 60 to 70) and the Flesch–Kincaid grade level (a school grade in the United States). They were made for written English. Sentences are found from their end marks and the ends of lines, and syllables from the vowels in a word, so both are estimates. Speech written down reads as easier than it sounds. A figure describes the words; it does not judge the speaker. Nothing leaves this computer.",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {
@@ -25208,6 +25323,18 @@
       "id": "Long to wide: lay the observations across, so each who is a row",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Long words (%)",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
+      "id": "Long words have three syllables or more. The row for all of them together counts every word and sentence as one text; it is not an average of the documents.",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {
@@ -31763,6 +31890,12 @@
       ]
     },
     {
+      "id": "plain",
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "Plain table that any spreadsheet or statistics program opens.",
       "files": [
         "components/ExportDialog.tsx"
@@ -32984,6 +33117,12 @@
       ]
     },
     {
+      "id": "Read only the passages that can be coded (leave out an interviewer’s turns)",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
       "id": "Read only: it was made by a newer version.",
       "files": [
         "components/Dashboard.tsx"
@@ -33032,6 +33171,19 @@
       ]
     },
     {
+      "id": "Readability",
+      "files": [
+        "components/TextAnalyticsView.tsx",
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
+      "id": "Readability of each document",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
       "id": "Reader",
       "files": [
         "components/Reader.tsx"
@@ -33044,6 +33196,12 @@
       ]
     },
     {
+      "id": "Reading ease",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
       "id": "Reading the text",
       "files": [
         "components/SettingsView.tsx"
@@ -33053,6 +33211,7 @@
       "id": "Reading…",
       "files": [
         "components/LanguageDialogs.tsx",
+        "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx"
       ]
     },
@@ -35628,7 +35787,7 @@
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2957"
+        "prismqda-api/src/lib.rs:2962"
       ]
     },
     {
@@ -36259,6 +36418,12 @@
       ],
       "files": [
         "lib/scope.ts"
+      ]
+    },
+    {
+      "id": "Sentences",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {
@@ -37998,6 +38163,12 @@
       ]
     },
     {
+      "id": "Syllables per word",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
+      ]
+    },
+    {
       "id": "Synthesize",
       "files": [
         "components/StartScreen.tsx",
@@ -38802,7 +38973,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2717"
+        "prismqda-api/src/lib.rs:2722"
       ]
     },
     {
@@ -39020,14 +39191,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2529"
+        "prismqda-api/src/lib.rs:2534"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2527"
+        "prismqda-api/src/lib.rs:2532"
       ]
     },
     {
@@ -39879,6 +40050,7 @@
       ],
       "files": [
         "components/TextAnalyticsView.tsx",
+        "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx"
       ]
@@ -39917,7 +40089,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2511"
+        "prismqda-api/src/lib.rs:2516"
       ]
     },
     {
@@ -40285,7 +40457,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2978",
+        "prismqda-api/src/lib.rs:2983",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -40315,7 +40487,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2937"
+        "prismqda-api/src/lib.rs:2942"
       ]
     },
     {
@@ -42067,14 +42239,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2505"
+        "prismqda-api/src/lib.rs:2510"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2503"
+        "prismqda-api/src/lib.rs:2508"
       ]
     },
     {
@@ -42307,7 +42479,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2939",
+        "prismqda-api/src/lib.rs:2944",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -42495,7 +42667,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2738"
+        "prismqda-api/src/lib.rs:2743"
       ]
     },
     {
@@ -42779,7 +42951,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2479"
+        "prismqda-api/src/lib.rs:2484"
       ]
     },
     {
@@ -44408,7 +44580,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2583"
+        "prismqda-api/src/lib.rs:2588"
       ]
     },
     {
@@ -45068,7 +45240,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2828"
+        "prismqda-api/src/lib.rs:2833"
       ]
     },
     {
@@ -45134,7 +45306,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2820"
+        "prismqda-api/src/lib.rs:2825"
       ]
     },
     {
@@ -45144,7 +45316,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2748"
+        "prismqda-api/src/lib.rs:2753"
       ]
     },
     {
@@ -45248,7 +45420,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2834"
+        "prismqda-api/src/lib.rs:2839"
       ]
     },
     {
@@ -45914,7 +46086,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2730"
+        "prismqda-api/src/lib.rs:2735"
       ]
     },
     {
@@ -47994,6 +48166,18 @@
       ]
     },
     {
+      "id": "very easy",
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
+      "id": "very hard",
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "Video",
       "files": [
         "components/MediaPlayer.tsx"
@@ -49181,6 +49365,7 @@
         "components/Reader.tsx",
         "components/TextAnalyticsView.tsx",
         "components/autocode/Setup.tsx",
+        "components/text/ReadabilityTab.tsx",
         "lib/autocode.ts"
       ]
     },
@@ -49218,6 +49403,12 @@
       "id": "Words of your own",
       "files": [
         "components/explore/ConceptMap.tsx"
+      ]
+    },
+    {
+      "id": "Words per sentence",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {
@@ -49282,6 +49473,12 @@
       "id": "Work it out from the file",
       "files": [
         "components/ReadingChoices.tsx"
+      ]
+    },
+    {
+      "id": "Work out the figures",
+      "files": [
+        "components/text/ReadabilityTab.tsx"
       ]
     },
     {

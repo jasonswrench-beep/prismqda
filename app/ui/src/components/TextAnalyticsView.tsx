@@ -13,6 +13,7 @@ import { RelatedWords } from './RelatedWords';
 import { StaleSet } from './WorkingSet';
 import { Tick } from './Tick';
 import { LeaveOutWords } from './text/LeaveOutWords';
+import { ReadabilityTab } from './text/ReadabilityTab';
 import { SentimentTab } from './text/SentimentTab';
 import { TopicsTab } from './text/TopicsTab';
 import { compareText, num, t } from '../i18n';
@@ -23,19 +24,20 @@ import { compareText, num, t } from '../i18n';
  * description is not counted.
  */
 export function TextAnalyticsView() {
-  const [tab, setTab] = useState<'words' | 'context' | 'topics' | 'sentiment'>('words');
+  const [tab, setTab] = useState<'words' | 'context' | 'topics' | 'sentiment' | 'readability'>('words');
   const [lookup, setLookup] = useState<{ word: string; n: number } | null>(null);
 
   return (
     <main id="main-content" tabIndex={-1} className="view-page text-page" aria-labelledby="h-text">
       <h2 id="h-text">{t('Text Analytics')}</h2>
       <p className="help">{t('Which words your documents use, and where a word is used. A word is a run of letters or digits, written in lower case. Nothing is guessed, and the words that can be left out as common are English ones; turn that off for another language. A picture\'s description is not counted.')}</p>
-      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as 'words' | 'context' | 'topics' | 'sentiment')} className="bk-editor-tabs">
+      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as 'words' | 'context' | 'topics' | 'sentiment' | 'readability')} className="bk-editor-tabs">
         <TabList aria-label={t('Text Analytics')} className="bk-editor-tablist">
           <Tab id="words" className="bk-tab" data-testid="text-tab-words">{t('Word frequencies')}</Tab>
           <Tab id="context" className="bk-tab" data-testid="text-tab-context">{t('Keywords in context')}</Tab>
           <Tab id="topics" className="bk-tab" data-testid="text-tab-topics">{t('Topics')}</Tab>
           <Tab id="sentiment" className="bk-tab" data-testid="text-tab-sentiment">{t('Sentiment')}</Tab>
+          <Tab id="readability" className="bk-tab" data-testid="text-tab-readability">{t('Readability')}</Tab>
         </TabList>
         <TabPanel id="words" className="bk-editor-panel">
           <WordsTab
@@ -53,6 +55,9 @@ export function TextAnalyticsView() {
         </TabPanel>
         <TabPanel id="sentiment" className="bk-editor-panel">
           <SentimentTab />
+        </TabPanel>
+        <TabPanel id="readability" className="bk-editor-panel">
+          <ReadabilityTab />
         </TabPanel>
       </Tabs>
     </main>

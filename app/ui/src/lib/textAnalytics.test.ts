@@ -1,10 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { WordContexts, WordFrequencies } from '../types';
-import { barWidth, contextSummary, frequencySummary, phraseList, shareOf } from './textAnalytics';
+import type { ReadabilityFigures, ReadabilityReport, WordContexts, WordFrequencies } from '../types';
+import { barWidth, contextSummary, easeLabel, frequencySummary, phraseList, readabilitySummary, shareOf } from './textAnalytics';
 
 const freq = (patch: Partial<WordFrequencies> = {}): WordFrequencies => ({ words: [], total_words: 1234, counted_words: 567, distinct_words: 89, documents: 3, ...patch });
 const contexts = (patch: Partial<WordContexts> = {}): WordContexts => ({ items: [], total: 0, documents: 0, ...patch });
+
+test('readability figures are told in one sentence, with what says little and what was left out', () => {
+  const figures = (patch: Partial<ReadabilityFigures> = {}): ReadabilityFigures => ({ words: 1200, sentences: 80, syllables: 1700, long_words: 120, words_per_sentence: 15, syllables_per_word: 1.42, long_word_share: 10, reading_ease: 71.3, grade_level: 7.0, few_words: false, ...patch });
+  const report = (patch: Partial<ReadabilityReport> = {}): ReadabilityReport => ({ documents: [{ source_id: 1, name: 'A', ...figures() }, { source_id: 2, name: 'B', ...figures({ words: 40, few_words: true }) }], all: figures(), pictures: 0, empty: 0, ...patch });
+  assert.equal(readabilitySummary(report()), '2 documents read: 1,200 words in 80 sentences. Together their reading ease is 71.3 (fairly easy) and their grade level 7. 1 document has fewer than 100 words, too few for its figures to say much.');
+  assert.match(readabilitySummary(report({ pictures: 2, empty: 1 })), /2 pictures were left out\. 1 document had no words to read\.$/);
+  assert.equal(readabilitySummary(report({ documents: [] })), 'There is no document of words to read.');
+  assert.deepEqual([95, 85, 75, 65, 55, 40, 10, -20].map(easeLabel), ['very easy', 'easy', 'fairly easy', 'plain', 'fairly hard', 'hard', 'very hard', 'very hard']);
+});
 
 test('what was counted is one sentence, and an empty corpus says why', () => {
   assert.equal(frequencySummary(freq()), '567 of 1,234 words were counted, 89 of them different, in 3 documents.');
