@@ -21,6 +21,13 @@ test('a list of passages is narrowed only for the pages that ask, so the example
   assert.deepEqual(applyWorkingSet('segments.list', { limit: 9, ...follow }, docs([1, 2])), { limit: 9, source_ids: [1, 2] });
 });
 
+test('related words follow the set only beside a search that does, so those beside an Auto Code run look where the run looks', () => {
+  assert.deepEqual(applyWorkingSet('search.related', { query: 'fare' }, docs([1, 2])), { query: 'fare' }, 'Auto Code: not narrowed');
+  assert.deepEqual(applyWorkingSet('search.related', { query: 'fare', ...follow }, docs([1, 2])), { query: 'fare', source_ids: [1, 2] }, 'Ctrl+K and Keywords in context');
+  assert.deepEqual(applyWorkingSet('search.related', { query: 'fare', case_id: 3, ...follow }, EVERYTHING), { query: 'fare', case_id: 3 }, 'the marker is taken off');
+  assert.deepEqual(applyWorkingSet('search.related', { query: 'fare', ...follow }, cases([7]), [{ id: 7, source_ids: [4, 5] }]), { query: 'fare', source_ids: [4, 5] }, 'a case is its documents');
+});
+
 test('documents narrow the lists a tool asks for, and meet what the person already chose', () => {
   assert.deepEqual(applyWorkingSet('segments.list', { source_ids: [2, 3], ...follow }, docs([1, 2])), { source_ids: [2] }, 'only what is in both');
   assert.deepEqual(applyWorkingSet('segments.list', { source_ids: [3], ...follow }, docs([1, 2])), { source_ids: [] }, 'nothing in common is nothing');

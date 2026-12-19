@@ -5,7 +5,7 @@ import { abbreviations } from '../lib/labels';
 import { interpretCodebookKey } from '../lib/shortcuts';
 import { buildCodeTree, filterCodeTree, planDrop, planMove, type CodeNode, type MoveKind, type MoveResult } from '../lib/tree';
 import { announce } from '../state/announce';
-import { applyCode, checkCodebook, findMoreLike, summarizeCode, goTo, moveCode, restoreCode, retireCode, selectCode, toggleActiveCode, toggleFavorite } from '../state/actions';
+import { applyCode, checkCodebook, findMoreLike, splitWithModel, summarizeCode, goTo, moveCode, restoreCode, retireCode, selectCode, toggleActiveCode, toggleFavorite } from '../state/actions';
 import { appStore, useApp } from '../state/app';
 import { toApiError } from '../bridge';
 import type { CodeRow } from '../types';
@@ -190,6 +190,8 @@ export function CodebookPane() {
         return findMoreLike(selected.id);
       case 'summarize':
         return summarizeCode(selected.id);
+      case 'split-ai':
+        return splitWithModel(selected.id);
       case 'up':
       case 'down':
       case 'indent':
@@ -242,6 +244,7 @@ export function CodebookPane() {
                 </MenuItem>
                 <MenuItem id="like" className="menu-item" isDisabled={!selected || selected.status !== 'active'}>{t('Find more like these…')}</MenuItem>
                 <MenuItem id="summarize" className="menu-item" isDisabled={!selected || selected.status !== 'active'}>{t('Summarize with a model…')}</MenuItem>
+                <MenuItem id="split-ai" className="menu-item" isDisabled={!selected || selected.status !== 'active' || selected.kind === 'theme'}>{t('Split into narrower codes with a model…')}</MenuItem>
                 <MenuItem id="check" className="menu-item">{t('Check the codebook with a model…')}</MenuItem>
                 <Separator className="menu-separator" />
                 <MenuSection

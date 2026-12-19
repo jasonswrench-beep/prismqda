@@ -1,7 +1,7 @@
 // AI through prompt packets: turning the form into a request, and saying in words what a packet holds, what was left out of it,
 // and what became of an answer. Plain functions, so they can be tested without a screen.
 
-import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, SummaryOutcome, SummaryPacket } from '../types';
+import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, SplitOutcome, SplitPacket, SummaryOutcome, SummaryPacket } from '../types';
 import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
@@ -106,6 +106,11 @@ export function runLine(r: AiRunRow): string {
   if (r.task === 'check_codebook') {
     if (!r.answered) return t('{codes} sent for a check of the codebook; no answer pasted yet', { codes: tn(r.passages, { one: '{count} code', other: '{count} codes' }) });
     const said = t('{findings} about {codes}', { findings: tn(r.suggested, { one: '{count} finding', other: '{count} findings' }), codes: tn(r.passages, { one: '{count} code', other: '{count} codes' }) });
+    return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
+  }
+  if (r.task === 'split_code') {
+    if (!r.answered) return t('{passages} of one code sent to be split; no answer pasted yet', { passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }) });
+    const said = t('{groups} proposed from {passages}', { groups: tn(r.suggested, { one: '{count} narrower code', other: '{count} narrower codes' }), passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }) });
     return r.checker_rejected > 0 ? `${said}, ${t('{checker_rejected} refused by the check', { checker_rejected: num(r.checker_rejected) })}` : said;
   }
   if (r.task === 'summarize_code') {
@@ -337,6 +342,35 @@ export function summaryOutcomeSentences(o: SummaryOutcome): string[] {
   if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} thing was refused by the check.', other: '{count} things were refused by the check.' }));
   out.push(...answerSentences(o));
   return out;
+}
+
+/** What a split packet holds and what was kept out of it. */
+export function splitSentences(p: SplitPacket): string[] {
+  const out = [t('The packet has {count} coded {code}, {count2} in all.', { count: passagesOf(p.passages), code: p.code_name, count2: tn(p.characters, { one: '{count} character', other: '{count} characters' }) })];
+  const l = p.left_out;
+  if (l.documents_not_shared > 0) out.push(tn(l.documents_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: tn(l.documents_not_shared, { one: '{count} document', other: '{count} documents' }) }));
+  if (l.passages_not_shared > 0) out.push(tn(l.passages_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: passagesOf(l.passages_not_shared) }));
+  if (l.too_long > 0) out.push(tn(l.too_long, { one: '{count} too long to quote exactly was left out.', other: '{count} too long to quote exactly were left out.' }, { count: passagesOf(l.too_long) }));
+  if (l.pictures > 0) out.push(tn(l.pictures, { one: '{count} was left out, because a packet carries words only.', other: '{count} were left out, because a packet carries words only.' }, { count: tn(l.pictures, { one: '{count} picture', other: '{count} pictures' }) }));
+  if (p.more > 0) out.push(t('{count} did not fit; the first ones in the order of your documents were sent.', { count: tn(p.more, { one: '{count} more passage', other: '{count} more passages' }) }));
+  return out;
+}
+
+/** What came of a pasted split. */
+export function splitOutcomeSentences(o: SplitOutcome): string[] {
+  const out: string[] = [];
+  if (o.groups > 0) out.push(t('{groups} kept. Nothing in the codebook was changed: each is made only when you choose it below.', { groups: tn(o.groups, { one: '{count} narrower code was', other: '{count} narrower codes were' }) }));
+  else out.push(o.read === 0 ? t('The answer held no narrower codes.') : t('No narrower code was kept: none had a name of its own and passages of the packet.'));
+  if (o.rejected.length > 0) out.push(tn(o.rejected.length, { one: '{count} thing was refused by the check.', other: '{count} things were refused by the check.' }));
+  out.push(...answerSentences(o));
+  return out;
+}
+
+/** One thing the check of a split refused, told by the narrower code it came with. */
+export function refusedSplitLine(r: { number: number; passage?: string | null; code?: string | null; why: string }): string {
+  if (r.code && r.passage) return t('Narrower code {number} ({code}), passage {passage}: {why}.', { number: r.number, code: r.code, passage: r.passage, why: r.why });
+  if (r.code) return t('Narrower code {number} ({code}): {why}.', { number: r.number, code: r.code, why: r.why });
+  return t('Narrower code {number}: {why}.', { number: r.number, why: r.why });
 }
 
 /** One refused point or quotation. */

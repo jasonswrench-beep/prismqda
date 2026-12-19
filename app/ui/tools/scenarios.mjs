@@ -20,6 +20,19 @@ export async function runScenarios(ctx) {
     if (m.type() === 'error' && !(allowAbort && /ERR_FAILED/.test(m.text()))) problems.push(`console error: ${m.text()}`);
   });
 
+  // A failed call to the engine says only its status in the console, so its command and the step it came in are kept beside it.
+  let currentStep = '';
+  page.on('response', (r) => {
+    if (r.status() < 500) return;
+    let what = '';
+    try {
+      what = (JSON.parse(r.request().postData() ?? '{}').cmd ?? '').toString();
+    } catch {
+      what = (r.request().postData() ?? '').slice(0, 80);
+    }
+    problems.push(`HTTP ${r.status()} for ${new URL(r.url()).pathname}${what ? ` (${what})` : ''} in step: ${currentStep}`);
+  });
+
   const axeTotals = { screens: 0, violations: 0 };
   const knownDisabled = []; // rules switched off, each with its reason, are listed here and in the README
 
@@ -49,6 +62,7 @@ export async function runScenarios(ctx) {
   async function S(name, fn) {
     stepsSeen++;
     if (only && !inOnly && stepsSeen > 4) return;
+    currentStep = name;
     const before = h.results.length;
     await h.step(name, fn);
     const entry = h.results[before];

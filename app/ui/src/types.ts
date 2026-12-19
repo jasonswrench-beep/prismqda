@@ -2635,7 +2635,7 @@ export interface AiRunRow {
   /** The review queue batch the run's suggestions went to, or null when none did. */
   batch: string | null;
   /** What the packet asked for: suggested codings of passages, candidate themes from the codebook (decision 168), or a second look at codings (decision 210). */
-  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code' | 'check_codebook';
+  task?: 'code_with_codebook' | 'suggest_themes' | 'review_codings' | 'summarize_code' | 'check_codebook' | 'split_code';
   /** For a further answer to a packet that already had one: the run of the packet. */
   answer_of?: number | null;
 }
@@ -2753,6 +2753,88 @@ export interface SummaryPacket {
   left_out: { documents_not_shared: number; passages_not_shared: number; too_long: number; pictures: number };
   more_after: number;
   next_skip: number;
+}
+
+/** A packet that asks a model to split one code into narrower ones (decision 217). */
+export interface SplitPacket {
+  run_id: number;
+  prompt: string;
+  code_id: number;
+  code_name: string;
+  passages: number;
+  characters: number;
+  /** Passages of the code beyond the most one packet holds. */
+  more: number;
+  left_out: SummaryPacket['left_out'];
+}
+
+export interface SplitOutcome {
+  run_id: number;
+  packet_id: number;
+  /** Narrower codes the answer proposed, and those kept. */
+  read: number;
+  groups: number;
+  rejected: AiRejected[];
+  answers: number;
+  same_as: string | null;
+}
+
+export interface SplitPassage {
+  item: string;
+  source_id: number;
+  source_name: string;
+  start: number;
+  end: number;
+  words: string;
+  /** Still coded with the code being split. */
+  coded: boolean;
+  /** The narrower codes made from this packet that it has now. */
+  moved_to: string[];
+}
+
+export interface ProposedSubcode {
+  /** The run of its answer and its place there. */
+  key: string;
+  name: string;
+  definition: string;
+  items: string[];
+  /** The code made from it, while it is there. */
+  made: number | null;
+}
+
+export interface SplitAnswer {
+  run_id: number;
+  label: string;
+  model: string;
+  created_at: string;
+  groups: ProposedSubcode[];
+  refused: AiRejected[];
+}
+
+export interface SplitCheck {
+  packet_id: number;
+  code_id: number;
+  code_name: string;
+  code_status: string;
+  code_changed: boolean;
+  coder_id: number | null;
+  built_at: string;
+  passages: SplitPassage[];
+  answers: SplitAnswer[];
+  room: number;
+}
+
+export interface SplitChoice {
+  key: string;
+  name: string;
+  definition: string;
+  items: string[];
+}
+
+export interface SplitDone {
+  made: { key: string; code_id: number; name: string; moved: number }[];
+  moved: number;
+  not_found: number;
 }
 
 export interface SummaryOutcome {
@@ -3270,6 +3352,25 @@ export interface CaseData {
 export interface CellChange {
   case_id: number;
   value: string | null;
+}
+
+/** One cell of a pasted block as the engine checked it (idea 8). */
+export interface PastedCellCheck {
+  variable: string;
+  case_id: number;
+  before: string | null;
+  after: string | null;
+  /** The label that was pasted, when the value it stands for is what would be saved. */
+  from_label: string | null;
+  /** Why the variable cannot hold the value. */
+  problem: string | null;
+}
+
+export interface PasteCheck {
+  cells: PastedCellCheck[];
+  changed: number;
+  problems: number;
+  saved: boolean;
 }
 
 export interface RecodeRule {
@@ -3919,6 +4020,7 @@ export interface Commands {
   'variable.define': { args: VariableSpec & { existing?: string }; result: VariableDef };
   'variable.delete': { args: { name: string }; result: Record<string, never> };
   'variable.set_values': { args: { variable: string; changes: CellChange[] }; result: { changed: number } };
+  'variable.paste': { args: { cells: { variable: string; case_id: number; value: string | null }[]; apply?: boolean }; result: PasteCheck };
   'variable.transform': { args: TransformSpec; result: TransformOutcome };
   'variable.preview': { args: TransformSpec; result: TransformOutcome };
   'variable.recompute': { args: { name: string }; result: TransformOutcome };
@@ -4043,7 +4145,7 @@ export interface Commands {
   undo: { args: Record<string, never>; result: UndoResult };
   'undo.next': { args: Record<string, never>; result: { next: string | null } };
   'search.run': { args: { query: string; source_ids?: number[]; limit?: number }; result: SearchResult };
-  'search.related': { args: { query: string; source_ids?: number[]; case_id?: number; limit?: number }; result: RelatedWords };
+  'search.related': { args: { query: string; source_ids?: number[]; case_id?: number; limit?: number; workingSet?: boolean }; result: RelatedWords };
   'autocode.preview': { args: AutocodeArgs; result: AutocodePreview };
   'autocode.propose': { args: AutocodeArgs; result: AutocodeProposed };
   'autocode.similar': { args: AutocodeArgs; result: SimilarList };
@@ -4065,6 +4167,10 @@ export interface Commands {
   'ai.summary_packet': { args: SummaryArgs; result: SummaryPacket };
   'ai.summary_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: SummaryOutcome };
   'ai.summary': { args: { run_id: number }; result: AiCodeSummary };
+  'ai.split_packet': { args: { code_id: number; coder_id?: number }; result: SplitPacket };
+  'ai.split_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: SplitOutcome };
+  'ai.split': { args: { run_id: number }; result: SplitCheck };
+  'ai.split_apply': { args: { run_id: number; groups: SplitChoice[] }; result: SplitDone };
   'ai.codebook_gaps': { args: { parent_id?: number }; result: CodebookGap[] };
   'ai.codebook_packet': { args: CodebookCheckArgs; result: CodebookPacket };
   'ai.codebook_answer': { args: { run_id: number; model: string; answer: string; another?: boolean }; result: CodebookOutcome };

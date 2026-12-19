@@ -12,7 +12,7 @@ import type { Selection, TargetResult, TargetSpan } from '../lib/targets';
 import { emptyDraft, type CrosstabPercent, type Draft, type PercentMode } from '../lib/explore';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
 import { emptyAiSetup, emptyCodebookSetup, emptyReviewSetup, emptySummarySetup, type AiSetup, type CodebookSetup, type ReviewSetup, type SummarySetup } from '../lib/ai';
-import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, SummaryOutcome, SummaryPacket, CodebookOutcome, CodebookPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
+import type { ReportSectionId, AiAnswerOutcome, AiPacket, CaseRow, CodeRow, CoderRow, CodingRow, FormatRun, ImportWarning, Metric, PdfRow, ProjectInfo, QueryResult, AreaShape, SourceImage, SourceRow, ReviewOutcome, ReviewPacket, SummaryOutcome, SummaryPacket, SplitOutcome, SplitPacket, CodebookOutcome, CodebookPacket, ThemePacket, ThemeRun, UnitRow } from '../types';
 import { createStore, useStore } from './store';
 import { t } from '../i18n';
 
@@ -23,7 +23,7 @@ export type Workspace = 'home' | 'data' | 'import' | 'code' | 'codebook' | 'them
 export type AutoCodeTab = 'setup' | 'queue';
 
 /** The parts of the AI page: a packet and its answer, several models' answers side by side, a second look at codings, a summary of a code, a check of the codebook, and the log of every run. */
-export type AiTab = 'packet' | 'compare' | 'review' | 'summary' | 'codebook' | 'log';
+export type AiTab = 'packet' | 'compare' | 'review' | 'summary' | 'codebook' | 'split' | 'log';
 
 /** The packet being worked on: the form, the last packet built, and the answer being pasted for it. */
 export interface AiState {
@@ -51,6 +51,8 @@ export interface AiState {
   summary: AiSummaryState;
   /** A check of the codebook. */
   codebook: AiCodebookState;
+  /** Splitting a code that has grown too broad. */
+  split: AiSplitState;
   /** The run the log shows in full. */
   openRun: number | null;
 }
@@ -90,12 +92,28 @@ export interface AiCodebookState {
   open: number | null;
 }
 
+export interface AiSplitState {
+  codeId: number | null;
+  onlyMine: boolean;
+  packet: SplitPacket | null;
+  model: string;
+  answer: string;
+  outcome: SplitOutcome | null;
+  another: boolean;
+  /** The split on screen; none means the newest. */
+  open: number | null;
+}
+
+export function emptyAiSplit(): AiSplitState {
+  return { codeId: null, onlyMine: false, packet: null, model: '', answer: '', outcome: null, another: false, open: null };
+}
+
 export function emptyAiCodebook(): AiCodebookState {
   return { setup: emptyCodebookSetup(), packet: null, model: '', answer: '', outcome: null, another: false, open: null };
 }
 
 export function emptyAiState(): AiState {
-  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), summary: emptyAiSummary(), codebook: emptyAiCodebook(), openRun: null };
+  return { tab: 'packet', setup: emptyAiSetup(), packet: null, packetSet: null, model: '', answer: '', outcome: null, another: false, comparePacket: null, showAgreement: false, focusAnswer: false, review: emptyAiReview(), summary: emptyAiSummary(), codebook: emptyAiCodebook(), split: emptyAiSplit(), openRun: null };
 }
 
 export function emptyAiSummary(): AiSummaryState {

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6409,
+  "count": 6505,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2423"
+        "prismqda-api/src/lib.rs:2451"
       ]
     },
     {
@@ -410,7 +410,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:398"
+        "prismqda-engine/src/variables.rs:529"
       ]
     },
     {
@@ -491,7 +491,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:735"
+        "prismqda-engine/src/variables.rs:866"
       ]
     },
     {
@@ -502,7 +502,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:734"
+        "prismqda-engine/src/variables.rs:865"
       ]
     },
     {
@@ -563,7 +563,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:670"
+        "prismqda-engine/src/variables.rs:801"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2470"
+        "prismqda-api/src/lib.rs:2498"
       ]
     },
     {
@@ -635,7 +635,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:488"
+        "prismqda-engine/src/variables.rs:619"
       ]
     },
     {
@@ -658,7 +658,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:504"
+        "prismqda-engine/src/variables.rs:635"
       ]
     },
     {
@@ -910,7 +910,8 @@
     {
       "id": "(empty)",
       "files": [
-        "components/CodebookCompareDialog.tsx"
+        "components/CodebookCompareDialog.tsx",
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -1007,6 +1008,15 @@
       "id": "(opens at its whole passage: the words hold a replaced name, or the document has changed)",
       "files": [
         "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "(pasted as its label, {label})",
+      "blanks": [
+        "label"
+      ],
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -1200,6 +1210,17 @@
       ]
     },
     {
+      "id": "{case}, {variable}: {problem}",
+      "blanks": [
+        "case",
+        "variable",
+        "problem"
+      ],
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "{case}: {x}, {y}",
       "blanks": [
         "case",
@@ -1321,7 +1342,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1797"
+        "prismqda-api/src/lib.rs:1803"
       ]
     },
     {
@@ -1332,7 +1353,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1800"
+        "prismqda-api/src/lib.rs:1806"
       ]
     },
     {
@@ -1382,6 +1403,16 @@
       ],
       "files": [
         "components/team/RegionDisagreements.tsx"
+      ]
+    },
+    {
+      "id": "{code} is {status} now, so nothing more can be made from this packet.",
+      "blanks": [
+        "code",
+        "status"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -1774,6 +1805,16 @@
       ]
     },
     {
+      "id": "{count} are already there.",
+      "forms": {
+        "one": "{count} is already there.",
+        "other": "{count} are already there."
+      },
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "{count} are already waiting in the review queue, so they are left out.",
       "forms": {
         "one": "{count} is already waiting in the review queue, so it is left out.",
@@ -1850,6 +1891,16 @@
       },
       "files": [
         "lib/charts.ts"
+      ]
+    },
+    {
+      "id": "{count} cannot be saved.",
+      "forms": {
+        "one": "{count} cannot be saved.",
+        "other": "{count} cannot be saved."
+      },
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -2358,6 +2409,7 @@
         "components/Reader.tsx",
         "components/SplitPane.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/explore/Matrix.tsx",
         "components/explore/Query.tsx",
         "components/explore/Relations.tsx",
@@ -2536,7 +2588,8 @@
         "other": "{count} columns"
       },
       "files": [
-        "components/DataTools.tsx"
+        "components/DataTools.tsx",
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -2586,6 +2639,15 @@
       },
       "files": [
         "lib/charts.ts"
+      ]
+    },
+    {
+      "id": "{count} did not fit; the first ones in the order of your documents were sent.",
+      "blanks": [
+        "count"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -3045,6 +3107,27 @@
       ]
     },
     {
+      "id": "{count} narrower codes",
+      "forms": {
+        "one": "{count} narrower code",
+        "other": "{count} narrower codes"
+      },
+      "files": [
+        "lib/ai.ts",
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "{count} narrower codes were",
+      "forms": {
+        "one": "{count} narrower code was",
+        "other": "{count} narrower codes were"
+      },
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{count} new units",
       "forms": {
         "one": "{count} new unit",
@@ -3219,10 +3302,11 @@
       },
       "files": [
         "components/CodebookEditor.tsx",
+        "components/RelatedWords.tsx",
         "components/ThemesView.tsx",
         "components/ai/Packet.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx",
-        "components/autocode/RelatedWords.tsx",
         "components/explore/Portrait.tsx",
         "lib/ai.ts",
         "lib/autocode.ts",
@@ -3256,6 +3340,19 @@
       },
       "files": [
         "components/text/TopicsTab.tsx"
+      ]
+    },
+    {
+      "id": "{count} passages no proposal takes; they stay with {code}",
+      "forms": {
+        "one": "{count} passage no proposal takes; it stays with {code}",
+        "other": "{count} passages no proposal takes; they stay with {code}"
+      },
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -3462,7 +3559,8 @@
       "files": [
         "components/DataTools.tsx",
         "components/GridView.tsx",
-        "components/ImportPage.tsx"
+        "components/ImportPage.tsx",
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -3762,6 +3860,7 @@
         "other": "{count} things the check refused"
       },
       "files": [
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -3783,6 +3882,16 @@
       },
       "files": [
         "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{count} ticked passages no longer had the code, so they were left.",
+      "forms": {
+        "one": "{count} ticked passage no longer had the code, so it was left.",
+        "other": "{count} ticked passages no longer had the code, so they were left."
+      },
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -3869,6 +3978,16 @@
       ]
     },
     {
+      "id": "{count} values cannot go where they would land:",
+      "forms": {
+        "one": "{count} value cannot go where it would land:",
+        "other": "{count} values cannot go where they would land:"
+      },
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "{count} values lie",
       "forms": {
         "one": "{count} value lies",
@@ -3933,6 +4052,16 @@
       },
       "files": [
         "lib/merge.ts"
+      ]
+    },
+    {
+      "id": "{count} values would change.",
+      "forms": {
+        "one": "{count} value would change.",
+        "other": "{count} values would change."
+      },
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -4025,13 +4154,23 @@
       ]
     },
     {
+      "id": "{count} words are offered. Press one to see where it is used.",
+      "forms": {
+        "one": "{count} word is offered. Press one to see where it is used.",
+        "other": "{count} words are offered. Press one to see where it is used."
+      },
+      "files": [
+        "components/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "{count} words are offered. Tick the ones to add.",
       "forms": {
         "one": "{count} word is offered. Tick the ones to add.",
         "other": "{count} words are offered. Tick the ones to add."
       },
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -4424,6 +4563,35 @@
       ]
     },
     {
+      "id": "{groups} kept, {refused} refused",
+      "blanks": [
+        "groups",
+        "refused"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "{groups} kept. Nothing in the codebook was changed: each is made only when you choose it below.",
+      "blanks": [
+        "groups"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{groups} proposed from {passages}",
+      "blanks": [
+        "groups",
+        "passages"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{hi} or less",
       "blanks": [
         "hi"
@@ -4462,6 +4630,16 @@
       ],
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "{item} is ticked for two narrower codes; a passage moves to one",
+      "blanks": [
+        "item"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:497"
       ]
     },
     {
@@ -5686,6 +5864,18 @@
       ]
     },
     {
+      "id": "{name} has {count} passages that may be sent, and a split needs at least {MIN_SPLIT_PASSAGES}; a code with so few is better read than split",
+      "blanks": [
+        "name",
+        "count",
+        "MIN_SPLIT_PASSAGES"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:219"
+      ]
+    },
+    {
       "id": "{name} has a mean of {m} (SD = {sd}) across {n}. The middle half of the cases lie between {q1} and {q3}.",
       "blanks": [
         "name",
@@ -5772,6 +5962,16 @@
       ]
     },
     {
+      "id": "{name} is a theme, which groups codes rather than passages; split one of its codes instead",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:209"
+      ]
+    },
+    {
       "id": "{name} is already at the top level.",
       "blanks": [
         "name"
@@ -5814,6 +6014,16 @@
       ],
       "files": [
         "components/team/ImportCodings.tsx"
+      ]
+    },
+    {
+      "id": "{name} is marked not to be sent to an AI, so it cannot go in a packet",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:212"
       ]
     },
     {
@@ -5929,6 +6139,16 @@
       ],
       "files": [
         "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{name} was already made from this proposal",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:474"
       ]
     },
     {
@@ -6447,6 +6667,15 @@
       ]
     },
     {
+      "id": "{passages} of one code sent to be split; no answer pasted yet",
+      "blanks": [
+        "passages"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{passages} passages read: {positive} positive, {negative} negative, {mixed} mixed, {neutral} neutral.",
       "blanks": [
         "passages",
@@ -6477,7 +6706,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1404"
+        "prismqda-api/src/lib.rs:1410"
       ]
     },
     {
@@ -6673,6 +6902,16 @@
       ]
     },
     {
+      "id": "{problems} of the pasted values cannot be saved where they would go, so nothing was saved; leave them out or correct them first",
+      "blanks": [
+        "problems"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/variables.rs:488"
+      ]
+    },
+    {
       "id": "{ranges_skipped} range{value} of missing values could not be written as separate codes, so {value2} not carried: those values are kept as they are.",
       "blanks": [
         "ranges_skipped",
@@ -6760,7 +6999,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2806",
+        "prismqda-api/src/lib.rs:2834",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -6814,6 +7053,16 @@
       ],
       "files": [
         "components/StatCharts.tsx"
+      ]
+    },
+    {
+      "id": "{rows} by {columns}.",
+      "blanks": [
+        "rows",
+        "columns"
+      ],
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -7086,7 +7335,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2929"
+        "prismqda-api/src/lib.rs:2957"
       ]
     },
     {
@@ -7096,7 +7345,7 @@
         "passages"
       ],
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -9109,7 +9358,7 @@
       "id": "a name for the project history is one to sixty characters, on one line",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1312"
+        "prismqda-api/src/lib.rs:1318"
       ]
     },
     {
@@ -9125,6 +9374,23 @@
       ],
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "a narrower code cannot have the name of the code it splits, {code_name}",
+      "blanks": [
+        "code_name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:484"
+      ]
+    },
+    {
+      "id": "a narrower code needs a name",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:481"
       ]
     },
     {
@@ -9336,6 +9602,17 @@
       ]
     },
     {
+      "id": "a paste can hold at most {MAX_PASTE} cells, and this one has {count}; paste it in parts",
+      "blanks": [
+        "MAX_PASTE",
+        "count"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/variables.rs:437"
+      ]
+    },
+    {
       "id": "a PDF belongs to source {value} which is not in the batch",
       "blanks": [
         "value"
@@ -9396,7 +9673,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2778"
+        "prismqda-api/src/lib.rs:2806"
       ]
     },
     {
@@ -9745,7 +10022,7 @@
       "id": "a rule must give true or false for each case, like age >= 18 or site == \"North\", and this formula gives other values",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:685"
+        "prismqda-engine/src/variables.rs:816"
       ]
     },
     {
@@ -9833,14 +10110,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2771"
+        "prismqda-api/src/lib.rs:2799"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2849"
+        "prismqda-api/src/lib.rs:2877"
       ]
     },
     {
@@ -10072,7 +10349,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:296"
+        "prismqda-engine/src/variables.rs:337"
       ]
     },
     {
@@ -10094,7 +10371,7 @@
       "id": "a variable needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:279"
+        "prismqda-engine/src/variables.rs:320"
       ]
     },
     {
@@ -10122,7 +10399,7 @@
       "id": "a variable's name can be up to 100 characters, with no backtick or line break in it",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:282"
+        "prismqda-engine/src/variables.rs:323"
       ]
     },
     {
@@ -10166,9 +10443,9 @@
       ]
     },
     {
-      "id": "A word is offered because the documents use it near the same words as the word you search for. That is often a word of like meaning, and sometimes its opposite or a word of the same kind. Nothing is added until you tick it.",
+      "id": "A word is offered because the documents use it near the same words as the word you search for. That is often a word of like meaning, and sometimes its opposite or a word of the same kind.",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -10489,7 +10766,7 @@
         "other": "Add {count} words to the search"
       },
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -10508,7 +10785,7 @@
         "term"
       ],
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -10518,7 +10795,7 @@
         "term"
       ],
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -10733,6 +11010,7 @@
         "components/ai/Compare.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -10992,7 +11270,7 @@
         "query"
       ],
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -11199,7 +11477,7 @@
       "id": "adding a unit",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:255"
+        "prismqda-engine/src/undo.rs:307"
       ]
     },
     {
@@ -11362,6 +11640,12 @@
       ]
     },
     {
+      "id": "AI Assistant: Split a code.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
       "id": "AI Assistant: Summarize a code.",
       "files": [
         "state/actions.ts"
@@ -11374,6 +11658,7 @@
         "prismqda-engine/src/ai.rs:430",
         "prismqda-engine/src/ai_codebook.rs:290",
         "prismqda-engine/src/ai_review.rs:266",
+        "prismqda-engine/src/ai_split.rs:201",
         "prismqda-engine/src/ai_summary.rs:244",
         "prismqda-engine/src/theme_ai.rs:141"
       ]
@@ -11720,6 +12005,15 @@
       ]
     },
     {
+      "id": "Already moved to {codes}.",
+      "blanks": [
+        "codes"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Also coded with",
       "files": [
         "lib/explore.ts"
@@ -11977,7 +12271,7 @@
       "id": "anchor examples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1768"
+        "prismqda-api/src/lib.rs:1774"
       ]
     },
     {
@@ -12009,7 +12303,8 @@
         "count"
       ],
       "files": [
-        "components/LanguageDialogs.tsx"
+        "components/LanguageDialogs.tsx",
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -12707,6 +13002,15 @@
       ]
     },
     {
+      "id": "Back to {word}",
+      "blanks": [
+        "word"
+      ],
+      "files": [
+        "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
       "id": "Back to the coding workspace",
       "files": [
         "components/AiView.tsx",
@@ -12967,7 +13271,7 @@
         "words"
       ],
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -13166,6 +13470,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -13218,6 +13523,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -13240,6 +13546,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -13287,6 +13594,16 @@
       "forms": {
         "one": "Built an AI prompt packet that asks for a summary of {count} passage of a code",
         "other": "Built an AI prompt packet that asks for a summary of {count} passages of a code"
+      },
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Built an AI prompt packet that asks to split a code of {count} passages",
+      "forms": {
+        "one": "Built an AI prompt packet that asks to split a code of {count} passage",
+        "other": "Built an AI prompt packet that asks to split a code of {count} passages"
       },
       "files": [
         "lib/eventWording.ts"
@@ -13505,6 +13822,7 @@
         "components/PassageLinks.tsx",
         "components/PassphraseDialog.tsx",
         "components/PassphraseFields.tsx",
+        "components/PasteCells.tsx",
         "components/ProjectDialogs.tsx",
         "components/QdcImportDialog.tsx",
         "components/QdpxImportDialog.tsx",
@@ -13586,7 +13904,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2559"
+        "prismqda-api/src/lib.rs:2587"
       ]
     },
     {
@@ -13597,10 +13915,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2155",
-        "prismqda-api/src/lib.rs:2159",
-        "prismqda-api/src/lib.rs:2166",
-        "prismqda-api/src/lib.rs:2170"
+        "prismqda-api/src/lib.rs:2178",
+        "prismqda-api/src/lib.rs:2182",
+        "prismqda-api/src/lib.rs:2189",
+        "prismqda-api/src/lib.rs:2193"
       ]
     },
     {
@@ -13611,7 +13929,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2813"
+        "prismqda-api/src/lib.rs:2841"
       ]
     },
     {
@@ -13633,7 +13951,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2953"
+        "prismqda-api/src/lib.rs:2981"
       ]
     },
     {
@@ -13644,7 +13962,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2950"
+        "prismqda-api/src/lib.rs:2978"
       ]
     },
     {
@@ -13675,6 +13993,7 @@
         "components/ImportPage.tsx",
         "components/JointDisplays.tsx",
         "components/MixedMethodsView.tsx",
+        "components/PasteCells.tsx",
         "components/RetrievedPane.tsx",
         "components/Ribbon.tsx",
         "components/VariableDialogs.tsx",
@@ -14008,6 +14327,18 @@
       "id": "Category",
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "Cells copied from a spreadsheet",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
+      "id": "Cells copied from a spreadsheet can be pasted with Ctrl+V on the cell where the block should start; what would change is shown before it is saved.",
+      "files": [
+        "components/VariablesView.tsx"
       ]
     },
     {
@@ -14441,6 +14772,7 @@
         "components/ThemeAi.tsx",
         "components/ai/Codebook.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -14489,6 +14821,12 @@
       ]
     },
     {
+      "id": "Check what would change",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "Checked against the coded passages and against the data as a whole.",
       "files": [
         "components/ThemesView.tsx"
@@ -14521,6 +14859,7 @@
     {
       "id": "Checking…",
       "files": [
+        "components/PasteCells.tsx",
         "components/ThemeAi.tsx",
         "components/UpdatesCard.tsx",
         "components/ai/shared.tsx"
@@ -14653,6 +14992,7 @@
     {
       "id": "Choose a code…",
       "files": [
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx",
         "components/autocode/CodeSelect.tsx",
         "components/autocode/Setup.tsx"
@@ -14842,7 +15182,7 @@
       "id": "choose at least one code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:449"
+        "prismqda-engine/src/variables.rs:580"
       ]
     },
     {
@@ -14945,6 +15285,13 @@
       ]
     },
     {
+      "id": "choose at least one narrower code to make",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:462"
+      ]
+    },
+    {
       "id": "choose at least one section for the report",
       "engine": true,
       "files": [
@@ -14981,7 +15328,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/datatable.rs:283",
-        "prismqda-engine/src/variables.rs:544"
+        "prismqda-engine/src/variables.rs:675"
       ]
     },
     {
@@ -15123,6 +15470,18 @@
       "id": "Choose the code to merge into.",
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "Choose the code to split",
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
+      "id": "Choose the code to split.",
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -15426,7 +15785,7 @@
     {
       "id": "Choose where to look first.",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -15807,6 +16166,7 @@
         "components/Ribbon.tsx",
         "components/StartScreen.tsx",
         "components/TeamView.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx",
         "components/autocode/Queue.tsx",
         "components/explore/CompareCases.tsx",
@@ -17307,6 +17667,12 @@
       ]
     },
     {
+      "id": "Copy the model’s whole reply, whatever words surround the list. A narrower code without a name of its own or without passages of the packet is refused, and so is a passage it gives that another narrower code already took.",
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Copy the model’s whole reply, whatever words surround the list. A quotation that is not found word for word in the passage it names is refused, and so is a point left with no quotation.",
       "files": [
         "components/ai/Summary.tsx"
@@ -17498,7 +17864,7 @@
       "id": "counterexamples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1776"
+        "prismqda-api/src/lib.rs:1782"
       ]
     },
     {
@@ -17974,6 +18340,12 @@
       "id": "definition",
       "files": [
         "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Definition",
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -19255,7 +19627,7 @@
     {
       "id": "Each word goes beside the word it was offered for, joined with OR, so the rest of the search keeps its meaning.",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -19380,7 +19752,7 @@
       "id": "editing a source's text",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:250"
+        "prismqda-engine/src/undo.rs:302"
       ]
     },
     {
@@ -20841,6 +21213,12 @@
       ]
     },
     {
+      "id": "For a code that has grown too broad. The packet holds the code, what the codebook says about it, and the passages coded with it. A model is asked for two to five narrower codes, each with a name, a definition and the passages that belong to it. Nothing is made on its word: you read each one, change its name and definition as you see fit, tick the passages to move, and make it under the code. The passages you leave keep the code.",
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "For a person who works in a text editor or a translation program.",
       "files": [
         "components/LanguageDialogs.tsx"
@@ -21132,6 +21510,17 @@
       ],
       "files": [
         "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "From {count} coded {code}, built {when}.",
+      "blanks": [
+        "count",
+        "code",
+        "when"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -22555,14 +22944,14 @@
       "id": "importing a source",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:249"
+        "prismqda-engine/src/undo.rs:301"
       ]
     },
     {
       "id": "importing cases",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:254"
+        "prismqda-engine/src/undo.rs:306"
       ]
     },
     {
@@ -23289,7 +23678,7 @@
       "id": "keep between 1 and 50 backups",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1297"
+        "prismqda-api/src/lib.rs:1303"
       ]
     },
     {
@@ -23720,6 +24109,16 @@
       ]
     },
     {
+      "id": "Leave those out and save the other {count} values",
+      "forms": {
+        "one": "Leave those out and save the other {count} value",
+        "other": "Leave those out and save the other {count} values"
+      },
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "Leaving out {item} would raise alpha to {alpha}.",
       "blanks": [
         "item",
@@ -24110,7 +24509,7 @@
       "id": "linking a revised file to a document",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:251"
+        "prismqda-engine/src/undo.rs:303"
       ]
     },
     {
@@ -24271,6 +24670,12 @@
       ]
     },
     {
+      "id": "Loading the proposed codes…",
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Loading the queue…",
       "files": [
         "components/autocode/Queue.tsx"
@@ -24412,6 +24817,26 @@
       ]
     },
     {
+      "id": "Look up {word}, another form of {term}",
+      "blanks": [
+        "word",
+        "term"
+      ],
+      "files": [
+        "components/RelatedWords.tsx"
+      ]
+    },
+    {
+      "id": "Look up {word}, used like {term}",
+      "blanks": [
+        "word",
+        "term"
+      ],
+      "files": [
+        "components/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "Looked again at a coding a model had judged, and kept it",
       "files": [
         "lib/eventWording.ts"
@@ -24543,8 +24968,8 @@
       "files": [
         "components/MediaPlayer.tsx",
         "components/PrivacyView.tsx",
+        "components/RelatedWords.tsx",
         "components/TextAnalyticsView.tsx",
-        "components/autocode/RelatedWords.tsx",
         "components/team/Coach.tsx",
         "components/team/Merge.tsx"
       ]
@@ -24609,6 +25034,17 @@
       ]
     },
     {
+      "id": "Made {name} under {code} and moved {codings} to it. Undo takes it back.",
+      "blanks": [
+        "name",
+        "code",
+        "codings"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Made {things}.",
       "blanks": [
         "things"
@@ -24636,6 +25072,16 @@
       "id": "Made a set of codes",
       "files": [
         "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Made as {name} under {code}.",
+      "blanks": [
+        "name",
+        "code"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -24733,6 +25179,15 @@
       ]
     },
     {
+      "id": "Made under {code}.",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Made with PrismQDA on {date}.",
       "blanks": [
         "date"
@@ -24778,6 +25233,19 @@
       ],
       "files": [
         "components/VariablesView.tsx"
+      ]
+    },
+    {
+      "id": "Make {name} and move {count} passages",
+      "forms": {
+        "one": "Make {name} and move {count} passage",
+        "other": "Make {name} and move {count} passages"
+      },
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -24984,7 +25452,7 @@
       "id": "making suggestions",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:256"
+        "prismqda-engine/src/undo.rs:308"
       ]
     },
     {
@@ -25002,6 +25470,7 @@
     {
       "id": "Making…",
       "files": [
+        "components/ai/Split.tsx",
         "components/team/Class.tsx",
         "components/team/Packets.tsx"
       ]
@@ -25614,7 +26083,7 @@
       "id": "merging codes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:252"
+        "prismqda-engine/src/undo.rs:304"
       ]
     },
     {
@@ -25924,6 +26393,16 @@
       ],
       "files": [
         "components/MixedMethodsView.tsx"
+      ]
+    },
+    {
+      "id": "Move {item}: {what}",
+      "blanks": [
+        "item",
+        "what"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -26317,6 +26796,7 @@
         "components/ThemesView.tsx",
         "components/VariableDialogs.tsx",
         "components/VariablesView.tsx",
+        "components/ai/Split.tsx",
         "lib/deid.ts"
       ]
     },
@@ -26424,6 +26904,48 @@
       ],
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Narrower code {number} ({code}), passage {passage}: {why}.",
+      "blanks": [
+        "number",
+        "code",
+        "passage",
+        "why"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Narrower code {number} ({code}): {why}.",
+      "blanks": [
+        "number",
+        "code",
+        "why"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Narrower code {number}: {why}.",
+      "blanks": [
+        "number",
+        "why"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Narrower codes for {code}",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -26807,8 +27329,8 @@
         "prismqda-engine/src/explore.rs:446",
         "prismqda-engine/src/explore/joint.rs:46",
         "prismqda-engine/src/statistics.rs:210",
-        "prismqda-engine/src/variables.rs:238",
-        "prismqda-engine/src/variables.rs:392"
+        "prismqda-engine/src/variables.rs:279",
+        "prismqda-engine/src/variables.rs:523"
       ]
     },
     {
@@ -26821,7 +27343,8 @@
         "prismqda-engine/src/datatable.rs:240",
         "prismqda-engine/src/datatable.rs:393",
         "prismqda-engine/src/integration.rs:344",
-        "prismqda-engine/src/mixed.rs:96"
+        "prismqda-engine/src/mixed.rs:96",
+        "prismqda-engine/src/variables.rs:453"
       ]
     },
     {
@@ -27125,6 +27648,15 @@
       ]
     },
     {
+      "id": "No longer coded with {code}.",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "No longer in the review queue",
       "files": [
         "lib/ai.ts"
@@ -27180,6 +27712,18 @@
       "id": "No moved recording was found there.",
       "files": [
         "components/MediaPlayer.tsx"
+      ]
+    },
+    {
+      "id": "No narrower code of this answer passed the check.",
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
+      "id": "No narrower code was kept: none had a name of its own and passages of the packet.",
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -27299,7 +27843,7 @@
       "id": "no project is open; create or open one first",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1175"
+        "prismqda-api/src/lib.rs:1181"
       ]
     },
     {
@@ -27318,7 +27862,7 @@
     {
       "id": "No related word was found.",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -27582,6 +28126,16 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/mixed.rs:209"
+      ]
+    },
+    {
+      "id": "none of the ticked passages has {name} any more, so nothing was split",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:568"
       ]
     },
     {
@@ -28028,6 +28582,12 @@
       ]
     },
     {
+      "id": "Nothing is added until you tick it.",
+      "files": [
+        "components/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "Nothing is chosen now.",
       "files": [
         "components/ImageView.tsx"
@@ -28125,6 +28685,12 @@
       ]
     },
     {
+      "id": "Nothing to save",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "Nothing to save: every change is written as you make it.",
       "files": [
         "state/actions.ts"
@@ -28134,6 +28700,12 @@
       "id": "Nothing to undo.",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Nothing was changed: every pasted value was already there.",
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -28194,6 +28766,12 @@
       ],
       "files": [
         "components/TitleBar.tsx"
+      ]
+    },
+    {
+      "id": "Now",
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -28707,6 +29285,7 @@
     {
       "id": "Only my own codings",
       "files": [
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -29017,6 +29596,7 @@
       ],
       "files": [
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -29123,6 +29703,7 @@
         "components/MemosPanel.tsx",
         "components/ai/Compare.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx",
         "components/autocode/Queue.tsx",
         "components/autocode/Setup.tsx",
@@ -29193,6 +29774,12 @@
       "id": "Open it",
       "files": [
         "components/MixedDesign.tsx"
+      ]
+    },
+    {
+      "id": "Open it in the codebook",
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -29643,7 +30230,7 @@
     {
       "id": "Other forms the search does not find",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -29662,6 +30249,12 @@
       "id": "Other variables to show",
       "files": [
         "components/JointDisplays.tsx"
+      ]
+    },
+    {
+      "id": "Otherwise the passages every coder coded with it are sent, each passage once, and every coder’s coding of a ticked passage moves.",
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -29795,6 +30388,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Compare.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -29817,6 +30411,7 @@
       "files": [
         "components/ai/Codebook.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -30184,6 +30779,12 @@
       ]
     },
     {
+      "id": "Passages to move to it",
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Passages whose words are most like the passages you have already coded with a code, for you to read and tick.",
       "files": [
         "components/autocode/Setup.tsx"
@@ -30221,11 +30822,28 @@
       ]
     },
     {
+      "id": "Paste cells",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
+      "id": "Paste cells from {case}, {variable}…",
+      "blanks": [
+        "case",
+        "variable"
+      ],
+      "files": [
+        "components/VariablesView.tsx"
+      ]
+    },
+    {
       "id": "Paste the answer",
       "files": [
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -30247,6 +30865,22 @@
       "id": "Paste the names from your roster.",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "Pasted",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
+      "id": "Pasted {count} values. Undo takes them all back.",
+      "forms": {
+        "one": "Pasted {count} value. Undo takes it back.",
+        "other": "Pasted {count} values. Undo takes them all back."
+      },
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -30290,6 +30924,21 @@
     },
     {
       "id": "Pasted an answer to an AI prompt packet",
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Pasted narrower codes for a split from {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Pasted narrower codes for a split from a model",
       "files": [
         "lib/eventWording.ts"
       ]
@@ -30765,6 +31414,12 @@
       ]
     },
     {
+      "id": "Press a word to see where it is used; the search goes back with one press.",
+      "files": [
+        "components/RelatedWords.tsx"
+      ]
+    },
+    {
       "id": "Press Delete to close this document.",
       "files": [
         "components/Reader.tsx"
@@ -31127,6 +31782,15 @@
       ]
     },
     {
+      "id": "Proposed by {model}",
+      "blanks": [
+        "model"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
+      ]
+    },
+    {
       "id": "Protecting a project",
       "files": [
         "components/SettingsView.tsx"
@@ -31450,7 +32114,7 @@
       "id": "query.update: to change what the query asks, give the draft and the spec together",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1587"
+        "prismqda-api/src/lib.rs:1593"
       ]
     },
     {
@@ -32804,7 +33468,7 @@
       "id": "replacing names for good",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:257"
+        "prismqda-engine/src/undo.rs:309"
       ]
     },
     {
@@ -33626,6 +34290,16 @@
       ]
     },
     {
+      "id": "Save {count} values",
+      "forms": {
+        "one": "Save {count} value",
+        "other": "Save {count} values"
+      },
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "Save {span} as a sound file",
       "blanks": [
         "span"
@@ -34340,21 +35014,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2173"
+        "prismqda-api/src/lib.rs:2196"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2141"
+        "prismqda-api/src/lib.rs:2164"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2912"
+        "prismqda-api/src/lib.rs:2940"
       ]
     },
     {
@@ -34421,9 +35095,10 @@
       "id": "say which model gave the answer (for example the chatbot's name and version); it is kept with the run",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:607",
+        "prismqda-engine/src/ai.rs:610",
         "prismqda-engine/src/ai_codebook.rs:400",
         "prismqda-engine/src/ai_review.rs:368",
+        "prismqda-engine/src/ai_split.rs:284",
         "prismqda-engine/src/ai_summary.rs:337",
         "prismqda-engine/src/theme_ai.rs:198"
       ]
@@ -34652,6 +35327,12 @@
     },
     {
       "id": "See the findings",
+      "files": [
+        "components/ai/Log.tsx"
+      ]
+    },
+    {
+      "id": "See the narrower codes",
       "files": [
         "components/ai/Log.tsx"
       ]
@@ -35973,6 +36654,18 @@
       ]
     },
     {
+      "id": "Split a code",
+      "files": [
+        "components/AiView.tsx"
+      ]
+    },
+    {
+      "id": "Split into narrower codes with a model…",
+      "files": [
+        "components/CodebookPane.tsx"
+      ]
+    },
+    {
       "id": "Split into units by",
       "files": [
         "components/ReadingChoices.tsx"
@@ -36026,7 +36719,7 @@
       "id": "splitting a code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:253"
+        "prismqda-engine/src/undo.rs:305"
       ]
     },
     {
@@ -36435,7 +37128,7 @@
     {
       "id": "Suggest related words",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -37276,6 +37969,12 @@
       ]
     },
     {
+      "id": "The answer held no narrower codes.",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "The answer held no points.",
       "files": [
         "lib/ai.ts"
@@ -37374,6 +38073,30 @@
       ]
     },
     {
+      "id": "The block goes in from {case}, {variable}, across and down, in the order the cases are shown. Nothing is saved until you press Save, and Undo takes the whole paste back.",
+      "blanks": [
+        "case",
+        "variable"
+      ],
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
+      "id": "The block is {rows} by {columns}, and from {case}, {variable} there is room for {roomRows} by {roomColumns}. Nothing was pasted. Start from a cell nearer the top or the left, or add the cases or variables first.",
+      "blanks": [
+        "rows",
+        "columns",
+        "case",
+        "variable",
+        "roomRows",
+        "roomColumns"
+      ],
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "the bootstrap needs between 100 and 100,000 resamples",
       "engine": true,
       "files": [
@@ -37440,7 +38163,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2672"
+        "prismqda-api/src/lib.rs:2700"
       ]
     },
     {
@@ -37525,7 +38248,7 @@
       "id": "the case you added already has sources, memos, or attribute values in it, so it cannot be removed by undo",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:702"
+        "prismqda-engine/src/undo.rs:754"
       ]
     },
     {
@@ -37658,14 +38381,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2484"
+        "prismqda-api/src/lib.rs:2512"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2482"
+        "prismqda-api/src/lib.rs:2510"
       ]
     },
     {
@@ -37734,6 +38457,17 @@
       ]
     },
     {
+      "id": "the code {code_name} is {code_status}, so it is not split",
+      "blanks": [
+        "code_name",
+        "code_status"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:459"
+      ]
+    },
+    {
       "id": "the code {code_name} is {status}, so nothing can be found for it",
       "blanks": [
         "code_name",
@@ -37782,6 +38516,17 @@
       "engine": true,
       "files": [
         "prismqda-api/src/autocode.rs:113"
+      ]
+    },
+    {
+      "id": "the code {name} is {status}, so it is not split",
+      "blanks": [
+        "name",
+        "status"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:206"
       ]
     },
     {
@@ -37844,7 +38589,7 @@
       "id": "the code you added is already in use (it has codings or sub-codes), so it cannot be removed by undo",
       "engine": true,
       "files": [
-        "prismqda-engine/src/undo.rs:391"
+        "prismqda-engine/src/undo.rs:443"
       ]
     },
     {
@@ -38516,7 +39261,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2466"
+        "prismqda-api/src/lib.rs:2494"
       ]
     },
     {
@@ -38848,6 +39593,12 @@
       ]
     },
     {
+      "id": "The first row is the names of the variables, so it was left out.",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "The first values of {name}",
       "blanks": [
         "name"
@@ -38878,7 +39629,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2933",
+        "prismqda-api/src/lib.rs:2961",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -38908,7 +39659,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2892"
+        "prismqda-api/src/lib.rs:2920"
       ]
     },
     {
@@ -38918,7 +39669,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:426"
+        "prismqda-engine/src/variables.rs:557"
       ]
     },
     {
@@ -38928,7 +39679,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:420"
+        "prismqda-engine/src/variables.rs:551"
       ]
     },
     {
@@ -39171,8 +39922,8 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:285",
-        "prismqda-engine/src/variables.rs:405"
+        "prismqda-engine/src/variables.rs:326",
+        "prismqda-engine/src/variables.rs:536"
       ]
     },
     {
@@ -39359,7 +40110,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2134"
+        "prismqda-api/src/lib.rs:2157"
       ]
     },
     {
@@ -39723,6 +40474,15 @@
       "id": "The name of the case",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "The name or definition of {code} has changed since the packet was built.",
+      "blanks": [
+        "code"
+      ],
+      "files": [
+        "components/ai/Split.tsx"
       ]
     },
     {
@@ -40209,6 +40969,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -40324,6 +41085,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -40477,6 +41239,16 @@
       ]
     },
     {
+      "id": "the paste gives '{variable}' for one case twice",
+      "blanks": [
+        "variable"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/variables.rs:458"
+      ]
+    },
+    {
       "id": "The path of PrismQDA.exe is shown here in the installed program; use the full path of the program you installed.",
       "files": [
         "components/AssistantCard.tsx"
@@ -40522,7 +41294,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1402"
+        "prismqda-api/src/lib.rs:1408"
       ]
     },
     {
@@ -40532,7 +41304,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1400"
+        "prismqda-api/src/lib.rs:1406"
       ]
     },
     {
@@ -40565,14 +41337,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2460"
+        "prismqda-api/src/lib.rs:2488"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2458"
+        "prismqda-api/src/lib.rs:2486"
       ]
     },
     {
@@ -40792,10 +41564,20 @@
       ]
     },
     {
+      "id": "the proposal {key} is chosen twice",
+      "blanks": [
+        "key"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:477"
+      ]
+    },
+    {
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2894",
+        "prismqda-api/src/lib.rs:2922",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -40983,7 +41765,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2693"
+        "prismqda-api/src/lib.rs:2721"
       ]
     },
     {
@@ -41085,7 +41867,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:459"
+        "prismqda-engine/src/variables.rs:590"
       ]
     },
     {
@@ -41261,7 +42043,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2434"
+        "prismqda-api/src/lib.rs:2462"
       ]
     },
     {
@@ -41279,6 +42061,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/search.rs:307"
+      ]
+    },
+    {
+      "id": "The search has changed since these were offered. Press Suggest related words again.",
+      "files": [
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -42397,12 +43185,6 @@
       ]
     },
     {
-      "id": "The words to find have changed since these were offered. Press Suggest related words again.",
-      "files": [
-        "components/autocode/RelatedWords.tsx"
-      ]
-    },
-    {
       "id": "The words were read, but the pages of this PDF were not kept, so an area of a page cannot be coded: {why}.",
       "blanks": [
         "why"
@@ -42728,6 +43510,17 @@
       ]
     },
     {
+      "id": "there is already a code named '{name}' under {code_name}",
+      "blanks": [
+        "name",
+        "code_name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:509"
+      ]
+    },
+    {
       "id": "there is already a map named '{name}'",
       "blanks": [
         "name"
@@ -42774,7 +43567,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:626"
+        "prismqda-engine/src/variables.rs:757"
       ]
     },
     {
@@ -42784,7 +43577,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:289"
+        "prismqda-engine/src/variables.rs:330"
       ]
     },
     {
@@ -42856,7 +43649,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2538"
+        "prismqda-api/src/lib.rs:2566"
       ]
     },
     {
@@ -42927,6 +43720,16 @@
       ]
     },
     {
+      "id": "there is no passage {item} in this packet",
+      "blanks": [
+        "item"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:494"
+      ]
+    },
+    {
       "id": "there is no passage of {name} to send: none was found with these choices, or they are marked do not share or too long",
       "blanks": [
         "name"
@@ -42941,6 +43744,16 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/ai.rs:466"
+      ]
+    },
+    {
+      "id": "there is no proposed narrower code {key} in the answers to this packet",
+      "blanks": [
+        "key"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:471"
       ]
     },
     {
@@ -43047,6 +43860,19 @@
       "id": "There is nothing to merge.",
       "files": [
         "components/team/Merge.tsx"
+      ]
+    },
+    {
+      "id": "there is nothing to paste",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/variables.rs:434"
+      ]
+    },
+    {
+      "id": "There is nothing to paste. Copy some cells in the spreadsheet first.",
+      "files": [
+        "components/PasteCells.tsx"
       ]
     },
     {
@@ -43452,7 +44278,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2783"
+        "prismqda-api/src/lib.rs:2811"
       ]
     },
     {
@@ -43501,14 +44327,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2168"
+        "prismqda-api/src/lib.rs:2191"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2157"
+        "prismqda-api/src/lib.rs:2180"
       ]
     },
     {
@@ -43518,7 +44344,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2775"
+        "prismqda-api/src/lib.rs:2803"
       ]
     },
     {
@@ -43528,7 +44354,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2703"
+        "prismqda-api/src/lib.rs:2731"
       ]
     },
     {
@@ -43597,6 +44423,13 @@
       ]
     },
     {
+      "id": "this is not a packet that asked to split a code",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:269"
+      ]
+    },
+    {
       "id": "This is off so that you judge each suggestion on its own words. Models often make the same mistake, so their agreement is not evidence that a coding is right.",
       "files": [
         "components/ai/Compare.tsx"
@@ -43618,7 +44451,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2789"
+        "prismqda-api/src/lib.rs:2817"
       ]
     },
     {
@@ -43806,6 +44639,13 @@
       ]
     },
     {
+      "id": "this packet asked to split a code; paste its answer on the Split a code tab",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai.rs:605"
+      ]
+    },
+    {
       "id": "This packet has as many answers as it can take.",
       "files": [
         "components/ai/Compare.tsx"
@@ -43822,7 +44662,7 @@
       "id": "this packet has no coder",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:613"
+        "prismqda-engine/src/ai.rs:616"
       ]
     },
     {
@@ -44128,6 +44968,7 @@
         "components/ai/Codebook.tsx",
         "components/ai/Packet.tsx",
         "components/ai/Review.tsx",
+        "components/ai/Split.tsx",
         "components/ai/Summary.tsx"
       ]
     },
@@ -44256,7 +45097,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2685"
+        "prismqda-api/src/lib.rs:2713"
       ]
     },
     {
@@ -44475,6 +45316,16 @@
       ]
     },
     {
+      "id": "tick at least one passage to move to {name}, or leave it out",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:490"
+      ]
+    },
+    {
       "id": "Tick at least two groups to compare.",
       "files": [
         "components/StatisticsView.tsx"
@@ -44514,7 +45365,7 @@
     {
       "id": "Tick words to add them",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -45005,6 +45856,16 @@
       ]
     },
     {
+      "id": "two narrower codes are named '{name}'",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_split.rs:487"
+      ]
+    },
+    {
       "id": "Two rows for the same who and the same observation cannot be laid across; the table names the first such pair so you can correct it.",
       "files": [
         "components/DataTools.tsx"
@@ -45069,7 +45930,7 @@
     {
       "id": "Type a word to find first, then look for related words.",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -45180,14 +46041,14 @@
       "id": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1415"
+        "prismqda-api/src/lib.rs:1421"
       ]
     },
     {
       "id": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1383"
+        "prismqda-api/src/lib.rs:1389"
       ]
     },
     {
@@ -45251,7 +46112,7 @@
       "id": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1397"
+        "prismqda-api/src/lib.rs:1403"
       ]
     },
     {
@@ -46021,7 +46882,7 @@
     {
       "id": "Used in the same places, most alike first",
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {
@@ -46097,6 +46958,7 @@
     {
       "id": "Variable",
       "files": [
+        "components/PasteCells.tsx",
         "components/team/Merge.tsx",
         "lib/statistics.ts",
         "lib/statistics2.ts"
@@ -46872,6 +47734,12 @@
       ]
     },
     {
+      "id": "What would change",
+      "files": [
+        "components/PasteCells.tsx"
+      ]
+    },
+    {
       "id": "What you decide about how the two kinds of data fit together is kept in the project: the design of the study, your marks on the triangulation matrix, and a log of where and how you brought them together. They are in your own words; the program never writes them for you, and the words and numbers beside a topic are worked out again each time.",
       "files": [
         "components/MixedDesign.tsx"
@@ -47059,7 +47927,7 @@
       "id": "whether a case has a code, and how many excerpts carry it, are measures of one code; to put a set of codes in one variable, choose the code each case has most",
       "engine": true,
       "files": [
-        "prismqda-engine/src/variables.rs:452"
+        "prismqda-engine/src/variables.rs:583"
       ]
     },
     {
@@ -47478,7 +48346,7 @@
         "term"
       ],
       "files": [
-        "components/autocode/RelatedWords.tsx"
+        "components/RelatedWords.tsx"
       ]
     },
     {

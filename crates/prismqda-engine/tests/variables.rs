@@ -9,7 +9,7 @@
 
 use prismqda_engine::{
     AppliesTo, AttributeSpec, CaseMember, CellChange, ImportBatch, ImportedCase, ImportedSource, Level, NewProject, OpenOptions, Otherwise, Procedure, Project, RecodeRule, SourceType, StatOptions, StatRequest,
-    TransformKind, TransformSpec, UnitKind, VariableSpec,
+    PasteSpec, PastedCell, TransformKind, TransformSpec, UnitKind, VariableSpec,
 };
 use serde_json::Value;
 use tempfile::TempDir;
@@ -147,6 +147,64 @@ fn values_are_typed_in_cleared_and_checked_against_the_level_and_undo_puts_them_
     assert_eq!(column(&p, "Age")[0].as_deref(), Some("23"));
     p.undo().unwrap().unwrap();
     assert_eq!(&column(&p, "Score")[..3], &[Some("10".to_string()), Some("12".to_string()), Some("11".to_string())], "both values of that edit came back together");
+}
+
+fn cell(variable: &str, case_id: i64, value: &str) -> PastedCell {
+    PastedCell { variable: variable.to_string(), case_id, value: Some(value.to_string()) }
+}
+
+#[test]
+fn a_pasted_block_is_checked_before_it_is_saved_and_one_undo_takes_it_back() {
+    let (mut p, _dir) = world();
+    let ids: Vec<i64> = p.case_data().unwrap().cases.iter().map(|c| c.id).collect();
+    p.define_variable(&VariableSpec { value_labels: [("1".to_string(), "Female".to_string()), ("2".to_string(), "Male".to_string())].into(), ..spec("Sex", "nominal") }, None).unwrap();
+    let before = p.next_undo().unwrap();
+
+    // A block of two rows and three variables, one cell of it a label and one the value already there.
+    let block = vec![cell("Score", ids[0], "40"), cell("Site", ids[0], " N "), cell("Sex", ids[0], "female"), cell("Score", ids[1], ""), cell("Site", ids[1], "E"), cell("Sex", ids[1], "2")];
+    let check = p.paste_values(&PasteSpec { cells: block.clone(), apply: false }).unwrap();
+    assert_eq!((check.changed, check.problems, check.saved), (5, 0, false), "Site N is already N");
+    assert_eq!(check.cells[2].after.as_deref(), Some("1"), "a label is saved as its value");
+    assert_eq!(check.cells[2].from_label.as_deref(), Some("female"), "and the check says which label was pasted");
+    assert_eq!((check.cells[3].before.as_deref(), check.cells[3].after.as_deref()), (Some("12"), None), "an empty cell clears the value");
+    assert_eq!(column(&p, "Score")[0].as_deref(), Some("10"), "a check saves nothing");
+    assert_eq!(p.next_undo().unwrap(), before, "and logs nothing");
+
+    let saved = p.paste_values(&PasteSpec { cells: block, apply: true }).unwrap();
+    assert_eq!((saved.changed, saved.saved), (5, true));
+    assert_eq!((column(&p, "Score")[0].as_deref(), column(&p, "Score")[1].as_deref()), (Some("40"), None));
+    assert_eq!((column(&p, "Sex")[0].as_deref(), column(&p, "Site")[1].as_deref()), (Some("1"), Some("E")));
+    assert_eq!(p.next_undo().unwrap().as_deref(), Some("Took back 5 pasted values in 3 variables"));
+
+    // One Undo takes back the whole paste, in every variable it reached; the next one takes back the making of Sex.
+    assert_eq!(p.undo().unwrap().unwrap().what, "Took back 5 pasted values in 3 variables");
+    assert_eq!((column(&p, "Score")[0].as_deref(), column(&p, "Score")[1].as_deref()), (Some("10"), Some("12")));
+    assert_eq!((column(&p, "Sex")[0].as_deref(), column(&p, "Site")[1].as_deref()), (None, Some("S")));
+    assert_eq!(p.next_undo().unwrap(), before);
+}
+
+#[test]
+fn a_paste_with_a_value_a_variable_cannot_hold_is_refused_whole_and_names_each_cell() {
+    let (mut p, _dir) = world();
+    let ids: Vec<i64> = p.case_data().unwrap().cases.iter().map(|c| c.id).collect();
+    let before = p.next_undo().unwrap();
+    let block = vec![cell("Score", ids[0], "40"), cell("Score", ids[1], "high"), cell("Age", ids[1], "-99")];
+    let check = p.paste_values(&PasteSpec { cells: block.clone(), apply: false }).unwrap();
+    assert_eq!((check.changed, check.problems), (2, 1));
+    let why = check.cells[1].problem.clone().unwrap();
+    assert!(why.contains("takes a number") && why.contains("'high'"), "{why}");
+    assert!(check.cells[2].problem.is_none(), "a variable's own missing code is allowed");
+    let e = p.paste_values(&PasteSpec { cells: block, apply: true }).unwrap_err().to_string();
+    assert!(e.contains("1 of the pasted values cannot be saved") && e.contains("nothing was saved"), "{e}");
+    assert_eq!(column(&p, "Score")[0].as_deref(), Some("10"), "nothing was saved");
+
+    assert!(p.paste_values(&PasteSpec { cells: vec![], apply: false }).unwrap_err().to_string().contains("nothing to paste"));
+    assert!(p.paste_values(&PasteSpec { cells: vec![cell("Nothing", ids[0], "1")], apply: false }).unwrap_err().to_string().contains("no case variable is named 'Nothing'"));
+    assert!(p.paste_values(&PasteSpec { cells: vec![cell("Score", 99_999, "1")], apply: false }).is_err(), "no such case");
+    assert!(p.paste_values(&PasteSpec { cells: vec![cell("Score", ids[0], "1"), cell("Score", ids[0], "2")], apply: false }).unwrap_err().to_string().contains("twice"));
+    let same = p.paste_values(&PasteSpec { cells: vec![cell("Score", ids[0], "10")], apply: true }).unwrap();
+    assert_eq!((same.changed, same.saved), (0, true), "a paste that changes nothing is saved as nothing");
+    assert_eq!(p.next_undo().unwrap(), before, "and logs nothing");
 }
 
 #[test]

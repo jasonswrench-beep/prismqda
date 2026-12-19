@@ -187,4 +187,6 @@ test('a codebook packet and its answer are told in plain sentences', () => {
   assert.equal(gapLabel({ code_id: 1, code_name: 'Cost', problem: 'no_limits' }), 'Cost says nothing about when not to use it.');
   assert.equal(runLine({ ...run(5), task: 'check_codebook', passages: 14, suggested: 3, checker_rejected: 2 }), '3 findings about 14 codes, 2 refused by the check');
   assert.equal(runLine({ ...run(5), task: 'check_codebook', answered: false, passages: 14 }), '14 codes sent for a check of the codebook; no answer pasted yet');
+  assert.equal(runLine({ ...run(5), task: 'split_code', passages: 40, suggested: 3, checker_rejected: 1 }), '3 narrower codes proposed from 40 passages, 1 refused by the check');
+  assert.equal(runLine({ ...run(5), task: 'split_code', answered: false, passages: 1 }), '1 passage of one code sent to be split; no answer pasted yet');
 });

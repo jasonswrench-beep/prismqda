@@ -1,6 +1,6 @@
 # Five ideas for coding with a model's help, and for finding text, 2026-12-16
 
-What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, idea 7 is built and idea 6 is built in part.
+What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, ideas 7 and 8 are built and idea 6 is built in part.
 
 The rules that hold for all five:
 
@@ -29,7 +29,7 @@ A packet holds codings with their codes, the passage round each, and what the co
 
 ## 3. A check of the codebook (built)
 
-Built on 2026-12-18 as the *Check the codebook* tab (decision 214), as designed below, with two choices made in building: a code is named by a label (`C1`) or its unique name, and a finding that only repeats what rules found is refused. Not built yet: splitting a code that has grown too broad.
+Built on 2026-12-18 as the *Check the codebook* tab (decision 214), as designed below, with two choices made in building: a code is named by a label (`C1`) or its unique name, and a finding that only repeats what rules found is refused. Splitting a code that has grown too broad was built after it as the *Split a code* tab (decision 217). In place of a table of rows, each proposed narrower code is shown with its passages, each with a tick, and is made under the broad code by one press that one Undo takes back.
 
 **For:** finding codes whose definitions overlap, are too thin to apply, or do not say when *not* to use them, before a second coder finds out the hard way.
 
@@ -78,8 +78,8 @@ Added 2026-12-17, after the feature list was gone through a second time. In the 
 | | Idea | Needs a model | What it would be |
 | --- | --- | --- | --- |
 | 6 | Summaries of coded passages or search results | Yes, by packet | **Built for one code's passages** (decision 213, 2026-12-18): every quotation is checked word for word and opens at its place; a point with none found is refused. Not built yet: a summary of a search, and a comparison of groups by a variable. |
-| 7 | Related words in search | No | **Built** (decision 215, 2026-12-18) in Auto Code's *Words to find*: for each plain word, its other forms the search misses, then the words used near the same words (positive PMI over a window of five, cosine), each with its counts and the words both are near, added only when ticked. Not built yet: the same beside the search box (Ctrl+K) and in Keywords in context. |
-| 8 | Pasting a block of cells into the Data editor | No | Cells copied from a spreadsheet, shown before they are saved, refused where the variable cannot hold them, and one step to undo. |
+| 7 | Related words in search | No | **Built** (decision 215, 2026-12-18) in Auto Code's *Words to find*: for each plain word, its other forms the search misses, then the words used near the same words (positive PMI over a window of five, cosine), each with its counts and the words both are near, added only when ticked. Also beside the search box (Ctrl+K), where ticked words are added the same way, and in Keywords in context, where a word is pressed to look it up; both follow the working set. |
+| 8 | Pasting a block of cells into the Data editor | No | **Built** (decision 216, 2026-12-18): Ctrl+V on a cell, or a box to paste into; each change and each refused value is shown before anything is saved, a heading row is left out, a pasted label becomes its value, and one Undo takes the paste back. |
 | 9 | Codebooks suggested by several models | Yes, by packet | Each model proposes codes from the same passages, and the person chooses which to keep. Builds on idea 1. |
 | 10 | Whole-document coding | Yes, by packet | A model reads a full interview before it suggests codes. To settle first: a long document may not fit in one packet. |
 | 11 | Smaller items | No | Readability figures; a saved list of phrases to ignore (with idea 5); import of existing vocabularies (SKOS and Turtle files, also with idea 5). |

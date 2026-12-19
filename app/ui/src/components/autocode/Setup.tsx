@@ -15,7 +15,7 @@ import { Notice, plural } from '../common';
 import { CheckPicker, codeChoices, useNames } from '../explore/shared';
 import { CodeSelect } from './CodeSelect';
 import { Passage } from './Passage';
-import { RelatedWords } from './RelatedWords';
+import { RelatedWords } from '../RelatedWords';
 import { num, t, tn } from '../../i18n';
 
 const METHODS: { id: AutoMethod; label: string; help: string }[] = [

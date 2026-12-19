@@ -4,7 +4,9 @@
 //
 // It is applied to the arguments of a command on their way to the engine (here, one place), by command name, because each tool already
 // takes a document or case scope of its own. A request that has to see everything (the examples of a code, the evidence behind a number, the
-// passages a link can go to) is not narrowed: Retrieved Segments and the document portrait opt in with `workingSet: true`.
+// passages a link can go to) is not narrowed: Retrieved Segments and the document portrait opt in with `workingSet: true`, and so do the
+// related words offered beside a search that follows the set (Ctrl+K, Keywords in context), while those beside an Auto Code run look where
+// the run looks.
 
 import { t, tn } from '../i18n';
 
@@ -90,6 +92,7 @@ function specWithScope(spec: unknown, w: WorkingSet, emptyMeansAll: boolean): Ar
 export const FOLLOWED = [
   'segments.list',
   'search.run',
+  'search.related',
   'analytics.words',
   'analytics.kwic',
   'ai.packet',
@@ -118,13 +121,15 @@ export const FOLLOWED = [
 export function applyWorkingSet(cmd: string, args: unknown, w: WorkingSet, cases: readonly CaseDocs[] = []): unknown {
   if (typeof args !== 'object' || args === null) return args;
   const a: Args = { ...(args as Args) };
-  // `segments.list` is narrowed only for the pages that ask (Retrieved Segments, the document portrait); the marker never reaches the engine.
+  // `segments.list` and `search.related` are narrowed only for the pages that ask (Retrieved Segments, the document portrait, the related
+  // words beside a search that follows the set); the marker never reaches the engine.
+  const asks = cmd === 'segments.list' || cmd === 'search.related';
   let follow = true;
-  if (cmd === 'segments.list') {
+  if (asks) {
     follow = a.workingSet === true;
     delete a.workingSet;
   }
-  if (!narrows(w) || !follow) return cmd === 'segments.list' ? a : args;
+  if (!narrows(w) || !follow) return asks ? a : args;
   const docs = documentsOf(w, cases);
   switch (cmd) {
     case 'segments.list':
@@ -138,6 +143,7 @@ export function applyWorkingSet(cmd: string, args: unknown, w: WorkingSet, cases
       if (w.finalLayer === true && a.layer === undefined) a.layer = 'final';
       return a;
     case 'search.run':
+    case 'search.related':
     case 'ai.summary_packet':
     case 'sample.draw':
     case 'analytics.kwic':

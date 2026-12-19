@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent } from 'react';
+import type { ClipboardEvent, KeyboardEvent } from 'react';
 import { Button, Tab, TabList, TabPanel, Tabs } from 'react-aria-components';
 import { call, toApiError } from '../bridge';
 import { LEVEL_LABELS } from '../lib/importMapping';
+import { parseCells } from '../lib/paste';
 import { ROWS_PER_PAGE, cellShown, cellSpoken, derivedLine, transformKinds } from '../lib/variables';
 import { bumpData, goTo, undoLast } from '../state/actions';
 import { announce } from '../state/announce';
@@ -10,6 +11,7 @@ import { useApp } from '../state/app';
 import type { CaseData, SortKeySpec, TransformKindId, VariableDef } from '../types';
 import { Notice } from './common';
 import { MergeDialog, SortDialog, TablesDialog } from './DataTools';
+import { PasteCellsDialog, type PasteAt } from './PasteCells';
 import { DeleteVariableDialog, TransformDialog, VariableDialog } from './VariableDialogs';
 import { num, t, tn } from '../i18n';
 
@@ -176,6 +178,7 @@ function DataGrid({ data, readOnly, patch }: { data: CaseData; readOnly: boolean
   const [active, setActive] = useState({ r: 0, c: 0 });
   const [editing, setEditing] = useState<Editing | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [pasting, setPasting] = useState<PasteAt | null>(null);
   const table = useRef<HTMLTableElement>(null);
   const wantFocus = useRef(false);
   const committing = useRef(false);
@@ -241,6 +244,21 @@ function DataGrid({ data, readOnly, patch }: { data: CaseData; readOnly: boolean
     }
   };
 
+  /** Ctrl+V on a cell: one value is saved as if typed; a block is shown first, and saved as one step only when the person says so. */
+  const onPaste = (ev: ClipboardEvent<HTMLTableElement>) => {
+    if (editing) return;
+    const cell = (ev.target as HTMLElement).closest<HTMLElement>('[data-r]');
+    if (!cell) return;
+    ev.preventDefault();
+    if (readOnly) return announce(t('This project is read only, so values cannot be changed.'), 'assertive');
+    const r = Number(cell.dataset.r);
+    const c = Number(cell.dataset.c);
+    const text = ev.clipboardData.getData('text/plain');
+    const block = parseCells(text);
+    if (block.length === 1 && block[0].length === 1) return void commit({ r, c, draft: block[0][0] }, 'stay');
+    setPasting({ row: first + r, column: c, text });
+  };
+
   const onKeyDown = (ev: KeyboardEvent<HTMLTableElement>) => {
     if (editing) return;
     const cell = (ev.target as HTMLElement).closest<HTMLElement>('[data-r]');
@@ -291,8 +309,26 @@ function DataGrid({ data, readOnly, patch }: { data: CaseData; readOnly: boolean
     <div className="ve-data" data-testid="ve-data">
       {problem ? <Notice>{problem}</Notice> : null}
       <p id="ve-grid-help" className="help">
-        {t('Arrow keys move between cells. Press Enter or F2 to change a cell, or just start typing. Enter saves and moves down, Tab saves and moves right, Escape puts the old value back, and Delete clears the cell. Values in italics are counted as missing.')}
+        {t('Arrow keys move between cells. Press Enter or F2 to change a cell, or just start typing. Enter saves and moves down, Tab saves and moves right, Escape puts the old value back, and Delete clears the cell. Values in italics are counted as missing.')}{' '}
+        {t('Cells copied from a spreadsheet can be pasted with Ctrl+V on the cell where the block should start; what would change is shown before it is saved.')}
       </p>
+      <div className="actions">
+        <Button isDisabled={readOnly} onPress={() => setPasting({ row: first + active.r, column: active.c, text: null })} data-testid="ve-paste">
+          {t('Paste cells from {case}, {variable}…', { case: data.cases[first + active.r]?.name ?? '', variable: data.variables[active.c]?.name ?? '' })}
+        </Button>
+      </div>
+      {pasting ? (
+        <PasteCellsDialog
+          data={data}
+          at={pasting}
+          onClose={(saved) => {
+            setPasting(null);
+            wantFocus.current = true;
+            if (saved > 0) bumpData();
+            else setActive({ ...active });
+          }}
+        />
+      ) : null}
       <div className="table-wrap ve-scroll" tabIndex={-1}>
         <table
           ref={table}
@@ -303,6 +339,7 @@ function DataGrid({ data, readOnly, patch }: { data: CaseData; readOnly: boolean
           aria-rowcount={data.cases.length + 1}
           aria-colcount={colCount + 1}
           onKeyDown={onKeyDown}
+          onPaste={onPaste}
           data-testid="ve-grid"
         >
           <thead>

@@ -2,9 +2,16 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## Not released yet: pasting cells into the Data editor (2026-12-18, decision 216)
+
+- [ ] **In the installed program, copy a block from Excel (and from LibreOffice or Google Sheets) and press Ctrl+V on a cell.** The browser check sends the paste itself; does the real window hand the paste to a cell that is not being typed in? If nothing happens, *Paste cells from …* is the way in, and the cell needs fixing.
+- [ ] **Paste a column copied with its labels** (*Female*, *Male*) into a variable that has those labels. Is it plain in the list that each was saved as its value?
+
 ## Not released yet: related words in search (2026-12-18, decision 215)
 
 - [ ] **On a project you know,** search Auto Code for three words you have coded by hand and press *Suggest related words*. Which offered words would you add, and which make no sense? Does each word's *both near* list explain why it came up?
+- [ ] **In Keywords in context,** look up a word, press *Suggest related words*, and press two of the words offered, then *Back to* your word. Is it plain which word each table is for, and that the list is still for your first word?
+- [ ] **In Ctrl+K with a working set on,** suggest related words: are the counts those of the working set's documents, as the places listed are?
 - [ ] **On interviews rather than documents:** the only real test was a review of published documents. Are the lists as useful on spoken words, where people repeat themselves?
 
 ## Not released yet: a check of the codebook (2026-12-18, decision 214)
@@ -151,6 +158,7 @@ Nothing here was checked against a real model: the check suite types the "answer
 - [ ] **The methods sentence.** Read the statement on the AI use log after a few runs. Would you be willing to put it in a methods section as it stands, or what is missing for a reviewer or an ethics board?
 - [ ] **Review queue with AI suggestions.** Accept and reject some AI suggestions with the keyboard and a screen reader. Is it clear that a suggestion came from an AI, which model, and why it was suggested?
 - [ ] **Larger packets.** Build a packet of 200 passages and paste it into a chatbot. Say how large a packet you can really use before the chatbot loses track or the answer is cut off, so the default (40) can be set from experience.
+- [ ] **Splitting a broad code (decision 217).** Take a code with thirty or more real passages that you think covers too much, build a *Split a code* packet and paste a chatbot's reply. Are the proposed narrower codes ones you might have made? Make one with some passages unticked: is it clear which passages move and which keep the broad code, and does Undo put every coding back? Say whether a child of the broad code is the right place, or whether you would rather have it beside it.
 
 ## Linking a newer version of a document (alpha 17), to try with real files
 

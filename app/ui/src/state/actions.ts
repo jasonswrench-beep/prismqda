@@ -20,12 +20,12 @@ import { regionToCoding, sameShape } from '../lib/regions';
 import { notYetCoded, sameWordsWith } from '../lib/recode';
 import { clockText, orderedSpan, spanProblem, spanShort, spanWords } from '../lib/clips';
 import type { AreaShape, SpanShape } from '../types';
-import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, CodebookCheck, CodebookCheckArgs, CodebookOutcome, CodebookPacket, SummaryOutcome, SummaryPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
+import type { AiAnswerOutcome, AiPacket, ComparedRow, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryArgs, CodebookCheck, CodebookCheckArgs, CodebookOutcome, CodebookPacket, SummaryOutcome, SummaryPacket, SplitOutcome, SplitPacket, AutocodeArgs, ImportOptionsArgs, ReviseResult, AutocodeProposed, CodeEditArgs, CodeRow, CodingRow, DecisionOutcome, PacketArgs, ProjectInfo, ProposalRow, SourceRow } from '../types';
 import { emptySetup, type AutoSetup } from '../lib/autocode';
 import type { AiSetup } from '../lib/ai';
 import { defaultSplitTarget } from '../lib/split';
 import { announce } from './announce';
-import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiCodebookState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
+import { appStore, currentTarget, emptyAiState, emptyThemeAi, isBigSource, setSelectionProvider, type AiReviewState, type AiSummaryState, type AiCodebookState, type AiSplitState, type AiState, type AiTab, type AutoCodeTab, type CrosstabSetup, type ExploreTool, type MapState, type MatrixSetup, type PaneVisibility, type PendingReplace, type QueryState, type RibbonTabId, type SourceData, type ViewKind } from './app';
 import { emptyDraft } from '../lib/explore';
 import { EVERYTHING } from '../lib/workingSet';
 import { analysisDefaults, statsStore } from './statistics';
@@ -1134,7 +1134,7 @@ export async function swapSplit(): Promise<void> {
 /** Opens the AI page on its packet form or its log of runs. */
 export function goAi(tab: AiTab): void {
   appStore.set((s) => ({ workspace: 'ai', ai: { ...s.ai, tab } }));
-  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : tab === 'summary' ? t('AI Assistant: Summarize a code.') : tab === 'codebook' ? t('AI Assistant: Check the codebook.') : t('AI Assistant: Prompt packet.'));
+  announce(tab === 'log' ? t('AI Assistant: AI use log.') : tab === 'compare' ? t('AI Assistant: Compare answers.') : tab === 'review' ? t('AI Assistant: Check my coding.') : tab === 'summary' ? t('AI Assistant: Summarize a code.') : tab === 'codebook' ? t('AI Assistant: Check the codebook.') : tab === 'split' ? t('AI Assistant: Split a code.') : t('AI Assistant: Prompt packet.'));
 }
 
 /** Opens Check the codebook, for the whole codebook or (with `branch`) one code and the codes under it. */
@@ -1207,6 +1207,38 @@ export async function buildSummaryPacket(args: SummaryArgs): Promise<{ packet: S
 export async function sendSummaryAnswer(runId: number, model: string, answer: string, another: boolean): Promise<{ outcome: SummaryOutcome } | { problem: string }> {
   try {
     const outcome = await call('ai.summary_answer', { run_id: runId, model, answer, another });
+    bumpData();
+    return { outcome };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Opens Split a code with this code chosen. */
+export function splitWithModel(codeId: number): void {
+  setAiSplit({ codeId });
+  goAi('split');
+}
+
+export function setAiSplit(patch: Partial<AiSplitState>): void {
+  appStore.set((s) => ({ ai: { ...s.ai, split: { ...s.ai.split, ...patch } } }));
+}
+
+/** Builds a packet that asks a model to split one code into narrower ones (text only: nothing is sent anywhere). */
+export async function buildSplitPacket(args: { code_id: number; coder_id?: number }): Promise<{ packet: SplitPacket } | { problem: string }> {
+  try {
+    const packet = await call('ai.split_packet', args);
+    bumpData();
+    return { packet };
+  } catch (e) {
+    return { problem: toApiError(e).message };
+  }
+}
+
+/** Checks the narrower codes pasted back for a split packet. Nothing in the codebook changes. */
+export async function sendSplitAnswer(runId: number, model: string, answer: string, another: boolean): Promise<{ outcome: SplitOutcome } | { problem: string }> {
+  try {
+    const outcome = await call('ai.split_answer', { run_id: runId, model, answer, another });
     bumpData();
     return { outcome };
   } catch (e) {

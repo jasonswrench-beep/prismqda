@@ -169,6 +169,90 @@ export async function runDataEditor(ctx, api) {
     await input.waitFor({ state: 'detached' });
   });
 
+  // Pasting a block copied from a spreadsheet (idea 8): placed from the cell, checked, shown, and saved as one step.
+  const pasteOn = async (locator, txt) => {
+    await locator.click();
+    await page.evaluate((t) => {
+      const dt = new DataTransfer();
+      dt.setData('text/plain', t);
+      document.activeElement.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+    }, txt);
+  };
+  const rightOf = async (variable) => {
+    const d = await data();
+    return d.variables[d.variables.findIndex((v) => v.name === variable) + 1]?.name;
+  };
+
+  await S('a block pasted on a cell is shown before it is saved, a value that cannot go in is named, and one Undo takes the paste back', async () => {
+    const next = await rightOf('Ed score');
+    h.check(typeof next === 'string', `the variable to the right of Ed score is ${next}`);
+    const before = { s3: await valueOf('E3', 'Ed score'), n3: await valueOf('E3', next), s4: await valueOf('E4', 'Ed score'), n4: await valueOf('E4', next) };
+    const lastEvent = (await rpc('events.list', { limit: 1 }))[0]?.id ?? 0;
+    await pasteOn(await cell('E3', 'Ed score'), '40\t60\r\n41\tunknown\r\n');
+    const dlg = page.getByTestId('ve-paste-dialog');
+    await dlg.waitFor();
+    await page.getByTestId('ve-paste-summary').waitFor();
+    const said = await text(page.getByTestId('ve-paste-summary'));
+    h.check(/^2 rows by 2 columns\. 3 values would change\. 1 cannot be saved\./.test(said), `what the block is and does: ${said}`);
+    const refused = await text(dlg.locator('.notice-warning'));
+    h.check(/E4, /.test(refused) && /'unknown'/.test(refused), `the value that cannot go in is named with its case: ${refused}`);
+    h.equal(await page.getByTestId('ve-paste-table').locator('tbody tr').count(), 3, 'each change is listed');
+    h.equal(await page.getByTestId('ve-paste-save').count(), 0, 'it cannot be saved whole');
+    h.equal(await valueOf('E3', 'Ed score'), before.s3, 'nothing is saved yet');
+    await axe('the Data editor, a paste checked');
+    await page.screenshot({ path: `${ctx.shots}/dataeditor-paste.png` });
+    await page.getByTestId('ve-paste-save-rest').click();
+    await dlg.waitFor({ state: 'detached' });
+    await page.waitForFunction(() => /40/.test(document.querySelector('[data-testid=ve-grid] tbody')?.textContent ?? ''), null, { timeout: 5000 });
+    h.equal([await valueOf('E3', 'Ed score'), await valueOf('E3', next), await valueOf('E4', 'Ed score'), await valueOf('E4', next)].join(' '), ['40', '60', '41', before.n4].join(' '), 'the rest is saved, and the refused cell is left as it was');
+    const added = (await rpc('events.list', { limit: 10 })).filter((e) => e.id > lastEvent);
+    h.equal(added.length, 2, `one entry in the history for each variable: ${added.map((e) => e.action).join(', ')}`);
+    h.check(await page.evaluate(() => !!document.activeElement?.closest('[data-testid=ve-grid]')), 'the keyboard is back on the grid');
+    await page.getByTestId('ve-undo').click();
+    await page.waitForTimeout(400);
+    h.equal([await valueOf('E3', 'Ed score'), await valueOf('E3', next), await valueOf('E4', 'Ed score')].join(' '), [before.s3, before.n3, before.s4].join(' '), 'one Undo takes the whole paste back');
+  });
+
+  await S('cells can be pasted into a box too, a heading row is left out, a block too big is refused, and one value is saved as if typed', async () => {
+    const lastEvent = (await rpc('events.list', { limit: 1 }))[0]?.id ?? 0;
+    await (await cell('E5', 'Ed group')).click();
+    const right = await rightOf('Ed group');
+    await page.getByTestId('ve-paste').click();
+    const dlg = page.getByTestId('ve-paste-dialog');
+    await dlg.waitFor();
+    h.check(/from E5, Ed group/.test(await text(dlg)), 'the box says where the block goes');
+    await page.getByTestId('ve-paste-text').fill(`Ed group\t${right}\nC\t`);
+    await axe('the Data editor, the box to paste into');
+    await page.getByTestId('ve-paste-check').click();
+    await page.getByTestId('ve-paste-summary').waitFor();
+    h.check(/names of the variables, so it was left out/.test(await text(page.getByTestId('ve-paste-summary'))), 'the heading row is left out, and the page says so');
+    await page.getByTestId('ve-paste-save').click();
+    await dlg.waitFor({ state: 'detached' });
+    await page.waitForTimeout(300);
+    h.equal(await valueOf('E5', 'Ed group'), 'C', 'the value is saved');
+    h.equal(await valueOf('E5', right), null, 'and an empty cell clears the value beside it');
+    await page.getByTestId('ve-undo').click();
+    await page.waitForTimeout(400);
+    h.equal(await valueOf('E5', 'Ed group'), 'B', 'Undo puts it back');
+
+    await pasteOn(await cell('E8', 'Ed group'), 'X\nY\n');
+    await dlg.waitFor();
+    const refusal = await text(dlg.locator('[role=alert].notice'));
+    h.check(/2 rows by 1 column/.test(refusal) && /room for 1 row by/.test(refusal) && /Nothing was pasted/.test(refusal), `a block too big is refused in words: ${refusal}`);
+    await page.getByTestId('ve-paste-cancel').click();
+    await dlg.waitFor({ state: 'detached' });
+
+    await pasteOn(await cell('E2', 'Ed score'), '14\r\n');
+    await page.waitForTimeout(400);
+    h.equal(await page.getByTestId('ve-paste-dialog').count(), 0, 'one value opens no box');
+    h.equal(await valueOf('E2', 'Ed score'), '14', 'it is saved as if typed');
+    await page.getByTestId('ve-undo').click();
+    await page.waitForTimeout(400);
+    h.equal(await valueOf('E2', 'Ed score'), '12', 'and Undo takes it back');
+    const left = (await rpc('events.list', { limit: 20 })).filter((e) => e.id > lastEvent && e.action !== 'undo');
+    h.check(left.every((e) => e.action === 'variable.apply'), 'nothing else was logged');
+  });
+
   await S('the variable view lists each variable, and one can be changed: value labels show their words and missing values are marked without color', async () => {
     await toVariables();
     const rows = page.getByTestId('ve-variable');

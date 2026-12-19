@@ -96,7 +96,7 @@
   gap: 0.2rem;
   padding-inline-start: 0.6rem;
   margin-inline-start: 0.3rem;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-icon-button,
 .bk-account {
@@ -168,7 +168,7 @@
   height: 1px;
   border: 0;
   margin: 0.4rem 0;
-  background: var(--line);
+  background: var(--bk-card-line, var(--border-soft));
 }
 .bk-notices {
   max-height: 22rem;
@@ -183,7 +183,7 @@
   display: flex;
   flex-direction: column;
   padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-notice-list li.problem span:first-child {
   color: var(--danger);
@@ -263,7 +263,7 @@
   flex-direction: column;
   align-items: stretch;
   padding: 0 0.6rem;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-group:first-child {
   border-inline-start: 0;
@@ -410,7 +410,7 @@
 }
 .bk-status .status-facts li + li {
   padding-inline-start: 1.2rem;
-  border-inline-start: 1px solid var(--line);
+  border-inline-start: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-status-message {
   flex: 1;
@@ -519,7 +519,7 @@
   gap: 0.55rem;
   flex: none;
   padding: 0.6rem 0.75rem 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-pane-head h2 {
   margin: 0;
@@ -621,7 +621,7 @@
   flex: none;
   padding: 0.4rem 0.6rem 0;
   background: color-mix(in srgb, var(--panel) 55%, var(--bk-page) 45%);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-doc-tabs {
   display: flex;
@@ -642,7 +642,7 @@
 }
 .bk-doc-tab.current {
   background: var(--panel);
-  border-color: var(--line);
+  border-color: var(--bk-card-line, var(--border-soft));
   margin-bottom: -1px;
   padding-bottom: 1px;
 }
@@ -709,7 +709,7 @@
   gap: 0.9rem;
   flex: none;
   padding: 0.85rem 1rem 0.7rem 1.05rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-doc-icon {
   flex: none;
@@ -792,7 +792,7 @@
   gap: 0.4rem 0.7rem;
   flex: none;
   padding: 0.5rem 0.8rem 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-results-head h2 {
   margin: 0;
@@ -905,7 +905,7 @@
   text-align: start;
   font-weight: 600;
   background: var(--panel);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
   white-space: nowrap;
   outline: none;
 }
@@ -922,7 +922,7 @@
 }
 .bk-table td {
   padding: 0.35rem 0.5rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1040,7 +1040,7 @@
 .bk-quote {
   margin: 0.5rem 0 0.8rem;
   padding: 0.7rem 0.9rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-inline-start: 4px solid var(--seg-color, var(--line-strong));
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel) 70%, var(--bg) 30%);
@@ -1073,7 +1073,7 @@
 .bk-section {
   margin: 0;
   padding: 0.7rem 0 0.55rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-section-head {
   display: flex;
@@ -1101,7 +1101,7 @@
 .bk-options {
   margin-top: 0.6rem;
   padding: 0.7rem 0.2rem 0.2rem;
-  border-top: 1px dashed var(--line);
+  border-top: 1px dashed var(--bk-card-line, var(--border-soft));
 }
 .bk-details-body .code-chip {
   border: 0;
@@ -1231,7 +1231,7 @@
   flex: none;
   margin: 0;
   padding: 0.3rem 1rem 0.4rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
   max-height: none;
 }
 .bk-here > summary {
@@ -1273,7 +1273,7 @@
   padding: 0.25rem 1rem;
   font-size: 0.86rem;
   color: var(--muted);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 
 /* ---- the transcript: speaker labels in a column, thin markers at the edge ---- */
@@ -1484,7 +1484,7 @@
   display: flex;
   align-items: center;
   gap: 0.3rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-recent-row:last-child {
   border-bottom: 0;
@@ -1596,7 +1596,7 @@
 .bk-details {
   margin: 0.4rem 0 0.8rem;
   padding-top: 0.7rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-details-toggle {
   display: inline-flex;
@@ -1627,7 +1627,7 @@
   gap: 1rem;
   margin-top: 0.8rem;
   padding-top: 0.8rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-wide-modal {
   max-width: 44rem;
@@ -1635,7 +1635,7 @@
 }
 .bk-samples .react-aria-Radio {
   padding: 0.5rem 0.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
 }
 .bk-samples .react-aria-Radio[data-selected] {
@@ -1928,7 +1928,7 @@
 }
 .bk-set-group {
   padding: 0.9rem 0 0.5rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-set-group:first-of-type {
   border-top: 0;
@@ -1975,7 +1975,7 @@
   gap: 0.6rem;
   margin-top: 1rem;
   padding-top: 0.9rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-field-error {
   margin-top: 0.3rem;
@@ -2264,7 +2264,7 @@
   color: var(--accent);
 }
 .bk-grid {
-  stroke: var(--line);
+  stroke: var(--bk-card-line, var(--border-soft));
   stroke-width: 1;
 }
 .bk-axis {
@@ -2432,7 +2432,7 @@
   flex-wrap: wrap;
   gap: 0 0.2rem;
   padding: 0 0.7rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-editor-panel {
   padding: 0.9rem 1.2rem 1.1rem;
@@ -2447,7 +2447,7 @@
 .bk-properties {
   margin: 0.4rem 0 0.8rem;
   padding: 0.6rem 0.9rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
 }
 .bk-properties legend {
@@ -2471,7 +2471,7 @@
 .bk-example-list li,
 .bk-version-list li {
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-usage-table {
   width: 100%;
@@ -2481,7 +2481,7 @@
 .bk-usage-table td {
   padding: 0.4rem 0.6rem;
   text-align: start;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-usage-table td:nth-child(2) {
   font-variant-numeric: tabular-nums;
@@ -2662,7 +2662,7 @@
   margin: 0.2rem 0 0.8rem;
   padding: 0.6rem 0.8rem;
   background: var(--panel-2);
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
   white-space: pre-wrap;
   font: inherit;
@@ -2694,7 +2694,7 @@
   align-items: center;
   gap: 0.8rem;
   padding: 0.5rem 0.9rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
   color: var(--muted);
 }
 
@@ -2705,7 +2705,7 @@
 .bk-rating-setup {
   margin-top: 0.6rem;
   padding: 0.6rem 0.8rem;
-  border-inline-start: 3px solid var(--line);
+  border-inline-start: 3px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-scale-ends-fields {
   display: grid;
@@ -2733,7 +2733,7 @@
   gap: 0.6rem 1.2rem;
   padding: 0.7rem 0.9rem;
   margin-bottom: 0.9rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -2809,7 +2809,7 @@
 .ex-matrix th,
 .ex-matrix td {
   padding: 0.35rem 0.7rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
   text-align: start;
 }
 .ex-matrix thead th {
@@ -2873,7 +2873,7 @@
 .ex-evidence {
   margin-top: 1rem;
   padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -2913,7 +2913,7 @@
 }
 .ex-group {
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -2946,7 +2946,7 @@
   align-items: flex-end;
   gap: 0.5rem 1rem;
   padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
   background: var(--panel);
 }
@@ -2962,7 +2962,7 @@
 }
 .ex-readback {
   padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-left: 4px solid var(--accent);
   border-radius: 10px;
   background: var(--panel);
@@ -2978,7 +2978,7 @@
 }
 .ex-query-list li {
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .ex-query-list li.stale {
   opacity: 0.55;
@@ -3055,7 +3055,7 @@
 .ac-card {
   margin: 0 0 0.9rem;
   padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -3149,7 +3149,7 @@
 }
 .ac-examples li {
   padding: 0.55rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 /* Find more like this: the passages in order, each with its number beside the box that ticks it. */
 .ac-like-list .ac-like-rank {
@@ -3212,6 +3212,14 @@
 .ac-related-word {
   font-weight: 600;
 }
+/* In Ctrl+K the box scrolls as a whole, and the button that adds the ticked words stays at its foot while the words are read. */
+.palette-related .ac-related-found > .actions {
+  position: sticky;
+  bottom: -0.8rem;
+  margin-bottom: -0.8rem;
+  padding: 0.5rem 0 0.8rem;
+  background: var(--panel);
+}
 .ac-passage {
   margin: 0.3rem 0;
   line-height: 1.6;
@@ -3264,7 +3272,7 @@ p.ac-passage .ac-match {
   width: 100%;
   text-align: start;
   padding: 0.5rem 0.7rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
   background: var(--panel);
   color: var(--fg);
@@ -3288,7 +3296,7 @@ p.ac-passage .ac-match {
 .ac-result {
   margin: 0.6rem 0;
   padding: 0.6rem 0.9rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-inline-start: 4px solid var(--accent);
   border-radius: 8px;
   background: var(--panel);
@@ -3303,7 +3311,7 @@ p.ac-passage .ac-match {
   gap: 0.5rem 0.8rem;
   margin: 0.6rem 0;
   padding: 0.5rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
   background: var(--panel);
 }
@@ -3315,7 +3323,7 @@ p.ac-passage .ac-match {
 .ac-row {
   padding: 0.7rem 0.9rem;
   margin-bottom: 0.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -3391,7 +3399,7 @@ button.primary[data-pressed] {
 .ex-saved {
   margin: 0 0 1rem;
   padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -3414,7 +3422,7 @@ button.primary[data-pressed] {
 }
 .ex-saved-list li {
   padding: 0.6rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .ex-saved-list li.current {
   background: var(--select-bg);
@@ -3430,7 +3438,7 @@ button.primary[data-pressed] {
 .ex-compare {
   margin-top: 0.8rem;
   padding: 0.6rem 0.9rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-inline-start: 4px solid var(--accent);
   border-radius: 8px;
 }
@@ -3445,7 +3453,7 @@ button.primary[data-pressed] {
 /* ---- Explore: the concept map ---- */
 .cm-canvas {
   margin: 0 0 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
   overflow: auto;
@@ -3519,7 +3527,7 @@ button.primary[data-pressed] {
 }
 .cm-side {
   padding: 0.8rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: var(--panel);
 }
@@ -3648,7 +3656,7 @@ button.primary[data-pressed] {
 .ai-table th,
 .ai-table td {
   padding: 0.35rem 0.7rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
   text-align: start;
 }
 .ai-table td {
@@ -3690,6 +3698,35 @@ button.primary[data-pressed] {
 }
 .ai-gaps {
   margin: 0.6rem 0;
+}
+/* A narrower code proposed for a split, with the passages that would move to it. */
+.ai-split-proposal {
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
+  padding-top: 0.8rem;
+  margin-top: 0.8rem;
+}
+.ai-split-proposal fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+.ai-split-passages {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 22rem;
+  overflow-y: auto;
+}
+.ai-split-passages > li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+.ai-split-passages > li + li {
+  margin-top: 0.5rem;
+}
+.ai-split-passages blockquote {
+  margin: 0 0 0.15rem;
 }
 .ai-gap-list,
 .ai-findings,
@@ -3751,7 +3788,7 @@ button.primary[data-pressed] {
   gap: 0.4rem;
   flex: none;
   padding: 0.4rem 0.6rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-split-head select {
   flex: 1;
@@ -3780,7 +3817,7 @@ button.primary[data-pressed] {
 .bk-media {
   flex: none;
   padding: 0.35rem 1rem 0.45rem 1.05rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .bk-media-line {
   margin: 0 0 0.2rem;
@@ -3847,7 +3884,7 @@ audio.bk-media-element {
   gap: 0.2rem 0.7rem;
   flex: none;
   padding: 0.3rem 0.8rem;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .img-group {
   display: flex;
@@ -4212,7 +4249,7 @@ audio.bk-media-element {
 }
 .stats-var-list li {
   padding: 0.35rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .stats-var-name {
   display: block;
@@ -4227,7 +4264,7 @@ audio.bk-media-element {
 .stats-fieldset {
   margin: 0 0 0.9rem;
   padding: 0.5rem 0.7rem 0.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
 }
 .stats-fieldset legend {
@@ -4284,7 +4321,7 @@ audio.bk-media-element {
 .stats-page-tools {
   margin-top: 0.8rem;
   padding-top: 0.6rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .stats-page-tools textarea,
 .stats-note-card textarea {
@@ -4343,7 +4380,7 @@ table.apa caption {
   display: inline-block;
   min-width: 4.2rem;
   padding: 0 0.4rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 999px;
   font-size: 0.8rem;
   font-weight: 600;
@@ -4804,7 +4841,7 @@ svg [tabindex]:focus-visible {
 .clip-timeline {
   position: relative;
   min-height: 1.6rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 6px;
   background: var(--panel-2);
   cursor: pointer;
@@ -4866,7 +4903,7 @@ svg [tabindex]:focus-visible {
   align-items: center;
   gap: 0.3rem 0.8rem;
   padding: 0.25rem 0.5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
 }
 .clip-row.selected {
@@ -4917,7 +4954,7 @@ svg [tabindex]:focus-visible {
   flex: none;
   width: 2.8rem;
   height: 2.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 6px;
   background: var(--panel-2);
 }
@@ -4934,7 +4971,7 @@ svg [tabindex]:focus-visible {
 .bk-wave {
   position: relative;
   height: 5rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 6px;
   background: var(--panel-2);
   cursor: pointer;
@@ -4961,7 +4998,7 @@ svg [tabindex]:focus-visible {
   gap: 0.4rem;
   margin: 0 0 0.6rem;
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
 }
 .bk-playlist .help,
@@ -5048,7 +5085,7 @@ svg [tabindex]:focus-visible {
 .class-hard-text {
   margin: 0.2rem 0;
   padding: 0.4rem 0.8rem;
-  border-inline-start: 3px solid var(--line);
+  border-inline-start: 3px solid var(--bk-card-line, var(--border-soft));
   background: var(--panel-2);
   overflow-wrap: anywhere;
 }
@@ -5109,7 +5146,7 @@ svg [tabindex]:focus-visible {
   gap: 0.6rem 1rem;
   margin: 0.4rem 1rem;
   padding: 0.4rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-inline-start: 4px solid var(--accent);
   border-radius: 8px;
   background: var(--panel-2);
@@ -5132,7 +5169,7 @@ svg [tabindex]:focus-visible {
 }
 .bk-translation-list > li {
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
   background: color-mix(in srgb, var(--panel) 70%, var(--bg) 30%);
 }
@@ -5143,7 +5180,7 @@ svg [tabindex]:focus-visible {
 .bk-translation-report {
   margin: 0.8rem 0;
   padding: 0.6rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 10px;
 }
 .bk-translation-report ul {
@@ -5288,7 +5325,7 @@ svg [tabindex]:focus-visible {
 .ve-preview {
   margin: 0.4rem 0 0.9rem;
   padding: 0.5rem 0.8rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: 8px;
 }
 .ve-problem {
@@ -5466,7 +5503,7 @@ svg [tabindex]:focus-visible {
 .privacy-form {
   margin-top: 1rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .privacy-form h4,
 .privacy-page h4 {
@@ -5486,7 +5523,7 @@ svg [tabindex]:focus-visible {
 .privacy-key {
   margin-top: 1rem;
   padding-top: 0.75rem;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .privacy-notes {
   margin: 0.25rem 0 0.75rem 1.25rem;
@@ -5503,7 +5540,7 @@ svg [tabindex]:focus-visible {
   display: grid;
   gap: 0.15rem;
   padding: 0.4rem 0;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--bk-card-line, var(--border-soft));
 }
 .privacy-before,
 .privacy-after {
@@ -5527,7 +5564,7 @@ svg [tabindex]:focus-visible {
 .enc-form {
   margin: 0.75rem 0;
   padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   border-radius: var(--bk-radius, 6px);
 }
 .enc-fields {
@@ -5572,7 +5609,7 @@ svg [tabindex]:focus-visible {
 }
 .cc-table th,
 .cc-table td {
-  border: 1px solid var(--line);
+  border: 1px solid var(--bk-card-line, var(--border-soft));
   padding: 0.5rem 0.7rem;
   text-align: start;
   vertical-align: top;
@@ -5589,4 +5626,20 @@ svg [tabindex]:focus-visible {
 }
 .cm-view {
   align-items: center;
+}
+/* Pasting a block of cells into the data view: the box is wide enough for the table of what would change, which scrolls on its own. */
+.ve-paste-modal {
+  width: min(48rem, calc(100vw - 1.5rem));
+}
+.ve-paste-text {
+  width: 100%;
+  font-family: ui-monospace, monospace;
+}
+.ve-paste-wrap {
+  max-height: 45vh;
+  overflow: auto;
+}
+.ve-paste-problems {
+  margin: 0.3rem 0;
+  padding-inline-start: 1.2rem;
 }

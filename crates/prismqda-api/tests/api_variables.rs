@@ -89,3 +89,30 @@ fn the_refusals_come_back_as_plain_errors_with_a_code() {
     let used = ok(&mut a, "stats.run", json!({ "procedure": "describe", "variables": ["attr:score"], "options": { "filter": "group == \"A\"" } }));
     assert_eq!(used["n_used"], 3, "an analysis can be limited by a rule");
 }
+
+#[test]
+fn a_block_of_cells_is_checked_then_pasted_as_one_step_and_one_undo_takes_it_back() {
+    let dir = TempDir::new().unwrap();
+    let mut a = setup(&dir);
+    let cases = ok(&mut a, "data.get", json!({}))["cases"].as_array().unwrap().clone();
+    let (id0, id1) = (cases[0]["id"].as_i64().unwrap(), cases[1]["id"].as_i64().unwrap());
+    let cells = json!([
+        { "variable": "score", "case_id": id0, "value": "40" }, { "variable": "group", "case_id": id0, "value": "C" },
+        { "variable": "score", "case_id": id1, "value": "many" }, { "variable": "group", "case_id": id1, "value": null },
+    ]);
+    let check = ok(&mut a, "variable.paste", json!({ "cells": cells }));
+    assert_eq!((check["changed"].as_u64(), check["problems"].as_u64(), check["saved"].as_bool()), (Some(3), Some(1), Some(false)));
+    assert!(check["cells"][2]["problem"].as_str().unwrap().contains("takes a number"), "{check}");
+    let refused = err(&mut a, "variable.paste", json!({ "cells": cells, "apply": true }));
+    assert_eq!(refused.code, "invalid");
+    assert!(refused.message.contains("nothing was saved"), "{}", refused.message);
+
+    let good = json!([cells[0], cells[1], cells[3]]);
+    let saved = ok(&mut a, "variable.paste", json!({ "cells": good, "apply": true }));
+    assert_eq!((saved["changed"].as_u64(), saved["saved"].as_bool()), (Some(3), Some(true)));
+    let undone = ok(&mut a, "undo", json!({}));
+    assert!(undone.to_string().contains("Took back 3 pasted values in 2 variables"), "{undone}");
+    let d = ok(&mut a, "data.get", json!({}));
+    let col = |name: &str| d["variables"].as_array().unwrap().iter().position(|v| v["name"] == name).unwrap();
+    assert_eq!((d["values"][0][col("score")].as_str(), d["values"][0][col("group")].as_str(), d["values"][1][col("group")].as_str()), (Some("10"), Some("A"), Some("A")), "every variable of the paste is back");
+}

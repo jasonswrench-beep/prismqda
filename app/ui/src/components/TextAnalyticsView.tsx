@@ -9,6 +9,7 @@ import { appStore, useApp } from '../state/app';
 import type { WorkingSet } from '../lib/workingSet';
 import type { WordContexts, WordFrequencies } from '../types';
 import { Notice } from './common';
+import { RelatedWords } from './RelatedWords';
 import { StaleSet } from './WorkingSet';
 import { Tick } from './Tick';
 import { LeaveOutWords } from './text/LeaveOutWords';
@@ -224,6 +225,8 @@ const CONTEXTS = 200;
 function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) {
   const cases = useApp((s) => s.cases);
   const [query, setQuery] = useState('');
+  // While a related word is looked up, the word the person searched for, so the related words stay offered and the search can go back.
+  const [from, setFrom] = useState<string | null>(null);
   const [caseId, setCaseId] = useState('');
   const [around, setAround] = useState('6');
   const [codable, setCodable] = useState(false);
@@ -254,6 +257,7 @@ function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) 
   useEffect(() => {
     if (lookup) {
       setQuery(lookup.word);
+      setFrom(null);
       void search(lookup.word);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -263,7 +267,14 @@ function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) 
     <section className="ac-card" aria-labelledby="h-text-context" data-testid="text-context">
       <h3 id="h-text-context" className="bk-h3">{t('Keywords in context')}</h3>
       {error ? <Notice>{error}</Notice> : null}
-      <TextField value={query} onChange={setQuery} className="field">
+      <TextField
+        value={query}
+        onChange={(v) => {
+          setQuery(v);
+          setFrom(null);
+        }}
+        className="field"
+      >
         <Label>{t('A word, or the words of a phrase')}</Label>
         <Input data-testid="text-query" />
         <Text slot="description">{t('A * stands for any letters and a ? for one: meeting* also finds meetings.')}</Text>
@@ -286,7 +297,30 @@ function ContextTab({ lookup }: { lookup: { word: string; n: number } | null }) 
       <Tick isSelected={codable} onChange={setCodable} testId="kwic-codable">{t('Look only in the passages that can be coded')}</Tick>
       <div className="actions">
         <Button className="primary" onPress={() => void search()} isDisabled={busy} data-testid="text-search">{busy ? t('Looking…') : t('Find it')}</Button>
+        {from !== null ? (
+          <Button
+            onPress={() => {
+              setQuery(from);
+              setFrom(null);
+              void search(from);
+            }}
+            isDisabled={busy}
+            data-testid="kwic-back"
+          >
+            {t('Back to {word}', { word: from })}
+          </Button>
+        ) : null}
       </div>
+      <RelatedWords
+        query={from ?? query}
+        place={caseId ? { case_id: Number(caseId) } : {}}
+        followSet
+        onLook={(word) => {
+          setFrom((f) => f ?? query.trim());
+          setQuery(word);
+          void search(word);
+        }}
+      />
       {result ? (
         <div data-testid="kwic-result">
           <StaleSet since={ranSet} what="results" />

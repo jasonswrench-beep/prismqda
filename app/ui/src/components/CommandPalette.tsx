@@ -6,6 +6,7 @@ import { appStore, useApp } from '../state/app';
 import { COMMANDS, GROUP_LABELS, commandMatches, runCommand } from '../state/commands';
 import type { SearchHit } from '../types';
 import { Icon } from './Icon';
+import { RelatedWords } from './RelatedWords';
 import { plural } from './common';
 import { describeWorkingSet } from '../lib/workingSet';
 import { currentWorkingSet } from '../state/workingSet';
@@ -152,6 +153,20 @@ export function CommandPalette({ mode }: { mode?: 'commands' | 'search' }) {
           <p className="palette-summary" role="status">
             {summary}
           </p>
+          {typed.length >= 2 ? (
+            <div className="palette-related">
+              <RelatedWords
+                query={typed}
+                place={{}}
+                followSet
+                headingLevel={3}
+                onAdd={(next) => {
+                  setQ(next);
+                  setLimit(FIRST_HITS);
+                }}
+              />
+            </div>
+          ) : null}
           {hits.length > 0 && result?.truncated ? (
             <div className="actions palette-more">
               <Button onPress={() => setLimit((n) => n + MORE_HITS)} data-testid="palette-more">{t('Show {count} more places', { count: num(Math.min(MORE_HITS, result.total - hits.length)) })}</Button>

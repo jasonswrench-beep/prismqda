@@ -14,6 +14,7 @@ mod ai_compare;
 mod ai_review;
 mod ai_summary;
 mod ai_codebook;
+mod ai_split;
 mod autocode;
 mod calendar;
 mod case_table;
@@ -123,6 +124,7 @@ pub use regions::{clock, clock_pair, overlaps, NewRegion, RegionRow, Shape, MAX_
 pub use ai::{AiRunDetail, AiRunRow, AnswerOutcome, Packet, PacketCode, PacketLeftOut, PacketSpec, Rejected, MAX_ANSWERS, MAX_PASSAGES};
 pub use ai_compare::{AiComparison, ComparedAnswer, ComparedPair, ComparedRow, ComparedVoice};
 pub use ai_codebook::{CheckAnswer, CheckFinding, CheckedCode, CodebookCheck, CodebookCheckSpec, CodebookGap, CodebookOutcome, CodebookPacket, EXAMPLES_PER_CODE, MAX_CHECK_CODES, MAX_FINDINGS, PROBLEMS};
+pub use ai_split::{MadeSubcode, SplitAnswer, SplitCheck, SplitChoice, SplitDone, ProposedSubcode, SplitOutcome, SplitPacket, SplitPassage, SplitSpec, MAX_SPLIT_PASSAGES, MAX_SUBCODES, MIN_SPLIT_PASSAGES};
 pub use ai_summary::{AiCodeSummary, SummaryAnswer, SummaryLeftOut, SummaryOutcome, SummaryPacket, SummaryPoint, SummaryQuote, SummarySpec, MAX_SUMMARY_POINTS, MIN_QUOTE_WORDS};
 pub use ai_review::{CodingReview, ReviewAnswer, ReviewItem, ReviewLeftOut, ReviewOutcome, ReviewPacket, ReviewSpec, ReviewVoice};
 pub use autocode::{speaker_key, FoundSpan, HeadingLevel, KnownDropped, Section, SpeakerGroup, SpeakerTurn};
@@ -135,7 +137,7 @@ pub use passage_links::{PassageLink, Relation, COMMON_RELATIONS, MAX_RELATION_CH
 pub use privacy::{CoderFact, NotShared, PrivacyFacts};
 pub use theme_ai::{ThemeAnswerOutcome, ThemePacket, ThemeRun, ThemeSuggestion, MIN_CODES as MIN_THEME_CODES};
 pub use themes::{ThemeCard, ThemeCode, ThemeOverview, ThemeQuote, MAX_QUOTES};
-pub use variables::{CaseData, CaseName, CellChange, CodeMeasure, Otherwise, RecodeRule, TransformKind, TransformOutcome, TransformPreview, TransformSpec, VariableDef, VariableSpec};
+pub use variables::{CaseData, CaseName, CellChange, CodeMeasure, Otherwise, PasteCheck, PasteSpec, PastedCell, PastedCellCheck, RecodeRule, TransformKind, TransformOutcome, TransformPreview, TransformSpec, VariableDef, VariableSpec, MAX_PASTE};
 pub use stat_charts::{BarCategory, BoxGroup, Chart, CurveLine, MeanGroup, Point, Subject};
 pub use statistics::{Assumption, BootstrapOptions, Category, Measure, PostHocName, Procedure, ResultGroup, RunsCut, ResultVariable, StatOptions, StatRequest, StatResult, StatTable, StatVariable, StatVariables, Status, TableCase, TableColumn, VariableKind, WeightInfo};
 pub use text_analytics::{Context, ContextSpec, Contexts, WordCount, WordForm, WordFrequencies, WordSpec};

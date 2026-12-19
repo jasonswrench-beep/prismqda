@@ -69,6 +69,47 @@ pub struct CellChange {
     pub value: Option<String>,
 }
 
+/// The most cells one paste may hold.
+pub const MAX_PASTE: usize = 50_000;
+
+/// One cell of a block pasted into the data view: the value for a case in a variable (None or blank clears it).
+#[derive(Debug, Clone, Deserialize)]
+pub struct PastedCell {
+    pub variable: String,
+    pub case_id: i64,
+    pub value: Option<String>,
+}
+
+/// A block of cells to check, and to save when `apply` is set.
+#[derive(Debug, Clone, Deserialize)]
+pub struct PasteSpec {
+    pub cells: Vec<PastedCell>,
+    #[serde(default)]
+    pub apply: bool,
+}
+
+/// What a pasted cell would do.
+#[derive(Debug, Clone, Serialize)]
+pub struct PastedCellCheck {
+    pub variable: String,
+    pub case_id: i64,
+    pub before: Option<String>,
+    pub after: Option<String>,
+    /// The label that was pasted, when the value it stands for is what would be saved.
+    pub from_label: Option<String>,
+    /// Why the variable cannot hold the value; a paste with any such cell is not saved.
+    pub problem: Option<String>,
+}
+
+/// The cells of a paste as checked, how many would change, how many cannot be saved, and whether they were saved.
+#[derive(Debug, Clone, Serialize)]
+pub struct PasteCheck {
+    pub cells: Vec<PastedCellCheck>,
+    pub changed: usize,
+    pub problems: usize,
+    pub saved: bool,
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct RecodeRule {
     /// The values (as written) that are given the new value. A number matches a number written another way (1 and 1.0).
@@ -382,6 +423,96 @@ impl Project {
         event::insert(&tx, &self.actor, &self.session, "variable.apply", Some(("attribute", def.id)), Some(&json!({ "def": def, "values": before })), Some(&json!({ "def": def, "values": after })))?;
         tx.commit()?;
         Ok(changed)
+    }
+
+    /// Checks a block of cells pasted into the data view and, when `apply` is set and every cell can be saved, saves them all at once. Each
+    /// variable changed is one event, and all carry the same token, so one Undo takes the whole paste back. A value that is exactly the label
+    /// of one of the variable's values (in any capitals) is saved as that value, and the check says so. Nothing is saved when any cell is
+    /// refused, when a case or a variable is not there, or when one cell is given twice.
+    pub fn paste_values(&mut self, spec: &PasteSpec) -> Result<PasteCheck> {
+        if spec.cells.is_empty() {
+            return Err(Error::Invalid("there is nothing to paste".to_string()));
+        }
+        if spec.cells.len() > MAX_PASTE {
+            return Err(Error::Invalid(format!("a paste can hold at most {MAX_PASTE} cells, and this one has {}; paste it in parts", spec.cells.len())));
+        }
+        if spec.apply {
+            self.ensure_writable()?;
+        }
+        let defs: HashMap<String, VariableDef> = self.case_variable_defs()?.into_iter().map(|d| (d.name.clone(), d)).collect();
+        let tx = self.conn.transaction()?;
+        let case_ids: HashSet<i64> = {
+            let mut stmt = tx.prepare("SELECT id FROM research_case")?;
+            let ids = stmt.query_map([], |r| r.get::<_, i64>(0))?.collect::<std::result::Result<HashSet<_>, _>>()?;
+            ids
+        };
+        let mut current: HashMap<i64, HashMap<i64, Option<String>>> = HashMap::new();
+        let mut seen: HashSet<(String, i64)> = HashSet::new();
+        let mut out: Vec<PastedCellCheck> = Vec::with_capacity(spec.cells.len());
+        for c in &spec.cells {
+            let def = defs.get(&c.variable).ok_or_else(|| Error::Invalid(format!("no case variable is named '{}'", c.variable)))?;
+            if !case_ids.contains(&c.case_id) {
+                return Err(Error::NotFound { what: "case", id: c.case_id });
+            }
+            if !seen.insert((c.variable.clone(), c.case_id)) {
+                return Err(Error::Invalid(format!("the paste gives '{}' for one case twice", c.variable)));
+            }
+            if let std::collections::hash_map::Entry::Vacant(e) = current.entry(def.id) {
+                e.insert(values_of(&tx, def.id)?.into_iter().map(|x| (x.case_id, x.value)).collect());
+            }
+            let before = clean(current[&def.id].get(&c.case_id).cloned().flatten());
+            let mut after = clean(c.value.clone());
+            let mut from_label = None;
+            if let Some(v) = after.clone() {
+                if !def.value_labels.contains_key(&v) && !def.missing_codes.iter().any(|m| m.trim() == v) {
+                    let lower = v.to_lowercase();
+                    let mut matching = def.value_labels.iter().filter(|(_, label)| label.trim().to_lowercase() == lower);
+                    if let (Some((value, _)), None) = (matching.next(), matching.next()) {
+                        after = Some(value.clone());
+                        from_label = Some(v);
+                    }
+                }
+            }
+            let problem = match &after {
+                Some(v) => check_value(def, v).err().map(|e| e.to_string()),
+                None => None,
+            };
+            out.push(PastedCellCheck { variable: c.variable.clone(), case_id: c.case_id, before, after, from_label, problem });
+        }
+        let changed = out.iter().filter(|c| c.problem.is_none() && c.before != c.after).count();
+        let problems = out.iter().filter(|c| c.problem.is_some()).count();
+        if !spec.apply {
+            return Ok(PasteCheck { cells: out, changed, problems, saved: false });
+        }
+        if problems > 0 {
+            return Err(Error::Invalid(format!("{problems} of the pasted values cannot be saved where they would go, so nothing was saved; leave them out or correct them first")));
+        }
+        if changed > 0 {
+            let token: String = tx.query_row("SELECT lower(hex(randomblob(6)))", [], |r| r.get(0))?;
+            // One event for each variable, in the order the variables are listed, with only the cells that change.
+            let mut order: Vec<&VariableDef> = defs.values().filter(|d| out.iter().any(|c| c.variable == d.name && c.before != c.after)).collect();
+            order.sort_by_key(|d| d.id);
+            for def in order {
+                let mut before: Vec<Cell> = Vec::new();
+                let mut after: Vec<Cell> = Vec::new();
+                for c in out.iter().filter(|c| c.variable == def.name && c.before != c.after) {
+                    before.push(Cell { case_id: c.case_id, value: c.before.clone() });
+                    after.push(Cell { case_id: c.case_id, value: c.after.clone() });
+                    write_cell(&tx, def.id, c.case_id, c.after.as_deref())?;
+                }
+                event::insert(
+                    &tx,
+                    &self.actor,
+                    &self.session,
+                    "variable.apply",
+                    Some(("attribute", def.id)),
+                    Some(&json!({ "def": def, "values": before })),
+                    Some(&json!({ "def": def, "values": after, "group": token, "group_kind": "paste" })),
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(PasteCheck { cells: out, changed, problems, saved: true })
     }
 
     // ---------------------------------------------------------------- transformations

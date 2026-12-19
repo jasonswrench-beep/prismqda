@@ -165,6 +165,14 @@ impl Project {
                 said = several_decided(n, accepted);
             }
         }
+        // One call that the history keeps as several entries (a block pasted into the data view, a code split into sub-codes) is one change.
+        if let Some(token) = p.after["group"].as_str() {
+            also = same_group(&tx, &self.session, token, p.id)?;
+            for q in &also {
+                reverse(&tx, q).map_err(not_possible)?;
+            }
+            said = group_said(also.iter().chain([&p]));
+        }
         event::insert(
             &tx,
             &self.actor,
@@ -201,7 +209,8 @@ impl Project {
             return Ok(Some(format!("Cannot undo: {} is too large to undo automatically", describe(&action))));
         };
         // Several suggestions decided together are taken back together, and the answer says how many.
-        let token = after.and_then(|a| serde_json::from_str::<Value>(&a).ok()).and_then(|v| v["decision"].as_str().map(str::to_string));
+        let after = after.and_then(|a| serde_json::from_str::<Value>(&a).ok()).unwrap_or(Value::Null);
+        let token = after["decision"].as_str().map(str::to_string);
         if let (true, Some(token)) = (matches!(action.as_str(), "proposal.accept" | "proposal.reject"), token) {
             let (n, accepted): (i64, i64) = self.conn.query_row(
                 "SELECT COUNT(*), SUM(action = 'proposal.accept') FROM event
@@ -213,6 +222,9 @@ impl Project {
             if n > 1 {
                 return Ok(Some(several_decided(n as usize, accepted as usize)));
             }
+        }
+        if let Some(token) = after["group"].as_str() {
+            return Ok(Some(group_said(same_group(&self.conn, &self.session, token, -1)?.iter())));
         }
         Ok(Some(what.to_string()))
     }
@@ -227,6 +239,46 @@ fn several_decided(n: usize, accepted: usize) -> String {
     } else {
         format!("Took back one decision on {n} suggestions")
     }
+}
+
+/// What undoing the entries of one call says: a paste into the data view by its values and variables, a split by its sub-codes and codings.
+fn group_said<'a>(events: impl Iterator<Item = &'a Pending>) -> String {
+    let events: Vec<&Pending> = events.collect();
+    let kind = events.first().and_then(|p| p.after["group_kind"].as_str()).unwrap_or("");
+    let count = |action: &str| events.iter().filter(|p| p.action == action).count();
+    match kind {
+        "split" => {
+            let (codes, moved) = (count("code.add"), count("coding.change_code"));
+            match (codes, moved) {
+                (1, 1) => "Took back the split: removed the sub-code and moved its coding back".to_string(),
+                (1, m) => format!("Took back the split: removed the sub-code and moved {m} codings back"),
+                (c, m) => format!("Took back the split: removed {c} sub-codes and moved {m} codings back"),
+            }
+        }
+        _ => {
+            let cells: usize = events.iter().map(|q| q.after["values"].as_array().map_or(0, Vec::len)).sum();
+            match (cells, events.len()) {
+                (1, _) => "Took back the pasted value".to_string(),
+                (n, 1) => format!("Took back {n} pasted values"),
+                (n, v) => format!("Took back {n} pasted values in {v} variables"),
+            }
+        }
+    }
+}
+
+/// The other entries made by the same call as the one being undone, newest first.
+fn same_group(conn: &rusqlite::Connection, session: &str, token: &str, except: i64) -> Result<Vec<Pending>> {
+    let mut stmt = conn.prepare(
+        "SELECT id, action, target_id, before_json, after_json FROM event
+         WHERE session = ?1 AND id <> ?3 AND json_extract(after_json, '$.group') = ?2
+           AND id NOT IN (SELECT CAST(json_extract(after_json, '$.undone_event') AS INTEGER) FROM event WHERE action = 'undo')
+         ORDER BY id DESC",
+    )?;
+    let rows = stmt.query_map(params![session, token, except], |r| {
+        let parse = |s: Option<String>| s.and_then(|s| serde_json::from_str::<Value>(&s).ok()).unwrap_or(Value::Null);
+        Ok(Pending { id: r.get(0)?, action: r.get(1)?, target_id: r.get(2)?, before: parse(r.get(3)?), after: parse(r.get(4)?) })
+    })?;
+    Ok(rows.collect::<std::result::Result<_, _>>()?)
 }
 
 /// The other decisions made in the same call as the one being undone, newest first.

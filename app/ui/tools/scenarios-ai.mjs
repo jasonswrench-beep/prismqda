@@ -9,6 +9,7 @@ import path from 'node:path';
 
 const RIDERS = 'Fares are too high for me.\n\nThe stop is far from my house.\n\nI love the new buses.\n';
 const PRIVATE = 'Private words that must stay on this computer.\n';
+const TRIPS = ['The fare went up again.', 'A pass costs too much.', 'Tickets are dear for students.', 'The bus was late twice.', 'I waited forty minutes.', 'The timetable is wrong.'];
 
 export async function runAi(ctx, api) {
   const { h, rpc, workDir } = ctx;
@@ -29,7 +30,7 @@ export async function runAi(ctx, api) {
       await page.getByRole('button', { name: 'AI Assistant', exact: true }).click();
       await page.getByRole('heading', { level: 2, name: 'AI Assistant' }).waitFor();
     }
-    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code', codebook: 'Check the codebook' }[half] ?? 'Prompt packet' }).click();
+    await tabs().getByRole('tab', { name: { log: /^AI use log/, compare: 'Compare answers', review: 'Check my coding', summary: 'Summarize a code', codebook: 'Check the codebook', split: 'Split a code' }[half] ?? 'Prompt packet' }).click();
   }
 
   /** Waits (a few seconds at most) for something the engine or the page must come to say. */
@@ -61,7 +62,7 @@ export async function runAi(ctx, api) {
     await page.reload();
     await open('packet');
     const names = (await tabs().getByRole('tab').allTextContents()).map((t) => t.trim());
-    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'Check the codebook', 'AI use log'], 'the six parts; nothing has been built yet');
+    h.equal(names, ['Prompt packet', 'Compare answers', 'Check my coding', 'Summarize a code', 'Check the codebook', 'Split a code', 'AI use log'], 'the seven parts; nothing has been built yet');
     const main = await page.getByRole('main').innerText();
     h.check(/does not connect to any AI service/.test(main), 'it says that PrismQDA does not connect to an AI service');
     h.check(/Nothing is coded until you accept it/.test(main), 'and that nothing is coded until a suggestion is accepted');
@@ -439,6 +440,70 @@ export async function runAi(ctx, api) {
     await open('log');
     await page.getByTestId('ai-run').first().waitFor();
     h.check(/1 finding about \d+ codes, 2 refused by the check/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the check in a line of its own');
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
+  await S('a model proposes narrower codes for a broad one, and only the ones made with the passages ticked change the codebook', async () => {
+    const text = TRIPS.join('\n\n') + '\n';
+    fs.writeFileSync(path.join(workDir, 'ai-trips.txt'), text, 'utf8');
+    await rpc('import.run', { path: path.join(workDir, 'ai-trips.txt') });
+    const source = await sourceNamed('ai-trips');
+    const trips = await rpc('code.add', { name: 'AI trips', definition: 'Anything about getting about.' });
+    const tripsId = typeof trips === 'number' ? trips : trips.id;
+    for (const words of TRIPS) await rpc('coding.apply', { source_id: source.id, start: text.indexOf(words), end: text.indexOf(words) + words.length, code_id: tripsId });
+    const codesBefore = (await rpc('code.list')).length;
+    await page.reload();
+    const back = page.getByRole('button', { name: 'Back to the coding workspace' }).first();
+    if (await back.isVisible()) await back.click();
+    await codeRow('AI trips').first().click();
+    await page.getByRole('button', { name: 'More code actions' }).click();
+    await page.getByRole('menuitem', { name: 'Split into narrower codes with a model…' }).click();
+    await page.getByTestId('ai-split-tab').waitFor();
+    h.equal(await page.getByTestId('ai-split-code').inputValue(), String(tripsId), 'the tab opens with the code chosen');
+    await page.getByTestId('ai-split-build').click();
+    await page.getByTestId('ai-split-packet-text').waitFor();
+    const packet = await page.getByTestId('ai-split-packet-text').inputValue();
+    h.check(packet.includes('[P1] "The fare went up again."') && packet.includes('[P6] "The timetable is wrong."'), 'the packet holds every passage coded with the code');
+    h.check(!packet.includes('ai-trips'), 'and not the name of their document');
+    await page.getByLabel('Which model gave this answer').fill('Model T');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { name: 'Cost', definition: 'What riders pay.', passages: ['P1', 'P2', 'P3'] },
+      { name: 'Delays', definition: 'Buses that come late.', passages: ['P4', 'P5', 'P1'] },
+      { name: 'AI trips', definition: 'The same again.', passages: ['P6'] },
+    ]));
+    await page.getByTestId('ai-split-send').click();
+    await page.getByTestId('ai-split-outcome').waitFor();
+    h.check(/2 narrower codes were kept\. Nothing in the codebook was changed/.test(await page.getByTestId('ai-split-outcome').innerText()), 'two narrower codes are kept, and nothing is made yet');
+    h.equal((await rpc('code.list')).length, codesBefore, 'an answer makes no code');
+    const proposals = page.getByTestId('ai-split-proposal');
+    await until(async () => (await proposals.count()) === 2, 'the two proposals to show');
+    h.check(/2 things the check refused/.test(await page.getByTestId('ai-split-answer').innerText()), 'what was refused can be read');
+    h.check(/1 passage no proposal takes; it stays with AI trips/.test(await page.getByTestId('ai-split-left').innerText()), 'the passage no proposal takes is told apart');
+    await page.screenshot({ path: `${ctx.shots}/ai-split.png`, fullPage: true });
+    await axe('Split a code, with two proposals');
+
+    // The person renames Cost, leaves the third passage with the broad code, and makes it.
+    const cost = proposals.first();
+    await cost.getByTestId('ai-split-name').fill('AI fares');
+    await cost.locator('label').filter({ has: page.getByRole('checkbox', { name: /^Move P3:/ }) }).click();
+    h.equal((await cost.getByTestId('ai-split-make').innerText()).trim(), 'Make AI fares and move 2 passages', 'the button says what it will do');
+    await cost.getByTestId('ai-split-make').click();
+    await until(async () => (await page.getByTestId('ai-split-made').count()) === 1, 'the made code to show');
+    const fares = (await rpc('code.list')).find((c) => c.name === 'AI fares');
+    h.check(fares !== undefined && fares.parent_id === tripsId && fares.definition === 'What riders pay.', 'the narrower code is made under the broad one, with its definition');
+    const now = await rpc('coding.list', { source_id: source.id });
+    h.equal(now.filter((c) => c.code_id === fares.id).map((c) => text.slice(c.start, c.end)), TRIPS.slice(0, 2), 'the two ticked passages moved to it');
+    h.equal(now.filter((c) => c.code_id === tripsId).length, 4, 'the rest keep the broad code');
+    await until(async () => /Made as AI fares under AI trips/.test(await proposals.first().innerText()), 'the proposal to say it was made, by the name it was given');
+    h.equal(await proposals.nth(1).getByTestId('ai-split-tick').count(), 2, 'the other proposal can still be made');
+    await page.getByTestId('ai-split-results').screenshot({ path: `${ctx.shots}/ai-split-made.png` });
+
+    h.equal((await rpc('undo.next')).next, 'Took back the split: removed the sub-code and moved 2 codings back', 'one Undo takes the split back');
+    await rpc('undo');
+    h.equal((await rpc('code.list')).length, codesBefore, 'the narrower code is gone');
+    h.equal((await rpc('coding.list', { source_id: source.id })).filter((c) => c.code_id === tripsId).length, 6, 'and every passage has the broad code again');
+    await open('log');
+    await page.getByTestId('ai-run').first().waitFor();
+    h.check(/2 narrower codes proposed from 6 passages, 2 refused by the check/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the split in a line of its own');
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
 }

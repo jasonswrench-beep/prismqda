@@ -541,6 +541,12 @@ struct AiRunArg {
 }
 
 #[derive(Deserialize)]
+struct SplitApplyArgs {
+    run_id: i64,
+    groups: Vec<prismqda_engine::SplitChoice>,
+}
+
+#[derive(Deserialize)]
 struct AiCompareDecide {
     run_id: i64,
     passage: String,
@@ -1975,6 +1981,23 @@ impl Api {
                 let a: AiFindingAside = parse(cmd, args)?;
                 to_json(&self.project()?.set_aside_finding(a.run_id, &a.key, a.aside)?)
             }
+            // Splitting a code that has grown too broad (decision 217).
+            "ai.split_packet" => {
+                let spec: prismqda_engine::SplitSpec = parse(cmd, args)?;
+                to_json(&self.project()?.build_split_packet(&spec)?)
+            }
+            "ai.split_answer" => {
+                let a: AiAnswer = parse(cmd, args)?;
+                to_json(&self.project()?.answer_split_packet(a.run_id, &a.model, &a.answer, a.another)?)
+            }
+            "ai.split" => {
+                let a: AiRunArg = parse(cmd, args)?;
+                to_json(&self.project()?.split_check(a.run_id)?)
+            }
+            "ai.split_apply" => {
+                let a: SplitApplyArgs = parse(cmd, args)?;
+                to_json(&self.project()?.apply_split(a.run_id, &a.groups)?)
+            }
             "ai.runs" => to_json(&self.project()?.ai_runs()?),
             "ai.run" => {
                 let a: Id = parse(cmd, args)?;
@@ -2227,6 +2250,11 @@ impl Api {
                 let a: SetValuesArgs = parse(cmd, args)?;
                 let changed = self.project()?.set_values(&a.variable, &a.changes)?;
                 Ok(json!({ "changed": changed }))
+            }
+            // A block of cells pasted into the data view: checked, and saved as one step when asked (idea 8).
+            "variable.paste" => {
+                let a: prismqda_engine::PasteSpec = parse(cmd, args)?;
+                to_json(&self.project()?.paste_values(&a)?)
             }
             "joint.case_ordered" => {
                 let a: prismqda_engine::CaseDisplaySpec = parse(cmd, args)?;
