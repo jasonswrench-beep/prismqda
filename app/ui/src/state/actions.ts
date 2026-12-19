@@ -1297,9 +1297,16 @@ export async function addAnswer(runId: number, another = true): Promise<void> {
     }
     if (d.task === 'summarize_code') {
       const s = await call('ai.summary', { run_id: d.id });
-      setAiSummary({ packet: { ...common, code_id: s.code_id, code_name: s.code_name, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, too_long: 0, pictures: 0 } }, packetSet: null, model: '', answer: '', outcome: null, another });
+      setAiSummary({ packet: { ...common, code_id: s.code_id, code_name: s.code_name, search: s.search, compare_by: s.compare_by, groups: s.groups, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, too_long: 0, pictures: 0 } }, packetSet: null, model: '', answer: '', outcome: null, another });
       setAi({ tab: 'summary', focusAnswer: true });
       announce(t('This packet is open on the Summarize a code tab, ready for its answer.'));
+      return;
+    }
+    if (d.task === 'split_code') {
+      const s = await call('ai.split', { run_id: d.id });
+      setAiSplit({ codeId: s.code_id, packet: { run_id: common.run_id, prompt: d.prompt, characters: common.characters, code_id: s.code_id, code_name: s.code_name, passages: d.passages, more: 0, left_out: { documents_not_shared: 0, passages_not_shared: 0, too_long: 0, pictures: 0 } }, model: '', answer: '', outcome: null, another });
+      setAi({ tab: 'split', focusAnswer: true });
+      announce(t('This packet is open on the Split a code tab, ready for its answer.'));
       return;
     }
     setAi({ tab: 'packet', focusAnswer: true, packet: { ...common, passages: d.passages, left_out: { documents_not_shared: 0, passages_not_shared: 0, already_coded: 0, too_long: 0, pictures: 0, codes: [] } }, packetSet: null, model: '', answer: '', outcome: null, another });

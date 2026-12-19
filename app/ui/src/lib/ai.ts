@@ -1,7 +1,7 @@
 // AI through prompt packets: turning the form into a request, and saying in words what a packet holds, what was left out of it,
 // and what became of an answer. Plain functions, so they can be tested without a screen.
 
-import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, SplitOutcome, SplitPacket, SummaryOutcome, SummaryPacket } from '../types';
+import type { AiAnswerOutcome, AiCodeSummary, CodebookCheckArgs, CodebookGap, CodebookOutcome, CodebookPacket, CodebookProblem, AiPacket, AiRunRow, ComparedPair, ComparedRow, ComparedVoice, Judgment, PacketArgs, ReviewArgs, ReviewItem, ReviewOutcome, ReviewPacket, SummaryAnswer, SummaryArgs, CompareBy, SplitOutcome, SplitPacket, SummaryOutcome, SummaryPacket } from '../types';
 import { num, t, tn } from '../i18n';
 
 export const DEFAULT_LIMIT = 40;
@@ -291,28 +291,44 @@ export function itemState(i: ReviewItem): string {
 // ---------------------------------------------------------------- a summary of one code's passages (decision 213)
 
 export interface SummarySetup extends AiScope {
+  /** What the passages are: those of a code, or those a search finds (decision 218). */
+  basis: 'code' | 'search';
   codeId: number | null;
+  search: string;
+  /** The variable whose groups are compared, as `case:Age`; empty for no comparison. */
+  compareBy: string;
   /** Only the codings of the person using the project; every coder's otherwise. */
   onlyMine: boolean;
   limit: string;
   skip: number;
 }
 
+/** The most groups a compared summary takes; the engine refuses more. */
+export const MAX_SUMMARY_GROUPS = 6;
+
 export function emptySummarySetup(): SummarySetup {
-  return { scope: 'all', sourceIds: [], caseId: null, codeId: null, onlyMine: false, limit: String(DEFAULT_LIMIT), skip: 0 };
+  return { scope: 'all', sourceIds: [], caseId: null, basis: 'code', codeId: null, search: '', compareBy: '', onlyMine: false, limit: String(DEFAULT_LIMIT), skip: 0 };
 }
 
 /** The request the summary form stands for, or the one thing still missing. `me` is the coder using the project. */
 export function summaryArgs(s: SummarySetup, me: number | null): { args: SummaryArgs } | { problem: string } {
-  if (s.codeId === null) return { problem: t('Choose the code whose passages are to be summarized.') };
-  const args: SummaryArgs = { code_id: s.codeId };
+  let args: SummaryArgs;
+  if (s.basis === 'search') {
+    if (s.search.trim() === '') return { problem: t('Type the words to search for.') };
+    args = { search: s.search.trim() };
+  } else {
+    if (s.codeId === null) return { problem: t('Choose the code whose passages are to be summarized.') };
+    args = { code_id: s.codeId };
+  }
+  const split = s.compareBy.indexOf(':');
+  if (split > 0) args.compare_by = { applies_to: s.compareBy.slice(0, split) as CompareBy['applies_to'], name: s.compareBy.slice(split + 1) };
   const missing = addScope(args, s);
   if (missing) return { problem: missing };
   const typed = s.limit.trim();
   const n = typed === '' ? DEFAULT_LIMIT : Number(typed);
   if (!Number.isInteger(n) || n < 1 || n > MAX_LIMIT) return { problem: t('Say how many passages to send, a whole number from 1 to {MAX_LIMIT}.', { MAX_LIMIT }) };
   args.limit = n;
-  if (s.onlyMine && me !== null) args.coder_id = me;
+  if (s.basis === 'code' && s.onlyMine && me !== null) args.coder_id = me;
   if (s.skip > 0) args.skip = s.skip;
   return { args };
 }
@@ -321,8 +337,16 @@ const passagesOf = (n: number): string => tn(n, { one: '{count} passage', other:
 
 /** What a summary packet holds and what was kept out of it. */
 export function summarySentences(p: SummaryPacket): string[] {
-  const out = [t('The packet has {count} coded {code}, {count2} in all.', { count: passagesOf(p.passages), code: p.code_name, count2: tn(p.characters, { one: '{count} character', other: '{count} characters' }) })];
+  const characters = tn(p.characters, { one: '{count} character', other: '{count} characters' });
+  const out = [p.search !== null
+    ? t('The packet has {count} found by the search {search}, {count2} in all.', { count: passagesOf(p.passages), search: `“${p.search}”`, count2: characters })
+    : t('The packet has {count} coded {code}, {count2} in all.', { count: passagesOf(p.passages), code: p.code_name, count2: characters })];
+  if (p.compare_by !== null && p.groups.length > 0) {
+    out.push(t('They are compared across {count} by {name}: {groups}.', { count: tn(p.groups.length, { one: '{count} group', other: '{count} groups' }), name: p.compare_by.name, groups: p.groups.map((g) => t('{label}, {value} ({passages})', { label: g.label, value: g.value, passages: passagesOf(g.passages) })).join('; ') }));
+  }
   const l = p.left_out;
+  if ((l.no_group ?? 0) > 0) out.push(tn(l.no_group ?? 0, { one: '{count} where {name} has no value was left out.', other: '{count} where {name} has no value were left out.' }, { count: passagesOf(l.no_group ?? 0), name: p.compare_by?.name ?? '' }));
+  if ((l.two_groups ?? 0) > 0) out.push(tn(l.two_groups ?? 0, { one: '{count} that falls in two groups was left out.', other: '{count} that fall in two groups were left out.' }, { count: passagesOf(l.two_groups ?? 0) }));
   if (l.documents_not_shared > 0) out.push(tn(l.documents_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: tn(l.documents_not_shared, { one: '{count} document', other: '{count} documents' }) }));
   if (l.passages_not_shared > 0) out.push(tn(l.passages_not_shared, { one: '{count} marked do not share was left out.', other: '{count} marked do not share were left out.' }, { count: passagesOf(l.passages_not_shared) }));
   if (l.too_long > 0) out.push(tn(l.too_long, { one: '{count} too long to quote exactly was left out.', other: '{count} too long to quote exactly were left out.' }, { count: passagesOf(l.too_long) }));
@@ -379,14 +403,19 @@ export function refusedLine(r: { number: number; passage?: string | number | nul
 }
 
 /** A summary as plain text, to paste into a memo or a draft. Each quotation names its document; the first line says who wrote it. */
-export function summaryText(s: Pick<AiCodeSummary, 'code_name' | 'passages'>, a: SummaryAnswer): string {
+export function summaryText(s: Pick<AiCodeSummary, 'code_name' | 'passages'> & Partial<Pick<AiCodeSummary, 'search' | 'compare_by' | 'groups'>>, a: SummaryAnswer): string {
+  const checked = t('Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.');
   const lines = [
-    t('Summary of {count} coded {code}, written by {model}. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.', { count: passagesOf(s.passages), code: s.code_name, model: a.model }),
-    '',
+    s.search
+      ? `${t('Summary of {count} found by the search {search}, written by {model}.', { count: passagesOf(s.passages), search: `“${s.search}”`, model: a.model })} ${checked}`
+      : `${t('Summary of {count} coded {code}, written by {model}.', { count: passagesOf(s.passages), code: s.code_name, model: a.model })} ${checked}`,
   ];
+  const groups = s.groups ?? [];
+  if (s.compare_by && groups.length > 0) lines.push(t('Groups by {name}: {groups}.', { name: s.compare_by.name, groups: groups.map((g) => `${g.label} = ${g.value}`).join(', ') }));
+  lines.push('');
   for (const p of a.points) {
-    lines.push(`- ${p.point}`);
-    for (const q of p.quotes) lines.push(`    “${q.text}” (${q.source_name})`);
+    lines.push(p.groups?.length ? `- [${p.groups.join(', ')}] ${p.point}` : `- ${p.point}`);
+    for (const q of p.quotes) lines.push(q.group ? `    “${q.text}” (${q.source_name}; ${q.group})` : `    “${q.text}” (${q.source_name})`);
   }
   return lines.join('\n');
 }

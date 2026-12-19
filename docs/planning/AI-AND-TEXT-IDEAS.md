@@ -1,6 +1,6 @@
 # Five ideas for coding with a model's help, and for finding text, 2026-12-16
 
-What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, ideas 7 and 8 are built and idea 6 is built in part.
+What each idea is for, how it fits the rules PrismQDA already keeps, and where it stands. Four are built; one is designed here and not started. Of the further ideas below, ideas 6, 7 and 8 are built.
 
 The rules that hold for all five:
 
@@ -77,7 +77,7 @@ Added 2026-12-17, after the feature list was gone through a second time. In the 
 
 | | Idea | Needs a model | What it would be |
 | --- | --- | --- | --- |
-| 6 | Summaries of coded passages or search results | Yes, by packet | **Built for one code's passages** (decision 213, 2026-12-18): every quotation is checked word for word and opens at its place; a point with none found is refused. Not built yet: a summary of a search, and a comparison of groups by a variable. |
+| 6 | Summaries of coded passages or search results | Yes, by packet | **Built** (decisions 213 and 218, 2026-12-18): a summary of one code's passages or of what a search finds, which can compare the groups a variable makes; every quotation is checked word for word and opens at its place, a point with none found is refused, and in a comparison a point is kept only when each group it names is quoted. |
 | 7 | Related words in search | No | **Built** (decision 215, 2026-12-18) in Auto Code's *Words to find*: for each plain word, its other forms the search misses, then the words used near the same words (positive PMI over a window of five, cosine), each with its counts and the words both are near, added only when ticked. Also beside the search box (Ctrl+K), where ticked words are added the same way, and in Keywords in context, where a word is pressed to look it up; both follow the working set. |
 | 8 | Pasting a block of cells into the Data editor | No | **Built** (decision 216, 2026-12-18): Ctrl+V on a cell, or a box to paste into; each change and each refused value is shown before anything is saved, a heading row is left out, a pasted label becomes its value, and one Undo takes the paste back. |
 | 9 | Codebooks suggested by several models | Yes, by packet | Each model proposes codes from the same passages, and the person chooses which to keep. Builds on idea 1. |

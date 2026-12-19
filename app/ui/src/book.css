@@ -3685,6 +3685,28 @@ button.primary[data-pressed] {
   margin: 0 0 0.35rem;
   font-weight: 600;
 }
+/* The groups a point of a compared summary is about, and the list of groups above the points. */
+.ai-group-tag {
+  display: inline-block;
+  margin-inline-end: 0.5rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--bk-card-line, var(--border-soft));
+  border-radius: 0.8rem;
+  font-size: 0.85em;
+  font-weight: 600;
+}
+.ai-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.4rem;
+  margin: 0 0 0.8rem;
+}
+.ai-groups dt {
+  font-weight: 600;
+}
+.ai-groups dd {
+  margin: 0;
+}
 .ai-quotes {
   list-style: none;
   margin: 0;

@@ -3,14 +3,14 @@
 // changes nothing in the project; it is read beside the passages, and can be copied as text.
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Button, Checkbox } from 'react-aria-components';
+import { Button, Checkbox, Radio, RadioGroup } from 'react-aria-components';
 import { call, toApiError } from '../../bridge';
-import { MAX_ANSWERS, MAX_LIMIT, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText } from '../../lib/ai';
+import { MAX_ANSWERS, MAX_LIMIT, MAX_SUMMARY_GROUPS as MAX_GROUPS, refusedLine, summaryArgs, summaryOutcomeSentences, summarySentences, summaryText } from '../../lib/ai';
 import { formatWhen } from '../../lib/eventWording';
 import { buildSummaryPacket, openAt, sendSummaryAnswer, setAi, setAiSummary } from '../../state/actions';
 import { announce } from '../../state/announce';
 import { appStore, useApp } from '../../state/app';
-import type { AiCodeSummary, AiRunRow, SummaryAnswer } from '../../types';
+import type { AiCodeSummary, AiRunRow, PlaceVariable, SummaryAnswer } from '../../types';
 import { Notice } from '../common';
 import { codeChoices } from '../explore/shared';
 import { NamesNotice } from '../NamesNotice';
@@ -29,6 +29,19 @@ export function AiSummary(props: { mode: 'packet' | 'off'; runs: AiRunRow[] | nu
   const [answerError, setAnswerError] = useState<string | null>(null);
   const packetHeading = useRef<HTMLHeadingElement>(null);
   const off = props.mode === 'off';
+  const version = useApp((s) => s.dataVersion);
+  const [variables, setVariables] = useState<PlaceVariable[]>([]);
+
+  // The variables whose values can make the groups of a comparison: those with two to six values.
+  useEffect(() => {
+    let live = true;
+    call('autocode.variables')
+      .then((list) => live && setVariables(list.filter((v) => v.values.length >= 2 && v.values.length <= MAX_GROUPS)))
+      .catch(() => live && setVariables([]));
+    return () => {
+      live = false;
+    };
+  }, [version]);
 
   const sendable = useMemo(() => codeChoices(codes).filter((c) => {
     const code = codes.find((x) => x.id === c.id);
@@ -74,8 +87,19 @@ export function AiSummary(props: { mode: 'packet' | 'off'; runs: AiRunRow[] | nu
   return (
     <div data-testid="ai-summary-tab">
       <section className="ac-card" aria-labelledby="h-ai-summary-choose">
-        <h3 id="h-ai-summary-choose" className="bk-h3">{t('Choose the code to summarize')}</h3>
-        <p className="help">{t('The packet holds one code, what the codebook says about it, and the passages coded with it. A model is asked for a few points, each with the exact words that bear it out. Every quotation is checked against your documents: one that is not there is refused, and so is a point left with none. The points themselves are the model’s reading; read the passages before you rely on them.')}</p>
+        <h3 id="h-ai-summary-choose" className="bk-h3">{t('Choose what to summarize')}</h3>
+        <p className="help">{t('The packet holds the passages of one code, with what the codebook says about it, or the paragraphs a search finds. A model is asked for a few points, each with the exact words that bear it out. Every quotation is checked against your documents: one that is not there is refused, and so is a point left with none. The points themselves are the model’s reading; read the passages before you rely on them.')}</p>
+        <RadioGroup value={setup.basis} onChange={(v) => setAiSummary({ setup: { ...setup, basis: v as 'code' | 'search', skip: 0 } })} className="field ac-radios ac-inline" aria-label={t('What to summarize')} data-testid="ai-summary-basis">
+          <Radio value="code" className="react-aria-Radio"><span>{t('The passages of a code')}</span></Radio>
+          <Radio value="search" className="react-aria-Radio"><span>{t('What a search finds')}</span></Radio>
+        </RadioGroup>
+        {setup.basis === 'search' ? (
+          <div className="field">
+            <label htmlFor="ai-summary-search">{t('Words to search for')}</label>
+            <input id="ai-summary-search" type="text" value={setup.search} onChange={(e) => setAiSummary({ setup: { ...setup, search: e.target.value, skip: 0 } })} autoComplete="off" aria-describedby="ai-summary-search-help" data-testid="ai-summary-search" />
+            <span id="ai-summary-search-help" className="help">{t('As in the search box: OR, quotation marks and a star work. Each paragraph or answer with a hit is sent once.')}</span>
+          </div>
+        ) : (
         <div className="field">
           <label htmlFor="ai-summary-code">{t('Code')}</label>
           <select id="ai-summary-code" value={setup.codeId === null ? '' : String(setup.codeId)} onChange={(e) => setAiSummary({ setup: { ...setup, codeId: e.target.value === '' ? null : Number(e.target.value), skip: 0 } })} data-testid="ai-summary-code">
@@ -83,17 +107,28 @@ export function AiSummary(props: { mode: 'packet' | 'off'; runs: AiRunRow[] | nu
             {sendable.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
           </select>
         </div>
+        )}
+        <div className="field">
+          <label htmlFor="ai-summary-compare">{t('Compare groups (optional)')}</label>
+          <select id="ai-summary-compare" value={setup.compareBy} onChange={(e) => setAiSummary({ setup: { ...setup, compareBy: e.target.value, skip: 0 } })} aria-describedby="ai-summary-compare-help" data-testid="ai-summary-compare">
+            <option value="">{t('No comparison')}</option>
+            {variables.map((v) => <option key={`${v.applies_to}:${v.name}`} value={`${v.applies_to}:${v.name}`}>{t('By {name} ({values})', { name: v.name, values: v.values.map((x) => x[0]).join(', ') })}</option>)}
+          </select>
+          <span id="ai-summary-compare-help" className="help">{t('Each passage is sent under the group its case, document or answer is in, and each point says which groups it is about. A point is kept only when each of its groups is borne out by a quotation from that group. Variables with two to six values are offered.')}</span>
+        </div>
         <ScopeFields value={setup} onChange={(p) => setAiSummary({ setup: { ...setup, ...p } })} idPrefix="ai-summary" />
+        {setup.basis === 'code' ? (
         <div className="field">
           <Checkbox isSelected={setup.onlyMine} onChange={(on) => setAiSummary({ setup: { ...setup, onlyMine: on } })} isDisabled={me === null} className="check" data-testid="ai-summary-mine">
             <Box />{t('Only my own codings')}
           </Checkbox>
           <span className="help">{t('Otherwise the passages every coder coded with it are sent, each passage once.')}</span>
         </div>
+        ) : null}
         <div className="field">
           <label htmlFor="ai-summary-limit">{t('How many passages')}</label>
           <input id="ai-summary-limit" type="text" inputMode="numeric" value={setup.limit} onChange={(e) => setAiSummary({ setup: { ...setup, limit: e.target.value } })} autoComplete="off" aria-describedby="ai-summary-limit-help" />
-          <span id="ai-summary-limit-help" className="help">{t('From 1 to {MAX_LIMIT}, in the order of your documents. A summary of the first passages only says nothing about the rest.', { MAX_LIMIT })}</span>
+          <span id="ai-summary-limit-help" className="help">{setup.compareBy ? t('From each group, from 1 to {MAX_LIMIT} in all, in the order of your documents. A summary of the first passages only says nothing about the rest.', { MAX_LIMIT }) : t('From 1 to {MAX_LIMIT}, in the order of your documents. A summary of the first passages only says nothing about the rest.', { MAX_LIMIT })}</span>
         </div>
         <div className="actions">
           <Button className="primary" onPress={() => void build(0)} isDisabled={busy !== null || readOnly || off} data-testid="ai-summary-build">
@@ -177,7 +212,7 @@ function Results(props: { packetId: number; answered: AiRunRow[] }) {
   if (!data) return <p className="muted" role="status">{t('Loading the summary…')}</p>;
   return (
     <section aria-labelledby="h-ai-summary-results" data-testid="ai-summary-results">
-      <h3 id="h-ai-summary-results" className="bk-h3">{t('Summary of {code}', { code: data.code_name })}</h3>
+      <h3 id="h-ai-summary-results" className="bk-h3">{data.search !== null ? t('Summary of the search {search}', { search: `“${data.search}”` }) : t('Summary of {code}', { code: data.code_name })}</h3>
       {props.answered.length > 1 ? (
         <div className="field">
           <label htmlFor="ai-summary-open">{t('Packet')}</label>
@@ -187,10 +222,22 @@ function Results(props: { packetId: number; answered: AiRunRow[] }) {
         </div>
       ) : null}
       <p className="muted">
-        {data.coder_name === null
+        {data.search !== null
+          ? t('From {count} found by the search, built {when}.', { count: tn(data.passages, { one: '{count} passage', other: '{count} passages' }), when: formatWhen(data.built_at) })
+          : data.coder_name === null
           ? t('From {count} coded {code} by every coder, built {when}.', { count: tn(data.passages, { one: '{count} passage', other: '{count} passages' }), code: data.code_name, when: formatWhen(data.built_at) })
           : t('From {count} coded {code} by {coder}, built {when}.', { count: tn(data.passages, { one: '{count} passage', other: '{count} passages' }), code: data.code_name, coder: data.coder_name, when: formatWhen(data.built_at) })}
       </p>
+      {data.compare_by !== null && data.groups.length > 0 ? (
+        <dl className="ai-groups" aria-label={t('Groups by {name}', { name: data.compare_by.name })} data-testid="ai-summary-groups">
+          {data.groups.map((g) => (
+            <div key={g.label}>
+              <dt>{t('Group {label}', { label: g.label })}</dt>
+              <dd>{t('{name} is {value}, {passages}', { name: data.compare_by!.name, value: g.value, passages: tn(g.passages, { one: '{count} passage', other: '{count} passages' }) })}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       {data.answers.map((a) => <Answer key={a.run_id} summary={data} answer={a} />)}
     </section>
   );
@@ -218,12 +265,15 @@ function Answer(props: { summary: AiCodeSummary; answer: SummaryAnswer }) {
         <ol className="ai-points" aria-label={t('Points by {model}', { model: answer.label })}>
           {answer.points.map((p, i) => (
             <li key={i} data-testid="ai-summary-point">
-              <p className="ai-point">{p.point}</p>
+              <p className="ai-point">
+                {p.groups.length > 0 ? <span className="ai-group-tag">{tn(p.groups.length, { one: 'Group {groups}', other: 'Groups {groups}' }, { groups: p.groups.join(', ') })}</span> : null}
+                {p.point}
+              </p>
               <ul className="ai-quotes" aria-label={t('Quotations for point {number}', { number: num(i + 1) })}>
                 {p.quotes.map((q, j) => (
                   <li key={j} data-testid="ai-summary-quote">
                     <blockquote className="ac-passage"><mark className="ac-words">{q.text}</mark></blockquote>
-                    <span className="muted">{q.source_name}</span>{' '}
+                    <span className="muted">{q.group ? t('{source}, group {group}', { source: q.source_name, group: q.group }) : q.source_name}</span>{' '}
                     {q.source_name !== '' ? (
                       <Button className="bk-link" onPress={() => void openAt(q.source_id, q.start, q.end)} aria-label={t('Open {source_name} at: {what}', { source_name: q.source_name, what: q.text })}>{t('Open at source')}</Button>
                     ) : null}

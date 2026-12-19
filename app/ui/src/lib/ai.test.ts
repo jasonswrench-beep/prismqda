@@ -157,7 +157,7 @@ test('a summary asks for one code, and for one coder only when that is chosen', 
 });
 
 test('a summary packet and its answer are told in plain sentences', () => {
-  const p: SummaryPacket = { run_id: 1, prompt: '', code_id: 9, code_name: 'Cost', passages: 12, characters: 2000, left_out: { documents_not_shared: 1, passages_not_shared: 0, too_long: 2, pictures: 0 }, more_after: 3, next_skip: 12 };
+  const p: SummaryPacket = { run_id: 1, prompt: '', code_id: 9, code_name: 'Cost', search: null, compare_by: null, groups: [], passages: 12, characters: 2000, left_out: { documents_not_shared: 1, passages_not_shared: 0, too_long: 2, pictures: 0 }, more_after: 3, next_skip: 12 };
   assert.deepEqual(summarySentences(p), ['The packet has 12 passages coded Cost, 2,000 characters in all.', '1 document marked do not share was left out.', '2 passages too long to quote exactly were left out.', '3 more passages could go in another packet.']);
   assert.deepEqual(summaryOutcomeSentences({ run_id: 1, packet_id: 1, read: 4, points: 3, quotes: 5, rejected: [{ number: 4, passage: '', code: '', why: 'x' }], answers: 1, same_as: null }), ['3 points were kept, with 5 quotations found word for word in the passages. Nothing in the project was changed.', '1 thing was refused by the check.']);
   assert.deepEqual(summaryOutcomeSentences({ run_id: 1, packet_id: 1, read: 2, points: 0, quotes: 0, rejected: [], answers: 2, same_as: null }), ['No point was kept: none had a quotation that was found word for word in the passages.', 'This packet now has 2 answers.']);
@@ -167,8 +167,19 @@ test('a summary packet and its answer are told in plain sentences', () => {
 });
 
 test('a summary copied as text names the model and each quotation\'s document', () => {
-  const a: SummaryAnswer = { run_id: 1, label: 'Bot', model: 'Bot 2', created_at: '', refused: [], points: [{ point: 'Fares are too dear.', quotes: [{ item: 'P1', text: 'I cannot pay it', source_id: 1, source_name: 'Riders', start: 0, end: 15, exact: true }] }] };
+  const a: SummaryAnswer = { run_id: 1, label: 'Bot', model: 'Bot 2', created_at: '', refused: [], points: [{ point: 'Fares are too dear.', groups: [], quotes: [{ item: 'P1', group: null, text: 'I cannot pay it', source_id: 1, source_name: 'Riders', start: 0, end: 15, exact: true }] }] };
   assert.equal(summaryText({ code_name: 'Cost', passages: 2 }, a), 'Summary of 2 passages coded Cost, written by Bot 2. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.\n\n- Fares are too dear.\n    “I cannot pay it” (Riders)');
+  // A comparison of a search names the groups, each point's groups and each quotation's group.
+  const g: SummaryAnswer = { ...a, points: [{ point: 'Only the young find it dear.', groups: ['B'], quotes: [{ ...a.points[0].quotes[0], group: 'B' }] }] };
+  const s = { code_name: '', passages: 4, search: 'fare', compare_by: { applies_to: 'case' as const, name: 'Age' }, groups: [{ label: 'A', value: 'Over 60', passages: 2 }, { label: 'B', value: 'Under 30', passages: 2 }] };
+  assert.equal(summaryText(s, g), 'Summary of 4 passages found by the search “fare”, written by Bot 2. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.\nGroups by Age: A = Over 60, B = Under 30.\n\n- [B] Only the young find it dear.\n    “I cannot pay it” (Riders; B)');
+});
+
+test('a summary of a search, compared by a variable, asks for the words and says what the groups are', () => {
+  assert.match((summaryArgs({ ...emptySummarySetup(), basis: 'search' }, 3) as { problem: string }).problem, /words to search for/);
+  assert.deepEqual(summaryArgs({ ...emptySummarySetup(), basis: 'search', search: ' fare ', codeId: 9, onlyMine: true, compareBy: 'case:Age' }, 3), { args: { search: 'fare', compare_by: { applies_to: 'case', name: 'Age' }, limit: 40 } });
+  const p: SummaryPacket = { run_id: 1, prompt: '', code_id: null, code_name: '', search: 'fare', compare_by: { applies_to: 'case', name: 'Age' }, groups: [{ label: 'A', value: 'Over 60', passages: 2 }, { label: 'B', value: 'Under 30', passages: 1 }], passages: 3, characters: 300, left_out: { documents_not_shared: 0, passages_not_shared: 0, too_long: 0, pictures: 0, no_group: 1, two_groups: 0 }, more_after: 0, next_skip: 40 };
+  assert.deepEqual(summarySentences(p), ['The packet has 3 passages found by the search “fare”, 300 characters in all.', 'They are compared across 2 groups by Age: A, Over 60 (2 passages); B, Under 30 (1 passage).', '1 passage where Age has no value was left out.']);
 });
 
 test('a check of the codebook asks for a branch and examples only when chosen', () => {

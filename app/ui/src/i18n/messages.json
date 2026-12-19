@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6505,
+  "count": 6540,
   "messages": [
     {
       "id": " and {n} more",
@@ -2943,6 +2943,16 @@
       ]
     },
     {
+      "id": "{count} groups",
+      "forms": {
+        "one": "{count} group",
+        "other": "{count} groups"
+      },
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{count} groups could not be analyzed: {problems}",
       "blanks": [
         "count",
@@ -3824,6 +3834,16 @@
       ]
     },
     {
+      "id": "{count} that fall in two groups were left out.",
+      "forms": {
+        "one": "{count} that falls in two groups was left out.",
+        "other": "{count} that fall in two groups were left out."
+      },
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "{count} themes were suggested.",
       "forms": {
         "one": "{count} theme was suggested.",
@@ -4151,6 +4171,19 @@
       },
       "files": [
         "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "{count} where {name} has no value were left out.",
+      "forms": {
+        "one": "{count} where {name} has no value was left out.",
+        "other": "{count} where {name} has no value were left out."
+      },
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -4870,6 +4903,17 @@
       ],
       "files": [
         "components/explore/Matrix.tsx"
+      ]
+    },
+    {
+      "id": "{label}, {value} ({passages})",
+      "blanks": [
+        "label",
+        "value",
+        "passages"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -5876,6 +5920,18 @@
       ]
     },
     {
+      "id": "{name} has {count} values, and a comparison takes at most {MAX_SUMMARY_GROUPS} groups; choose a variable with fewer values, or group its values first",
+      "blanks": [
+        "name",
+        "count",
+        "MAX_SUMMARY_GROUPS"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:386"
+      ]
+    },
+    {
       "id": "{name} has a mean of {m} (SD = {sd}) across {n}. The middle half of the cases lie between {q1} and {q3}.",
       "blanks": [
         "name",
@@ -5931,6 +5987,17 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "{name} is {value}, {passages}",
+      "blanks": [
+        "name",
+        "value",
+        "passages"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -7207,6 +7274,16 @@
       ],
       "files": [
         "lib/variables.ts"
+      ]
+    },
+    {
+      "id": "{source}, group {group}",
+      "blanks": [
+        "source",
+        "group"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -11659,7 +11736,7 @@
         "prismqda-engine/src/ai_codebook.rs:290",
         "prismqda-engine/src/ai_review.rs:266",
         "prismqda-engine/src/ai_split.rs:201",
-        "prismqda-engine/src/ai_summary.rs:244",
+        "prismqda-engine/src/ai_summary.rs:416",
         "prismqda-engine/src/theme_ai.rs:141"
       ]
     },
@@ -12628,6 +12705,12 @@
       ]
     },
     {
+      "id": "As in the search box: OR, quotation marks and a star work. Each paragraph or answer with a hit is sent once.",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "As Word.",
       "files": [
         "components/ReportView.tsx"
@@ -13590,11 +13673,34 @@
       ]
     },
     {
+      "id": "Built an AI prompt packet that asks for a summary of {count} passages a search found",
+      "forms": {
+        "one": "Built an AI prompt packet that asks for a summary of {count} passage a search found",
+        "other": "Built an AI prompt packet that asks for a summary of {count} passages a search found"
+      },
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
       "id": "Built an AI prompt packet that asks for a summary of {count} passages of a code",
       "forms": {
         "one": "Built an AI prompt packet that asks for a summary of {count} passage of a code",
         "other": "Built an AI prompt packet that asks for a summary of {count} passages of a code"
       },
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Built an AI prompt packet that asks to compare {count} passages across {groups} groups",
+      "forms": {
+        "one": "Built an AI prompt packet that asks to compare {count} passage across groups",
+        "other": "Built an AI prompt packet that asks to compare {count} passages across {groups} groups"
+      },
+      "blanks": [
+        "groups"
+      ],
       "files": [
         "lib/eventWording.ts"
       ]
@@ -13625,6 +13731,16 @@
       ],
       "files": [
         "components/LanguageBody.tsx"
+      ]
+    },
+    {
+      "id": "By {name} ({values})",
+      "blanks": [
+        "name",
+        "values"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -15485,12 +15601,6 @@
       ]
     },
     {
-      "id": "Choose the code to summarize",
-      "files": [
-        "components/ai/Summary.tsx"
-      ]
-    },
-    {
       "id": "Choose the code whose passages are to be summarized.",
       "files": [
         "lib/ai.ts"
@@ -15780,6 +15890,12 @@
       "id": "Choose what to send",
       "files": [
         "components/ai/Packet.tsx"
+      ]
+    },
+    {
+      "id": "Choose what to summarize",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -17295,6 +17411,12 @@
       "id": "Compare codebook versions",
       "files": [
         "components/CodebookCompareDialog.tsx"
+      ]
+    },
+    {
+      "id": "Compare groups (optional)",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -19457,6 +19579,12 @@
       ]
     },
     {
+      "id": "Each passage is sent under the group its case, document or answer is in, and each point says which groups it is about. A point is kept only when each of its groups is borne out by a quotation from that group. Variables with two to six values are offered.",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "Each percentage is a part of every case the table counts, including those with no value for either variable, so all the cells together add up to 100.",
       "files": [
         "lib/explore.ts"
@@ -20206,6 +20334,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/statistics.rs:1424"
+      ]
+    },
+    {
+      "id": "Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.",
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -21524,6 +21658,16 @@
       ]
     },
     {
+      "id": "From {count} found by the search, built {when}.",
+      "blanks": [
+        "count",
+        "when"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "from {from} to {to}",
       "blanks": [
         "from",
@@ -21564,6 +21708,15 @@
       "id": "From 1 to 50. The suggestion stops at the start or end of its paragraph or unit.",
       "files": [
         "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "From each group, from 1 to {MAX_LIMIT} in all, in the order of your documents. A summary of the first passages only says nothing about the rest.",
+      "blanks": [
+        "MAX_LIMIT"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -22046,6 +22199,15 @@
       ]
     },
     {
+      "id": "Group {label}",
+      "blanks": [
+        "label"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "Group summary",
       "files": [
         "lib/variables.ts"
@@ -22061,6 +22223,38 @@
       "id": "Group the row numbers into ranges this wide",
       "files": [
         "components/explore/Crosstabs.tsx"
+      ]
+    },
+    {
+      "id": "Groups {groups}",
+      "forms": {
+        "one": "Group {groups}",
+        "other": "Groups {groups}"
+      },
+      "blanks": [
+        "groups"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "Groups by {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
+      "id": "Groups by {name}: {groups}.",
+      "blanks": [
+        "name",
+        "groups"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -27473,6 +27667,12 @@
       ],
       "files": [
         "components/CodingsHere.tsx"
+      ]
+    },
+    {
+      "id": "No comparison",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -35004,6 +35204,13 @@
       ]
     },
     {
+      "id": "say what to summarize: a code, or a search",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:420"
+      ]
+    },
+    {
       "id": "say where the answer key should be saved",
       "engine": true,
       "files": [
@@ -35099,7 +35306,7 @@
         "prismqda-engine/src/ai_codebook.rs:400",
         "prismqda-engine/src/ai_review.rs:368",
         "prismqda-engine/src/ai_split.rs:284",
-        "prismqda-engine/src/ai_summary.rs:337",
+        "prismqda-engine/src/ai_summary.rs:575",
         "prismqda-engine/src/theme_ai.rs:198"
       ]
     },
@@ -37318,7 +37525,7 @@
       ]
     },
     {
-      "id": "Summary of {count} coded {code}, written by {model}. Every quotation was checked word for word against the documents; the points are the model’s reading, not checked.",
+      "id": "Summary of {count} coded {code}, written by {model}.",
       "blanks": [
         "count",
         "code",
@@ -37326,6 +37533,26 @@
       ],
       "files": [
         "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Summary of {count} found by the search {search}, written by {model}.",
+      "blanks": [
+        "count",
+        "search",
+        "model"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Summary of the search {search}",
+      "blanks": [
+        "search"
+      ],
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -38548,7 +38775,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai_summary.rs:250"
+        "prismqda-engine/src/ai_summary.rs:433"
       ]
     },
     {
@@ -38558,7 +38785,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai_summary.rs:259"
+        "prismqda-engine/src/ai_summary.rs:437"
       ]
     },
     {
@@ -41024,6 +41251,17 @@
       ]
     },
     {
+      "id": "The packet has {count} found by the search {search}, {count2} in all.",
+      "blanks": [
+        "count",
+        "search",
+        "count2"
+      ],
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "The packet has {count} with {count2} ({list}), {count3} in all.",
       "blanks": [
         "count",
@@ -41065,7 +41303,7 @@
       ]
     },
     {
-      "id": "The packet holds one code, what the codebook says about it, and the passages coded with it. A model is asked for a few points, each with the exact words that bear it out. Every quotation is checked against your documents: one that is not there is refused, and so is a point left with none. The points themselves are the model’s reading; read the passages before you rely on them.",
+      "id": "The packet holds the passages of one code, with what the codebook says about it, or the paragraphs a search finds. A model is asked for a few points, each with the exact words that bear it out. Every quotation is checked against your documents: one that is not there is refused, and so is a point left with none. The points themselves are the model’s reading; read the passages before you rely on them.",
       "files": [
         "components/ai/Summary.tsx"
       ]
@@ -41201,6 +41439,24 @@
       ],
       "files": [
         "components/explore/CompareCases.tsx"
+      ]
+    },
+    {
+      "id": "the passages of {what} fall in {count} of the groups {name} makes, and a comparison needs two",
+      "blanks": [
+        "what",
+        "count",
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:455"
+      ]
+    },
+    {
+      "id": "The passages of a code",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -43421,6 +43677,17 @@
       ]
     },
     {
+      "id": "there are only {most} passages to send, so there is nothing after the first {skip}",
+      "blanks": [
+        "most",
+        "skip"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:469"
+      ]
+    },
+    {
       "id": "there are only {total} codings to send, so there is nothing after the first {skip}",
       "blanks": [
         "total",
@@ -43439,8 +43706,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai.rs:462",
-        "prismqda-engine/src/ai_summary.rs:268"
+        "prismqda-engine/src/ai.rs:462"
       ]
     },
     {
@@ -43730,13 +43996,13 @@
       ]
     },
     {
-      "id": "there is no passage of {name} to send: none was found with these choices, or they are marked do not share or too long",
+      "id": "there is no passage of {what} to send: none was found with these choices, or they are marked do not share or too long",
       "blanks": [
-        "name"
+        "what"
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai_summary.rs:265"
+        "prismqda-engine/src/ai_summary.rs:449"
       ]
     },
     {
@@ -43823,6 +44089,16 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/search.rs:644"
+      ]
+    },
+    {
+      "id": "there is no variable named {name} with values to compare",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:383"
       ]
     },
     {
@@ -44054,6 +44330,17 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "They are compared across {count} by {name}: {groups}.",
+      "blanks": [
+        "count",
+        "name",
+        "groups"
+      ],
+      "files": [
+        "lib/ai.ts"
       ]
     },
     {
@@ -44408,10 +44695,10 @@
       ]
     },
     {
-      "id": "this is not a packet that asked for a summary of a code",
+      "id": "this is not a packet that asked for a summary",
       "engine": true,
       "files": [
-        "prismqda-engine/src/ai_summary.rs:322"
+        "prismqda-engine/src/ai_summary.rs:558"
       ]
     },
     {
@@ -44685,6 +44972,12 @@
     },
     {
       "id": "This packet is open on the Prompt packet tab, ready for its answer.",
+      "files": [
+        "state/actions.ts"
+      ]
+    },
+    {
+      "id": "This packet is open on the Split a code tab, ready for its answer.",
       "files": [
         "state/actions.ts"
       ]
@@ -46265,6 +46558,12 @@
       ]
     },
     {
+      "id": "Type the words to search for.",
+      "files": [
+        "lib/ai.ts"
+      ]
+    },
+    {
       "id": "Type where to save the file, for example C:\\Reports\\{file}",
       "blanks": [
         "file"
@@ -47351,6 +47650,12 @@
       ]
     },
     {
+      "id": "What a search finds",
+      "files": [
+        "components/ai/Summary.tsx"
+      ]
+    },
+    {
       "id": "What came in",
       "files": [
         "components/QdpxReport.tsx"
@@ -47706,6 +48011,12 @@
       "id": "What to export",
       "files": [
         "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "What to summarize",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {
@@ -48408,6 +48719,12 @@
       "id": "Words to find, one on each line",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "Words to search for",
+      "files": [
+        "components/ai/Summary.tsx"
       ]
     },
     {

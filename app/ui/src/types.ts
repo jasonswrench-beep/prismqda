@@ -2733,8 +2733,24 @@ export interface ReviewOutcome {
 export type Judgment = 'match' | 'mismatch' | 'questionable';
 
 /** A summary of one code's passages by packet (decision 213). */
+/** The variable whose values make the groups of a compared summary (decision 218). */
+export interface CompareBy {
+  applies_to: VariableIs['applies_to'];
+  name: string;
+}
+
+export interface SummaryGroup {
+  /** Its letter in the packet. */
+  label: string;
+  value: string;
+  passages: number;
+}
+
 export interface SummaryArgs {
-  code_id: number;
+  /** A code, or a search in the words of the search box. */
+  code_id?: number;
+  search?: string;
+  compare_by?: CompareBy;
   source_ids?: number[];
   case_id?: number;
   /** Only this coder's codings; every coder's when left out. */
@@ -2746,11 +2762,15 @@ export interface SummaryArgs {
 export interface SummaryPacket {
   run_id: number;
   prompt: string;
-  code_id: number;
+  code_id: number | null;
+  /** Empty for a search. */
   code_name: string;
+  search: string | null;
+  compare_by: CompareBy | null;
+  groups: SummaryGroup[];
   passages: number;
   characters: number;
-  left_out: { documents_not_shared: number; passages_not_shared: number; too_long: number; pictures: number };
+  left_out: { documents_not_shared: number; passages_not_shared: number; too_long: number; pictures: number; no_group?: number; two_groups?: number };
   more_after: number;
   next_skip: number;
 }
@@ -2850,6 +2870,8 @@ export interface SummaryOutcome {
 
 export interface SummaryQuote {
   item: string;
+  /** The group of its passage, in a comparison. */
+  group: string | null;
   text: string;
   source_id: number;
   source_name: string;
@@ -2864,14 +2886,18 @@ export interface SummaryAnswer {
   label: string;
   model: string;
   created_at: string;
-  points: { point: string; quotes: SummaryQuote[] }[];
+  points: { point: string; /** The groups it is about, by their letters, in a comparison. */ groups: string[]; quotes: SummaryQuote[] }[];
   refused: AiRejected[];
 }
 
 export interface AiCodeSummary {
   packet_id: number;
-  code_id: number;
+  code_id: number | null;
+  /** Empty for a search. */
   code_name: string;
+  search: string | null;
+  compare_by: CompareBy | null;
+  groups: SummaryGroup[];
   coder_name: string | null;
   passages: number;
   built_at: string;

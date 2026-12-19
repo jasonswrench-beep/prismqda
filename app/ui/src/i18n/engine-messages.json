@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 753,
+  "count": 758,
   "messages": [
     {
       "template": "'{both}' is in both the positive and the negative words you gave",
@@ -613,6 +613,12 @@
       "template": "{name} has {count} passages that may be sent, and a split needs at least {MIN_SPLIT_PASSAGES}; a code with so few is better read than split",
       "files": [
         "prismqda-engine/src/ai_split.rs:219"
+      ]
+    },
+    {
+      "template": "{name} has {count} values, and a comparison takes at most {MAX_SUMMARY_GROUPS} groups; choose a variable with fewer values, or group its values first",
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:386"
       ]
     },
     {
@@ -1436,7 +1442,7 @@
         "prismqda-engine/src/ai_codebook.rs:290",
         "prismqda-engine/src/ai_review.rs:266",
         "prismqda-engine/src/ai_split.rs:201",
-        "prismqda-engine/src/ai_summary.rs:244",
+        "prismqda-engine/src/ai_summary.rs:416",
         "prismqda-engine/src/theme_ai.rs:141"
       ]
     },
@@ -2674,6 +2680,12 @@
       ]
     },
     {
+      "template": "say what to summarize: a code, or a search",
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:420"
+      ]
+    },
+    {
       "template": "say where the answer key should be saved",
       "files": [
         "prismqda-api/src/class.rs:306"
@@ -2740,7 +2752,7 @@
         "prismqda-engine/src/ai_codebook.rs:400",
         "prismqda-engine/src/ai_review.rs:368",
         "prismqda-engine/src/ai_split.rs:284",
-        "prismqda-engine/src/ai_summary.rs:337",
+        "prismqda-engine/src/ai_summary.rs:575",
         "prismqda-engine/src/theme_ai.rs:198"
       ]
     },
@@ -3018,13 +3030,13 @@
     {
       "template": "the code {name} is {status}, so its passages are not summarized",
       "files": [
-        "prismqda-engine/src/ai_summary.rs:250"
+        "prismqda-engine/src/ai_summary.rs:433"
       ]
     },
     {
       "template": "the code {name} is marked do not share or not for AI, so it cannot be put in a packet",
       "files": [
-        "prismqda-engine/src/ai_summary.rs:259"
+        "prismqda-engine/src/ai_summary.rs:437"
       ]
     },
     {
@@ -3410,6 +3422,12 @@
       "template": "the part of the file that holds {what} for long text variables could not be read and was skipped",
       "files": [
         "prismqda-import/src/sav.rs:867"
+      ]
+    },
+    {
+      "template": "the passages of {what} fall in {count} of the groups {name} makes, and a comparison needs two",
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:455"
       ]
     },
     {
@@ -3810,6 +3828,12 @@
       ]
     },
     {
+      "template": "there are only {most} passages to send, so there is nothing after the first {skip}",
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:469"
+      ]
+    },
+    {
       "template": "there are only {total} codings to send, so there is nothing after the first {skip}",
       "files": [
         "prismqda-engine/src/ai_review.rs:288"
@@ -3818,8 +3842,7 @@
     {
       "template": "there are only {total} passages to send, so there is nothing after the first {skip}",
       "files": [
-        "prismqda-engine/src/ai.rs:462",
-        "prismqda-engine/src/ai_summary.rs:268"
+        "prismqda-engine/src/ai.rs:462"
       ]
     },
     {
@@ -3957,9 +3980,9 @@
       ]
     },
     {
-      "template": "there is no passage of {name} to send: none was found with these choices, or they are marked do not share or too long",
+      "template": "there is no passage of {what} to send: none was found with these choices, or they are marked do not share or too long",
       "files": [
-        "prismqda-engine/src/ai_summary.rs:265"
+        "prismqda-engine/src/ai_summary.rs:449"
       ]
     },
     {
@@ -4008,6 +4031,12 @@
       "template": "there is no variable named {name}",
       "files": [
         "prismqda-engine/src/search.rs:644"
+      ]
+    },
+    {
+      "template": "there is no variable named {name} with values to compare",
+      "files": [
+        "prismqda-engine/src/ai_summary.rs:383"
       ]
     },
     {
@@ -4163,9 +4192,9 @@
       ]
     },
     {
-      "template": "this is not a packet that asked for a summary of a code",
+      "template": "this is not a packet that asked for a summary",
       "files": [
-        "prismqda-engine/src/ai_summary.rs:322"
+        "prismqda-engine/src/ai_summary.rs:558"
       ]
     },
     {

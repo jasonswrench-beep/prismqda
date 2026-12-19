@@ -139,7 +139,8 @@ export async function runAi(ctx, api) {
     await page.getByTestId('autocode-queue').waitFor();
     await page.getByTestId('ac-row').first().waitFor();
     h.equal(await page.getByTestId('ac-ai-badge').count(), 2, 'both rows say they are AI suggestions');
-    const meta = await page.getByTestId('ac-row').first().innerText();
+    // An Auto Code suggestion from an earlier group may wait in the queue too, so the first row with the AI mark is read.
+    const meta = await page.getByTestId('ac-row').filter({ has: page.getByTestId('ac-ai-badge') }).first().innerText();
     h.check(/AI suggestion \(Test Bot 1\)/.test(meta), `and say which model: ${meta.replace(/\s+/g, ' ').slice(0, 160)}`);
     const row = page.getByTestId('ac-row').filter({ hasText: 'too high' });
     await row.getByTestId('ac-accept').click();
@@ -387,6 +388,50 @@ export async function runAi(ctx, api) {
     for (const id of made) await rpc('coding.remove', { id });
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
+  await S('a search is summarized across two groups, and a point is kept only when each group it names is quoted', async () => {
+    const docs = { 'ai-young': 'The tramfare is too high for students.\n\nWe ride to school.\n', 'ai-old': 'The tramfare is fine with my pass.\n\nThe stop needs a bench.\n' };
+    for (const [file, text] of Object.entries(docs)) {
+      fs.writeFileSync(path.join(workDir, `${file}.txt`), text, 'utf8');
+      await rpc('import.run', { path: path.join(workDir, `${file}.txt`) });
+    }
+    await rpc('variable.define', { name: 'AI age', level: 'nominal' });
+    const changes = [];
+    for (const [doc, age] of [['ai-young', 'Under 30'], ['ai-old', 'Over 60']]) {
+      const made = await rpc('case.add', { name: `${doc} rider` });
+      await rpc('case.assign', { case_id: made.id, source_id: (await sourceNamed(doc)).id });
+      changes.push({ case_id: made.id, value: age });
+    }
+    await rpc('variable.set_values', { variable: 'AI age', changes });
+    await page.reload();
+    await open('summary');
+    await page.getByTestId('ai-summary-basis').locator('label').filter({ hasText: 'What a search finds' }).click();
+    await page.getByTestId('ai-summary-search').fill('tramfare');
+    await page.getByTestId('ai-summary-compare').selectOption({ label: 'By AI age (Over 60, Under 30)' });
+    await page.getByTestId('ai-summary-build').click();
+    await page.getByTestId('ai-summary-packet-text').waitFor();
+    const text = await page.getByTestId('ai-summary-packet-text').inputValue();
+    h.check(text.includes('GROUPS\nA: AI age is Over 60\nB: AI age is Under 30\n'), 'the packet names the groups');
+    h.check(text.includes('PASSAGES OF GROUP A (AI age is Over 60)\n[P1] The tramfare is fine with my pass.\n'), 'and sends each passage under its group');
+    h.check(!text.includes('bench') && !text.includes('school'), 'only the paragraphs the search found are sent');
+    h.check(/compared across 2 groups by AI age: A, Over 60 \(1 passage\); B, Under 30 \(1 passage\)/.test(await page.getByTestId('ai-summary-facts').innerText()), 'the packet tells the groups');
+    await page.getByLabel('Which model gave this answer').fill('Model G');
+    await page.getByLabel(/^The model.s answer$/).fill(JSON.stringify([
+      { point: 'The young find the fare too high; the old do not.', groups: ['A', 'B'], quotes: [{ passage: 'P1', quote: 'fine with my pass' }, { passage: 'P2', quote: 'too high for students' }] },
+      { point: 'The old want it cheaper.', groups: ['A'], quotes: [{ passage: 'P2', quote: 'too high for students' }] },
+    ]));
+    await page.getByTestId('ai-summary-send').click();
+    await page.getByTestId('ai-summary-outcome').waitFor();
+    h.check(/1 point was kept/.test(await page.getByTestId('ai-summary-outcome').innerText()), 'the point quoted outside its group is not kept');
+    await page.getByTestId('ai-summary-groups').waitFor();
+    h.check(/Group A\s*AI age is Over 60, 1 passage/.test(await page.getByTestId('ai-summary-groups').innerText()), 'the summary lists the groups');
+    h.check(/From 2 passages found by the search, built/.test(await page.getByTestId('ai-summary-results').innerText()), 'and says where its passages came from');
+    const point = page.getByTestId('ai-summary-point');
+    await until(async () => (await point.count()) === 1, 'the one point to show');
+    h.check(/Groups A, B/.test(await point.first().innerText()) && /ai-old, group A/.test(await point.first().innerText()), 'the point names its groups and each quotation its group');
+    await page.getByTestId('ai-summary-results').screenshot({ path: `${ctx.shots}/ai-summary-groups.png` });
+    await axe('Summarize, compared across groups');
+    await page.getByRole('tab', { name: 'Home', exact: true }).click();
+  });
   await S('a model checks the codebook, and a finding changes no code', async () => {
     // An earlier step took AI access out of every packet; a check needs two codes to compare.
     await rpc('code.update', { id: (await codeNamed('AI access')).id, ai_suggestible: true });
@@ -506,4 +551,5 @@ export async function runAi(ctx, api) {
     h.check(/2 narrower codes proposed from 6 passages, 2 refused by the check/.test(await page.getByTestId('ai-run').first().innerText()), 'the log tells the split in a line of its own');
     await page.getByRole('tab', { name: 'Home', exact: true }).click();
   });
+
 }

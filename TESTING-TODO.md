@@ -159,6 +159,7 @@ Nothing here was checked against a real model: the check suite types the "answer
 - [ ] **Review queue with AI suggestions.** Accept and reject some AI suggestions with the keyboard and a screen reader. Is it clear that a suggestion came from an AI, which model, and why it was suggested?
 - [ ] **Larger packets.** Build a packet of 200 passages and paste it into a chatbot. Say how large a packet you can really use before the chatbot loses track or the answer is cut off, so the default (40) can be set from experience.
 - [ ] **Splitting a broad code (decision 217).** Take a code with thirty or more real passages that you think covers too much, build a *Split a code* packet and paste a chatbot's reply. Are the proposed narrower codes ones you might have made? Make one with some passages unticked: is it clear which passages move and which keep the broad code, and does Undo put every coding back? Say whether a child of the broad code is the right place, or whether you would rather have it beside it.
+- [ ] **Comparing groups (decision 218).** With real cases and a variable such as an age band or a site, summarize a search (or a code) compared by that variable and paste a chatbot's reply. Are the differences it names ones you can see in the quotations of each group? Does the chatbot name the groups as asked, or do many points get refused? Say whether two to six groups, and the number of passages taken from each group, are the right limits.
 
 ## Linking a newer version of a document (alpha 17), to try with real files
 

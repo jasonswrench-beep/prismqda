@@ -1,6 +1,6 @@
 //! A summary of one code's passages by packet, with every quotation checked word for word (decision 213).
 
-use prismqda_engine::{NewCode, NewCoder, NewCoding, NewDeidRules, NewProject, NewSource, OpenOptions, Project, SourceType, SummarySpec};
+use prismqda_engine::{CellChange, VariableSpec, NewCode, NewCoder, NewCoding, NewDeidRules, NewProject, NewSource, OpenOptions, Project, SourceType, SummarySpec};
 use tempfile::TempDir;
 
 const DOC: &str = "The fare went up again and I cannot pay it every week.\n\nMy sister drives me when the bus is late.\n\nA monthly pass would save   me a lot of money.";
@@ -165,4 +165,99 @@ fn a_quotation_of_a_replaced_name_opens_at_its_whole_passage() {
     // The replaced name is not in the document, so the quotation opens at the whole passage and is shown as it was sent.
     assert_eq!((quotes[0].text.as_str(), quotes[0].exact, quotes[0].start, quotes[0].end), ("My Relative 1 drives me", false, at, at + 41));
     assert_eq!((quotes[1].text.as_str(), quotes[1].exact), ("when the bus is late", true));
+}
+
+/// Two riders, each a case with a document, and a case variable that puts them in two groups.
+fn two_groups(dir: &TempDir) -> (Project, i64, i64) {
+    let mut o = OpenOptions::new("tester");
+    o.backup_on_open = false;
+    let mut p = Project::create(dir.path().join("g.pqda"), &NewProject::new("G"), &o).unwrap();
+    let young = p.add_source(&NewSource::new("Young", SourceType::Document, "The fare is too high for students.\n\nI take the bus to school every day.")).unwrap();
+    let old = p.add_source(&NewSource::new("Old", SourceType::Document, "The fare is fine with my pass.\n\nThe bus stop has no bench to sit on.")).unwrap();
+    let ann = p.add_case("Ann", "").unwrap().id;
+    let bob = p.add_case("Bob", "").unwrap().id;
+    p.assign_source_to_case(ann, young).unwrap();
+    p.assign_source_to_case(bob, old).unwrap();
+    p.define_variable(&VariableSpec { name: "Age".into(), level: "nominal".into(), value_labels: Default::default(), missing_codes: Vec::new() }, None).unwrap();
+    p.set_values("Age", &[CellChange { case_id: ann, value: Some("Under 30".into()) }, CellChange { case_id: bob, value: Some("Over 60".into()) }]).unwrap();
+    (p, young, old)
+}
+
+#[test]
+fn a_search_is_summarized_by_the_paragraphs_it_finds() {
+    let dir = TempDir::new().unwrap();
+    let (mut p, _, _) = two_groups(&dir);
+    let packet = p.build_summary_packet(&serde_json::from_str(r#"{"search": "fare"}"#).unwrap()).unwrap();
+    assert_eq!((packet.code_id, packet.search.as_deref(), packet.passages), (None, Some("fare"), 2));
+    assert!(packet.prompt.contains("passages their search of the documents found"), "{}", packet.prompt);
+    assert!(packet.prompt.contains("SEARCH\nfare\n"));
+    assert!(packet.prompt.contains("[P1] The fare is too high for students.\n") && packet.prompt.contains("[P2] The fare is fine with my pass.\n"), "{}", packet.prompt);
+    assert!(!packet.prompt.contains("bench"), "a paragraph without a hit is not sent");
+    let answer = r#"[{"point": "Opinions of the fare differ.", "quotes": [{"passage": "P1", "quote": "too high for students"}, {"passage": "P2", "quote": "fine with my pass"}]}]"#;
+    assert_eq!(p.answer_summary_packet(packet.run_id, "Bot", answer, false).unwrap().points, 1);
+    let s = p.code_summary(packet.run_id).unwrap();
+    assert_eq!((s.code_name.as_str(), s.search.as_deref(), s.passages), ("", Some("fare"), 2));
+    // A code and a search together, or neither, is refused.
+    assert!(p.build_summary_packet(&serde_json::from_str(r#"{"search": "  "}"#).unwrap()).unwrap_err().to_string().contains("a code, or a search"));
+    assert!(p.build_summary_packet(&serde_json::from_str(r#"{"search": "nothing-here"}"#).unwrap()).unwrap_err().to_string().contains("no passage of the search nothing-here"));
+}
+
+#[test]
+fn a_comparison_sends_each_group_apart_and_keeps_points_borne_out_in_each_group_they_name() {
+    let dir = TempDir::new().unwrap();
+    let (mut p, _, _) = two_groups(&dir);
+    let spec: SummarySpec = serde_json::from_str(r#"{"search": "fare OR bus", "compare_by": {"applies_to": "case", "name": "Age"}}"#).unwrap();
+    let packet = p.build_summary_packet(&spec).unwrap();
+    assert_eq!(packet.groups.iter().map(|g| (g.label.as_str(), g.value.as_str(), g.passages)).collect::<Vec<_>>(), [("A", "Over 60", 2), ("B", "Under 30", 2)]);
+    let t = &packet.prompt;
+    assert!(t.contains("GROUPS\nA: Age is Over 60\nB: Age is Under 30\n"), "{t}");
+    assert!(t.contains("PASSAGES OF GROUP A (Age is Over 60)\n[P1] The fare is fine with my pass.\n[P2] The bus stop has no bench to sit on.\n"), "{t}");
+    assert!(t.contains("PASSAGES OF GROUP B (Age is Under 30)\n[P3] The fare is too high for students.\n"), "{t}");
+    assert!(t.contains(r#""groups": ["A", "B"]"#), "the form of the answer asks for the groups");
+
+    let answer = r#"[
+      {"point": "The young find the fare too high and the old do not.", "groups": ["A", "Group B"], "quotes": [{"passage": "P1", "quote": "fine with my pass"}, {"passage": "P3", "quote": "too high for students"}]},
+      {"point": "Older riders want somewhere to sit.", "groups": ["A"], "quotes": [{"passage": "P2", "quote": "no bench to sit on"}, {"passage": "P4", "quote": "the bus to school"}]},
+      {"point": "Both use the bus daily.", "groups": ["A", "B"], "quotes": [{"passage": "P4", "quote": "the bus to school every day"}]},
+      {"point": "A third group.", "groups": ["C"], "quotes": [{"passage": "P1", "quote": "fine with my pass"}]},
+      {"point": "Students ride to school.", "quotes": [{"passage": "P4", "quote": "the bus to school"}]}
+    ]"#;
+    let out = p.answer_summary_packet(packet.run_id, "Bot", answer, false).unwrap();
+    assert_eq!((out.read, out.points), (5, 3));
+    let why: Vec<String> = out.rejected.iter().map(|r| format!("{} {}", r.number, r.why)).collect();
+    assert!(why.iter().any(|y| y.starts_with("2 passage P4 is in group B, which the point does not name")), "{why:?}");
+    assert!(why.iter().any(|y| y.starts_with("3 point 3 is about group A but has no quote found in that group's passages")), "{why:?}");
+    assert!(why.iter().any(|y| y.starts_with("4 point 4 names a group C that is not in the packet")), "{why:?}");
+
+    let s = p.code_summary(packet.run_id).unwrap();
+    assert_eq!(s.compare_by.as_ref().map(|c| c.name.as_str()), Some("Age"));
+    let points = &s.answers[0].points;
+    assert_eq!(points.iter().map(|p| p.groups.join("+")).collect::<Vec<_>>(), ["A+B", "A", "B"], "a point with no groups is about the groups of its quotes");
+    assert_eq!(points[0].quotes.iter().map(|q| q.group.as_deref().unwrap_or("")).collect::<Vec<_>>(), ["A", "B"]);
+}
+
+#[test]
+fn a_comparison_needs_two_groups_with_passages_and_a_variable_with_few_values() {
+    let dir = TempDir::new().unwrap();
+    let (mut p, _, _) = two_groups(&dir);
+    let by = |search: &str, name: &str| serde_json::from_str::<SummarySpec>(&format!(r#"{{"search": "{search}", "compare_by": {{"applies_to": "case", "name": "{name}"}}}}"#)).unwrap();
+    assert!(p.build_summary_packet(&by("students", "Age")).unwrap_err().to_string().contains("fall in 1 of the groups Age makes"));
+    assert!(p.build_summary_packet(&by("fare", "Height")).unwrap_err().to_string().contains("no variable named Height"));
+    // A document in no case is left out of a comparison and counted.
+    p.add_source(&NewSource::new("Nobody", SourceType::Document, "The fare is a mystery.")).unwrap();
+    let packet = p.build_summary_packet(&by("fare", "Age")).unwrap();
+    assert_eq!((packet.passages, packet.left_out.no_group), (2, 1));
+}
+
+#[test]
+fn the_methods_statement_says_when_a_summary_was_of_a_search_and_compared_groups() {
+    let dir = TempDir::new().unwrap();
+    let (mut p, _, _) = two_groups(&dir);
+    let spec: SummarySpec = serde_json::from_str(r#"{"search": "fare", "compare_by": {"applies_to": "case", "name": "Age"}}"#).unwrap();
+    let packet = p.build_summary_packet(&spec).unwrap();
+    let answer = r#"[{"point": "They differ.", "groups": ["A", "B"], "quotes": [{"passage": "P1", "quote": "fine with my pass"}, {"passage": "P2", "quote": "too high for students"}]}]"#;
+    p.answer_summary_packet(packet.run_id, "Bot", answer, false).unwrap();
+    let said = p.ai_disclosure().unwrap();
+    assert!(said.contains("1 of these packets held the paragraphs a search found rather than the passages of a code."), "{said}");
+    assert!(said.contains("1 compared groups that a variable's values made"), "{said}");
 }

@@ -326,7 +326,12 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
       if (str(after.task) === 'review_codings') return done(tn(n, { one: 'Built an AI prompt packet that asks for a second look at {count} coding', other: 'Built an AI prompt packet that asks for a second look at {count} codings' }), t('nothing was sent anywhere'));
       if (str(after.task) === 'check_codebook') return done(tn(codes, { one: 'Built an AI prompt packet that asks for a check of {count} code of the codebook', other: 'Built an AI prompt packet that asks for a check of {count} codes of the codebook' }), t('nothing was sent anywhere'));
       if (str(after.task) === 'split_code') return done(tn(n, { one: 'Built an AI prompt packet that asks to split a code of {count} passage', other: 'Built an AI prompt packet that asks to split a code of {count} passages' }), t('nothing was sent anywhere'));
-      if (str(after.task) === 'summarize_code') return done(tn(n, { one: 'Built an AI prompt packet that asks for a summary of {count} passage of a code', other: 'Built an AI prompt packet that asks for a summary of {count} passages of a code' }), t('nothing was sent anywhere'));
+      if (str(after.task) === 'summarize_code') {
+        const groups = asNumber(after.groups) ?? 0;
+        if (groups > 1) return done(tn(n, { one: 'Built an AI prompt packet that asks to compare {count} passage across groups', other: 'Built an AI prompt packet that asks to compare {count} passages across {groups} groups' }, { groups: num(groups) }), t('nothing was sent anywhere'));
+        if (after.search === true) return done(tn(n, { one: 'Built an AI prompt packet that asks for a summary of {count} passage a search found', other: 'Built an AI prompt packet that asks for a summary of {count} passages a search found' }), t('nothing was sent anywhere'));
+        return done(tn(n, { one: 'Built an AI prompt packet that asks for a summary of {count} passage of a code', other: 'Built an AI prompt packet that asks for a summary of {count} passages of a code' }), t('nothing was sent anywhere'));
+      }
       return done(t('Built an AI prompt packet of {passages} and {codes}', { passages: tn(n, { one: '{count} passage', other: '{count} passages' }), codes: tn(codes, { one: '{count} code', other: '{count} codes' }) }), t('nothing was sent anywhere'));
     }
     case 'ai.answer': {

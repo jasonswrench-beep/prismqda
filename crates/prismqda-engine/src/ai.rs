@@ -926,10 +926,11 @@ impl Project {
                 String::new()
             } else {
                 format!(
-                    " Packets were also used to summarize the passages of a code: {} (from {}) gave {} points in all. Every point kept had at least one quotation found word for word in the passages it named; a quotation that was not found was refused, and so was a point left with none. A summary changed nothing in the project.",
+                    " Packets were also used to summarize the passages of a code: {} (from {}) gave {} points in all. Every point kept had at least one quotation found word for word in the passages it named; a quotation that was not found was refused, and so was a point left with none.{} A summary changed nothing in the project.",
                     if summary_runs.len() == 1 { "1 answer".to_string() } else { format!("{} answers", summary_runs.len()) },
                     names_of(&summary_runs),
                     summary_runs.iter().map(|r| r.suggested).sum::<usize>(),
+                    self.summary_kinds()?,
                 )
             },
             if codebook_runs.is_empty() {
@@ -954,6 +955,26 @@ impl Project {
                 )
             },
         ))
+    }
+
+    /// What the summary packets that were not of one code's passages were: of a search, and compared across groups.
+    fn summary_kinds(&self) -> Result<String> {
+        let (searches, compared): (i64, i64) = self.conn.query_row(
+            "SELECT COALESCE(SUM(json_extract(settings_json, '$.search') IS NOT NULL), 0), COALESCE(SUM(json_array_length(settings_json, '$.groups') > 1), 0)
+             FROM ai_run WHERE route = 'packet' AND json_extract(settings_json, '$.task') = 'summarize_code' AND json_extract(settings_json, '$.answer_of') IS NULL",
+            [],
+            |r| Ok((r.get(0)?, r.get(1)?)),
+        )?;
+        let mut out = String::new();
+        if searches > 0 {
+            out.push_str(&format!(" {searches} of these packets held the paragraphs a search found rather than the passages of a code."));
+        }
+        if compared > 0 {
+            out.push_str(&format!(
+                " {compared} compared groups that a variable's values made: each passage was sent under its group, and a point was kept only when every group it named had a quotation found in that group's passages."
+            ));
+        }
+        Ok(out)
     }
 
     /// How many codebook packets held coded passages as examples.
