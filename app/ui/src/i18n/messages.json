@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6734,
+  "count": 6735,
   "messages": [
     {
       "id": " and {n} more",
@@ -126,7 +126,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:641"
+        "prismqda-engine/src/codebook.rs:716"
       ]
     },
     {
@@ -358,7 +358,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:350"
+        "prismqda-engine/src/codebook.rs:420"
       ]
     },
     {
@@ -2445,7 +2445,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:376"
+        "prismqda-engine/src/codebook.rs:446"
       ]
     },
     {
@@ -3288,6 +3288,19 @@
       ],
       "files": [
         "lib/agreement.ts"
+      ]
+    },
+    {
+      "id": "{count} of them already had {b} on the same words from the same coder, so each was joined to that coding.",
+      "forms": {
+        "one": "{count} of them already had {b} on the same words from the same coder, so it was joined to that coding.",
+        "other": "{count} of them already had {b} on the same words from the same coder, so each was joined to that coding."
+      },
+      "blanks": [
+        "b"
+      ],
+      "files": [
+        "state/actions.ts"
       ]
     },
     {
@@ -8213,7 +8226,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:194"
+        "prismqda-engine/src/codebook.rs:196"
       ]
     },
     {
@@ -9226,14 +9239,14 @@
       "id": "a code cannot be merged into itself",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:476"
+        "prismqda-engine/src/codebook.rs:546"
       ]
     },
     {
       "id": "a code cannot be merged into one of its own sub-codes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:485"
+        "prismqda-engine/src/codebook.rs:555"
       ]
     },
     {
@@ -9246,7 +9259,7 @@
       "id": "a code cannot be moved under itself or one of its own sub-codes",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:414"
+        "prismqda-engine/src/codebook.rs:484"
       ]
     },
     {
@@ -9282,7 +9295,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/ai_propose.rs:456",
-        "prismqda-engine/src/codebook.rs:323"
+        "prismqda-engine/src/codebook.rs:393"
       ]
     },
     {
@@ -9295,7 +9308,7 @@
       "id": "a code set needs a name",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:798"
+        "prismqda-engine/src/codebook.rs:873"
       ]
     },
     {
@@ -9655,7 +9668,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:176"
+        "prismqda-engine/src/codebook.rs:178"
       ]
     },
     {
@@ -10344,7 +10357,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:625",
+        "prismqda-engine/src/codebook.rs:700",
         "prismqda-engine/src/regions.rs:606"
       ]
     },
@@ -10706,7 +10719,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:345"
+        "prismqda-engine/src/codebook.rs:415"
       ]
     },
     {
@@ -15907,7 +15920,7 @@
       "id": "choose at least one coding to move to the new code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:523"
+        "prismqda-engine/src/codebook.rs:598"
       ]
     },
     {
@@ -16927,7 +16940,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:578",
+        "prismqda-engine/src/codebook.rs:653",
         "prismqda-engine/src/regions.rs:529"
       ]
     },
@@ -17695,7 +17708,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:537"
+        "prismqda-engine/src/codebook.rs:612"
       ]
     },
     {
@@ -30420,14 +30433,14 @@
       "id": "only active codes can be merged",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:482"
+        "prismqda-engine/src/codebook.rs:552"
       ]
     },
     {
       "id": "only an active code can be split",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:527"
+        "prismqda-engine/src/codebook.rs:602"
       ]
     },
     {
@@ -40094,7 +40107,7 @@
       "id": "the codebook has a loop in it",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:215"
+        "prismqda-engine/src/codebook.rs:217"
       ]
     },
     {
@@ -45179,7 +45192,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:326"
+        "prismqda-engine/src/codebook.rs:396"
       ]
     },
     {
@@ -45189,7 +45202,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:418"
+        "prismqda-engine/src/codebook.rs:488"
       ]
     },
     {
@@ -45291,7 +45304,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:463"
+        "prismqda-engine/src/codebook.rs:533"
       ]
     },
     {
@@ -45758,7 +45771,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:586"
+        "prismqda-engine/src/codebook.rs:661"
       ]
     },
     {
@@ -45917,7 +45930,7 @@
       "id": "this code was merged into another one, so it cannot be changed",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:460"
+        "prismqda-engine/src/codebook.rs:530"
       ]
     },
     {
@@ -46492,7 +46505,7 @@
       "id": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "engine": true,
       "files": [
-        "prismqda-engine/src/codebook.rs:695"
+        "prismqda-engine/src/codebook.rs:770"
       ]
     },
     {

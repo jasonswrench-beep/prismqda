@@ -109,6 +109,8 @@ pub struct CodingRow {
 pub struct MergeOutcome {
     pub codings_moved: usize,
     pub children_moved: usize,
+    /// Codings that became a second copy of another (the same coder, the same words, now the same code) and were folded into it.
+    pub duplicates_removed: usize,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize)]
@@ -217,6 +219,74 @@ fn is_ancestor(tx: &Transaction, ancestor: i64, id: i64) -> Result<bool> {
         cur = tx.query_row("SELECT parent_id FROM code WHERE id = ?1", [c], |r| r.get(0)).optional()?.flatten();
     }
     Ok(false)
+}
+
+/// The pairs (removed, kept) and the removed codings' rows, as `fold_duplicate_codings` returns them.
+type Folded = (Vec<(i64, i64)>, Vec<Value>);
+/// A coding's source, start, end, coder, layer, note, rating and unit.
+type FoldPlace = (i64, i64, i64, i64, String, String, Option<i64>, Option<i64>);
+
+/// After a merge has given `code_id` to the codings in `moved`, one coder may hold that code twice on exactly the same words
+/// in the same layer: one coding counted twice. Each such place keeps one coding (the one that had the code before the merge,
+/// or else the oldest) and the others are folded into it: their note is added to its note, their rating and unit fill its
+/// empty ones, and their memos, links and examples move to it (a link that would join it to itself, or repeat a link it has,
+/// goes). Returns the pairs (removed, kept) and the full rows of the removed codings, for the history.
+fn fold_duplicate_codings(tx: &Transaction, code_id: i64, moved: &[i64]) -> Result<Folded> {
+    let mut pairs = Vec::new();
+    let mut rows = Vec::new();
+    for &m in moved {
+        let place: Option<FoldPlace> = tx
+            .query_row(
+                "SELECT source_id, start_offset, end_offset, coder_id, layer, rationale, rating, unit_id FROM coding WHERE id = ?1",
+                [m],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?, r.get(4)?, r.get(5)?, r.get(6)?, r.get(7)?)),
+            )
+            .optional()?;
+        let Some((source_id, start, end, coder_id, layer, rationale, rating, unit_id)) = place else { continue };
+        let same: Vec<i64> = {
+            let mut stmt = tx.prepare(
+                "SELECT id FROM coding WHERE source_id = ?1 AND start_offset = ?2 AND end_offset = ?3 AND coder_id = ?4 AND layer = ?5 AND code_id = ?6",
+            )?;
+            let ids = stmt.query_map(params![source_id, start, end, coder_id, layer, code_id], |r| r.get(0))?;
+            ids.collect::<std::result::Result<_, _>>()?
+        };
+        // The keeper: a coding the code had before the merge first, then the lowest number, so every member of a place agrees.
+        let Some(&kept) = same.iter().min_by_key(|id| (moved.contains(id), **id)) else { continue };
+        if kept == m {
+            continue;
+        }
+        let (kept_note, kept_rating, kept_unit): (String, Option<i64>, Option<i64>) =
+            tx.query_row("SELECT rationale, rating, unit_id FROM coding WHERE id = ?1", [kept], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?;
+        let note = match (kept_note.trim().is_empty(), rationale.trim().is_empty()) {
+            (true, _) => rationale.clone(),
+            (false, true) => kept_note.clone(),
+            (false, false) if kept_note.trim() == rationale.trim() => kept_note.clone(),
+            (false, false) => format!("{kept_note}\n\n{rationale}"),
+        };
+        tx.execute(
+            "UPDATE coding SET rationale = ?1, rating = ?2, unit_id = ?3 WHERE id = ?4",
+            params![note, kept_rating.or(rating), kept_unit.or(unit_id), kept],
+        )?;
+        tx.execute("INSERT OR IGNORE INTO code_anchor (code_id, coding_id, kind) SELECT code_id, ?1, kind FROM code_anchor WHERE coding_id = ?2", params![kept, m])?;
+        tx.execute("DELETE FROM code_anchor WHERE coding_id = ?1", [m])?;
+        tx.execute("UPDATE memo SET target_id = ?1 WHERE scope = 'coding' AND target_id = ?2", params![kept, m])?;
+        tx.execute("UPDATE link SET from_id = ?1 WHERE from_type = 'coding' AND from_id = ?2", params![kept, m])?;
+        tx.execute("UPDATE link SET to_id = ?1 WHERE to_type = 'coding' AND to_id = ?2", params![kept, m])?;
+        tx.execute("DELETE FROM link WHERE from_type = 'coding' AND to_type = 'coding' AND from_id = ?1 AND to_id = ?1", [kept])?;
+        tx.execute(
+            "DELETE FROM link WHERE from_type = 'coding' AND to_type = 'coding' AND (from_id = ?1 OR to_id = ?1)
+               AND EXISTS (SELECT 1 FROM link AS l WHERE l.from_type = 'coding' AND l.to_type = 'coding' AND l.from_id = link.from_id
+                           AND l.to_id = link.to_id AND lower(l.label) = lower(link.label) AND l.id < link.id)",
+            [kept],
+        )?;
+        tx.execute("DELETE FROM coding WHERE id = ?1", [m])?;
+        rows.push(json!({
+            "id": m, "kept": kept, "source_id": source_id, "start": start, "end": end, "coder_id": coder_id, "layer": layer,
+            "rationale": rationale, "rating": rating, "unit_id": unit_id,
+        }));
+        pairs.push((m, kept));
+    }
+    Ok((pairs, rows))
 }
 
 fn sibling_clash(tx: &Transaction, parent: Option<i64>, name: &str, except: Option<i64>) -> Result<bool> {
@@ -500,8 +570,10 @@ impl Project {
         tx.execute("DELETE FROM code_anchor WHERE code_id = ?1", [from])?;
         tx.execute("INSERT OR IGNORE INTO code_set_member (code_set_id, code_id) SELECT code_set_id, ?1 FROM code_set_member WHERE code_id = ?2", params![into, from])?;
         tx.execute("DELETE FROM code_set_member WHERE code_id = ?1", [from])?;
+        let (pairs, removed_rows) = fold_duplicate_codings(&tx, into, &moved_ids)?;
         let children_moved = tx.execute("UPDATE code SET parent_id = ?1 WHERE parent_id = ?2", params![into, from])?;
         tx.execute("UPDATE code SET status = 'merged', merged_into_id = ?1 WHERE id = ?2", params![into, from])?;
+        let duplicates: Vec<Value> = pairs.iter().map(|(removed, kept)| json!({ "removed": removed, "kept": kept })).collect();
         event::insert(
             &tx,
             &self.actor,
@@ -509,10 +581,13 @@ impl Project {
             "code.merge",
             Some(("code", from)),
             Some(&code_json(&a)),
-            Some(&json!({ "merged_into": into, "merged_into_name": b.name, "coding_ids": moved_ids, "region_ids": moved_regions, "children_moved": children_moved })),
+            Some(&json!({
+                "merged_into": into, "merged_into_name": b.name, "coding_ids": moved_ids, "region_ids": moved_regions, "children_moved": children_moved,
+                "duplicates_removed": duplicates, "removed_codings": removed_rows,
+            })),
         )?;
         tx.commit()?;
-        Ok(MergeOutcome { codings_moved: moved_ids.len() + moved_regions.len(), children_moved })
+        Ok(MergeOutcome { codings_moved: moved_ids.len() + moved_regions.len(), children_moved, duplicates_removed: pairs.len() })
     }
 
     /// Splits a code: makes a new code beside it and moves the chosen codings to it. A coded area of a picture or stretch of a

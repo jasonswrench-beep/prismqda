@@ -148,7 +148,7 @@ An unknown case or source is `not_found`. Each change is one audit event (`case.
 | `code.group_check` | `group` | `{violations, first}`: how many pairs of overlapping codings by one coder already hold two codes of the group (made before the group existed; the rule stops new ones and never changes old ones), and the first twenty pairs as coding ids |
 | `code.move` | `id`, `parent_id` (null for the top), `position` | `{}` |
 | `code.retire` / `code.restore` | `id` | `{}` |
-| `code.merge` | `from`, `into` | `{codings_moved, children_moved}` |
+| `code.merge` | `from`, `into` | `{codings_moved, children_moved, duplicates_removed}`. A moved coding that would repeat one the same coder already has with `into` on the same words (same layer) is folded into it: its note, rating, unit, memos, links and examples go to the coding that stays, and the history keeps the removed coding in full (decision 225) |
 | `code.split` | `from`, `name`, `coding_ids[]` (a negative number is a coded area or stretch: area 7 is -7), `definition`, `color` (grey when not given) | the new code |
 | `codebook.snapshot` | `note` | `{version}` |
 | `codebook.versions` | | `[{version, note, codes, created_at}]` |

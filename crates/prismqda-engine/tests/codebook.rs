@@ -200,6 +200,57 @@ fn merging_moves_codings_and_children_and_logs_the_mapping() {
 }
 
 #[test]
+fn merging_two_codes_on_the_same_words_leaves_one_coding_and_keeps_what_was_on_both() {
+    let dir = TempDir::new().unwrap();
+    let mut p = project(&dir);
+    let source = p.add_source(&NewSource::new("S", SourceType::Document, "abcdefghijklmnopqrstuvwxyz0123")).unwrap();
+    let ada = p.add_coder(&NewCoder::human("Ada")).unwrap();
+    let bo = p.add_coder(&NewCoder::human("Bo")).unwrap();
+    let a = code(&mut p, "Access", None);
+    let b = code(&mut p, "Barrier", None);
+    // The same words with both codes by Ada; Bo has the same words with Barrier only; another passage has Barrier only.
+    let ids = p
+        .apply_codings(&[
+            NewCoding::new(source, 0, 5, a, ada),
+            NewCoding::new(source, 0, 5, b, ada),
+            NewCoding::new(source, 0, 5, b, bo),
+            NewCoding::new(source, 10, 15, b, ada),
+        ])
+        .unwrap();
+    let (kept, twin, bos, other) = (ids[0], ids[1], ids[2], ids[3]);
+    p.set_coding_rationale(twin, "Names the bus fare").unwrap();
+    p.set_anchor(twin, true).unwrap();
+    let memo = p
+        .add_memo(&NewMemo { kind: MemoKind::Analytic, scope: MemoScope::Coding, target_id: Some(twin), phase: None, title: "T".into(), body: "B".into() })
+        .unwrap();
+    let link = p.add_passage_link(twin, other, "explains").unwrap();
+    p.add_passage_link(kept, twin, "repeats").unwrap();
+
+    let out = p.merge_codes(b, a).unwrap();
+    assert_eq!(out.codings_moved, 3);
+    assert_eq!(out.duplicates_removed, 1);
+
+    let codings = p.list_codings(source).unwrap();
+    let ada_on_words: Vec<_> = codings.iter().filter(|c| (c.start, c.end, c.coder_id, c.code_id) == (0, 5, ada, a)).collect();
+    assert_eq!(ada_on_words.len(), 1, "one coder's code on the same words is one coding, not two: {codings:?}");
+    assert_eq!(ada_on_words[0].id, kept, "the coding the code already had stays");
+    assert_eq!(ada_on_words[0].rationale, "Names the bus fare", "the note of the coding that went is kept");
+    assert!(codings.iter().any(|c| c.id == bos && c.code_id == a), "another coder's coding of the same words stays their own");
+    assert!(codings.iter().any(|c| c.id == other && c.code_id == a));
+    assert_eq!(p.get_code(a).unwrap().usage, 3);
+
+    assert_eq!(p.list_anchors(a).unwrap(), vec![kept], "the anchor example points at the coding that stays");
+    assert_eq!(p.list_memos(Some(MemoScope::Coding), Some(kept)).unwrap().iter().map(|m| m.id).collect::<Vec<_>>(), vec![memo]);
+    let links = p.list_passage_links(None).unwrap();
+    assert_eq!(links.len(), 1, "a link between the two codings would be a passage linked to itself, so it goes: {links:?}");
+    assert_eq!(links[0].id, link);
+    assert_eq!(count(&p, &format!("SELECT COUNT(*) FROM link WHERE from_id = {kept} AND to_id = {other}")), 1, "the link moves to the coding that stays");
+
+    let event = p.events(1).unwrap().remove(0);
+    assert_eq!(event.after.unwrap()["duplicates_removed"], serde_json::json!([{ "removed": twin, "kept": kept }]));
+}
+
+#[test]
 fn a_code_cannot_be_merged_into_its_own_descendant() {
     let dir = TempDir::new().unwrap();
     let mut p = project(&dir);

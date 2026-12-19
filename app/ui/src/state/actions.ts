@@ -1049,7 +1049,14 @@ export async function mergeCodes(from: number, into: number): Promise<void> {
   const r = await call('code.merge', { from, into });
   await Promise.all([refreshCodes(), reloadCodings(), refreshSources()]);
   appStore.set({ selectedCodeId: into });
-  announce(t('Merged {a} into {b}. {count} moved.', { a, b, count: tn(r.codings_moved, { one: '{count} coding', other: '{count} codings' }) }));
+  const merged = t('Merged {a} into {b}. {count} moved.', { a, b, count: tn(r.codings_moved, { one: '{count} coding', other: '{count} codings' }) });
+  const folded = r.duplicates_removed
+    ? tn(r.duplicates_removed, {
+        one: '{count} of them already had {b} on the same words from the same coder, so it was joined to that coding.',
+        other: '{count} of them already had {b} on the same words from the same coder, so each was joined to that coding.',
+      }, { b })
+    : '';
+  announce(folded ? `${merged} ${folded}` : merged);
 }
 
 export async function splitCode(from: number, name: string, codingIds: number[], definition: string, color: string): Promise<CodeRow> {

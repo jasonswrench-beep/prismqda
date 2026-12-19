@@ -4212,7 +4212,7 @@ export interface Commands {
   'code.move': { args: { id: number; parent_id: number | null; position?: number }; result: Record<string, never> };
   'code.retire': { args: { id: number }; result: Record<string, never> };
   'code.restore': { args: { id: number }; result: Record<string, never> };
-  'code.merge': { args: { from: number; into: number }; result: { codings_moved: number; children_moved: number } };
+  'code.merge': { args: { from: number; into: number }; result: { codings_moved: number; children_moved: number; duplicates_removed: number } };
   'code.split': { args: { from: number; name: string; coding_ids: number[]; definition?: string; color?: string }; result: CodeRow };
   'codebook.snapshot': { args: { note: string }; result: { version: number } };
   'codebook.versions': { args: Record<string, never>; result: CodebookVersion[] };

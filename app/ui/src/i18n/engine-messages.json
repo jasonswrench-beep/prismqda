@@ -17,7 +17,7 @@
     {
       "template": "'{code_name}' is not a rated code, so its codings cannot be rated. Turn on Weighted / Rated for the code in the Codebook Editor first.",
       "files": [
-        "prismqda-engine/src/codebook.rs:641"
+        "prismqda-engine/src/codebook.rs:716"
       ]
     },
     {
@@ -152,7 +152,7 @@
     {
       "template": "'{name}' has no definition yet; write what the theme says in a sentence or two, then set it to defined",
       "files": [
-        "prismqda-engine/src/codebook.rs:350"
+        "prismqda-engine/src/codebook.rs:420"
       ]
     },
     {
@@ -443,7 +443,7 @@
     {
       "template": "{count} coding{value} of this code {value2} a rating. Remove the ratings first, or turn rating off and clear them together.",
       "files": [
-        "prismqda-engine/src/codebook.rs:376"
+        "prismqda-engine/src/codebook.rs:446"
       ]
     },
     {
@@ -855,7 +855,7 @@
     {
       "template": "{what} is at most {MAX_RATING_TEXT} characters",
       "files": [
-        "prismqda-engine/src/codebook.rs:194"
+        "prismqda-engine/src/codebook.rs:196"
       ]
     },
     {
@@ -1000,19 +1000,19 @@
     {
       "template": "a code cannot be merged into itself",
       "files": [
-        "prismqda-engine/src/codebook.rs:476"
+        "prismqda-engine/src/codebook.rs:546"
       ]
     },
     {
       "template": "a code cannot be merged into one of its own sub-codes",
       "files": [
-        "prismqda-engine/src/codebook.rs:485"
+        "prismqda-engine/src/codebook.rs:555"
       ]
     },
     {
       "template": "a code cannot be moved under itself or one of its own sub-codes",
       "files": [
-        "prismqda-engine/src/codebook.rs:414"
+        "prismqda-engine/src/codebook.rs:484"
       ]
     },
     {
@@ -1025,13 +1025,13 @@
       "template": "a code needs a name",
       "files": [
         "prismqda-engine/src/ai_propose.rs:456",
-        "prismqda-engine/src/codebook.rs:323"
+        "prismqda-engine/src/codebook.rs:393"
       ]
     },
     {
       "template": "a code set needs a name",
       "files": [
-        "prismqda-engine/src/codebook.rs:798"
+        "prismqda-engine/src/codebook.rs:873"
       ]
     },
     {
@@ -1103,7 +1103,7 @@
     {
       "template": "a group name is at most {MAX_GROUP_NAME} characters",
       "files": [
-        "prismqda-engine/src/codebook.rs:176"
+        "prismqda-engine/src/codebook.rs:178"
       ]
     },
     {
@@ -1343,7 +1343,7 @@
     {
       "template": "a rating is a whole number from 1 to 5 (or none), not {r}",
       "files": [
-        "prismqda-engine/src/codebook.rs:625",
+        "prismqda-engine/src/codebook.rs:700",
         "prismqda-engine/src/regions.rs:606"
       ]
     },
@@ -1452,7 +1452,7 @@
     {
       "template": "a theme is a candidate, reviewed, or defined, not '{other}'",
       "files": [
-        "prismqda-engine/src/codebook.rs:345"
+        "prismqda-engine/src/codebook.rs:415"
       ]
     },
     {
@@ -1828,7 +1828,7 @@
     {
       "template": "choose at least one coding to move to the new code",
       "files": [
-        "prismqda-engine/src/codebook.rs:523"
+        "prismqda-engine/src/codebook.rs:598"
       ]
     },
     {
@@ -1933,14 +1933,14 @@
     {
       "template": "code {new_code_id} is {status}, so it cannot be applied",
       "files": [
-        "prismqda-engine/src/codebook.rs:578",
+        "prismqda-engine/src/codebook.rs:653",
         "prismqda-engine/src/regions.rs:529"
       ]
     },
     {
       "template": "coding {cid} does not use code {from}",
       "files": [
-        "prismqda-engine/src/codebook.rs:537"
+        "prismqda-engine/src/codebook.rs:612"
       ]
     },
     {
@@ -2434,13 +2434,13 @@
     {
       "template": "only active codes can be merged",
       "files": [
-        "prismqda-engine/src/codebook.rs:482"
+        "prismqda-engine/src/codebook.rs:552"
       ]
     },
     {
       "template": "only an active code can be split",
       "files": [
-        "prismqda-engine/src/codebook.rs:527"
+        "prismqda-engine/src/codebook.rs:602"
       ]
     },
     {
@@ -3144,7 +3144,7 @@
     {
       "template": "the codebook has a loop in it",
       "files": [
-        "prismqda-engine/src/codebook.rs:215"
+        "prismqda-engine/src/codebook.rs:217"
       ]
     },
     {
@@ -4006,13 +4006,13 @@
     {
       "template": "there is already a code named '{n}' at this place in the codebook",
       "files": [
-        "prismqda-engine/src/codebook.rs:326"
+        "prismqda-engine/src/codebook.rs:396"
       ]
     },
     {
       "template": "there is already a code named '{name}' at the new place",
       "files": [
-        "prismqda-engine/src/codebook.rs:418"
+        "prismqda-engine/src/codebook.rs:488"
       ]
     },
     {
@@ -4073,7 +4073,7 @@
     {
       "template": "there is already an active code named '{name}' at this place",
       "files": [
-        "prismqda-engine/src/codebook.rs:463"
+        "prismqda-engine/src/codebook.rs:533"
       ]
     },
     {
@@ -4237,7 +4237,7 @@
     {
       "template": "these words already have '{new_name}' from the same coder, so the coding was not changed",
       "files": [
-        "prismqda-engine/src/codebook.rs:586"
+        "prismqda-engine/src/codebook.rs:661"
       ]
     },
     {
@@ -4249,7 +4249,7 @@
     {
       "template": "this code was merged into another one, so it cannot be changed",
       "files": [
-        "prismqda-engine/src/codebook.rs:460"
+        "prismqda-engine/src/codebook.rs:530"
       ]
     },
     {
@@ -4463,7 +4463,7 @@
     {
       "template": "this passage is coded with the code itself, so it is an example of it, not a counterexample",
       "files": [
-        "prismqda-engine/src/codebook.rs:695"
+        "prismqda-engine/src/codebook.rs:770"
       ]
     },
     {
