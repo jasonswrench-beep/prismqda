@@ -1041,6 +1041,92 @@ export interface ReadabilityReport {
   empty: number;
 }
 
+/** Phrases that passages share (decision 222). */
+export interface PhraseArgs {
+  source_ids?: number[];
+  case_id?: number;
+  min_words?: number;
+  max_words?: number;
+  min_passages?: number;
+  trim_common?: boolean;
+  leave_out?: string[];
+  codable_only?: boolean;
+  limit?: number;
+}
+
+export interface PhraseCount {
+  phrase: string;
+  words: number;
+  count: number;
+  passages: number;
+  documents: number;
+  cases: number;
+}
+
+export interface PhraseReport {
+  phrases: PhraseCount[];
+  found: number;
+  inside_longer: number;
+  passages: number;
+  documents: number;
+}
+
+/** A dictionary of one's own (decisions 223 and 224). */
+export interface DictEntry {
+  id: number;
+  entry: string;
+  kind: 'word' | 'phrase' | 'pattern';
+}
+
+export interface DictCategory {
+  id: number;
+  name: string;
+  description: string;
+  entries: DictEntry[];
+  rule_out: DictEntry[];
+}
+
+export interface Dictionary {
+  categories: DictCategory[];
+  leave_out: string[];
+}
+
+export interface CategorySpec {
+  id?: number | null;
+  name: string;
+  description?: string;
+  entries: string[];
+  rule_out?: string[];
+}
+
+export interface DictImport {
+  categories: { name: string; new: boolean; entries: number; known: number; rule_out: number }[];
+  problems: string[];
+  applied: boolean;
+}
+
+export interface DictCountArgs {
+  source_ids?: number[];
+  case_id?: number;
+  category_ids?: number[];
+  codable_only?: boolean;
+}
+
+export interface DictCountRow {
+  id: number;
+  name: string;
+  words: number;
+  matches: number[];
+}
+
+export interface DictCounts {
+  categories: { id: number; name: string; matches: number; passages: number; documents: number; cases: number; ruled_out: number; by_entry: [string, number][] }[];
+  documents: DictCountRow[];
+  cases: DictCountRow[];
+  passages: number;
+  words: number;
+}
+
 export interface TopicReport {
   topics: {
     number: number;
@@ -4146,6 +4232,16 @@ export interface Commands {
   'analytics.kwic': { args: ContextArgs; result: WordContexts };
   'analytics.topics': { args: TopicArgs; result: TopicReport };
   'analytics.readability': { args: ReadabilityArgs; result: ReadabilityReport };
+  'analytics.phrases': { args: PhraseArgs; result: PhraseReport };
+  'dictionary.get': { args: Record<string, never>; result: Dictionary };
+  'dictionary.save': { args: CategorySpec; result: DictCategory };
+  'dictionary.delete': { args: { id: number }; result: Dictionary };
+  'dictionary.leave_out': { args: { list: string[] }; result: { leave_out: string[] } };
+  'dictionary.search': { args: { id: number }; result: { query: string } };
+  'dictionary.export': { args: { path: string; overwrite?: boolean }; result: { path: string; bytes: number } };
+  'dictionary.import': { args: { path: string; format?: 'csv' | 'skos'; language?: string; group_by_top?: boolean; apply?: boolean }; result: DictImport };
+  'dictionary.counts': { args: DictCountArgs; result: DictCounts };
+  'dictionary.variables': { args: DictCountArgs & { per_thousand?: boolean }; result: { variables: string[]; cases: number } };
   'analytics.sentiment': { args: SentimentArgs; result: SentimentReport };
   'stats.variables': { args: Record<string, never>; result: StatVariables };
   'stats.table': { args: { keys: string[]; include_descendants?: boolean }; result: StatTable };

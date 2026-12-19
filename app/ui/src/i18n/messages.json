@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6630,
+  "count": 6734,
   "messages": [
     {
       "id": " and {n} more",
@@ -167,7 +167,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2473"
+        "prismqda-api/src/lib.rs:2479"
       ]
     },
     {
@@ -584,7 +584,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2520"
+        "prismqda-api/src/lib.rs:2526"
       ]
     },
     {
@@ -1337,7 +1337,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:92"
+        "prismqda-api/src/lib.rs:93"
       ]
     },
     {
@@ -1348,7 +1348,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1803"
+        "prismqda-api/src/lib.rs:1804"
       ]
     },
     {
@@ -1359,7 +1359,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1806"
+        "prismqda-api/src/lib.rs:1807"
       ]
     },
     {
@@ -1959,6 +1959,7 @@
         "components/explore/Query.tsx",
         "components/explore/Relations.tsx",
         "components/explore/Summary.tsx",
+        "components/text/DictionaryTab.tsx",
         "lib/charts.ts",
         "lib/explore.ts",
         "lib/statistics.ts",
@@ -2183,6 +2184,16 @@
       },
       "files": [
         "components/MixedMethodsView.tsx"
+      ]
+    },
+    {
+      "id": "{count} categories",
+      "forms": {
+        "one": "{count} category",
+        "other": "{count} categories"
+      },
+      "files": [
+        "lib/textAnalytics.ts"
       ]
     },
     {
@@ -2736,6 +2747,7 @@
         "components/explore/Summary.tsx",
         "components/team/Class.tsx",
         "components/team/Coach.tsx",
+        "components/text/PhrasesTab.tsx",
         "lib/ai.ts",
         "lib/autocode.ts",
         "lib/explore.ts",
@@ -2866,7 +2878,8 @@
         "other": "{count} entries"
       },
       "files": [
-        "components/HistoryView.tsx"
+        "components/HistoryView.tsx",
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -3079,6 +3092,16 @@
       ]
     },
     {
+      "id": "{count} lines could not be read",
+      "forms": {
+        "one": "{count} line could not be read",
+        "other": "{count} lines could not be read"
+      },
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "{count} links",
       "forms": {
         "one": "{count} link",
@@ -3201,6 +3224,16 @@
       },
       "files": [
         "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "{count} new entries",
+      "forms": {
+        "one": "{count} new entry",
+        "other": "{count} new entries"
+      },
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -3387,7 +3420,8 @@
         "components/explore/Portrait.tsx",
         "lib/ai.ts",
         "lib/autocode.ts",
-        "lib/eventWording.ts"
+        "lib/eventWording.ts",
+        "lib/textAnalytics.ts"
       ]
     },
     {
@@ -3500,6 +3534,16 @@
       },
       "files": [
         "components/NewProjectForm.tsx"
+      ]
+    },
+    {
+      "id": "{count} phrases found",
+      "forms": {
+        "one": "{count} phrase found",
+        "other": "{count} phrases found"
+      },
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -4173,6 +4217,16 @@
       ]
     },
     {
+      "id": "{count} variables",
+      "forms": {
+        "one": "{count} variable",
+        "other": "{count} variables"
+      },
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "{count} waiting",
       "blanks": [
         "count"
@@ -4282,6 +4336,16 @@
       },
       "files": [
         "lib/textAnalytics.ts"
+      ]
+    },
+    {
+      "id": "{count} words and phrases",
+      "forms": {
+        "one": "{count} word or phrase",
+        "other": "{count} words and phrases"
+      },
+      "files": [
+        "components/text/LeaveOutWords.tsx"
       ]
     },
     {
@@ -4451,6 +4515,26 @@
       ],
       "files": [
         "components/HistoryView.tsx"
+      ]
+    },
+    {
+      "id": "{entry} has no letters or digits to match",
+      "blanks": [
+        "entry"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:174"
+      ]
+    },
+    {
+      "id": "{entry} is longer than eight words; an entry is a word or a short phrase",
+      "blanks": [
+        "entry"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:177"
       ]
     },
     {
@@ -5642,6 +5726,18 @@
       ]
     },
     {
+      "id": "{matched} of {categories} matched in {passages} read ({words}).",
+      "blanks": [
+        "matched",
+        "categories",
+        "passages",
+        "words"
+      ],
+      "files": [
+        "lib/textAnalytics.ts"
+      ]
+    },
+    {
       "id": "{mb} MB",
       "blanks": [
         "mb"
@@ -5927,6 +6023,17 @@
       ],
       "files": [
         "lib/statistics.ts"
+      ]
+    },
+    {
+      "id": "{name} ({state}, {entries})",
+      "blanks": [
+        "name",
+        "state",
+        "entries"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -6318,6 +6425,16 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "{name} needs at least one word, phrase or pattern to match",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:346"
       ]
     },
     {
@@ -6919,13 +7036,23 @@
       ]
     },
     {
+      "id": "{path} is larger than 20 MB, which is more than a dictionary needs",
+      "blanks": [
+        "path"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-api/src/dictionary.rs:60"
+      ]
+    },
+    {
       "id": "{path} is not a PDF",
       "blanks": [
         "path"
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1410"
+        "prismqda-api/src/lib.rs:1411"
       ]
     },
     {
@@ -7218,7 +7345,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2856",
+        "prismqda-api/src/lib.rs:2862",
         "prismqda-engine/src/media.rs:260"
       ]
     },
@@ -7322,6 +7449,27 @@
       ],
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "{shown} in {passages} passages of {documents}.",
+      "blanks": [
+        "shown",
+        "passages",
+        "documents"
+      ],
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
+      "id": "{shown} of {found} phrases shown",
+      "blanks": [
+        "shown",
+        "found"
+      ],
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -7564,7 +7712,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2979"
+        "prismqda-api/src/lib.rs:2985"
       ]
     },
     {
@@ -8912,6 +9060,23 @@
       ]
     },
     {
+      "id": "a category holds at most {MAX_ENTRIES} entries",
+      "blanks": [
+        "MAX_ENTRIES"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:194"
+      ]
+    },
+    {
+      "id": "a category needs a name",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:341"
+      ]
+    },
+    {
       "id": "A category: the code carried by the most excerpts; codes that tie are named together, and a case with none is None.",
       "files": [
         "components/MixedMethodsView.tsx"
@@ -9349,6 +9514,36 @@
       ]
     },
     {
+      "id": "a dictionary holds at most {MAX_CATEGORIES} categories",
+      "blanks": [
+        "MAX_CATEGORIES"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:357"
+      ]
+    },
+    {
+      "id": "a dictionary holds at most {MAX_CATEGORIES} categories, and the file would make more",
+      "blanks": [
+        "MAX_CATEGORIES"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:610"
+      ]
+    },
+    {
+      "id": "a dictionary is read from csv or skos, not {other}",
+      "blanks": [
+        "other"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-api/src/dictionary.rs:105"
+      ]
+    },
+    {
       "id": "A document longer than this goes in parts, each a packet of its own, and each part ends at the end of a passage. From {min} to {max}; most chatbots take 60,000 characters pasted at once. Make it smaller if a chatbot says the text is too long.",
       "blanks": [
         "min",
@@ -9598,7 +9793,7 @@
       "id": "a name for the project history is one to sixty characters, on one line",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1318"
+        "prismqda-api/src/lib.rs:1319"
       ]
     },
     {
@@ -9631,6 +9826,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/ai_split.rs:481"
+      ]
+    },
+    {
+      "id": "A new category",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -9907,6 +10108,16 @@
       ]
     },
     {
+      "id": "a phrase has from 2 to {MAX_PHRASE_WORDS} words, and the fewest cannot be more than the most",
+      "blanks": [
+        "MAX_PHRASE_WORDS"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/phrases.rs:107"
+      ]
+    },
+    {
       "id": "a picture belongs to source {value} which is not in the batch",
       "blanks": [
         "value"
@@ -9920,7 +10131,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2828"
+        "prismqda-api/src/lib.rs:2834"
       ]
     },
     {
@@ -10357,14 +10568,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2821"
+        "prismqda-api/src/lib.rs:2827"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2899"
+        "prismqda-api/src/lib.rs:2905"
       ]
     },
     {
@@ -10957,7 +11168,8 @@
         "components/ImportPage.tsx",
         "components/MixedDesign.tsx",
         "components/TeamView.tsx",
-        "components/VariablesView.tsx"
+        "components/VariablesView.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -11361,6 +11573,12 @@
       ]
     },
     {
+      "id": "Add it to the dictionary",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Add memo",
       "files": [
         "components/MemosPanel.tsx"
@@ -11383,6 +11601,12 @@
       "id": "Add the case",
       "files": [
         "components/explore/ConceptMap.tsx"
+      ]
+    },
+    {
+      "id": "Add the category",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -11598,6 +11822,12 @@
       ]
     },
     {
+      "id": "Added from the file:",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Added the {what} {name}",
       "blanks": [
         "what",
@@ -11656,6 +11886,22 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Added the dictionary category {name} ({entries})",
+      "blanks": [
+        "name",
+        "entries"
+      ],
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Added the file to the dictionary.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -12275,6 +12521,12 @@
       ]
     },
     {
+      "id": "already there",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Also coded with",
       "files": [
         "lib/explore.ts"
@@ -12541,7 +12793,7 @@
       "id": "anchor examples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1774"
+        "prismqda-api/src/lib.rs:1775"
       ]
     },
     {
@@ -14270,7 +14522,9 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2609"
+        "prismqda-api/src/dictionary.rs:58",
+        "prismqda-api/src/dictionary.rs:62",
+        "prismqda-api/src/lib.rs:2615"
       ]
     },
     {
@@ -14281,10 +14535,10 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2195",
-        "prismqda-api/src/lib.rs:2199",
-        "prismqda-api/src/lib.rs:2206",
-        "prismqda-api/src/lib.rs:2210"
+        "prismqda-api/src/lib.rs:2196",
+        "prismqda-api/src/lib.rs:2200",
+        "prismqda-api/src/lib.rs:2207",
+        "prismqda-api/src/lib.rs:2211"
       ]
     },
     {
@@ -14295,7 +14549,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2863"
+        "prismqda-api/src/lib.rs:2869"
       ]
     },
     {
@@ -14317,7 +14571,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3003"
+        "prismqda-api/src/lib.rs:3009"
       ]
     },
     {
@@ -14328,7 +14582,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3000"
+        "prismqda-api/src/lib.rs:3006"
       ]
     },
     {
@@ -14341,6 +14595,12 @@
       "id": "Capitals and spaces at the ends do not matter. When two rows have the same key the first is used.",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Capitals do not matter. A * stands for any letters and a ? for one. A match inside a longer match of the same category counts once.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -14369,6 +14629,7 @@
         "components/explore/Matrix.tsx",
         "components/explore/Summary.tsx",
         "components/team/Merge.tsx",
+        "components/text/DictionaryTab.tsx",
         "lib/charts.ts",
         "lib/explore.ts",
         "lib/statistics.ts",
@@ -14496,6 +14757,8 @@
         "components/WorkingSet.tsx",
         "components/explore/Matrix.tsx",
         "components/explore/Summary.tsx",
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "lib/charts.ts",
         "lib/rScript.ts",
         "lib/statistics2.ts"
@@ -14684,14 +14947,27 @@
       ]
     },
     {
+      "id": "Categories",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Categories (nominal)",
       "files": [
         "lib/importMapping.ts"
       ]
     },
     {
+      "id": "Categories of your own, such as Money, that gather words (fare), phrases (cost of living) and patterns (pric* finds price, prices and pricing). The project keeps them. A count of a category is a count of what a list of words matched, not of what a person coded, and it is kept apart from your codes. Nothing leaves this computer.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Category",
       "files": [
+        "components/text/DictionaryTab.tsx",
         "lib/statistics2.ts"
       ]
     },
@@ -14763,6 +15039,15 @@
       "files": [
         "components/team/Disagreements.tsx",
         "components/team/RegionDisagreements.tsx"
+      ]
+    },
+    {
+      "id": "Change the category {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -14931,6 +15216,16 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Changed the dictionary category {name} ({entries})",
+      "blanks": [
+        "name",
+        "entries"
+      ],
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -15669,7 +15964,7 @@
       "id": "choose at least one section for the report",
       "engine": true,
       "files": [
-        "prismqda-export/src/report.rs:728"
+        "prismqda-export/src/report.rs:758"
       ]
     },
     {
@@ -16294,6 +16589,12 @@
       ]
     },
     {
+      "id": "Clear the form",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Clear the marks",
       "files": [
         "components/ClipTools.tsx"
@@ -16341,6 +16642,12 @@
       ],
       "files": [
         "components/VariablesView.tsx"
+      ]
+    },
+    {
+      "id": "Cleared the list of words to leave out of a count",
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -18227,7 +18534,8 @@
     {
       "id": "Count",
       "files": [
-        "components/explore/Relations.tsx"
+        "components/explore/Relations.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -18252,6 +18560,12 @@
       "id": "Count the cases that are",
       "files": [
         "components/StatOptionsMore.tsx"
+      ]
+    },
+    {
+      "id": "Count the categories",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -18301,7 +18615,7 @@
       "id": "counterexamples are not available for coded areas of pictures yet",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1782"
+        "prismqda-api/src/lib.rs:1783"
       ]
     },
     {
@@ -18320,7 +18634,8 @@
         "components/explore/Crosstabs.tsx",
         "components/explore/Matrix.tsx",
         "components/explore/Summary.tsx",
-        "components/explore/Visualizations.tsx"
+        "components/explore/Visualizations.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -18535,6 +18850,12 @@
       "id": "CSV (a text file every program reads)",
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "CSV (category, entry)",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -19094,6 +19415,13 @@
       ]
     },
     {
+      "id": "Dictionary",
+      "files": [
+        "components/TextAnalyticsView.tsx",
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "did not depart from",
       "files": [
         "lib/statistics2.ts"
@@ -19262,6 +19590,7 @@
         "components/explore/Matrix.tsx",
         "components/explore/Portrait.tsx",
         "components/explore/Summary.tsx",
+        "components/text/DictionaryTab.tsx",
         "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "lib/explore.ts"
@@ -19332,6 +19661,8 @@
         "components/WorkingSet.tsx",
         "components/explore/Matrix.tsx",
         "components/explore/Summary.tsx",
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx",
@@ -19766,6 +20097,12 @@
       ]
     },
     {
+      "id": "Each category becomes a variable named “Dictionary: ” and its name, counted over every document of each case. Made again, the variables are brought up to date. Undo takes them back one at a time.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Each code on its own",
       "files": [
         "components/TeamView.tsx"
@@ -20106,7 +20443,8 @@
       "files": [
         "components/CodebookEditor.tsx",
         "components/Dashboard.tsx",
-        "components/MixedDesign.tsx"
+        "components/MixedDesign.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -20122,6 +20460,15 @@
       ],
       "files": [
         "components/DataView.tsx"
+      ]
+    },
+    {
+      "id": "Edit the category {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -20586,6 +20933,8 @@
         "components/WorkingSet.tsx",
         "components/ai/shared.tsx",
         "components/autocode/Setup.tsx",
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx"
@@ -21186,6 +21535,12 @@
       ]
     },
     {
+      "id": "Fewest words in a phrase",
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
       "id": "Figure",
       "files": [
         "lib/statExport.ts"
@@ -21196,7 +21551,8 @@
       "files": [
         "components/Dashboard.tsx",
         "components/ImportPage.tsx",
-        "components/team/Class.tsx"
+        "components/team/Class.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -21233,6 +21589,12 @@
       "files": [
         "components/ExportDialog.tsx",
         "components/StatExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "Files",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -21447,6 +21809,12 @@
       "id": "Find passages by a rule (words, speakers, or headings) and suggest a code for them, to review before anything is applied",
       "files": [
         "state/commands.ts"
+      ]
+    },
+    {
+      "id": "Find phrases",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -21751,6 +22119,12 @@
       ]
     },
     {
+      "id": "For example, free time in a category that counts free.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "For example, Intensity",
       "files": [
         "components/CodebookEditor.tsx"
@@ -21838,6 +22212,12 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Found in at least this many passages",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -23086,6 +23466,12 @@
       ]
     },
     {
+      "id": "How often each category matched",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "How often each pair of codes occurs together, counting {unit}. The diagonal is how often the code occurs at all.",
       "blanks": [
         "unit"
@@ -23629,6 +24015,12 @@
       "id": "In cases",
       "files": [
         "components/TextAnalyticsView.tsx"
+      ]
+    },
+    {
+      "id": "In context",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -24260,7 +24652,7 @@
       "id": "keep between 1 and 50 backups",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1303"
+        "prismqda-api/src/lib.rs:1304"
       ]
     },
     {
@@ -24282,9 +24674,27 @@
       ]
     },
     {
+      "id": "Keep matches for every 1,000 words, so long and short interviews compare",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Keep the changes",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Keep the coach on while the students code",
       "files": [
         "components/team/Class.tsx"
+      ]
+    },
+    {
+      "id": "Keep the counts as variables of cases",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -24292,6 +24702,12 @@
       "files": [
         "components/team/Disagreements.tsx",
         "components/team/RegionDisagreements.tsx"
+      ]
+    },
+    {
+      "id": "Keep this list with the project",
+      "files": [
+        "components/text/LeaveOutWords.tsx"
       ]
     },
     {
@@ -24352,6 +24768,35 @@
       ],
       "files": [
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "Kept {variables} for {cases}. They are in the Data editor and the case table.",
+      "blanks": [
+        "variables",
+        "cases"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Kept a list of {count} words and phrases to leave out of a count",
+      "forms": {
+        "one": "Kept a list of {count} word to leave out of a count",
+        "other": "Kept a list of {count} words and phrases to leave out of a count"
+      },
+      "files": [
+        "lib/eventWording.ts"
+      ]
+    },
+    {
+      "id": "Kept the category {name}.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -24433,6 +24878,12 @@
       ]
     },
     {
+      "id": "Kind of file to read",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Kind of material",
       "files": [
         "components/ReadingChoices.tsx"
@@ -24504,6 +24955,12 @@
       "files": [
         "components/LanguageDialogs.tsx",
         "components/SettingsView.tsx"
+      ]
+    },
+    {
+      "id": "Language of the labels (en, de, fr…)",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -24598,6 +25055,12 @@
       ]
     },
     {
+      "id": "Leave empty to choose with a dialog",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Leave it empty for 5 percent of the control cases, and at least 1. Trimming keeps one stray case from deciding the result.",
       "files": [
         "components/StatOptionsMore.tsx"
@@ -24633,6 +25096,12 @@
       "files": [
         "lib/importMapping.ts",
         "lib/socialMapping.ts"
+      ]
+    },
+    {
+      "id": "Leave out a phrase that starts or ends with a common English word (of the, and I)",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -25360,6 +25829,12 @@
       ]
     },
     {
+      "id": "Look at the file",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Look at the residuals to see which categories have more or fewer cases than the expected shares give.",
       "files": [
         "lib/statistics2.ts"
@@ -25881,6 +26356,12 @@
       ]
     },
     {
+      "id": "Make a category of each top concept only, holding the labels of every concept below it",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Make a code for each value of a variable of cases, under one parent code, and code the text of each case with the code of its value. A query or a matrix can then say \"the cases in this group\" in the language of the coding.",
       "files": [
         "components/MixedMethodsView.tsx"
@@ -26250,6 +26731,24 @@
         "components/ai/Review.tsx",
         "components/explore/Query.tsx",
         "lib/ai.ts"
+      ]
+    },
+    {
+      "id": "Matches",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Matches of each category in each case",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Matches of each category in each document",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -26990,6 +27489,12 @@
       ]
     },
     {
+      "id": "Most matched",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Most typical",
       "files": [
         "components/JointMore.tsx"
@@ -27017,6 +27522,12 @@
       ],
       "files": [
         "components/MixedMethodsView.tsx"
+      ]
+    },
+    {
+      "id": "Most words in a phrase",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -27422,6 +27933,7 @@
         "components/VariablesView.tsx",
         "components/ai/Propose.tsx",
         "components/ai/Split.tsx",
+        "components/text/DictionaryTab.tsx",
         "lib/deid.ts"
       ]
     },
@@ -27628,7 +28140,8 @@
     {
       "id": "new",
       "files": [
-        "components/ImageView.tsx"
+        "components/ImageView.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -28471,6 +28984,15 @@
       ]
     },
     {
+      "id": "No phrase came up often enough in the {passages} passages read.",
+      "blanks": [
+        "passages"
+      ],
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
       "id": "No point of this answer had a quotation found in the passages, so none is shown.",
       "files": [
         "components/ai/Summary.tsx"
@@ -28486,7 +29008,7 @@
       "id": "no project is open; create or open one first",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1181"
+        "prismqda-api/src/lib.rs:1182"
       ]
     },
     {
@@ -28843,6 +29365,18 @@
       "id": "Not compared",
       "files": [
         "components/JointMore.tsx"
+      ]
+    },
+    {
+      "id": "Not counted",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Not counted inside",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -29379,6 +29913,12 @@
       "id": "Nothing: put it at the top level",
       "files": [
         "components/CodeDialogs.tsx"
+      ]
+    },
+    {
+      "id": "nothing.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -31387,6 +31927,8 @@
         "components/ThemesView.tsx",
         "components/explore/Portrait.tsx",
         "components/explore/Summary.tsx",
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/SentimentTab.tsx"
       ]
     },
@@ -31795,6 +32337,25 @@
       "id": "Photographs in the folder",
       "files": [
         "components/ImportFolderDialog.tsx"
+      ]
+    },
+    {
+      "id": "Phrase",
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
+      "id": "Phrases",
+      "files": [
+        "components/TextAnalyticsView.tsx",
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
+      "id": "Phrases found",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -32821,7 +33382,7 @@
       "id": "query.update: to change what the query asks, give the draft and the spec together",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1593"
+        "prismqda-api/src/lib.rs:1594"
       ]
     },
     {
@@ -33119,6 +33680,8 @@
     {
       "id": "Read only the passages that can be coded (leave out an interviewer’s turns)",
       "files": [
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/ReadabilityTab.tsx"
       ]
     },
@@ -33211,6 +33774,7 @@
       "id": "Reading…",
       "files": [
         "components/LanguageDialogs.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx"
       ]
@@ -33544,7 +34108,8 @@
         "components/StatisticsView.tsx",
         "components/VariableDialogs.tsx",
         "components/explore/ConceptMap.tsx",
-        "components/explore/Query.tsx"
+        "components/explore/Query.tsx",
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -33670,6 +34235,15 @@
       ],
       "files": [
         "components/DataTools.tsx"
+      ]
+    },
+    {
+      "id": "Remove the category {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -33819,6 +34393,15 @@
       ]
     },
     {
+      "id": "Removed the category {name}.",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Removed the code you added",
       "engine": true,
       "files": [
@@ -33879,6 +34462,15 @@
       "id": "Removed the coding.",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Removed the dictionary category {name}",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "lib/eventWording.ts"
       ]
     },
     {
@@ -34919,6 +35511,12 @@
       ]
     },
     {
+      "id": "Runs of words that come up in several passages, such as “cost of living”, counted as one thing. A phrase never runs past the end of a passage. A shorter phrase that only ever appears inside a longer one is not listed again. Nothing leaves this computer.",
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
       "id": "Runs test",
       "files": [
         "lib/statistics2.ts"
@@ -35226,6 +35824,12 @@
       ]
     },
     {
+      "id": "Save the dictionary as CSV",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Save the entry",
       "files": [
         "components/MixedDesign.tsx"
@@ -35503,6 +36107,15 @@
       ]
     },
     {
+      "id": "Saved the dictionary to {path}.",
+      "blanks": [
+        "path"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "Saved the entry.",
       "files": [
         "components/MixedDesign.tsx"
@@ -35773,21 +36386,21 @@
       "id": "say where the new project should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2213"
+        "prismqda-api/src/lib.rs:2214"
       ]
     },
     {
       "id": "say where the packet should go",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2181"
+        "prismqda-api/src/lib.rs:2182"
       ]
     },
     {
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2962"
+        "prismqda-api/src/lib.rs:2968"
       ]
     },
     {
@@ -36053,6 +36666,21 @@
       "id": "Section",
       "files": [
         "components/StatNotebookParts.tsx"
+      ]
+    },
+    {
+      "id": "See",
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
+      "id": "See “{phrase}” in context",
+      "blanks": [
+        "phrase"
+      ],
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -36576,6 +37204,12 @@
         "components/TextAnalyticsView.tsx",
         "lib/statBoot.ts",
         "lib/statistics2.ts"
+      ]
+    },
+    {
+      "id": "Share a dictionary between projects as a CSV file: one line for each word, with its category. A file from elsewhere with the columns category and entry is read too, and so is a SKOS vocabulary written in Turtle (a .ttl file), where each concept becomes a category of its labels.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -37188,6 +37822,12 @@
       "files": [
         "components/ImportFolderDialog.tsx",
         "lib/importQueue.ts"
+      ]
+    },
+    {
+      "id": "SKOS vocabulary in Turtle",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -37895,6 +38535,27 @@
       ],
       "files": [
         "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "Suggest codings",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Suggest codings for the words of {name} in Auto Code",
+      "blanks": [
+        "name"
+      ],
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Suggest codings opens Auto Code with the category’s words as the search. You choose the code there and accept or reject each passage. A word the category does not count inside leaves out the whole passage there.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -38973,7 +39634,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2722"
+        "prismqda-api/src/lib.rs:2728"
       ]
     },
     {
@@ -39133,6 +39794,12 @@
       ]
     },
     {
+      "id": "The categories of the dictionary",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "the chart '{title}' has no usable size",
       "blanks": [
         "title"
@@ -39191,14 +39858,14 @@
       "id": "the clip is not a WAV file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2534"
+        "prismqda-api/src/lib.rs:2540"
       ]
     },
     {
       "id": "the clip is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2532"
+        "prismqda-api/src/lib.rs:2538"
       ]
     },
     {
@@ -39928,6 +40595,29 @@
       ]
     },
     {
+      "id": "the dictionary has a category named {name} already",
+      "blanks": [
+        "name"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:350"
+      ]
+    },
+    {
+      "id": "the dictionary has no category to count; make one first",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:642"
+      ]
+    },
+    {
+      "id": "The dictionary has no category yet. Make one below, or add a file of categories.",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "the differences",
       "files": [
         "lib/charts.ts"
@@ -40050,6 +40740,8 @@
       ],
       "files": [
         "components/TextAnalyticsView.tsx",
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/ReadabilityTab.tsx",
         "components/text/SentimentTab.tsx",
         "components/text/TopicsTab.tsx"
@@ -40089,7 +40781,7 @@
       "id": "the drawing is not an SVG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2516"
+        "prismqda-api/src/lib.rs:2522"
       ]
     },
     {
@@ -40170,6 +40862,12 @@
       ]
     },
     {
+      "id": "The fewest words cannot be more than the most.",
+      "files": [
+        "components/text/PhrasesTab.tsx"
+      ]
+    },
+    {
       "id": "the file",
       "files": [
         "components/ImportPage.tsx"
@@ -40191,6 +40889,13 @@
       "id": "the file could not be written",
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "the file has a quoted text that is never closed",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:803"
       ]
     },
     {
@@ -40234,6 +40939,13 @@
       ]
     },
     {
+      "id": "the file has no SKOS concept with a label (skos:prefLabel) to read",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:506"
+      ]
+    },
+    {
       "id": "The file holds {cases} cases and {variables} variables: {attributes} variables of the cases and {codes} codes, each with whether a case has it and on how many excerpts.",
       "blanks": [
         "cases",
@@ -40243,6 +40955,13 @@
       ],
       "files": [
         "components/ExportDialog.tsx"
+      ]
+    },
+    {
+      "id": "the file holds no lines to read",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:465"
       ]
     },
     {
@@ -40299,6 +41018,12 @@
       "id": "The file was rewritten, so the old text is not left in unused parts of it.",
       "files": [
         "components/PrivacyView.tsx"
+      ]
+    },
+    {
+      "id": "The file would add:",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -40457,7 +41182,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2983",
+        "prismqda-api/src/lib.rs:2989",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -40487,7 +41212,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2942"
+        "prismqda-api/src/lib.rs:2948"
       ]
     },
     {
@@ -40508,6 +41233,12 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/variables.rs:551"
+      ]
+    },
+    {
+      "id": "The full path of the file",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -40850,6 +41581,16 @@
       ]
     },
     {
+      "id": "the list holds at most {MAX_ENTRIES} words and phrases",
+      "blanks": [
+        "MAX_ENTRIES"
+      ],
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:407"
+      ]
+    },
+    {
       "id": "The list holds the real names, so it is taken out of the project afterwards. Save it as a key file (above) if you may need to know who is who, and keep that file apart from the project.",
       "files": [
         "components/PrivacyView.tsx"
@@ -40938,7 +41679,7 @@
       "engine": true,
       "files": [
         "prismqda-api/src/class.rs:246",
-        "prismqda-api/src/lib.rs:2174"
+        "prismqda-api/src/lib.rs:2175"
       ]
     },
     {
@@ -42196,7 +42937,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1408"
+        "prismqda-api/src/lib.rs:1409"
       ]
     },
     {
@@ -42206,7 +42947,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1406"
+        "prismqda-api/src/lib.rs:1407"
       ]
     },
     {
@@ -42239,14 +42980,14 @@
       "id": "the picture is not a PNG",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2510"
+        "prismqda-api/src/lib.rs:2516"
       ]
     },
     {
       "id": "the picture is not valid base 64",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2508"
+        "prismqda-api/src/lib.rs:2514"
       ]
     },
     {
@@ -42381,6 +43122,13 @@
       ]
     },
     {
+      "id": "the project has no cases to keep the counts for",
+      "engine": true,
+      "files": [
+        "prismqda-engine/src/dictionary.rs:718"
+      ]
+    },
+    {
       "id": "the project has no document to put in a packet",
       "engine": true,
       "files": [
@@ -42406,6 +43154,21 @@
       "id": "The project is no longer encrypted.",
       "files": [
         "components/EncryptionPanel.tsx"
+      ]
+    },
+    {
+      "id": "The project keeps no list of words to leave out now.",
+      "files": [
+        "components/text/LeaveOutWords.tsx"
+      ]
+    },
+    {
+      "id": "The project keeps your list ({words}). It fills this field on every page of Text Analytics.",
+      "blanks": [
+        "words"
+      ],
+      "files": [
+        "components/text/LeaveOutWords.tsx"
       ]
     },
     {
@@ -42479,7 +43242,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2944",
+        "prismqda-api/src/lib.rs:2950",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -42667,7 +43430,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2743"
+        "prismqda-api/src/lib.rs:2749"
       ]
     },
     {
@@ -42951,7 +43714,7 @@
       "id": "the script does not say where its data is",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2484"
+        "prismqda-api/src/lib.rs:2490"
       ]
     },
     {
@@ -44580,7 +45343,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2588"
+        "prismqda-api/src/lib.rs:2594"
       ]
     },
     {
@@ -45240,7 +46003,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2833"
+        "prismqda-api/src/lib.rs:2839"
       ]
     },
     {
@@ -45289,14 +46052,14 @@
       "id": "this file is over 1.5 GB, more than PrismQDA reads into memory at once",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2208"
+        "prismqda-api/src/lib.rs:2209"
       ]
     },
     {
       "id": "this file is over 64 MB, far more than a codebook holds",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2197"
+        "prismqda-api/src/lib.rs:2198"
       ]
     },
     {
@@ -45306,7 +46069,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2825"
+        "prismqda-api/src/lib.rs:2831"
       ]
     },
     {
@@ -45316,7 +46079,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2753"
+        "prismqda-api/src/lib.rs:2759"
       ]
     },
     {
@@ -45420,7 +46183,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2839"
+        "prismqda-api/src/lib.rs:2845"
       ]
     },
     {
@@ -46086,7 +46849,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2735"
+        "prismqda-api/src/lib.rs:2741"
       ]
     },
     {
@@ -46370,6 +47133,12 @@
       ],
       "files": [
         "components/MethodPhases.tsx"
+      ]
+    },
+    {
+      "id": "Times",
+      "files": [
+        "components/text/PhrasesTab.tsx"
       ]
     },
     {
@@ -47030,14 +47799,14 @@
       "id": "type the full path of the file to write, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1421"
+        "prismqda-api/src/lib.rs:1422"
       ]
     },
     {
       "id": "type the full path of the file to write, for example C:\\Pictures\\street.png",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1389"
+        "prismqda-api/src/lib.rs:1390"
       ]
     },
     {
@@ -47051,6 +47820,12 @@
       "engine": true,
       "files": [
         "prismqda-api/src/datatools.rs:123"
+      ]
+    },
+    {
+      "id": "Type the full path of the file, for example C:\\Research\\dictionary.csv",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -47101,7 +47876,7 @@
       "id": "type the full path of the PDF, for example C:\\Documents\\report.pdf",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:1403"
+        "prismqda-api/src/lib.rs:1404"
       ]
     },
     {
@@ -48482,6 +49257,12 @@
       ]
     },
     {
+      "id": "What it is for (optional)",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
       "id": "What it looks like",
       "files": [
         "components/PrivacyView.tsx"
@@ -49365,8 +50146,16 @@
         "components/Reader.tsx",
         "components/TextAnalyticsView.tsx",
         "components/autocode/Setup.tsx",
+        "components/text/DictionaryTab.tsx",
+        "components/text/PhrasesTab.tsx",
         "components/text/ReadabilityTab.tsx",
         "lib/autocode.ts"
+      ]
+    },
+    {
+      "id": "Words and phrases a match is not counted inside (optional), one on each line",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {
@@ -49467,6 +50256,18 @@
       "id": "Words, \"a phrase\", meeting*, and AND, OR, or NOT in capitals.",
       "files": [
         "components/RetrievedPane.tsx"
+      ]
+    },
+    {
+      "id": "Words, phrases and patterns",
+      "files": [
+        "components/text/DictionaryTab.tsx"
+      ]
+    },
+    {
+      "id": "Words, phrases and patterns, one on each line",
+      "files": [
+        "components/text/DictionaryTab.tsx"
       ]
     },
     {

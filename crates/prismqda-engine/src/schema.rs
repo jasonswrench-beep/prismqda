@@ -43,6 +43,9 @@ pub const MIGRATIONS: &[&str] = &[
     include_str!("../schema/v15.sql"),
     // Version 16: codes and cases keep their numbers for good (the highest number given is remembered). Published as `schema/v16.sql`.
     include_str!("../schema/v16.sql"),
+    // Version 17: a dictionary of one's own (categories of words, phrases and patterns) and a saved list of words to leave out of a
+    // count. Published as `schema/v17.sql`.
+    include_str!("../schema/v17.sql"),
 ];
 
 /// The schema version this build writes and understands.

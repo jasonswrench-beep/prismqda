@@ -139,6 +139,36 @@ fn codebook_section(project: &Project) -> Result<Vec<Block>, ExportError> {
     Ok(blocks)
 }
 
+/// The dictionary of one's own (decision 223), when the project has one: each category, what it is for, and its entries. Shown with
+/// the codebook, because a reader of the report needs both to know how passages were found and counted.
+fn dictionary_section(project: &Project) -> Result<Vec<Block>, ExportError> {
+    let dictionary = project.dictionary()?;
+    if dictionary.categories.is_empty() {
+        return Ok(Vec::new());
+    }
+    let mut blocks = vec![
+        Block::Heading(2, "Dictionary".into()),
+        Block::paragraph(format!(
+            "{} of words, phrases and patterns, kept apart from the codes: a count of what a list of words matched, not of what a person coded.",
+            plural(dictionary.categories.len(), "category", "categories")
+        )),
+    ];
+    let rows = dictionary
+        .categories
+        .iter()
+        .map(|c| {
+            vec![
+                c.name.clone(),
+                c.description.clone(),
+                c.entries.iter().map(|e| e.entry.as_str()).collect::<Vec<_>>().join(", "),
+                c.rule_out.iter().map(|e| e.entry.as_str()).collect::<Vec<_>>().join(", "),
+            ]
+        })
+        .collect();
+    blocks.push(Block::Table { header: ["Category", "What it is for", "Words, phrases and patterns", "Not counted inside"].map(String::from).to_vec(), rows });
+    Ok(blocks)
+}
+
 fn passages_section(project: &Project) -> Result<(Vec<Block>, Vec<super::Media>), ExportError> {
     let segments = project.coded_segments(&SegmentFilter::default())?;
     let pictures = Pictures::gather(project, &segments)?;
@@ -742,6 +772,7 @@ pub fn export_report(project: &Project, options: &ReportOptions) -> Result<Vec<u
     }
     if has(ReportSection::Codebook) {
         blocks.extend(codebook_section(project)?);
+        blocks.extend(dictionary_section(project)?);
     }
     if has(ReportSection::Passages) {
         let (b, m) = passages_section(project)?;

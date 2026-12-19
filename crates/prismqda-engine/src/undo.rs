@@ -105,7 +105,7 @@ fn plan(action: &str) -> Option<&'static str> {
 
 /// Actions that are never the subject of an undo and do not stand in its way.
 fn invisible(action: &str) -> bool {
-    matches!(action, "annotation" | "undo" | "project.create" | "project.migrate" | "coder.add" | "phase.tick" | "phase.move" | "reliability.run" | "reliability.archive" | "ai.packet" | "ai.answer" | "deid.rule" | "deid.exports" | "project.encrypt" | "project.decrypt" | "project.passphrase" | "project.backups_deleted")
+    matches!(action, "annotation" | "undo" | "project.create" | "project.migrate" | "coder.add" | "phase.tick" | "phase.move" | "reliability.run" | "reliability.archive" | "ai.packet" | "ai.answer" | "deid.rule" | "deid.exports" | "dict.change" | "text.leave_out" | "project.encrypt" | "project.decrypt" | "project.passphrase" | "project.backups_deleted")
 }
 
 fn text(v: &Value, key: &str) -> String {
@@ -125,7 +125,7 @@ impl Project {
             .query_row(
                 "SELECT id, action, target_id, before_json, after_json FROM event
                  WHERE session = ?1
-                   AND action NOT IN ('annotation', 'undo', 'project.create', 'project.migrate', 'coder.add', 'phase.tick', 'phase.move', 'reliability.run', 'reliability.archive', 'ai.packet', 'ai.answer', 'deid.rule', 'deid.exports', 'project.encrypt', 'project.decrypt', 'project.passphrase', 'project.backups_deleted')
+                   AND action NOT IN ('annotation', 'undo', 'project.create', 'project.migrate', 'coder.add', 'phase.tick', 'phase.move', 'reliability.run', 'reliability.archive', 'ai.packet', 'ai.answer', 'deid.rule', 'deid.exports', 'dict.change', 'text.leave_out', 'project.encrypt', 'project.decrypt', 'project.passphrase', 'project.backups_deleted')
                    AND json_extract(after_json, '$.via_proposal') IS NULL
                    AND id NOT IN (SELECT CAST(json_extract(after_json, '$.undone_event') AS INTEGER) FROM event WHERE action = 'undo')
                  ORDER BY id DESC LIMIT 1",
@@ -196,7 +196,7 @@ impl Project {
             .query_row(
                 "SELECT action, after_json FROM event
                  WHERE session = ?1
-                   AND action NOT IN ('annotation', 'undo', 'project.create', 'project.migrate', 'coder.add', 'phase.tick', 'phase.move', 'reliability.run', 'reliability.archive', 'ai.packet', 'ai.answer', 'deid.rule', 'deid.exports', 'project.encrypt', 'project.decrypt', 'project.passphrase', 'project.backups_deleted')
+                   AND action NOT IN ('annotation', 'undo', 'project.create', 'project.migrate', 'coder.add', 'phase.tick', 'phase.move', 'reliability.run', 'reliability.archive', 'ai.packet', 'ai.answer', 'deid.rule', 'deid.exports', 'dict.change', 'text.leave_out', 'project.encrypt', 'project.decrypt', 'project.passphrase', 'project.backups_deleted')
                    AND json_extract(after_json, '$.via_proposal') IS NULL
                    AND id NOT IN (SELECT CAST(json_extract(after_json, '$.undone_event') AS INTEGER) FROM event WHERE action = 'undo')
                  ORDER BY id DESC LIMIT 1",

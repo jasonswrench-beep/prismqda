@@ -47,6 +47,8 @@ mod privacy;
 mod theme_ai;
 mod themes;
 mod stem;
+mod dictionary;
+mod phrases;
 mod readability;
 mod text_analytics;
 mod text_models;
@@ -143,6 +145,11 @@ pub use themes::{ThemeCard, ThemeCode, ThemeOverview, ThemeQuote, MAX_QUOTES};
 pub use variables::{CaseData, CaseName, CellChange, CodeMeasure, Otherwise, PasteCheck, PasteSpec, PastedCell, PastedCellCheck, RecodeRule, TransformKind, TransformOutcome, TransformPreview, TransformSpec, VariableDef, VariableSpec, MAX_PASTE};
 pub use stat_charts::{BarCategory, BoxGroup, Chart, CurveLine, MeanGroup, Point, Subject};
 pub use statistics::{Assumption, BootstrapOptions, Category, Measure, PostHocName, Procedure, ResultGroup, RunsCut, ResultVariable, StatOptions, StatRequest, StatResult, StatTable, StatVariable, StatVariables, Status, TableCase, TableColumn, VariableKind, WeightInfo};
+pub use dictionary::{
+    CategoryCount, CategorySpec, CountRow, DictCategory, DictCountSpec, DictCounts, DictEntry, DictImport, DictVariables, Dictionary, ImportedCategory, MAX_CATEGORIES, MAX_ENTRIES,
+    VARIABLE_PREFIX,
+};
+pub use phrases::{PhraseCount, PhraseSpec, Phrases, MAX_PHRASES, MAX_PHRASE_WORDS};
 pub use readability::{DocumentReadability, Figures, Readability, ReadabilitySpec, FEW_WORDS};
 pub use text_analytics::{Context, ContextSpec, Contexts, WordCount, WordForm, WordFrequencies, WordSpec};
 pub use related::{RelatedSpec, RelatedTerm, RelatedWord, RelatedWords, MAX_RELATED};

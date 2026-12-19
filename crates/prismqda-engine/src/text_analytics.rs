@@ -211,13 +211,13 @@ pub(crate) fn tokens(text: &str) -> Vec<Token> {
 }
 
 /// One word of what is looked for: the word itself, or a pattern with `*` (any letters, or none) and `?` (one letter).
-enum Wanted {
+pub(crate) enum Wanted {
     Word(String),
     Pattern(Vec<char>),
 }
 
 impl Wanted {
-    fn is(&self, word: &str) -> bool {
+    pub(crate) fn is(&self, word: &str) -> bool {
         match self {
             Wanted::Word(w) => w == word,
             Wanted::Pattern(p) => like(p, &word.chars().collect::<Vec<_>>()),
@@ -248,7 +248,7 @@ fn like(pattern: &[char], word: &[char]) -> bool {
 }
 
 /// What is looked for, word by word. A pattern needs a letter or digit, so that `*` alone does not find every word.
-fn wanted_words(query: &str) -> Result<Vec<Wanted>> {
+pub(crate) fn wanted_words(query: &str) -> Result<Vec<Wanted>> {
     let mut out = Vec::new();
     for piece in query.split_whitespace() {
         if !piece.contains(['*', '?']) {

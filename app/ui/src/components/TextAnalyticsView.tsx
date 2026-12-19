@@ -13,6 +13,8 @@ import { RelatedWords } from './RelatedWords';
 import { StaleSet } from './WorkingSet';
 import { Tick } from './Tick';
 import { LeaveOutWords } from './text/LeaveOutWords';
+import { DictionaryTab } from './text/DictionaryTab';
+import { PhrasesTab } from './text/PhrasesTab';
 import { ReadabilityTab } from './text/ReadabilityTab';
 import { SentimentTab } from './text/SentimentTab';
 import { TopicsTab } from './text/TopicsTab';
@@ -23,18 +25,22 @@ import { compareText, num, t } from '../i18n';
  * in lower case; nothing is guessed and no dictionary is used, so the common words that can be left out are English only. A picture's
  * description is not counted.
  */
+type TextTab = 'words' | 'context' | 'phrases' | 'dictionary' | 'topics' | 'sentiment' | 'readability';
+
 export function TextAnalyticsView() {
-  const [tab, setTab] = useState<'words' | 'context' | 'topics' | 'sentiment' | 'readability'>('words');
+  const [tab, setTab] = useState<TextTab>('words');
   const [lookup, setLookup] = useState<{ word: string; n: number } | null>(null);
 
   return (
     <main id="main-content" tabIndex={-1} className="view-page text-page" aria-labelledby="h-text">
       <h2 id="h-text">{t('Text Analytics')}</h2>
       <p className="help">{t('Which words your documents use, and where a word is used. A word is a run of letters or digits, written in lower case. Nothing is guessed, and the words that can be left out as common are English ones; turn that off for another language. A picture\'s description is not counted.')}</p>
-      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as 'words' | 'context' | 'topics' | 'sentiment' | 'readability')} className="bk-editor-tabs">
+      <Tabs selectedKey={tab} onSelectionChange={(k) => setTab(k as TextTab)} className="bk-editor-tabs">
         <TabList aria-label={t('Text Analytics')} className="bk-editor-tablist">
           <Tab id="words" className="bk-tab" data-testid="text-tab-words">{t('Word frequencies')}</Tab>
           <Tab id="context" className="bk-tab" data-testid="text-tab-context">{t('Keywords in context')}</Tab>
+          <Tab id="phrases" className="bk-tab" data-testid="text-tab-phrases">{t('Phrases')}</Tab>
+          <Tab id="dictionary" className="bk-tab" data-testid="text-tab-dictionary">{t('Dictionary')}</Tab>
           <Tab id="topics" className="bk-tab" data-testid="text-tab-topics">{t('Topics')}</Tab>
           <Tab id="sentiment" className="bk-tab" data-testid="text-tab-sentiment">{t('Sentiment')}</Tab>
           <Tab id="readability" className="bk-tab" data-testid="text-tab-readability">{t('Readability')}</Tab>
@@ -49,6 +55,17 @@ export function TextAnalyticsView() {
         </TabPanel>
         <TabPanel id="context" className="bk-editor-panel">
           <ContextTab lookup={lookup} />
+        </TabPanel>
+        <TabPanel id="phrases" className="bk-editor-panel">
+          <PhrasesTab
+            onSee={(phrase) => {
+              setLookup({ word: phrase, n: (lookup?.n ?? 0) + 1 });
+              setTab('context');
+            }}
+          />
+        </TabPanel>
+        <TabPanel id="dictionary" className="bk-editor-panel">
+          <DictionaryTab />
         </TabPanel>
         <TabPanel id="topics" className="bk-editor-panel">
           <TopicsTab />

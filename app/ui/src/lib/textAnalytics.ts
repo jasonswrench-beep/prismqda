@@ -1,4 +1,4 @@
-import type { ReadabilityReport, WordContexts, WordFrequencies } from '../types';
+import type { DictCounts, ReadabilityReport, WordContexts, WordFrequencies } from '../types';
 import { num, t, tn } from '../i18n';
 
 /** One sentence that says what was counted: how many words, out of how many, how many different, in how many documents. */
@@ -12,6 +12,30 @@ export function frequencySummary(f: WordFrequencies, ofCode = false): string {
     total: num(f.total_words),
     distinct: num(f.distinct_words),
     documents,
+  });
+}
+
+/** The entries of a dictionary category as typed: one on each line, or separated by commas, each once whatever its capitals. */
+export function entryList(text: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of text.split(/[,;\r\n]+/)) {
+    const w = raw.replace(/\s+/g, ' ').trim();
+    if (w === '' || seen.has(w.toLowerCase())) continue;
+    seen.add(w.toLowerCase());
+    out.push(w);
+  }
+  return out;
+}
+
+/** What the dictionary counted, in one sentence. */
+export function dictionaryCountsSummary(r: DictCounts): string {
+  const matched = r.categories.filter((c) => c.matches > 0).length;
+  return t('{matched} of {categories} matched in {passages} read ({words}).', {
+    matched: num(matched),
+    categories: tn(r.categories.length, { one: '{count} category', other: '{count} categories' }),
+    passages: tn(r.passages, { one: '{count} passage', other: '{count} passages' }),
+    words: tn(r.words, { one: '{count} word', other: '{count} words' }),
   });
 }
 

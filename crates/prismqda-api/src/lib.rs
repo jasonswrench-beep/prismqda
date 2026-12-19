@@ -10,6 +10,7 @@ mod class;
 pub mod mcp;
 mod datatools;
 mod deid;
+mod dictionary;
 mod files;
 mod media;
 mod samples;
@@ -2251,6 +2252,11 @@ impl Api {
                 let a: prismqda_engine::SentimentSpec = parse(cmd, args)?;
                 to_json(&self.project()?.sentiment(&a)?)
             }
+            // Phrases that passages share (decision 222).
+            "analytics.phrases" => {
+                let a: prismqda_engine::PhraseSpec = parse(cmd, args)?;
+                to_json(&self.project()?.phrases(&a)?)
+            }
             // Readability figures for each document (decision 221).
             "analytics.readability" => {
                 let a: prismqda_engine::ReadabilitySpec = parse(cmd, args)?;
@@ -2579,7 +2585,7 @@ impl Api {
                 Ok(json!({}))
             }
 
-            other => match self.call_deid(other, args.clone()) {
+            other => match self.call_deid(other, args.clone()).or_else(|| self.call_dictionary(other, args.clone())) {
                 Some(result) => result,
                 None => match self.call_class(other, args.clone()) {
                     Some(result) => result,

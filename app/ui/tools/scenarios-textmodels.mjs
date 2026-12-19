@@ -131,6 +131,67 @@ export async function runTextModels(ctx, api) {
     await axe('Text Analytics with readability');
   });
 
+  await S('phrases count a run of words as one thing, and a dictionary of categories is kept, counted, saved and handed to Auto Code', async () => {
+    await makeCase('Money case', 'text-money.txt', 'The cost of living is high.\nThe cost of living went up again.\nI worry about the cost of living.\nFree time is nice.\nThe bus fare is free.');
+    await page.reload();
+    await open();
+    await page.getByTestId('text-tab-phrases').click();
+    await page.getByTestId('text-phrases').waitFor();
+    await page.locator('#phrases-case').selectOption({ label: 'The documents of the case Money case' });
+    await page.getByTestId('phrases-run').click();
+    await page.getByTestId('phrases-result').waitFor();
+    const phrases = (await page.getByTestId('phrases-row').allInnerTexts()).map((r) => r.split('\t')[0].trim());
+    h.equal(phrases[0], 'cost of living', `the phrase used in most passages comes first: ${phrases.join(' | ')}`);
+    h.check(!phrases.includes('cost of') && !phrases.includes('of living'), 'a shorter run found only inside it is not listed again');
+    await page.getByTestId('phrases-own').fill('um, you know');
+    await page.getByTestId('phrases-keep-own').click();
+    h.check(/keeps your list \(2 words and phrases\)/.test(await page.getByTestId('phrases-keep-note').innerText()), 'the list of words to leave out is kept with the project');
+    h.equal((await rpc('dictionary.get', {})).leave_out.join('|'), 'um|you know', 'and the project holds it');
+    await rpc('dictionary.leave_out', { list: [] });
+    await axe('Text Analytics with phrases');
+
+    await page.getByTestId('text-tab-dictionary').click();
+    await page.getByTestId('dictionary-empty').waitFor();
+    await page.getByTestId('dictionary-name').fill('Money');
+    await page.getByTestId('dictionary-description').fill('What things cost');
+    await page.getByTestId('dictionary-entries').fill('fare\ncost of living\nfree');
+    await page.getByTestId('dictionary-rule-out').fill('free time');
+    await page.getByTestId('dictionary-save').click();
+    await page.getByTestId('dictionary-row').first().waitFor();
+    h.check(/cost of living, fare, free/.test(await page.getByTestId('dictionary-row').first().innerText()), 'the category is listed with its entries');
+    await page.locator('#dict-case').selectOption({ label: 'The documents of the case Money case' });
+    await page.getByTestId('dictionary-count').click();
+    await page.getByTestId('dictionary-counts').waitFor();
+    const row = (await page.getByTestId('dictionary-count-row').first().innerText()).replace(/\s+/g, ' ');
+    h.check(/^Money 5 4 1 1 1 cost of living \(3\)/.test(row), `cost of living three times, fare and free once, and free time not counted: ${row}`);
+    await page.getByTestId('dictionary-by-case').waitFor();
+    await page.getByTestId('text-dictionary').screenshot({ path: `${ctx.shots}/text-dictionary.png` });
+    await axe('Text Analytics with a dictionary');
+
+    await page.getByTestId('dictionary-per-thousand').click();
+    await page.getByTestId('dictionary-variables').click();
+    await page.getByTestId('dictionary-variables-note').waitFor();
+    const data = await rpc('data.get', {});
+    h.check(data.variables.some((v) => v.name === 'Dictionary: Money'), 'the counts are kept as a variable of cases');
+
+    const csv = path.join(workDir, 'dictionary-out.csv');
+    await page.getByTestId('dictionary-path').fill(csv);
+    await page.getByTestId('dictionary-export').click();
+    await page.waitForFunction(() => /Saved the dictionary to/.test(document.querySelector('[data-testid=text-dictionary]')?.textContent ?? ''), null, { timeout: 15000 });
+    h.check(fs.readFileSync(csv, 'utf8').includes('Money,What things cost,free time,yes'), 'the CSV file holds each entry with its category');
+    fs.writeFileSync(path.join(workDir, 'travel.csv'), 'category,entry\nTravel,bus\nTravel,train\n', 'utf8');
+    await page.getByTestId('dictionary-path').fill(path.join(workDir, 'travel.csv'));
+    await page.getByTestId('dictionary-look').click();
+    await page.getByTestId('dictionary-import-result').waitFor();
+    h.check(/would add: Travel \(new, 2 new entries\)/.test(await page.getByTestId('dictionary-import-result').innerText()), 'a look at a file says what it would add');
+    h.equal((await rpc('dictionary.get', {})).categories.length, 1, 'and adds nothing');
+
+    await page.getByTestId('dictionary-autocode').first().click();
+    await page.locator('#ac-query').waitFor();
+    h.equal(await page.locator('#ac-query').inputValue(), '("cost of living" OR fare OR free) NOT ("free time")', 'Auto Code takes the category as its search');
+    for (const c of (await rpc('dictionary.get', {})).categories) await rpc('dictionary.delete', { id: c.id });
+  });
+
   await S('Settings says how an assistant is connected, and writes the settings for the application to read', async () => {
     await page.getByRole('tab', { name: 'View', exact: true }).click();
     await page.getByRole('group', { name: 'Pages' }).getByRole('button', { name: 'Settings' }).click();

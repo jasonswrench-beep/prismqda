@@ -422,6 +422,17 @@ export function describeEvent(e: EventRow, l: WordingLookups): Described {
       return done(t('Put an agreement calculation in the archive'));
     case 'template.set':
       return done(t('Chose a method template'));
+    case 'dict.change': {
+      const name = str(after.name);
+      if (str(after.change) === 'remove') return done(t('Removed the dictionary category {name}', { name }));
+      const entries = tn(asNumber(after.entries) ?? 0, { one: '{count} entry', other: '{count} entries' });
+      if (str(after.change) === 'edit') return done(t('Changed the dictionary category {name} ({entries})', { name, entries }));
+      return done(t('Added the dictionary category {name} ({entries})', { name, entries }));
+    }
+    case 'text.leave_out': {
+      const n = asNumber(after.count) ?? 0;
+      return done(n === 0 ? t('Cleared the list of words to leave out of a count') : tn(n, { one: 'Kept a list of {count} word to leave out of a count', other: 'Kept a list of {count} words and phrases to leave out of a count' }));
+    }
     default:
       return done(plainAction(e.action));
   }

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { ReadabilityFigures, ReadabilityReport, WordContexts, WordFrequencies } from '../types';
-import { barWidth, contextSummary, easeLabel, frequencySummary, phraseList, readabilitySummary, shareOf } from './textAnalytics';
+import type { DictCounts, ReadabilityFigures, ReadabilityReport, WordContexts, WordFrequencies } from '../types';
+import { barWidth, contextSummary, dictionaryCountsSummary, easeLabel, entryList, frequencySummary, phraseList, readabilitySummary, shareOf } from './textAnalytics';
 
 const freq = (patch: Partial<WordFrequencies> = {}): WordFrequencies => ({ words: [], total_words: 1234, counted_words: 567, distinct_words: 89, documents: 3, ...patch });
 const contexts = (patch: Partial<WordContexts> = {}): WordContexts => ({ items: [], total: 0, documents: 0, ...patch });
@@ -42,4 +42,16 @@ test('a list of words keeps the spaces of a phrase, and is split at commas and l
   assert.deepEqual(phraseList('cut off, worn  out;fine\nleft behind, fine'), ['cut off', 'worn out', 'fine', 'left behind']);
   assert.deepEqual(phraseList(' , '), []);
   assert.equal(frequencySummary(freq({ documents: 0, total_words: 0 }), true), 'No document here has a passage with that code.');
+});
+
+test('the entries of a category are read one to a line or by commas, each once whatever its capitals', () => {
+  assert.deepEqual(entryList('fare\n  cost  of living ,FARE\npric*\n\n'), ['fare', 'cost of living', 'pric*']);
+  const counts = (matches: number[]): DictCounts => ({
+    categories: matches.map((m, i) => ({ id: i, name: `C${i}`, matches: m, passages: m, documents: 1, cases: 0, ruled_out: 0, by_entry: [] })),
+    documents: [],
+    cases: [],
+    passages: 12,
+    words: 1,
+  });
+  assert.equal(dictionaryCountsSummary(counts([3, 0])), '1 of 2 categories matched in 12 passages read (1 word).');
 });
