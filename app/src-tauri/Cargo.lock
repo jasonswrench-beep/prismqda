@@ -3386,7 +3386,7 @@ checksum = "925383efa346730478fb4838dbe9137d2a47675ad789c546d150a6e1dd4ab31c"
 
 [[package]]
 name = "prismqda-api"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "encoding_rs",
  "prismqda-engine",
@@ -3400,7 +3400,7 @@ dependencies = [
 
 [[package]]
 name = "prismqda-app"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "base64 0.23.1",
  "minisign-verify",
@@ -3418,7 +3418,7 @@ dependencies = [
 
 [[package]]
 name = "prismqda-engine"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "prismqda-stats",
  "regex",
@@ -3433,7 +3433,7 @@ dependencies = [
 
 [[package]]
 name = "prismqda-export"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "prismqda-engine",
  "prismqda-import",
@@ -3448,7 +3448,7 @@ dependencies = [
 
 [[package]]
 name = "prismqda-import"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "calamine",
  "csv",
@@ -3471,7 +3471,7 @@ dependencies = [
 
 [[package]]
 name = "prismqda-pdfview"
-version = "1.1.0"
+version = "1.2.0"
 dependencies = [
  "hayro",
 ]

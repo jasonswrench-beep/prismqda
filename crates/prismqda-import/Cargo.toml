@@ -16,8 +16,8 @@ flate2 = { version = "1.1.10", default-features = false, features = ["zlib-rs"] 
 html5ever = "0.39.0"
 markup5ever_rcdom = "0.39.0"
 pdf-extract = "0.12.1"
-prismqda-engine = { version = "1.1.0", path = "../prismqda-engine" }
-prismqda-pdfview = { version = "1.1.0", path = "../prismqda-pdfview" }
+prismqda-engine = { version = "1.2.0", path = "../prismqda-engine" }
+prismqda-pdfview = { version = "1.2.0", path = "../prismqda-pdfview" }
 pulldown-cmark = "0.13.6"
 quick-xml = "0.41.0"
 serde = { version = "1.0.229", features = ["derive"] }

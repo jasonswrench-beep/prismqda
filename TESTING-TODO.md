@@ -2,7 +2,14 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
-## Not released yet: transcript packages from Prism Transcribe (2026-12-19, decision 226)
+## 1.2.0: the update and the new project format (2026-12-19, decisions 223 and 224)
+
+- [ ] **Update from 1.1.0 with the button.** Settings > Updates > Check for updates: are the notes readable in the window, and does the program come back as 1.2.0?
+- [ ] **Open a project you care about in 1.2.0.** Is a copy with *before-format-16* in its name kept beside it, and is everything there as it was?
+- [ ] **Open that project again in 1.1.0** (on another computer, or the portable copy of 1.1.0). Does it say plainly that a newer version made it, and that it opens read only?
+- [ ] **The Mac version of 1.2.0** starts and opens a project.
+
+## 1.2.0: transcript packages from Prism Transcribe (2026-12-19, decision 226)
 
 - [ ] **Export a real interview from Prism Transcribe as a `.prismtx` file and import it.** Does the preview say plainly whether the package was marked de-identified? After the import, does the document read as the transcript does in Prism Transcribe, with the interviewer's turns greyed as left out of coding, and does clicking a turn play its stretch of the recording?
 - [ ] **The cases.** Are the speakers' cases named as you would expect (*P07 (INT-07)*), holding only their turns, with the variables you gave the speakers in Prism Transcribe?
@@ -10,29 +17,29 @@ Everything a program can test is tested by the test suite and the headless brows
 - [ ] **A de-identified package.** Its recording is named only *F001.wav*. If it is not found, is it plain how to link it from the document (*Recording: none linked*)?
 - [ ] **The same transcripts both ways.** Import the `.qdpx` export of the same interviews into a new project. Do the two projects have the same documents, turns, times and cases?
 
-## Not released yet: pasting cells into the Data editor (2026-12-18, decision 216)
+## 1.2.0: pasting cells into the Data editor (2026-12-18, decision 216)
 
 - [ ] **In the installed program, copy a block from Excel (and from LibreOffice or Google Sheets) and press Ctrl+V on a cell.** The browser check sends the paste itself; does the real window hand the paste to a cell that is not being typed in? If nothing happens, *Paste cells from …* is the way in, and the cell needs fixing.
 - [ ] **Paste a column copied with its labels** (*Female*, *Male*) into a variable that has those labels. Is it plain in the list that each was saved as its value?
 
-## Not released yet: related words in search (2026-12-18, decision 215)
+## 1.2.0: related words in search (2026-12-18, decision 215)
 
 - [ ] **On a project you know,** search Auto Code for three words you have coded by hand and press *Suggest related words*. Which offered words would you add, and which make no sense? Does each word's *both near* list explain why it came up?
 - [ ] **In Keywords in context,** look up a word, press *Suggest related words*, and press two of the words offered, then *Back to* your word. Is it plain which word each table is for, and that the list is still for your first word?
 - [ ] **In Ctrl+K with a working set on,** suggest related words: are the counts those of the working set's documents, as the places listed are?
 - [ ] **On interviews rather than documents:** the only real test was a review of published documents. Are the lists as useful on spoken words, where people repeat themselves?
 
-## Not released yet: a check of the codebook (2026-12-18, decision 214)
+## 1.2.0: a check of the codebook (2026-12-18, decision 214)
 
 - [ ] **Check a real codebook with a real chatbot,** one of thirty or more codes that you know has two codes a second coder mixed up. Does the model find that pair? How many findings are ones you would set aside at once, and how many does the check refuse?
 - [ ] **With and without examples:** does ticking *Add up to three short coded passages* change what the model finds?
 
-## Not released yet: summaries of a code (2026-12-18, decision 213)
+## 1.2.0: summaries of a code (2026-12-18, decision 213)
 
 - [ ] **Summarize a code with a real chatbot,** on a code with twenty or more passages you know well. How many quotations does the check refuse, and why (a word changed, two parts joined with dots, a quote from the wrong passage)? Is a point you would not make kept because its quotation is real?
 - [ ] **Copy as text** into a memo: is it clear in the memo that a model wrote it and that only the quotations were checked?
 
-## Not released yet: two models side by side, and a second look at codings (2026-12-16, decisions 209 and 210)
+## 1.2.0: two models side by side, and a second look at codings (2026-12-16, decisions 209 and 210)
 
 - [ ] **One packet, two real chatbots.** Build a packet from a real document, take it to two chatbots, and add both answers (*Add another model's answer*). Does each reply pass the check as it comes, and is *Compare answers* readable with a few dozen rows?
 - [ ] **Deciding without seeing the vote.** Work through some rows with the switch off, then turn it on. Is it clear why it is off, and do the words *accept with these words* say what will be coded?

@@ -1,0 +1,34 @@
+PrismQDA 1.2.0 adds new ways to work with words and with AI models, opens transcripts from Prism Transcribe, and fixes how merged codes are counted.
+
+The project format has changed: read this first
+
+- 1.2.0 brings a project up to the new format when it opens it, and keeps a copy of it as it was, beside it, with "before-format-16" in its name.
+- After that, PrismQDA 1.1 and earlier open the project read only: you can read it there, but not change it. Update every computer that works on the same project to 1.2.0.
+
+One thing to check in your own work
+
+- Merging two codes could leave the same coding twice where one coder had given both codes to the same words, so that passage was counted twice in counts, matrices, agreement and exports. Merging no longer does this, and says how many such pairs it joined. Twins left by a merge in an earlier version are not removed when the project opens: if you merged codes, look through that code's passages for one listed twice.
+
+New
+
+- Transcript packages from Prism Transcribe (.prismtx) can be imported. Each recording becomes a timed transcript, each speaker a case with their turns and variables, and the interviewer's turns are left out of coding. The recording is linked, or found if it was moved next to the package.
+- A dictionary of your own: categories of words, phrases and patterns, with entries that rule a match out. Each category is counted by document and by case, can be kept as a variable of the cases, and can be used as an Auto Code search. Dictionaries move between projects as CSV files.
+- Phrases are counted in Text Analytics, and each document has its readability figures.
+- The list of words to leave out of a count can be kept with the project.
+- Related words are offered beside a search in Auto Code, Keywords in context and Ctrl+K.
+- Find more like this lists the passages most like those already coded with a code, by their words and with no model.
+- A block of cells copied from a spreadsheet can be pasted into the Data editor.
+- By prompt packet, which you take to the chatbot of your choice (nothing is sent to a model by PrismQDA):
+  - the answers of several models to the same packet are compared side by side, and you can decide without seeing how they voted;
+  - codings already made can be checked by a model;
+  - a code can be summarized, and a search summarized, with every quotation checked against the text;
+  - groups of cases can be compared by a variable;
+  - the codebook can be checked for codes that overlap or are unclear;
+  - a code that has grown too broad can be split;
+  - several models can propose codes from the same passages;
+  - a whole document can be coded in order, and a long one is sent in parts.
+
+Fixed
+
+- The same code can no longer be given twice to the same words by the same coder, however the change is made.
+- After Undo, the keyboard keeps its place.
