@@ -4,9 +4,9 @@ Everything a program can test is tested by the test suite and the headless brows
 
 ## 1.2.0: the update and the new project format (2026-12-19, decisions 223 and 224)
 
-- [ ] **Update from 1.1.0 with the button.** Settings > Updates > Check for updates: are the notes readable in the window, and does the program come back as 1.2.0?
-- [ ] **Open a project you care about in 1.2.0.** Is a copy with *before-format-16* in its name kept beside it, and is everything there as it was?
-- [ ] **Open that project again in 1.1.0** (on another computer, or the portable copy of 1.1.0). Does it say plainly that a newer version made it, and that it opens read only?
+- [x] **Update from 1.1.0 with the button.** (2026-12-20: updated and came back as 1.2.0.) Settings > Updates > Check for updates: are the notes readable in the window, and does the program come back as 1.2.0?
+- [ ] **Open a project you care about in 1.2.0.** (2026-12-20: everything looked the same, but a search of drive C found no *before-format-16* file afterwards, so the kept copy is not confirmed. Try again on a copy in a known folder.) Is a copy with *before-format-16* in its name kept beside it, and is everything there as it was?
+- [ ] **Open that project again in 1.1.0** (on another computer, or the 1.1.0 program unpacked from its installer with 7-Zip into a folder of its own; there is no portable 1.1.0). (2026-12-20: skipped for now.) Does it say plainly that a newer version made it, and that it opens read only?
 - [ ] **The Mac version of 1.2.0** starts and opens a project.
 
 ## 1.2.0: transcript packages from Prism Transcribe (2026-12-19, decision 226)
