@@ -124,10 +124,13 @@ pub struct MergeReport {
     pub applied: bool,
 }
 
-/// A path for a scratch file that no other call uses.
+/// A path for a scratch file that no other call uses. The clock alone is not enough: on a Mac it counts in microseconds, so two calls
+/// on two threads can read the same time. A counter shared by the whole program tells them apart.
 pub(crate) fn scratch_path(what: &str) -> PathBuf {
+    static NEXT: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0);
-    std::env::temp_dir().join(format!("prismqda-{what}-{}-{nanos}.pqda", std::process::id()))
+    std::env::temp_dir().join(format!("prismqda-{what}-{}-{nanos}-{n}.pqda", std::process::id()))
 }
 
 /// Removes a scratch project and any files SQLite keeps beside it.
