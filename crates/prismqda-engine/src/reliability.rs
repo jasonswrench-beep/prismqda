@@ -35,6 +35,12 @@ fn cell_unit(source_id: i64, page: i64, cell: usize) -> i64 {
     -((source_id * 20_001 + page) * 100_000 + cell as i64 + 1)
 }
 
+/// The document, page and cell that [`cell_unit`] made a number from.
+pub(crate) fn cell_place(unit: i64) -> (i64, i64, usize) {
+    let n = -unit - 1;
+    (n / 100_000 / 20_001, n / 100_000 % 20_001, (n % 100_000) as usize)
+}
+
 /// A recording is compared by cutting it into cells this long. A cell is a unit of its own, and a coder has coded it with a code when the
 /// middle of the cell lies inside a stretch that coder gave the code. A stretch shorter than a cell may cover none.
 pub const SPAN_CELL_MS: i64 = 1000;
@@ -185,6 +191,9 @@ fn pct(x: Option<f64>) -> String {
 /// lies wholly inside (decision 21). Agreement, the disagreements and the final layer must all say the same of a coding.
 pub(crate) const UNIT_OF_CODING: &str = "COALESCE(c.unit_id, (SELECT u.id FROM unit u WHERE u.source_id = c.source_id AND u.start_offset <= c.start_offset AND u.end_offset >= c.end_offset LIMIT 1))";
 
+/// For each coder, the codes they applied to each unit.
+pub(crate) type CodesByUnit = Vec<HashMap<i64, HashSet<i64>>>;
+
 impl Project {
     /// Draws a random sample of units, the same way every time for the same seed. Units left out of
     /// coding are never drawn. Stratified draws take from each group in proportion to its size.
@@ -249,8 +258,8 @@ impl Project {
         Ok(Sample { seed, size, pool, unit_ids: chosen })
     }
 
-    /// Measures agreement between coders on a set of units, stores the run, and writes the report.
-    pub fn agreement_run(&mut self, req: &AgreementRequest) -> Result<AgreementReport> {
+    /// The coders a request compares, once it is known to make sense.
+    pub(crate) fn compared_coders(&self, req: &AgreementRequest) -> Result<Vec<CoderInfo>> {
         if req.coder_ids.len() < 2 {
             return Err(Error::Invalid("choose at least two coders to compare".to_string()));
         }
@@ -266,11 +275,11 @@ impl Project {
                 return Err(Error::Invalid("the reporting term should be intercoder_reliability or concordance".to_string()));
             }
         }
-        let coders = self.coder_infos(&req.coder_ids)?;
-        let target: f64 = self.conn.query_row("SELECT agreement_target FROM project WHERE id = 1", [], |r| r.get(0))?;
-        let any_model = coders.iter().any(|c| c.role == "model");
-        let term = req.reporting_term.clone().unwrap_or_else(|| if any_model { "concordance" } else { "intercoder_reliability" }.to_string());
+        self.coder_infos(&req.coder_ids)
+    }
 
+    /// What each coder gave each unit, and the units to compare: those asked for, or every unit at least two of the coders coded.
+    pub(crate) fn compared_units(&self, req: &AgreementRequest) -> Result<(CodesByUnit, Vec<i64>)> {
         // codes[coder_index][unit_id] = the set of code ids that coder applied to that unit.
         let codes = self.codes_by_unit(&req.coder_ids, req.areas && req.unit_ids.is_none())?;
         let sample: Vec<i64> = match &req.unit_ids {
@@ -288,6 +297,17 @@ impl Project {
         if sample.is_empty() {
             return Err(Error::Invalid("no unit was coded by at least two of these coders, so there is nothing to compare".to_string()));
         }
+        Ok((codes, sample))
+    }
+
+    /// Measures agreement between coders on a set of units, stores the run, and writes the report.
+    pub fn agreement_run(&mut self, req: &AgreementRequest) -> Result<AgreementReport> {
+        let coders = self.compared_coders(req)?;
+        let target: f64 = self.conn.query_row("SELECT agreement_target FROM project WHERE id = 1", [], |r| r.get(0))?;
+        let any_model = coders.iter().any(|c| c.role == "model");
+        let term = req.reporting_term.clone().unwrap_or_else(|| if any_model { "concordance" } else { "intercoder_reliability" }.to_string());
+
+        let (codes, sample) = self.compared_units(req)?;
         let names: HashMap<i64, String> = self.list_codes()?.into_iter().map(|c| (c.id, c.name)).collect();
 
         let mut report = AgreementReport {
@@ -511,7 +531,7 @@ impl Project {
 
     /// For each coder (in the order given), the codes they applied to each unit, using their own codings
     /// only (never the adjudicated final layer).
-    pub(crate) fn codes_by_unit(&self, coder_ids: &[i64], with_areas: bool) -> Result<Vec<HashMap<i64, HashSet<i64>>>> {
+    pub(crate) fn codes_by_unit(&self, coder_ids: &[i64], with_areas: bool) -> Result<CodesByUnit> {
         let mut out = Vec::new();
         for coder in coder_ids {
             let mut map: HashMap<i64, HashSet<i64>> = HashMap::new();

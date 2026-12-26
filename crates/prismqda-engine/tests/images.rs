@@ -429,3 +429,15 @@ fn a_packet_for_a_chatbot_carries_words_only_and_counts_the_pictures_it_left_out
     assert_eq!(packet.left_out.pictures, 2, "the two pictures are counted, not silently dropped");
     assert!(!packet.prompt.contains("pixels"), "no picture description went into the packet");
 }
+
+#[test]
+fn areas_go_to_prism_reliability_as_the_cells_an_agreement_run_compares() {
+    let mut w = world();
+    for (coder, code) in [(w.ada, w.joy), (w.bo, w.fear)] {
+        w.p.apply_region(&NewRegion::new(w.photo, rect(0.0, 0.0, 0.125, 0.0625), code, coder)).unwrap();
+    }
+    let ask = |areas: bool| w.p.agreement_data(&serde_json::from_value(serde_json::json!({ "coder_ids": [w.ada, w.bo], "areas": areas })).unwrap());
+    let d = ask(true).unwrap();
+    assert_eq!(d["units"], serde_json::json!([{ "id": "row 1, column 1", "ratings": ["Joy", "Fear"] }, { "id": "row 1, column 2", "ratings": ["Joy", "Fear"] }]));
+    assert!(ask(false).is_err(), "nothing else was coded");
+}

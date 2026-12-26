@@ -4328,6 +4328,8 @@ export interface Commands {
   'adjudication.decide': { args: { unit_id: number; code_ids: number[]; reason: string; coder_id?: number }; result: AdjudicationDecision };
   'adjudication.list': { args: Record<string, never>; result: (AdjudicationDecision & { source_id: number; source_name: string; start: number; end: number; text: string })[] };
   'reliability.run': { args: AgreementArgs; result: AgreementReport };
+  'reliability.app': { args: Record<string, never>; result: { found: boolean } };
+  'reliability.open': { args: AgreementArgs; result: Record<string, never> };
   'reliability.list': { args: Record<string, never>; result: AgreementRunRow[] };
   'reliability.get': { args: { id: number }; result: AgreementRunRecord };
   'reliability.archive': { args: { id: number }; result: Record<string, never> };

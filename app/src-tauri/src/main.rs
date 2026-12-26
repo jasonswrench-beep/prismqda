@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+mod reliability_app;
 mod updates;
 
 use prismqda_api::{Api, ApiError, MediaReply};
@@ -29,8 +30,22 @@ async fn call<R: tauri::Runtime>(app: tauri::AppHandle<R>, cmd: String, args: Op
     if cmd == "assistant.command" {
         return std::env::current_exe().map(|exe| serde_json::json!({ "command": exe.display().to_string() })).map_err(|e| ApiError::new("io", e.to_string()));
     }
-    let mut api = engine.0.lock().map_err(|_| ApiError::new("internal", "the engine stopped after an earlier failure; close and reopen PrismQDA"))?;
-    api.call(&cmd, args.unwrap_or(Value::Null))
+    // Whether Prism Reliability is on this computer, so the Team page offers it only then.
+    if cmd == "reliability.app" {
+        return Ok(serde_json::json!({ "found": reliability_app::find().is_some() }));
+    }
+    let open_reliability = cmd == "reliability.open";
+    let cmd = if open_reliability { "reliability.data" } else { &cmd };
+    let answer = {
+        let mut api = engine.0.lock().map_err(|_| ApiError::new("internal", "the engine stopped after an earlier failure; close and reopen PrismQDA"))?;
+        api.call(cmd, args.unwrap_or(Value::Null))?
+    };
+    if open_reliability {
+        let program = reliability_app::find().ok_or_else(|| ApiError::new("not_found", "Prism Reliability is not on this computer any more"))?;
+        reliability_app::open(&program, answer.to_string().into_bytes()).map_err(|e| ApiError::new("io", format!("Prism Reliability could not be started: {e}")))?;
+        return Ok(serde_json::json!({}));
+    }
+    Ok(answer)
 }
 
 /// `update.state`, `update.check` and `update.install`.
@@ -390,6 +405,10 @@ mod tests {
 
         let e = ask(webview, "no.such.command", json!({})).unwrap_err();
         assert_eq!(e["code"], "unknown_command");
+
+        // The window says itself whether Prism Reliability is there, and asks the engine for the coding before it starts it.
+        assert!(ask(webview, "reliability.app", json!({})).unwrap()["found"].is_boolean());
+        assert_eq!(ask(webview, "reliability.open", json!({ "coder_ids": [1, 2] })).unwrap_err()["code"], "no_project");
     }
 
     #[test]

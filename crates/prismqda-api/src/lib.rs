@@ -2563,6 +2563,10 @@ impl Api {
                 let a: AgreementRequest = parse(cmd, args)?;
                 to_json(&self.project()?.agreement_run(&a)?)
             }
+            "reliability.data" => {
+                let a: AgreementRequest = parse(cmd, args)?;
+                to_json(&self.project()?.agreement_data(&a)?)
+            }
             "reliability.list" => to_json(&self.project()?.list_reliability_runs()?),
             "reliability.get" => {
                 let a: Id = parse(cmd, args)?;

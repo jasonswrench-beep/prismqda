@@ -66,6 +66,7 @@ mod proposal;
 mod query;
 mod regions;
 mod reliability;
+mod reliability_data;
 mod integration;
 mod mixed;
 mod saved;

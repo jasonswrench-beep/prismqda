@@ -106,6 +106,39 @@ export async function runTeam(ctx, api) {
     h.check(true, 'one coder alone is refused');
   });
 
+  await S('Open in Prism Reliability shows only when that program is there, and sends what is set up on the page', async () => {
+    h.equal(await page.getByTestId('team-open-reliability').count(), 0, 'a browser window has no such program, so there is no button');
+    // Finding and starting the program belongs to the desktop window; here the page is given the answers it would get from it.
+    const asked = [];
+    const isRpc = (url) => url.pathname === '/rpc';
+    const handler = async (route) => {
+      const body = JSON.parse(route.request().postData() ?? '{}');
+      if (body.cmd !== 'reliability.app' && body.cmd !== 'reliability.open') return route.continue();
+      asked.push(body);
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, result: { found: true } }) });
+    };
+    await page.route(isRpc, handler);
+    await page.reload();
+    await page.getByRole('tab', { name: 'Team', exact: true }).click();
+    await page.getByRole('button', { name: 'Team page', exact: true }).click();
+    const button = page.getByRole('button', { name: 'Open in Prism Reliability', exact: true });
+    await button.waitFor();
+    await axe('the Agreement tab with Prism Reliability on the computer');
+    await choose(me.name);
+    await button.click();
+    await page.getByText('Choose at least two coders to compare.').waitFor();
+    h.equal(asked.filter((b) => b.cmd === 'reliability.open').length, 0, 'one coder alone is refused before anything is sent');
+    await choose(me.name, 'Second coder');
+    await button.click();
+    await page.getByText('Opening these units in Prism Reliability.').waitFor({ state: 'attached' });
+    const sent = asked.find((b) => b.cmd === 'reliability.open').args;
+    const other = (await rpc('coder.list')).find((c) => c.name === 'Second coder');
+    h.equal([[...sent.coder_ids].sort(), sent.mode], [[me.id, other.id].sort(), 'single_label'], 'the coders and the way to compare go along');
+    const data = await rpc('reliability.data', sent);
+    h.equal([data.units.length, data.units[2].text, data.units[2].ratings], [6, 'I love the new buses.', ['Team cost', 'Team access']], 'and stand for the six units with their words and codes');
+    await page.unroute(isRpc, handler);
+  });
+
   await S('the Disagreements tab lists the units the coders differ on, and each is settled with a reason that is kept apart from the codings', async () => {
     const codeNamed = async (name) => (await rpc('code.list')).find((c) => c.name === name);
     const cost = await codeNamed('Team cost');

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6746,
+  "count": 6749,
   "messages": [
     {
       "id": " and {n} more",
@@ -1738,7 +1738,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/merge.rs:270"
+        "prismqda-engine/src/merge.rs:273"
       ]
     },
     {
@@ -6108,7 +6108,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:329"
+        "prismqda-engine/src/reliability.rs:349"
       ]
     },
     {
@@ -6229,7 +6229,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/merge.rs:421"
+        "prismqda-engine/src/merge.rs:424"
       ]
     },
     {
@@ -7421,7 +7421,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2897",
+        "prismqda-api/src/lib.rs:2901",
         "prismqda-engine/src/media.rs:346"
       ]
     },
@@ -7788,7 +7788,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3020"
+        "prismqda-api/src/lib.rs:3024"
       ]
     },
     {
@@ -10233,7 +10233,7 @@
       "id": "a picture cannot be the new version of a document of words, and a picture's coded areas are tied to the picture they were drawn on; import it as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2869"
+        "prismqda-api/src/lib.rs:2873"
       ]
     },
     {
@@ -10613,7 +10613,7 @@
       "id": "a sample needs at least one unit",
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:193"
+        "prismqda-engine/src/reliability.rs:202"
       ]
     },
     {
@@ -10670,14 +10670,14 @@
       "id": "a spreadsheet becomes several documents and cases, so it cannot be the new version of one document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2862"
+        "prismqda-api/src/lib.rs:2866"
       ]
     },
     {
       "id": "a spreadsheet or data file needs its columns set up; import it on its own",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2940"
+        "prismqda-api/src/lib.rs:2944"
       ]
     },
     {
@@ -14626,7 +14626,7 @@
       "files": [
         "prismqda-api/src/dictionary.rs:58",
         "prismqda-api/src/dictionary.rs:62",
-        "prismqda-api/src/lib.rs:2615"
+        "prismqda-api/src/lib.rs:2619"
       ]
     },
     {
@@ -14651,7 +14651,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2904"
+        "prismqda-api/src/lib.rs:2908"
       ]
     },
     {
@@ -14673,7 +14673,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3044"
+        "prismqda-api/src/lib.rs:3048"
       ]
     },
     {
@@ -14684,7 +14684,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3041"
+        "prismqda-api/src/lib.rs:3045"
       ]
     },
     {
@@ -16134,7 +16134,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/adjudication.rs:98",
-        "prismqda-engine/src/reliability.rs:255"
+        "prismqda-engine/src/reliability.rs:264"
       ]
     },
     {
@@ -29260,7 +29260,7 @@
       "id": "no unit was coded by at least two of these coders, so there is nothing to compare",
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:289"
+        "prismqda-engine/src/reliability.rs:298"
       ]
     },
     {
@@ -31063,6 +31063,12 @@
       ]
     },
     {
+      "id": "Open in Prism Reliability",
+      "files": [
+        "components/TeamView.tsx"
+      ]
+    },
+    {
       "id": "Open in the Codebook Editor",
       "files": [
         "components/ThemesView.tsx",
@@ -31431,6 +31437,12 @@
       ],
       "files": [
         "state/actions.ts"
+      ]
+    },
+    {
+      "id": "Opening these units in Prism Reliability.",
+      "files": [
+        "components/TeamView.tsx"
       ]
     },
     {
@@ -32855,6 +32867,12 @@
       "id": "Print this list",
       "files": [
         "components/HelpDialog.tsx"
+      ]
+    },
+    {
+      "id": "Prism Reliability gives more coefficients, follows agreement over rounds of coding, and builds a report. It gets a copy of these units with their words and codes. Nothing comes back to this project.",
+      "files": [
+        "components/TeamView.tsx"
       ]
     },
     {
@@ -36522,7 +36540,7 @@
       "id": "say where to save the file",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3003"
+        "prismqda-api/src/lib.rs:3007"
       ]
     },
     {
@@ -39244,7 +39262,7 @@
       "id": "that file is this project itself; choose a copy of it",
       "engine": true,
       "files": [
-        "prismqda-engine/src/merge.rs:261"
+        "prismqda-engine/src/merge.rs:264"
       ]
     },
     {
@@ -39354,7 +39372,7 @@
       "id": "that run does not exist or is already archived",
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:451"
+        "prismqda-engine/src/reliability.rs:471"
       ]
     },
     {
@@ -39756,7 +39774,7 @@
       "id": "the captions made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2728"
+        "prismqda-api/src/lib.rs:2732"
       ]
     },
     {
@@ -40305,7 +40323,7 @@
       "id": "the coders used fewer than two different codes, so there is nothing to measure",
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:319"
+        "prismqda-engine/src/reliability.rs:339"
       ]
     },
     {
@@ -41304,7 +41322,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:3024",
+        "prismqda-api/src/lib.rs:3028",
         "prismqda-api/src/text_files.rs:75"
       ]
     },
@@ -41334,7 +41352,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2983"
+        "prismqda-api/src/lib.rs:2987"
       ]
     },
     {
@@ -42000,7 +42018,7 @@
       "id": "the mode should be single_label or per_code",
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:262"
+        "prismqda-engine/src/reliability.rs:271"
       ]
     },
     {
@@ -43364,7 +43382,7 @@
       "id": "the QDC format holds a codebook, not coded segments",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2985",
+        "prismqda-api/src/lib.rs:2989",
         "prismqda-export/src/lib.rs:531"
       ]
     },
@@ -43552,7 +43570,7 @@
       "id": "the recording made no document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2749"
+        "prismqda-api/src/lib.rs:2753"
       ]
     },
     {
@@ -43585,7 +43603,7 @@
       "id": "the reporting term should be intercoder_reliability or concordance",
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:266"
+        "prismqda-engine/src/reliability.rs:275"
       ]
     },
     {
@@ -43734,7 +43752,7 @@
       "engine": true,
       "files": [
         "prismqda-engine/src/adjudication.rs:102",
-        "prismqda-engine/src/reliability.rs:259"
+        "prismqda-engine/src/reliability.rs:268"
       ]
     },
     {
@@ -43814,7 +43832,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-engine/src/reliability.rs:213"
+        "prismqda-engine/src/reliability.rs:222"
       ]
     },
     {
@@ -45465,7 +45483,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2594"
+        "prismqda-api/src/lib.rs:2598"
       ]
     },
     {
@@ -46125,7 +46143,7 @@
       "id": "this document keeps its PDF, and the areas coded on its pages are tied to that file's pages, so another file cannot replace its words; import the new PDF as a new document",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2874"
+        "prismqda-api/src/lib.rs:2878"
       ]
     },
     {
@@ -46191,7 +46209,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2866"
+        "prismqda-api/src/lib.rs:2870"
       ]
     },
     {
@@ -46201,7 +46219,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2759"
+        "prismqda-api/src/lib.rs:2763"
       ]
     },
     {
@@ -46305,7 +46323,7 @@
       "id": "this is the file the document came from, so there is nothing new to carry over",
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2880"
+        "prismqda-api/src/lib.rs:2884"
       ]
     },
     {
@@ -46971,7 +46989,7 @@
       ],
       "engine": true,
       "files": [
-        "prismqda-api/src/lib.rs:2741"
+        "prismqda-api/src/lib.rs:2745"
       ]
     },
     {

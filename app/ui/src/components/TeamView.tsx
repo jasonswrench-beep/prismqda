@@ -4,7 +4,7 @@ import { call, toApiError } from '../bridge';
 import { COEFFICIENTS, canMeasure, codeMeasure, coderLabel, disagreementShare, fixed, headline, intervalNote, intervalText, termLabel } from '../lib/agreement';
 import { announce } from '../state/announce';
 import { useApp } from '../state/app';
-import type { AgreementReport, AgreementRunRow } from '../types';
+import type { AgreementArgs, AgreementReport, AgreementRunRow } from '../types';
 import { AddModelDialog, ImportCodingsDialog } from './team/ImportCodings';
 import { ClassTab } from './team/Class';
 import { CoachTab } from './team/Coach';
@@ -59,7 +59,20 @@ export function TeamView() {
     };
   }, [version]);
 
-  const measure = async () => {
+  // Prism Reliability is a program of its own, offered only when it is on this computer; a browser never has it.
+  const [reliabilityApp, setReliabilityApp] = useState(false);
+  useEffect(() => {
+    let live = true;
+    call('reliability.app', {})
+      .then((r) => live && setReliabilityApp(r.found))
+      .catch(() => live && setReliabilityApp(false));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  /** Does something with the comparison as it is set up, or says what is missing. */
+  const compare = async (then: (args: AgreementArgs) => Promise<void>) => {
     setError(null);
     if (!canMeasure(picked)) return setError(t('Choose at least two coders to compare.'));
     setBusy(true);
@@ -71,22 +84,33 @@ export function TeamView() {
         const drawn = await call('sample.draw', { size: wanted, seed: Number.isFinite(Number(seed)) ? Math.floor(Number(seed)) : 1 });
         unitIds = drawn.unit_ids;
       }
-      const r = await call('reliability.run', {
+      await then({
         coder_ids: picked,
         mode,
         ...(unitIds ? { unit_ids: unitIds } : {}),
         ...(term ? { reporting_term: term } : {}),
         areas,
       });
-      setReport(r);
-      announce(headline(r));
-      setRuns(await call('reliability.list', {}));
     } catch (e) {
       setError(toApiError(e).message);
     } finally {
       setBusy(false);
     }
   };
+
+  const measure = () =>
+    compare(async (args) => {
+      const r = await call('reliability.run', args);
+      setReport(r);
+      announce(headline(r));
+      setRuns(await call('reliability.list', {}));
+    });
+
+  const openReliability = () =>
+    compare(async (args) => {
+      await call('reliability.open', args);
+      announce(t('Opening these units in Prism Reliability.'));
+    });
 
   const open = async (id: number) => {
     setError(null);
@@ -201,7 +225,9 @@ export function TeamView() {
 
         <div className="actions">
           <Button className="primary" onPress={() => void measure()} isDisabled={busy} data-testid="team-measure">{busy ? t('Measuring…') : t('Measure agreement')}</Button>
+          {reliabilityApp ? <Button onPress={() => void openReliability()} isDisabled={busy} aria-describedby="team-reliability-help" data-testid="team-open-reliability">{t('Open in Prism Reliability')}</Button> : null}
         </div>
+        {reliabilityApp ? <p id="team-reliability-help" className="help">{t('Prism Reliability gives more coefficients, follows agreement over rounds of coding, and builds a report. It gets a copy of these units with their words and codes. Nothing comes back to this project.')}</p> : null}
       </section>
 
       {report ? (
