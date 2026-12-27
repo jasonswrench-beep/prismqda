@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "count": 6749,
+  "count": 6753,
   "messages": [
     {
       "id": " and {n} more",
@@ -22726,6 +22726,12 @@
       ]
     },
     {
+      "id": "Get Prism Reliability",
+      "files": [
+        "components/TeamView.tsx"
+      ]
+    },
+    {
       "id": "Get Started",
       "files": [
         "components/GetStarted.tsx"
@@ -32870,7 +32876,19 @@
       ]
     },
     {
+      "id": "Prism Hub is opening. Choose Install beside Prism Reliability, then come back to this page.",
+      "files": [
+        "components/TeamView.tsx"
+      ]
+    },
+    {
       "id": "Prism Reliability gives more coefficients, follows agreement over rounds of coding, and builds a report. It gets a copy of these units with their words and codes. Nothing comes back to this project.",
+      "files": [
+        "components/TeamView.tsx"
+      ]
+    },
+    {
+      "id": "Prism Reliability is a separate, free app. It gives more coefficients, follows agreement over rounds of coding, and builds a report. It isn’t on this computer yet; Prism Hub installs it.",
       "files": [
         "components/TeamView.tsx"
       ]
@@ -40915,6 +40933,12 @@
       "id": "The documents you chose have no headings, so there is nothing to use. Headings come from Word, Markdown, and web page files when they are imported.",
       "files": [
         "components/autocode/Setup.tsx"
+      ]
+    },
+    {
+      "id": "The download page of Prism Hub is opening in your browser. Install Prism Hub, then choose Install in it beside Prism Reliability.",
+      "files": [
+        "components/TeamView.tsx"
       ]
     },
     {

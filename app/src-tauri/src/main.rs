@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
+mod prism_hub;
 mod reliability_app;
 mod updates;
 
@@ -30,9 +31,16 @@ async fn call<R: tauri::Runtime>(app: tauri::AppHandle<R>, cmd: String, args: Op
     if cmd == "assistant.command" {
         return std::env::current_exe().map(|exe| serde_json::json!({ "command": exe.display().to_string() })).map_err(|e| ApiError::new("io", e.to_string()));
     }
-    // Whether Prism Reliability is on this computer, so the Team page offers it only then.
+    // Whether Prism Reliability is on this computer, so the Team page offers to open it or to get it.
     if cmd == "reliability.app" {
         return Ok(serde_json::json!({ "found": reliability_app::find().is_some() }));
+    }
+    // Prism Reliability is not here: Prism Hub, which installs it, or the hub's download page. Neither while the project's offline lock is on.
+    if cmd == "reliability.hub" {
+        if updates::offline_lock_of(&engine.0) {
+            return Err(ApiError::new("offline_lock", "the offline lock is on for the open project, so PrismQDA does not open Prism Hub or a web page"));
+        }
+        return Ok(serde_json::json!({ "opened": prism_hub::open().map_err(|e| ApiError::new("io", e))? }));
     }
     let open_reliability = cmd == "reliability.open";
     let cmd = if open_reliability { "reliability.data" } else { &cmd };
@@ -409,6 +417,8 @@ mod tests {
         // The window says itself whether Prism Reliability is there, and asks the engine for the coding before it starts it.
         assert!(ask(webview, "reliability.app", json!({})).unwrap()["found"].is_boolean());
         assert_eq!(ask(webview, "reliability.open", json!({ "coder_ids": [1, 2] })).unwrap_err()["code"], "no_project");
+        // Getting it is refused while the offline lock is on; a run of agreement, which has a command of a like name, still reaches the engine.
+        assert_eq!(ask(webview, "reliability.get", json!({ "id": 1 })).unwrap_err()["code"], "no_project");
     }
 
     #[test]
@@ -440,6 +450,10 @@ mod tests {
 
         let project = dir.path().join("study.pqda");
         let info = ask(webview, "project.create", json!({ "path": project, "name": "Through the window" })).unwrap();
+        // While the project's offline lock is on, neither Prism Hub nor a web page is opened.
+        ask(webview, "privacy.set_offline_lock", json!({ "on": true })).unwrap();
+        assert_eq!(ask(webview, "reliability.hub", json!({})).unwrap_err()["code"], "offline_lock");
+        ask(webview, "privacy.set_offline_lock", json!({ "on": false })).unwrap();
         assert_eq!(info["name"], "Through the window");
 
         let text = dir.path().join("interview.txt");

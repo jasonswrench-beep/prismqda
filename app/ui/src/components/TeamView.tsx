@@ -59,15 +59,21 @@ export function TeamView() {
     };
   }, [version]);
 
-  // Prism Reliability is a program of its own, offered only when it is on this computer; a browser never has it.
-  const [reliabilityApp, setReliabilityApp] = useState(false);
+  // Prism Reliability is a program of its own, which this page opens, or offers to get when it isn't on this computer (null: a browser, which can do neither).
+  const [reliabilityApp, setReliabilityApp] = useState<boolean | null>(null);
+  const [getting, setGetting] = useState<'hub' | 'page' | null>(null);
   useEffect(() => {
     let live = true;
-    call('reliability.app', {})
-      .then((r) => live && setReliabilityApp(r.found))
-      .catch(() => live && setReliabilityApp(false));
+    const look = () =>
+      void call('reliability.app', {})
+        .then((r) => live && setReliabilityApp(r.found))
+        .catch(() => live && setReliabilityApp(null));
+    look();
+    // Looked for again when the person comes back to this window, perhaps from installing it.
+    window.addEventListener('focus', look);
     return () => {
       live = false;
+      window.removeEventListener('focus', look);
     };
   }, []);
 
@@ -111,6 +117,16 @@ export function TeamView() {
       await call('reliability.open', args);
       announce(t('Opening these units in Prism Reliability.'));
     });
+
+  const getReliability = async () => {
+    setError(null);
+    setGetting(null);
+    try {
+      setGetting((await call('reliability.hub', {})).opened);
+    } catch (e) {
+      setError(toApiError(e).message);
+    }
+  };
 
   const open = async (id: number) => {
     setError(null);
@@ -226,8 +242,14 @@ export function TeamView() {
         <div className="actions">
           <Button className="primary" onPress={() => void measure()} isDisabled={busy} data-testid="team-measure">{busy ? t('Measuring…') : t('Measure agreement')}</Button>
           {reliabilityApp ? <Button onPress={() => void openReliability()} isDisabled={busy} aria-describedby="team-reliability-help" data-testid="team-open-reliability">{t('Open in Prism Reliability')}</Button> : null}
+          {reliabilityApp === false ? <Button onPress={() => void getReliability()} aria-describedby="team-reliability-help" data-testid="team-get-reliability">{t('Get Prism Reliability')}</Button> : null}
         </div>
         {reliabilityApp ? <p id="team-reliability-help" className="help">{t('Prism Reliability gives more coefficients, follows agreement over rounds of coding, and builds a report. It gets a copy of these units with their words and codes. Nothing comes back to this project.')}</p> : null}
+        {reliabilityApp === false ? <p id="team-reliability-help" className="help">{t('Prism Reliability is a separate, free app. It gives more coefficients, follows agreement over rounds of coding, and builds a report. It isn’t on this computer yet; Prism Hub installs it.')}</p> : null}
+        <div role="status">
+          {reliabilityApp === false && getting === 'hub' ? <p className="help">{t('Prism Hub is opening. Choose Install beside Prism Reliability, then come back to this page.')}</p> : null}
+          {reliabilityApp === false && getting === 'page' ? <p className="help">{t('The download page of Prism Hub is opening in your browser. Install Prism Hub, then choose Install in it beside Prism Reliability.')}</p> : null}
+        </div>
       </section>
 
       {report ? (

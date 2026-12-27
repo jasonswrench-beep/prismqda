@@ -343,6 +343,7 @@ Backups made by `project.backup`, as a project opens, and before a merge or an u
 | `reliability.data` | as `reliability.run` | the same comparison in the form Prism Reliability reads: `{format: 1, sent_by, measurement: "nominal", coders[], models[], units[{id, text, ratings[]}]}`, units in reading order. A rating is a code's name, a list of names when a unit can carry several, or null. Measures nothing and keeps nothing; the list of names to replace is applied while its switch for exports is on |
 | `reliability.app` | none | `{found}`: whether Prism Reliability is on this computer. Answered by the desktop window only. |
 | `reliability.open` | as `reliability.run` | `{}`. Starts Prism Reliability and writes `reliability.data` to its standard input, so no file is left behind. Answered by the desktop window only. |
+| `reliability.hub` | none | `{opened: "hub" \| "page"}`. Opens Prism Hub, which installs Prism Reliability, or the hub's download page in the browser when the hub is not on this computer. Refused (`offline_lock`) while the open project's offline lock is on. Answered by the desktop window only. |
 | `reliability.list` | | `[{id, created_at, reporting_term, units, archived}]` newest first |
 | `reliability.get` | `id` | `{id, report, text}` |
 | `reliability.archive` | `id` | `{}`. The run stays as a record; its units are free to change again |

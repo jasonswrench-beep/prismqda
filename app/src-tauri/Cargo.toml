@@ -33,6 +33,10 @@ base64 = "0.23"
 minisign-verify = "0.3"
 semver = "1"
 
+[target.'cfg(windows)'.dependencies]
+# Where Windows lists an installed Prism app (prism_hub.rs). Already in the updater's tree.
+windows-registry = "0.6"
+
 [dev-dependencies]
 # The mock runtime lets the tests send real IPC messages through the same command the window uses, with no window.
 tauri = { version = "2", features = ["test"] }

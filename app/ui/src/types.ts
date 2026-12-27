@@ -4330,6 +4330,7 @@ export interface Commands {
   'reliability.run': { args: AgreementArgs; result: AgreementReport };
   'reliability.app': { args: Record<string, never>; result: { found: boolean } };
   'reliability.open': { args: AgreementArgs; result: Record<string, never> };
+  'reliability.hub': { args: Record<string, never>; result: { opened: 'hub' | 'page' } };
   'reliability.list': { args: Record<string, never>; result: AgreementRunRow[] };
   'reliability.get': { args: { id: number }; result: AgreementRunRecord };
   'reliability.archive': { args: { id: number }; result: Record<string, never> };

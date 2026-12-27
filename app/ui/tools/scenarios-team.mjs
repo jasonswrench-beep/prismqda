@@ -139,6 +139,34 @@ export async function runTeam(ctx, api) {
     await page.unroute(isRpc, handler);
   });
 
+  await S('without Prism Reliability the page offers to get it from Prism Hub, and to open it once it is there', async () => {
+    let found = false;
+    let opened = 'hub';
+    const isRpc = (url) => url.pathname === '/rpc';
+    const handler = async (route) => {
+      const body = JSON.parse(route.request().postData() ?? '{}');
+      if (body.cmd !== 'reliability.app' && body.cmd !== 'reliability.hub') return route.continue();
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, result: body.cmd === 'reliability.app' ? { found } : { opened } }) });
+    };
+    await page.route(isRpc, handler);
+    await page.reload();
+    await page.getByRole('tab', { name: 'Team', exact: true }).click();
+    await page.getByRole('button', { name: 'Team page', exact: true }).click();
+    const get = page.getByRole('button', { name: 'Get Prism Reliability', exact: true });
+    await get.click();
+    await page.getByText(/^Prism Hub is opening\. Choose Install beside Prism Reliability/).waitFor();
+    await axe('the Agreement tab without Prism Reliability on the computer');
+    opened = 'page';
+    await get.click();
+    await page.getByText(/^The download page of Prism Hub is opening in your browser/).waitFor();
+    // It was installed meanwhile: coming back to the window is enough.
+    found = true;
+    await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+    await page.getByRole('button', { name: 'Open in Prism Reliability', exact: true }).waitFor();
+    h.equal(await get.count(), 0, 'and there is nothing left to get');
+    await page.unroute(isRpc, handler);
+  });
+
   await S('the Disagreements tab lists the units the coders differ on, and each is settled with a reason that is kept apart from the codings', async () => {
     const codeNamed = async (name) => (await rpc('code.list')).find((c) => c.name === name);
     const cost = await codeNamed('Team cost');
