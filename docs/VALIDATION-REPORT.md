@@ -4,7 +4,7 @@ What has been checked against an outside reference, how, and what has not. Writt
 
 **In one sentence:** the agreement coefficients and the statistics procedures that PrismQDA calculates (the probability distributions, descriptives, t tests, one-way analysis of variance, chi-square and Fisher's tests, correlations, the rank-based tests, the tests of counts and distributions, the measures of order, and partial correlation) match R to the precision each reference can give, on invented data that cover the shapes real data take, including ties, zero differences, empty corners, and very large degrees of freedom.
 
-**Where the statistics live (2026-11-15).** The statistics crate, `prismqda-stats`, is kept in the shared core, `github.com/jasonswrench-beep/openstage-core` (its folder `crates/prismqda-stats`), and PrismQDA uses it at the tag `prismqda-stats-v1.0.0`. Every path below that begins `crates/prismqda-stats` is a path in that repository. A change to the crate is made there first, with its R reference test, and PrismQDA moves its tag only with its own tests passing.
+**Where the statistics live (2026-11-15).** The statistics crate, `prismqda-stats`, is kept in the shared core, `github.com/jasonswrench-beep/openstage-core` (its folder `crates/prismqda-stats`), and PrismQDA uses it at the tag `prismqda-stats-v1.2.0`. Every path below that begins `crates/prismqda-stats` is a path in that repository. A change to the crate is made there first, with its R reference test, and PrismQDA moves its tag only with its own tests passing.
 
 ## What is validated
 
@@ -66,7 +66,7 @@ A p-value is computed from the tail it describes and never as one minus the othe
 | Fisher's exact test (two by two): the two-sided p-value | `fisher.test` | 1e-10 |
 | Fisher's: conditional odds ratio and its interval | the same calculation as `fisher.test` with the roots found to 1e-14; and `fisher.test` itself | 1e-8; and 3e-2 (see below) |
 | Pearson correlation: r, t, df, p, Fisher-z interval | `cor.test` | 1e-11 |
-| Spearman's rho and its p-value: exact for up to 9 pairs, the series approximation of AS 89 for 10 to 1,290 pairs, the t approximation when there are ties (the conditions of `cor.test`) | `cor.test(method = "spearman")`; and `exact = TRUE` on 13 samples of 5 to 100 pairs | 1e-11 for rho, 1e-6 for p |
+| Spearman's rho and its p-value: exact for up to 9 pairs, the series approximation of AS 89 for 10 to 1,290 pairs, the t approximation when there are ties (the conditions of `cor.test`) | `cor.test(method = "spearman")`; and `exact = TRUE` on 16 samples of 5 to 100 pairs, with negative correlations among them | 1e-11 for rho, 1e-6 for p |
 | Kendall's tau-b: exact p (under 50 pairs, no ties) and the tie-adjusted normal approximation | `cor.test(method = "kendall")` | 1e-11 for tau and z, 1e-10 for p |
 | Mann-Whitney U, mean ranks, exact and approximate p; rank-biserial correlation | `wilcox.test`, `rank`; the correlation written out | 1e-11, p 1e-10 |
 | Wilcoxon signed-rank V, zero differences set aside, exact and approximate p; matched-pairs rank-biserial correlation | `wilcox.test` (paired and one sample) | 1e-11, p 1e-10 |
@@ -82,19 +82,20 @@ The exact Mann-Whitney, Wilcoxon, and Kendall p-values are used under exactly th
 
 ### Post-hoc comparisons, the Shapiro-Wilk test, and the noncentral t (`studentized.rs`, `anova.rs`, `normality.rs`, `noncentral.rs`)
 
-`tests/posthoc_reference.rs` compares these with `reference/posthoc_reference.json`, made by `make_posthoc_reference.R` (base R 4.5.3; only `jsonlite` is used, to write the file). Games-Howell and Scheffe are not in base R, so the script writes them from their published formulas using R's `ptukey`, `qtukey`, `pt`, and `pf`; Tukey's test is R's own `TukeyHSD`.
+`tests/posthoc_reference.rs` compares these with `reference/posthoc_reference.json`, made by `make_posthoc_reference.R` (base R 4.5.3; only `jsonlite` is used, to write the file). The studentized range is also held to its definition, integrated by `make_studentized_reference.R` (R 4.3.3). Games-Howell and Scheffe are not in base R, so the script writes them from their published formulas using R's `ptukey`, `qtukey`, `pt`, and `pf`; Tukey's test is R's own `TukeyHSD`.
 
 | What | Reference | Compared to |
 | --- | --- | --- |
-| The studentized range distribution, `ptukey(q, k, df)`: 6 values of k from 2 to 12, 10 degrees of freedom from 2 to 40,000, 10 values of q | `ptukey` | 1e-9 relative |
-| The quantiles `qtukey(p, k, df)`: PrismQDA's loop of the kind R uses (stopping when two steps differ by under 1e-4), and the full-accuracy root | `qtukey`; and the root of R's `ptukey(q) = p` found with `uniroot` to 1e-13 | 1e-9; and 2e-4 of the value against R's printed `qtukey` |
-| Tukey's honestly significant difference (Tukey-Kramer when the groups differ in size): p-values and intervals, on 5 invented sets of 2 to 5 groups of unequal sizes and spreads (25 pairs) | `TukeyHSD`; the interval from the full-accuracy quantile | p: 1e-8 relative plus 1e-12 absolute; interval 1e-8; and R's printed interval within 2e-3 |
-| Games-Howell: t, Welch degrees of freedom, p, interval | written out in R with `ptukey` and `qtukey` | the same |
+| The studentized range distribution: 5 values of k from 2 to 60, 6 degrees of freedom from 2 to 40,000, 4 values of q | its definition, by R's `integrate` | 1e-11 absolute |
+| The same distribution: 6 values of k from 2 to 12, 10 degrees of freedom from 2 to 40,000, 10 values of q | `ptukey` | as closely as `ptukey` is right: 1e-8 from 20 degrees of freedom, 1e-7 from 10, 1e-5 from 5, and 3e-4 under 5 or over 25,000 |
+| Its quantiles | the root of the definition; the root of R's `ptukey`, and R's `qtukey` as printed, from 8 degrees of freedom | 1e-10; 5e-8 and 2e-4 |
+| Tukey's honestly significant difference (Tukey-Kramer when the groups differ in size): p-values and intervals, on 5 invented sets of 2 to 5 groups of unequal sizes and spreads (25 pairs) | `TukeyHSD`; the interval from the full-accuracy quantile | p as `ptukey` above; interval 5e-8; and R's printed interval within 2e-3 |
+| Games-Howell: t, Welch degrees of freedom, p, interval | written out in R with `ptukey` and `qtukey` | t and degrees of freedom 1e-9; p as `ptukey` above; interval 5e-8, or 1e-5 under 10 degrees of freedom |
 | Scheffe: F, p, interval | written out in R with `pf` and `qf` | 1e-9 |
-| The noncentral t, `pt(q, df, ncp)`: 5 degrees of freedom, 6 noncentralities, 6 values of q | `pt` | 1e-8 relative where the probability is over 1e-6; 1e-11 absolute elsewhere |
+| The noncentral t, `pt(q, df, ncp)`: 5 degrees of freedom, 6 noncentralities, 6 values of q | `pt` | 1e-8 relative where the probability is between 0.0001 and 0.9999; 1e-11 absolute elsewhere |
 | Shapiro-Wilk W and p: 18 samples of 3 to 2,000 values (normal, exponential, uniform, lognormal, t, a sample with ties, and a regular sequence) | `shapiro.test` | W 1e-9, p 1e-6 |
 
-**Where R's own answer is the looser one.** `qtukey` stops when two steps of its search differ by less than 1e-4, so its quantile, and the interval limits `TukeyHSD` prints, are good to about four digits. PrismQDA keeps going and solves for the quantile to full accuracy, so its Tukey and Games-Howell intervals can differ from R's printed ones in the fourth decimal of the quantile (a few ten-thousandths of the interval's half-width). The test compares PrismQDA with the root of R's own `ptukey`, at 1e-8. **Where nothing is tighter than R.** The p-value of a studentized range is found as 1 minus a probability near 1, so it has an absolute error of about 1e-15 and no more digits than that, in R as in PrismQDA; p-values under 1e-9 are compared with an absolute tolerance of 1e-12. Shapiro-Wilk is Royston's algorithm AS R94, as in R, which is itself an approximation of W's distribution (good to about the third decimal of p).
+**Where R's own answer is the looser one.** R's `ptukey` is an approximation: against the exact answer for two groups it is out by 0.0002 at q = 15 with 2 degrees of freedom, and it takes the degrees of freedom as infinite above 25,000. `qtukey` also stops when two steps of its search differ by less than 1e-4. PrismQDA integrates the definition of the studentized range and solves for the quantile to full accuracy, so its Tukey and Games-Howell p-values and intervals can differ from R's printed ones in the fourth decimal, most with very few degrees of freedom. The p-value is found as 1 minus a probability near 1, so it has an absolute error of about 1e-13 and no more digits than that. Shapiro-Wilk is written from the formulas Royston published (AS R94), as in R, which are themselves an approximation of W's distribution (good to about the third decimal of p).
 
 ### Tests of counts, ranks, and distributions; measures of order; partial correlation (`discrete.rs`, `kolmogorov.rs`, `nonparametric.rs`, `contingency.rs`, `correlation.rs`)
 
@@ -108,7 +109,7 @@ The exact Mann-Whitney, Wilcoxon, and Kendall p-values are used under exactly th
 | The one-sample chi-square (goodness of fit): statistic, degrees of freedom, p-value, expected counts, residuals; 5 sets of 2 to 5 categories (equal shares and named shares, one with a count of zero) | `chisq.test` | 1e-9 to 1e-12 |
 | Friedman's test: chi-square corrected for ties, degrees of freedom, p-value, Kendall's W, mean ranks; 6 sets of 2 to 6 measures on 6 to 15 cases (some with many ties) | `friedman.test`; W from the statistic | 1e-9 to 1e-12 |
 | Mood's median test: the pooled median, counts above and at or below it, chi-square, p-value, and Fisher's exact p for two groups; 4 sets of 2 to 4 groups | the counts written out in R, then `chisq.test(correct = FALSE)` and `fisher.test` | 1e-9 to 1e-12 |
-| The Kolmogorov-Smirnov test against a normal curve: D, the exact p-value (Marsaglia, Tsang, and Wang) for fewer than 100 values, and the limiting p-value above that; 6 samples of 8 to 150 values | `ks.test` (exact and not) | D 1e-12; exact p 1e-8; limiting p 5e-5 (see below) |
+| The Kolmogorov-Smirnov test against a normal curve: D, the exact p-value (from the definition) for fewer than 100 values, and the limiting p-value above that; 6 samples of 8 to 150 values | `ks.test` (exact and not) | D 1e-12; exact p 1e-8; limiting p 5e-5 (see below) |
 | The two-sample Kolmogorov-Smirnov test: D and the exact p-value (ties handled as R does) while the two samples together have fewer than 10,000 pairs, and the limiting p-value above that; 6 pairs of samples of 6 to 120 values, two with ties | `ks.test` (exact and not) | D 1e-12; exact p 1e-8; limiting p 5e-5 |
 | The runs test: runs, expected runs, standard deviation, z, the normal p-value with a continuity correction, and the exact two-sided p-value (twice the smaller tail of the exact distribution of the number of runs); 6 sequences of 10 to 60 values | written out in R from the definition and the exact distribution | 1e-9 to 1e-12 |
 | The Moses test of extreme reactions: the exact one-sided p-value with none trimmed and with 5 percent of the control cases trimmed from each end (at least one); 3 pairs of samples of 3 to 11 values | written out in R by listing every arrangement of the ranks | 1e-9 |
@@ -261,7 +262,7 @@ Factorial analysis of variance, scales, factor and cluster analysis, and the joi
 
 ## How to run it again
 
-In a checkout of the shared core (the crate's own tests, 92 of them, 71 against R):
+In a checkout of the shared core (the crate's own tests, 98 of them, 75 against reference values from R):
 
 ```bash
 cd crates/prismqda-stats
@@ -281,6 +282,7 @@ Rscript crates/prismqda-stats/tests/reference/make_agreement_reference.R
 Rscript crates/prismqda-stats/tests/reference/make_distribution_reference.R
 Rscript crates/prismqda-stats/tests/reference/make_procedures_reference.R
 Rscript crates/prismqda-stats/tests/reference/make_posthoc_reference.R
+Rscript crates/prismqda-stats/tests/reference/make_studentized_reference.R
 Rscript crates/prismqda-stats/tests/reference/make_ordinal_reference.R
 Rscript crates/prismqda-stats/tests/reference/make_nonparametric_reference.R
 ```
