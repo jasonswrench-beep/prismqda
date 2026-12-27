@@ -398,6 +398,8 @@ The result is a sentence that says whether Krippendorff's alpha meets the target
 
 **Open in Prism Reliability** appears when Prism Reliability, a program of its own, is on this computer. It opens the coders and units chosen here in that program, which gives more coefficients, follows agreement over rounds of coding, and builds a report. It gets a copy of the units with their words and codes, with the list of names to replace applied if that is switched on for exports. No file is made, and nothing comes back to the project.
 
+When Prism Reliability isn't on this computer, the button is **Get Prism Reliability**. It opens Prism Hub, which installs every Prism app, or the hub's download page in your browser if you don't have the hub yet. Neither opens while the project's offline lock is on.
+
 ### Disagreements
 
 Every unit two or more of the chosen coders coded differently, in reading order, with its words and what each coder gave it. For each you decide which codes the unit should carry (none at all says that no code applies) and **write why**. A decision can be changed, and taken back with Undo. Tick **Hide who coded what** to settle blind: the coders become Coder A, Coder B, and so on, in an order that changes from unit to unit. **Open in the document** jumps to the unit. Decisions are kept apart from every coder's own coding, which is never changed, and they appear in the report.

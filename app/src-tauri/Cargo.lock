@@ -3414,6 +3414,7 @@ dependencies = [
  "tauri-plugin-updater",
  "tempfile",
  "tiny_http",
+ "windows-registry",
 ]
 
 [[package]]
