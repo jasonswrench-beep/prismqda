@@ -51,7 +51,7 @@ PrismQDA is a native desktop application with a headless Rust engine, a TypeScri
 | Platform | Version |
 | --- | --- |
 | Windows 10 and 11, 64-bit | 1.0 |
-| macOS 13 and later, Apple silicon and Intel | 1.5 |
+| macOS 11 and later, Apple silicon and Intel | 1.5 |
 | Linux (AppImage, Debian package) | 2.0 |
 | Portable mode (runs from a USB drive, settings stored beside the program) | 1.0 |
 | Read-only Viewer (free, opens any project for review without editing) | 1.0 |

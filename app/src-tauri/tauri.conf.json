@@ -51,6 +51,9 @@
       "../../THIRD-PARTY.md": "THIRD-PARTY.md",
       "../ui/src/assets/fonts/Inter-OFL.txt": "Inter-OFL.txt"
     },
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
     "windows": {
       "webviewInstallMode": { "type": "embedBootstrapper" },
       "nsis": {
