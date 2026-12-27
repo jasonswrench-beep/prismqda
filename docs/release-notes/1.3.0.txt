@@ -6,7 +6,7 @@ One thing to check in your own work
 
 New
 
-- Open in Prism Reliability, on the Agreement tab of the Team page, hands that program the coders and units set up there. The button shows when Prism Reliability is on the computer, and nothing is written to a file.
+- Open in Prism Reliability, on the Agreement tab of the Team page, hands that program the coders and units set up there. Nothing is written to a file. When Prism Reliability isn't on the computer, the button is Get Prism Reliability, which opens Prism Hub, or its download page. Nothing opens while the offline lock is on.
 
 Changed
 

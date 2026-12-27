@@ -7,6 +7,7 @@ Everything a program can test is tested by the test suite and the headless brows
 - [ ] **Update from 1.2.0 with the button.** Settings > Updates > Check for updates: are the notes readable in the window, and does the program come back as 1.3.0?
 - [ ] **A negative Spearman correlation** of 10 or more cases without ties, in the installed program: does the p-value equal the one from the page's own R code?
 - [ ] **Open in Prism Reliability,** on the Agreement tab, with that program installed: does it open with the same coders and units, and give the same coefficients?
+- [ ] **Get Prism Reliability,** on Windows without that program, with Prism Hub installed and without it: does the right window open in front, and does the button change after installing?
 - [ ] **The Mac version of 1.3.0** starts and opens a project.
 
 ## 1.2.0: the update and the new project format (2026-12-19, decisions 223 and 224)
