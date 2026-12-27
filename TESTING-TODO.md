@@ -2,6 +2,13 @@
 
 Everything a program can test is tested by the test suite and the headless browser check. This list is what is left, with what to look for. Nothing here has been done yet. Tick a line and add the date when it has.
 
+## 1.3.0: the update, a corrected p-value, and Prism Reliability (2026-12-27, decisions 227 and 228)
+
+- [ ] **Update from 1.2.0 with the button.** Settings > Updates > Check for updates: are the notes readable in the window, and does the program come back as 1.3.0?
+- [ ] **A negative Spearman correlation** of 10 or more cases without ties, in the installed program: does the p-value equal the one from the page's own R code?
+- [ ] **Open in Prism Reliability,** on the Agreement tab, with that program installed: does it open with the same coders and units, and give the same coefficients?
+- [ ] **The Mac version of 1.3.0** starts and opens a project.
+
 ## 1.2.0: the update and the new project format (2026-12-19, decisions 223 and 224)
 
 - [x] **Update from 1.1.0 with the button.** (2026-12-20: updated and came back as 1.2.0.) Settings > Updates > Check for updates: are the notes readable in the window, and does the program come back as 1.2.0?

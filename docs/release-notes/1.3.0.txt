@@ -1,0 +1,22 @@
+PrismQDA 1.3.0 corrects a p-value, and opens the coding on the Team page in Prism Reliability.
+
+One thing to check in your own work
+
+- If you reported a Spearman correlation that was negative, with 10 or more pairs and no ties, run it again: its p-value was up to about 0.0125 off. The correlation itself was right, and so were positive correlations. The p-value now equals R's.
+
+New
+
+- Open in Prism Reliability, on the Agreement tab of the Team page, hands that program the coders and units set up there. The button shows when Prism Reliability is on the computer, and nothing is written to a file.
+
+Changed
+
+- Tukey and Games-Howell comparisons follow the exact distribution. With very few degrees of freedom R's own answer is out by up to 0.0002, so results can differ from R's in the fourth decimal.
+- The code for six statistical calculations was written afresh from published definitions and formulas, and checked against R.
+
+Fixed
+
+- Two merges or previews started at the same moment can no longer use the same scratch file.
+
+On a Mac, PrismQDA now says that it needs macOS 11 or later.
+
+The project format has not changed since 1.2.0.
